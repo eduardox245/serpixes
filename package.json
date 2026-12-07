@@ -1,0 +1,46 @@
+{
+  "name": "neonbyte-coderunner",
+  "version": "1.0.0",
+  "description": "NEONBYTE: Chronicles of the CodeRunner — Native Desktop RPG for Learning Software Engineering",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev:vite": "vite",
+    "build": "vite build",
+    "start": "node scripts/launch-electron.cjs",
+    "dev": "vite build && node scripts/launch-electron.cjs",
+    "package:win": "vite build && electron-builder --win",
+    "test:engine": "node scripts/test-curriculum.mjs"
+  },
+  "dependencies": {
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8",
+    "lucide-react": "^0.475.0",
+    "monaco-editor": "^0.52.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  },
+  "build": {
+    "appId": "com.neonbyte.coderunner",
+    "productName": "NEONBYTE CodeRunner",
+    "compression": "normal",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    }
+  }
+}

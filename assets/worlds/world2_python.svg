@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky_w2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#051c16"/>
+      <stop offset="60%" stop-color="#0a382c"/>
+      <stop offset="100%" stop-color="#115e46"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" fill="url(#sky_w2)"/>
+  <!-- Fireflies & Golden Magic Spores -->
+  <g fill="#fde047">
+    <rect x="86" y="72" width="6" height="6"/><rect x="198" y="44" width="4" height="4"/>
+    <rect x="342" y="56" width="6" height="6"/><rect x="466" y="78" width="6" height="6"/>
+    <rect x="556" y="48" width="4" height="4"/><rect x="276" y="114" width="4" height="4"/>
+  </g>
+  <!-- Background Forest Trees -->
+  <g fill="#064e3b">
+    <rect x="16" y="64" width="46" height="210"/><rect x="134" y="44" width="52" height="230"/>
+    <rect x="452" y="54" width="54" height="220"/><rect x="576" y="72" width="48" height="202"/>
+  </g>
+  <!-- Lush Pixel Canopies -->
+  <g>
+    <rect x="0" y="38" width="118" height="58" fill="#047857"/>
+    <rect x="104" y="20" width="128" height="62" fill="#059669"/>
+    <rect x="424" y="28" width="132" height="60" fill="#059669"/>
+    <rect x="536" y="46" width="104" height="54" fill="#047857"/>
+    <rect x="134" y="34" width="64" height="14" fill="#34d399"/>
+    <rect x="454" y="42" width="66" height="14" fill="#34d399"/>
+  </g>
+  <!-- Ancient Stone Python Shrine -->
+  <rect x="248" y="136" width="144" height="128" fill="#1e293b"/>
+  <rect x="260" y="148" width="120" height="116" fill="#0f172a"/>
+  <rect x="236" y="122" width="168" height="18" fill="#334155"/>
+  <!-- Cute Pixel Golden/Emerald Python Emblem on Shrine -->
+  <rect x="292" y="168" width="56" height="14" fill="#38bdf8"/>
+  <rect x="292" y="182" width="16" height="24" fill="#38bdf8"/>
+  <rect x="302" y="172" width="6" height="6" fill="#0f172a"/>
+  <rect x="292" y="212" width="56" height="14" fill="#facc15"/>
+  <rect x="332" y="190" width="16" height="22" fill="#facc15"/>
+  <rect x="336" y="216" width="6" height="6" fill="#0f172a"/>
+  <!-- Forest Floor, Mushrooms & Glowing River -->
+  <rect x="0" y="260" width="640" height="60" fill="#064e3b"/>
+  <rect x="0" y="274" width="640" height="46" fill="#065f46"/>
+  <!-- Glowing Mushrooms -->
+  <g>
+    <rect x="88" y="256" width="8" height="16" fill="#fef3c7"/>
+    <rect x="78" y="244" width="28" height="14" fill="#34d399"/>
+    <rect x="84" y="248" width="4" height="4" fill="#ecfdf5"/>
+    <rect x="518" y="254" width="8" height="18" fill="#fef3c7"/>
+    <rect x="506" y="240" width="32" height="16" fill="#fbbf24"/>
+    <rect x="514" y="244" width="5" height="5" fill="#fef9c3"/>
+  </g>
+</svg>

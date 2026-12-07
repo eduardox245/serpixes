@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky_w5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17112b"/>
+      <stop offset="65%" stop-color="#2e1f5e"/>
+      <stop offset="100%" stop-color="#4c2c85"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" fill="url(#sky_w5)"/>
+  <!-- Blueprint Grid Lines -->
+  <g stroke="#a78bfa" stroke-width="1" opacity="0.2">
+    <line x1="0" y1="64" x2="640" y2="64"/><line x1="0" y1="128" x2="640" y2="128"/>
+    <line x1="0" y1="192" x2="640" y2="192"/><line x1="160" y1="0" x2="160" y2="320"/>
+    <line x1="320" y1="0" x2="320" y2="320"/><line x1="480" y1="0" x2="480" y2="320"/>
+  </g>
+  <!-- Workshop Arch & Gears -->
+  <rect x="220" y="96" width="200" height="172" fill="#1e1b4b"/>
+  <rect x="242" y="118" width="156" height="150" fill="#0f172a"/>
+  <rect x="284" y="146" width="72" height="72" fill="#8b5cf6"/>
+  <rect x="302" y="164" width="36" height="36" fill="#0f172a"/>
+  <rect x="312" y="132" width="16" height="14" fill="#c4b5fd"/>
+  <rect x="312" y="218" width="16" height="14" fill="#c4b5fd"/>
+  <rect x="270" y="174" width="14" height="16" fill="#c4b5fd"/>
+  <rect x="356" y="174" width="14" height="16" fill="#c4b5fd"/>
+  <rect x="0" y="268" width="640" height="52" fill="#1e1b4b"/>
+</svg>

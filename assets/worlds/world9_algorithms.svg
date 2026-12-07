@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky_w9" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a0918"/>
+      <stop offset="100%" stop-color="#450a28"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" fill="url(#sky_w9)"/>
+  <!-- Starry Labyrinth & Glowing Neural Tree -->
+  <g stroke="#fb7185" stroke-width="6">
+    <line x1="320" y1="78" x2="210" y2="152"/><line x1="320" y1="78" x2="430" y2="152"/>
+    <line x1="210" y1="152" x2="150" y2="226"/><line x1="210" y1="152" x2="270" y2="226"/>
+    <line x1="430" y1="152" x2="370" y2="226"/><line x1="430" y1="152" x2="490" y2="226"/>
+  </g>
+  <g>
+    <rect x="302" y="60" width="36" height="36" fill="#facc15"/>
+    <rect x="194" y="136" width="32" height="32" fill="#f43f5e"/>
+    <rect x="414" y="136" width="32" height="32" fill="#f43f5e"/>
+    <rect x="136" y="212" width="28" height="28" fill="#38bdf8"/>
+    <rect x="256" y="212" width="28" height="28" fill="#38bdf8"/>
+    <rect x="356" y="212" width="28" height="28" fill="#38bdf8"/>
+    <rect x="476" y="212" width="28" height="28" fill="#38bdf8"/>
+  </g>
+  <rect x="0" y="268" width="640" height="52" fill="#180614"/>
+</svg>
