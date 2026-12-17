@@ -1,14 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   base: './',
-  publicDir: 'assets',
+  publicDir: 'public',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
+      '@content': path.resolve(__dirname, 'content'),
     },
   },
   build: {
@@ -17,8 +19,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          monaco: ['monaco-editor'],
           react: ['react', 'react-dom'],
+          motion: ['framer-motion'],
         },
       },
     },

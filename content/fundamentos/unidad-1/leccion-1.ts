@@ -1,0 +1,126 @@
+import { LessonSchema, type Lesson } from '@/features/exercises/schema';
+
+export const fundamentosU1L1: Lesson = LessonSchema.parse({
+  id: 'fund-u1-l1',
+  courseId: 'fundamentos',
+  unitId: 'fund-u1',
+  order: 1,
+  title: 'Qué es un algoritmo',
+  subtitle: 'Dar instrucciones claras paso a paso, igual que una receta.',
+  conceptAnalogy:
+    'Un algoritmo es como una receta de cocina: una lista ordenada de pasos claros que cualquiera puede seguir para llegar siempre al mismo resultado.',
+  estimatedMinutes: 3,
+  xpReward: 25,
+  isMiniProject: false,
+  exercises: [
+    {
+      id: 'fund-u1-l1-ex1',
+      type: 'multiple_choice',
+      prompt: '¿Cuál de estas situaciones describe mejor qué es un algoritmo?',
+      analogy:
+        'Piensa en cuando le explicas a alguien por teléfono cómo preparar un café desde cero.',
+      options: [
+        {
+          id: 'a',
+          label: 'Una secuencia ordenada de pasos para resolver una tarea.',
+          explanation: 'Exacto: un algoritmo define pasos claros y en orden para lograr un objetivo.',
+        },
+        {
+          id: 'b',
+          label: 'Una pieza física dentro de la computadora.',
+          explanation: 'Las piezas físicas se llaman hardware; un algoritmo es una serie de instrucciones.',
+        },
+        {
+          id: 'c',
+          label: 'Un texto largo sin ningún orden específico.',
+          explanation: 'En un algoritmo el orden importa mucho: no puedes servir el café antes de calentar el agua.',
+        },
+      ],
+      correctOptionId: 'a',
+      hints: [
+        'Recuerda la comparación con una receta de cocina.',
+        'La clave está en que los pasos tienen un orden concreto.',
+      ],
+      feedbackCorrect: 'Muy bien. Programar consiste en escribir algoritmos que la computadora pueda seguir sin dudas.',
+      feedbackWrong: 'Recuerda que un algoritmo siempre sigue pasos claros y en orden, como una receta.',
+      xp: 10,
+    },
+    {
+      id: 'fund-u1-l1-ex2',
+      type: 'reorder',
+      language: 'pseudocode',
+      prompt: 'Ordena los pasos para lavarte los dientes correctamente.',
+      items: [
+        'Enjuagar la boca con agua',
+        'Poner pasta en el cepillo',
+        'Cepillar los dientes durante dos minutos',
+      ],
+      correctOrder: [
+        'Poner pasta en el cepillo',
+        'Cepillar los dientes durante dos minutos',
+        'Enjuagar la boca con agua',
+      ],
+      hints: [
+        '¿Qué necesitas tener listo antes de empezar a cepillar?',
+        'El último paso siempre es enjuagar.',
+      ],
+      feedbackCorrect: 'Perfecto. En programación, cambiar el orden de dos pasos cambia por completo el resultado.',
+      feedbackWrong: 'Revisa el orden lógico: primero preparas el cepillo, luego cepillas y al final enjuagas.',
+      xp: 10,
+    },
+    {
+      id: 'fund-u1-l1-ex3',
+      type: 'tap_fill',
+      language: 'python',
+      prompt: 'Completa la instrucción para mostrar el saludo en pantalla.',
+      analogy: 'En Python, `print()` funciona como un altavoz que muestra un mensaje en la pantalla.',
+      codeTemplate: '___("Hola, mundo")',
+      options: ['print', 'show', 'write', 'echo'],
+      answer: 'print',
+      expectedOutput: 'Hola, mundo',
+      hints: [
+        'En Python usamos una palabra en inglés que significa "imprimir".',
+        'Asegúrate de elegir `print` antes de los paréntesis.',
+      ],
+      feedbackCorrect: 'Excelente. `print("Hola, mundo")` le dice a Python que muestre ese texto en pantalla.',
+      feedbackWrong: 'Asegúrate de elegir `print`. En Python es la instrucción que muestra mensajes en pantalla.',
+      xp: 10,
+    },
+    {
+      id: 'fund-u1-l1-ex4',
+      type: 'predict_output',
+      language: 'python',
+      prompt: '¿Qué mostrará este programa en pantalla?',
+      code: 'print("Paso 1")\nprint("Paso 2")',
+      options: ['Paso 1\nPaso 2', 'Paso 2\nPaso 1', 'Paso 1 Paso 2'],
+      correctOutput: 'Paso 1\nPaso 2',
+      hints: [
+        'La computadora lee y ejecuta de arriba hacia abajo.',
+        'Cada `print()` escribe en una línea nueva.',
+      ],
+      feedbackCorrect: 'Así es. Cada línea se ejecuta en orden y cada `print()` baja a la línea siguiente.',
+      feedbackWrong: 'Recuerda que la computadora ejecuta línea por línea de arriba hacia abajo, y cada `print()` crea un salto de línea.',
+      xp: 10,
+    },
+    {
+      id: 'fund-u1-l1-ex5',
+      type: 'find_bug',
+      language: 'python',
+      prompt: 'Toca la línea que tiene un error de escritura.',
+      lines: [
+        'print("Inicio del programa")',
+        'prnt("Todo listo")',
+        'print("Fin")',
+      ],
+      bugLineIndex: 1,
+      fixedLine: 'print("Todo listo")',
+      hints: [
+        'Mira con atención cómo está escrita la palabra `print` en cada línea.',
+        'A la segunda línea le falta una vocal.',
+      ],
+      feedbackCorrect: 'Buen ojo. A `prnt` le faltaba la letra `i`. Las computadoras necesitan el nombre exacto de cada instrucción.',
+      feedbackWrong: 'Fíjate en la línea 2: `prnt` está mal escrito, debe decir `print`.',
+      xp: 10,
+    },
+  ],
+});

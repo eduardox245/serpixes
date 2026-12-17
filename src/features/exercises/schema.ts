@@ -1,0 +1,194 @@
+import { z } from 'zod';
+
+export const SupportedLanguageSchema = z.enum([
+  'pseudocode',
+  'python',
+  'javascript',
+  'typescript',
+  'html',
+  'css',
+  'sql',
+  'http',
+  'java',
+  'csharp',
+  'cpp',
+  'php',
+  'go',
+  'kotlin',
+  'swift',
+  'rust',
+]);
+
+export type SupportedLanguage = z.infer<typeof SupportedLanguageSchema>;
+
+const BaseExerciseSchema = z.object({
+  id: z.string().min(3),
+  prompt: z.string().min(5),
+  analogy: z.string().min(10).optional(),
+  hints: z.array(z.string().min(3)).min(1).max(3),
+  feedbackCorrect: z.string().min(5),
+  feedbackWrong: z.string().min(8),
+  xp: z.number().int().min(5).max(100).default(10),
+});
+
+export const TapFillExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('tap_fill'),
+  language: SupportedLanguageSchema,
+  codeTemplate: z.string().includes('___'),
+  options: z.array(z.string().min(1)).min(2).max(8),
+  answer: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
+  expectedOutput: z.string().optional(),
+});
+
+export const MultipleChoiceExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('multiple_choice'),
+  codeSnippet: z.string().optional(),
+  language: SupportedLanguageSchema.optional(),
+  options: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z.string().min(1),
+        explanation: z.string().min(5),
+      })
+    )
+    .min(2)
+    .max(5),
+  correctOptionId: z.string().min(1),
+});
+
+export const ReorderExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('reorder'),
+  language: SupportedLanguageSchema,
+  items: z.array(z.string().min(1)).min(2).max(10),
+  correctOrder: z.array(z.string().min(1)).min(2).max(10),
+});
+
+export const PredictOutputExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('predict_output'),
+  language: SupportedLanguageSchema,
+  code: z.string().min(1),
+  options: z.array(z.string().min(1)).min(2).max(5),
+  correctOutput: z.string().min(1),
+});
+
+export const FindBugExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('find_bug'),
+  language: SupportedLanguageSchema,
+  lines: z.array(z.string()).min(2).max(15),
+  bugLineIndex: z.number().int().min(0),
+  fixedLine: z.string().min(1),
+});
+
+const CodeTestCaseSchema = z.object({
+  id: z.string().min(1),
+  description: z.string().min(3),
+  expectedStdout: z.string().optional(),
+  assertionCode: z.string().optional(),
+  domSelector: z.string().optional(),
+});
+
+export const TypeCodeExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('type_code'),
+  language: z.enum(['python', 'javascript', 'typescript', 'html', 'css', 'sql']),
+  starterCode: z.string(),
+  solutionCode: z.string().min(1),
+  tests: z.array(CodeTestCaseSchema).min(1),
+});
+
+export const MatchPairsExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('match_pairs'),
+  pairs: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        left: z.string().min(1),
+        right: z.string().min(1),
+      })
+    )
+    .min(2)
+    .max(6),
+});
+
+export const MiniProjectExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('mini_project'),
+  language: SupportedLanguageSchema,
+  title: z.string().min(3),
+  brief: z.string().min(10),
+  starterCode: z.string(),
+  solutionCode: z.string().min(1),
+  checklist: z.array(z.string().min(3)).min(2),
+  tests: z.array(CodeTestCaseSchema).optional(),
+});
+
+export const ExerciseSchema = z.discriminatedUnion('type', [
+  TapFillExerciseSchema,
+  MultipleChoiceExerciseSchema,
+  ReorderExerciseSchema,
+  PredictOutputExerciseSchema,
+  FindBugExerciseSchema,
+  TypeCodeExerciseSchema,
+  MatchPairsExerciseSchema,
+  MiniProjectExerciseSchema,
+]);
+
+export type Exercise = z.infer<typeof ExerciseSchema>;
+export type TapFillExercise = z.infer<typeof TapFillExerciseSchema>;
+export type MultipleChoiceExercise = z.infer<typeof MultipleChoiceExerciseSchema>;
+export type ReorderExercise = z.infer<typeof ReorderExerciseSchema>;
+export type PredictOutputExercise = z.infer<typeof PredictOutputExerciseSchema>;
+export type FindBugExercise = z.infer<typeof FindBugExerciseSchema>;
+export type TypeCodeExercise = z.infer<typeof TypeCodeExerciseSchema>;
+export type MatchPairsExercise = z.infer<typeof MatchPairsExerciseSchema>;
+export type MiniProjectExercise = z.infer<typeof MiniProjectExerciseSchema>;
+
+export const LessonSchema = z.object({
+  id: z.string().min(3),
+  courseId: z.string().min(2),
+  unitId: z.string().min(2),
+  order: z.number().int().min(1),
+  title: z.string().min(3),
+  subtitle: z.string().min(5),
+  conceptAnalogy: z.string().min(10),
+  estimatedMinutes: z.number().int().min(1).max(20).default(4),
+  xpReward: z.number().int().min(10).max(150).default(25),
+  isMiniProject: z.boolean().default(false),
+  exercises: z.array(ExerciseSchema).min(1).max(12),
+});
+
+export type Lesson = z.infer<typeof LessonSchema>;
+
+export const UnitSchema = z.object({
+  id: z.string().min(2),
+  courseId: z.string().min(2),
+  order: z.number().int().min(1),
+  title: z.string().min(3),
+  description: z.string().min(5),
+  accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  chestRewardGems: z.number().int().min(5).max(200).default(25),
+  lessons: z.array(LessonSchema),
+});
+
+export type Unit = z.infer<typeof UnitSchema>;
+
+export const CourseSchema = z.object({
+  id: z.string().min(2),
+  title: z.string().min(2),
+  shortTitle: z.string().min(2),
+  description: z.string().min(8),
+  track: z.enum([
+    'fundamentos',
+    'frontend',
+    'backend',
+    'bases_de_datos',
+    'apis_rest',
+    'ia',
+    'lenguajes',
+  ]),
+  language: SupportedLanguageSchema,
+  isPremium: z.boolean().default(false),
+  available: z.boolean().default(true),
+  units: z.array(UnitSchema),
+});
+
+export type Course = z.infer<typeof CourseSchema>;
