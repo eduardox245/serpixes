@@ -179,7 +179,7 @@ export function OnboardingFlow({ onCancel, onComplete }: OnboardingFlowProps) {
             {step === 1 && (
               <div className="space-y-5">
                 <div className="flex items-center gap-3.5">
-                  <Mascot mood="happy" size={58} />
+                  <Mascot mood="greeting" size={58} />
                   <Card className="p-3.5 flex-1">
                     <p className="text-sm font-bold">
                       ¡Hola! Soy Kubo. Antes de empezar, ¿cómo te gustaría que te llamemos?

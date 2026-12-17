@@ -64,6 +64,12 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
 
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-[var(--radius-md)] focus:bg-[var(--brand-primary)] focus:text-white focus:font-extrabold"
+      >
+        Saltar al contenido principal
+      </a>
       {/* Desktop Sidebar */}
       <aside
         aria-label="Navegación principal"
@@ -158,7 +164,10 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 lg:pl-[var(--sidebar-width)] pb-[calc(var(--bottom-nav-height)+1rem)] lg:pb-10">
+      <main
+        id="main-content"
+        className="flex-1 lg:pl-[var(--sidebar-width)] pb-[calc(var(--bottom-nav-height)+1rem)] lg:pb-10"
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
           {children}
         </div>

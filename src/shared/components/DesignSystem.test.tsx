@@ -1,9 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button';
+import { ChestModal } from './ChestModal';
 import { HeartsIndicator } from './HeartsIndicator';
+import { LevelUpModal } from './LevelUpModal';
+import { Mascot, type MascotMood } from './Mascot';
 import { Modal } from './Modal';
 import { ProgressBar } from './ProgressBar';
+import { EditorSkeleton } from './Skeleton';
+import { SplashScreen } from './SplashScreen';
 import { StreakFlame } from './StreakFlame';
 import { Tabs } from './Tabs';
 import { ToastViewport } from './Toast';
@@ -80,5 +85,39 @@ describe('Design System Base Components', () => {
     await waitFor(() => {
       expect(screen.queryByText('Perfil guardado')).not.toBeInTheDocument();
     });
+  });
+
+  it('renders Mascot across all 6 expressive moods', () => {
+    const moods: MascotMood[] = [
+      'idle',
+      'greeting',
+      'thinking',
+      'celebrating',
+      'encouraging',
+      'sleeping',
+    ];
+    render(
+      <div>
+        {moods.map((m) => (
+          <Mascot key={m} mood={m} size={48} />
+        ))}
+      </div>
+    );
+    expect(screen.getAllByRole('img')).toHaveLength(6);
+  });
+
+  it('renders ChestModal, LevelUpModal, EditorSkeleton, and SplashScreen cleanly', () => {
+    const onDone = vi.fn();
+    render(
+      <>
+        <ChestModal open gemsReward={25} chestLabel="Cofre de unidad" onClose={() => {}} />
+        <LevelUpModal open level={3} onClose={() => {}} />
+        <EditorSkeleton />
+        <SplashScreen onDone={onDone} durationMs={20} />
+      </>
+    );
+    expect(screen.getByText('Cofre de unidad')).toBeInTheDocument();
+    expect(screen.getByText('Nivel 3')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Cargando editor' })).toBeInTheDocument();
   });
 });

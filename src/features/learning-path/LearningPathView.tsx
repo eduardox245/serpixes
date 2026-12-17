@@ -18,6 +18,7 @@ import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
+import { ChestModal } from '@/shared/components/ChestModal';
 import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
 import { ProgressBar } from '@/shared/components/ProgressBar';
@@ -39,11 +40,13 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   const claimedChests = useProgressStore((s) => s.claimedChests);
   const claimChest = useProgressStore((s) => s.claimChest);
   const dailyXp = useProgressStore((s) => s.dailyXp);
+  const streakDays = useProgressStore((s) => s.streakDays);
   const streakFreezes = useProgressStore((s) => s.streakFreezes);
   const syncHeartRegeneration = useProgressStore((s) => s.syncHeartRegeneration);
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  const [openedChest, setOpenedChest] = useState<{ label: string; gems: number } | null>(null);
   const pushToast = useToastStore((s) => s.push);
 
   useEffect(() => {
@@ -62,15 +65,18 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   const activeLessonIndex =
     firstUncompletedIndex === -1 ? Math.max(0, allLessons.length - 1) : firstUncompletedIndex;
 
-  const handleClaimChest = (chestId: string, gems: number, unlocked: boolean) => {
+  const handleClaimChest = (chestId: string, gems: number, unlocked: boolean, label: string) => {
     if (!unlocked) return;
     const claimed = claimChest(chestId, gems);
     if (claimed) {
-      soundEngine.lessonComplete();
+      soundEngine.chestOpen();
       haptics.success();
+      setOpenedChest({ label, gems });
       pushToast(`Cofre abierto: +${gems} gemas añadidas a tu cuenta.`, 'success');
     }
   };
+
+  const streakAtRisk = streakDays > 0 && dailyXp === 0;
 
   return (
     <div className="space-y-6">
@@ -124,7 +130,16 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
       {/* Daily Goal + Streak Freeze Card */}
       <Card className="p-4 sm:p-5">
         <div className="flex items-center gap-4">
-          <Mascot mood={dailyGoalPct >= 100 ? 'celebrating' : 'idle'} size={52} />
+          <Mascot
+            mood={
+              dailyGoalPct >= 100
+                ? 'celebrating'
+                : streakAtRisk
+                ? 'sleeping'
+                : 'idle'
+            }
+            size={54}
+          />
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div className="flex items-center gap-1.5 text-sm font-extrabold">
@@ -154,6 +169,8 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
             <p className="text-xs text-[var(--text-muted)] mt-1.5">
               {dailyGoalPct >= 100
                 ? 'Meta diaria cumplida. Sigue practicando para ganar coronas de maestría.'
+                : streakAtRisk
+                ? `Tu racha de ${streakDays} días está en riesgo hoy. Completa una lección corta para despertarla.`
                 : 'Completa una lección corta de 3 a 5 minutos para mantener el ritmo.'}
             </p>
           </div>
@@ -269,7 +286,13 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
                           <motion.button
                             type="button"
-                            whileHover={isUnlocked ? { scale: 1.05 } : undefined}
+                            animate={isCurrent ? { scale: [1, 1.045, 1] } : undefined}
+                            transition={
+                              isCurrent
+                                ? { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                                : undefined
+                            }
+                            whileHover={isUnlocked ? { scale: 1.06 } : undefined}
                             whileTap={isUnlocked ? { scale: 0.94 } : undefined}
                             onClick={() => {
                               if (!isUnlocked) return;
@@ -336,7 +359,12 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                             unlocked={midChestUnlocked}
                             claimed={midChestClaimed}
                             onClick={() =>
-                              handleClaimChest(midChestId, 15, midChestUnlocked && !midChestClaimed)
+                              handleClaimChest(
+                                midChestId,
+                                15,
+                                midChestUnlocked && !midChestClaimed,
+                                'Cofre intermedio'
+                              )
                             }
                           />
                         )}
@@ -354,7 +382,8 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                       handleClaimChest(
                         endChestId,
                         unit.chestRewardGems,
-                        unitAllDone && !endChestClaimed
+                        unitAllDone && !endChestClaimed,
+                        'Cofre de unidad'
                       )
                     }
                   />
@@ -431,6 +460,13 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
           </div>
         )}
       </Modal>
+
+      <ChestModal
+        open={openedChest !== null}
+        gemsReward={openedChest?.gems ?? 0}
+        chestLabel={openedChest?.label ?? 'Cofre de recompensa'}
+        onClose={() => setOpenedChest(null)}
+      />
     </div>
   );
 }

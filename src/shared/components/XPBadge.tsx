@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Zap } from 'lucide-react';
+import { AnimatedCounter } from './AnimatedCounter';
 
 interface XPBadgeProps {
   xp: number;
@@ -23,7 +24,7 @@ export function XPBadge({ xp, size = 'md', prefix = '' }: XPBadgeProps) {
       <Zap className={size === 'sm' ? 'w-3.5 h-3.5 fill-current' : 'w-4 h-4 fill-current'} aria-hidden="true" />
       <span>
         {prefix}
-        {xp} XP
+        <AnimatedCounter value={xp} /> XP
       </span>
     </motion.div>
   );

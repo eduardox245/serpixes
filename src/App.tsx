@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useProfileStore } from '@/core/store/useProfileStore';
+import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
 import { LessonPlayer } from '@/features/exercises/LessonPlayer';
 import type { Lesson } from '@/features/exercises/schema';
@@ -10,9 +11,16 @@ import { LocalAuthView } from '@/features/onboarding/LocalAuthView';
 import { OnboardingFlow } from '@/features/onboarding/OnboardingFlow';
 import { ProfileView } from '@/features/profile/ProfileView';
 import { ReviewView } from '@/features/review/ReviewView';
+import { ambientMusic } from '@/shared/audio/ambientMusic';
+import { SplashScreen } from '@/shared/components/SplashScreen';
 import { ToastViewport } from '@/shared/components/Toast';
 
-export function App() {
+interface AppProps {
+  skipSplash?: boolean;
+}
+
+export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps = {}) {
+  const [showSplash, setShowSplash] = useState(!skipSplash);
   const [activeTab, setActiveTab] = useState<NavTab>('learn');
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [activeSession, setActiveSession] = useState<{
@@ -21,14 +29,30 @@ export function App() {
   } | null>(null);
 
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
+  const musicEnabled = useSettingsStore((s) => s.musicEnabled);
+
+  useEffect(() => {
+    if (musicEnabled) {
+      ambientMusic.start();
+    } else {
+      ambientMusic.stop();
+    }
+    return () => {
+      ambientMusic.stop();
+    };
+  }, [musicEnabled]);
 
   const handleStartLesson = (lesson: Lesson, isPracticeMode = false) => {
     setActiveSession({ lesson, isPracticeMode });
   };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <ToastViewport />
+
+      <AnimatePresence>
+        {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
+      </AnimatePresence>
 
       {!activeProfileId ? (
         <AnimatePresence mode="wait">
@@ -85,7 +109,7 @@ export function App() {
           </AnimatePresence>
         </AppShell>
       )}
-    </>
+    </MotionConfig>
   );
 }
 

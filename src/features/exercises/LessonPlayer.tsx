@@ -258,6 +258,9 @@ export function LessonPlayer({
       setCombo(nextCombo);
       if (nextCombo >= 2) {
         setComboBonusXp((prev) => prev + 5);
+        soundEngine.streak();
+      } else {
+        soundEngine.correct();
       }
       if (!hadMistakeOnCurrent) {
         setCorrectFirstTryCount((prev) => prev + 1);
@@ -265,7 +268,6 @@ export function LessonPlayer({
       if (practiceMode) {
         recordReviewSuccess(exercise.id);
       }
-      soundEngine.correct();
       haptics.success();
       triggerMiniConfetti();
     } else {
@@ -308,6 +310,9 @@ export function LessonPlayer({
     const totalXp = lesson.xpReward + comboBonusXp;
     const elapsedSeconds = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
 
+    const prevXp = useProgressStore.getState().xp;
+    const prevLevel = Math.floor(prevXp / 100) + 1;
+
     recordLessonCompleted({
       lessonId: lesson.id,
       earnedXp: totalXp,
@@ -315,15 +320,18 @@ export function LessonPlayer({
     });
     soundEngine.lessonComplete();
 
-    const updatedStreak = useProgressStore.getState().streakDays;
+    const updatedState = useProgressStore.getState();
+    const newLevel = Math.floor(updatedState.xp / 100) + 1;
+
     setSummaryStats({
       lessonTitle: lesson.title,
       earnedXp: totalXp,
       comboBonusXp,
       accuracy,
       elapsedSeconds,
-      streakDays: updatedStreak,
+      streakDays: updatedState.streakDays,
       isPracticeMode: practiceMode,
+      leveledUpTo: newLevel > prevLevel ? newLevel : undefined,
     });
   };
 
@@ -380,14 +388,17 @@ export function LessonPlayer({
 
       {/* Main Exercise Area */}
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 pt-5 pb-44">
+        <AnimatePresence mode="wait">
         <motion.div
           key={`${exercise.id}-${shakeKey}`}
+          initial={{ opacity: 0, x: 18 }}
           animate={
             shakeKey > 0 && status === 'wrong'
-              ? { x: [0, -10, 10, -7, 7, -3, 3, 0] }
-              : { x: 0 }
+              ? { opacity: 1, x: [0, -10, 10, -7, 7, -3, 3, 0] }
+              : { opacity: 1, x: 0 }
           }
-          transition={{ duration: 0.38 }}
+          exit={{ opacity: 0, x: -18 }}
+          transition={{ duration: shakeKey > 0 && status === 'wrong' ? 0.38 : 0.2 }}
           className="space-y-5"
         >
           {/* Meta row: step counter + in-lesson combo pill */}
@@ -574,6 +585,7 @@ export function LessonPlayer({
             </div>
           )}
         </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* Fixed Bottom Action / Animated Feedback Sheet */}
@@ -627,14 +639,18 @@ export function LessonPlayer({
             >
               <div className="max-w-2xl mx-auto space-y-3.5">
                 <div className="flex items-start gap-3">
+                  <Mascot
+                    mood={status === 'correct' ? 'celebrating' : 'encouraging'}
+                    size={42}
+                  />
                   {status === 'correct' ? (
                     <CheckCircle2
-                      className="w-6 h-6 text-[var(--semantic-success)] shrink-0 mt-0.5"
+                      className="w-5 h-5 text-[var(--semantic-success)] shrink-0 mt-1"
                       aria-hidden="true"
                     />
                   ) : (
                     <XCircle
-                      className="w-6 h-6 text-[var(--semantic-danger)] shrink-0 mt-0.5"
+                      className="w-5 h-5 text-[var(--semantic-danger)] shrink-0 mt-1"
                       aria-hidden="true"
                     />
                   )}

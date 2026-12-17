@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, Clock, Flame, Target, Zap } from 'lucide-react';
+import { AnimatedCounter } from '@/shared/components/AnimatedCounter';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
+import { LevelUpModal } from '@/shared/components/LevelUpModal';
 import { Mascot } from '@/shared/components/Mascot';
 
 export interface LessonSummaryStats {
@@ -14,6 +16,7 @@ export interface LessonSummaryStats {
   elapsedSeconds: number;
   streakDays: number;
   isPracticeMode: boolean;
+  leveledUpTo?: number;
 }
 
 interface LessonSummaryProps {
@@ -28,6 +31,7 @@ function formatTime(totalSeconds: number): string {
 }
 
 export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
+  const [showLevelUp, setShowLevelUp] = useState(Boolean(stats.leveledUpTo));
   useEffect(() => {
     try {
       const reduced =
@@ -72,7 +76,9 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
           <Card variant="elevated" className="p-4 space-y-1">
             <div className="flex items-center justify-center gap-1.5 text-[var(--accent-xp)]">
               <Zap className="w-5 h-5 fill-current" aria-hidden="true" />
-              <span className="text-xl font-extrabold">+{stats.earnedXp} XP</span>
+              <span className="text-xl font-extrabold">
+                +<AnimatedCounter value={stats.earnedXp} /> XP
+              </span>
             </div>
             <p className="text-xs font-bold text-[var(--text-muted)]">
               {stats.comboBonusXp > 0
@@ -114,6 +120,12 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
           Continuar
         </Button>
       </motion.div>
+
+      <LevelUpModal
+        open={showLevelUp && Boolean(stats.leveledUpTo)}
+        level={stats.leveledUpTo ?? 1}
+        onClose={() => setShowLevelUp(false)}
+      />
     </div>
   );
 }

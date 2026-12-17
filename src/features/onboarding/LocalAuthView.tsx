@@ -40,7 +40,7 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
         className="w-full max-w-md space-y-6"
       >
         <div className="text-center space-y-3">
-          <Mascot mood="happy" size={84} className="mx-auto" />
+          <Mascot mood="greeting" size={84} className="mx-auto" />
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight">
               {BRAND.appName}

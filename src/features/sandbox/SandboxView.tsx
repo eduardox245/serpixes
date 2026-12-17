@@ -13,6 +13,7 @@ import { runCode, type CodeRunResult } from '@/core/runners';
 import type { SupportedLanguage } from '@/features/exercises/schema';
 import { CodeMirrorEditor } from '@/features/exercises/components/CodeMirrorEditor';
 import { InlineCodeText } from '@/features/exercises/components/InlineCodeText';
+import { EditorSkeleton } from '@/shared/components/Skeleton';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 
@@ -147,14 +148,7 @@ export function SandboxView() {
         </div>
 
         {isDesktopViewport ? (
-          <Suspense
-            fallback={
-              <div className="h-[280px] rounded-[var(--radius-md)] bg-[var(--bg-code)] text-slate-300 flex items-center justify-center gap-2 text-sm font-bold">
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span>Cargando editor de escritorio...</span>
-              </div>
-            }
-          >
+          <Suspense fallback={<EditorSkeleton />}>
             <DesktopMonacoEditor
               value={currentCode}
               onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}

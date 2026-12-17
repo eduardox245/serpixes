@@ -8,6 +8,7 @@ import {
   Heart,
   LogOut,
   Moon,
+  Music,
   Smartphone,
   Snowflake,
   Sun,
@@ -67,6 +68,8 @@ export function ProfileView() {
   const setTheme = useSettingsStore((s) => s.setTheme);
   const soundEnabled = useSettingsStore((s) => s.soundEnabled);
   const setSoundEnabled = useSettingsStore((s) => s.setSoundEnabled);
+  const musicEnabled = useSettingsStore((s) => s.musicEnabled);
+  const setMusicEnabled = useSettingsStore((s) => s.setMusicEnabled);
   const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled);
   const setHapticsEnabled = useSettingsStore((s) => s.setHapticsEnabled);
   const heartsEnabled = useSettingsStore((s) => s.heartsEnabled);
@@ -307,6 +310,13 @@ export function ProfileView() {
             description="Tonos suaves al responder y completar lecciones."
             checked={soundEnabled}
             onChange={setSoundEnabled}
+          />
+          <ToggleRow
+            icon={Music}
+            label="Música ambiental suave"
+            description="Fondo instrumental relajante (opcional, desactivada por defecto)."
+            checked={musicEnabled}
+            onChange={setMusicEnabled}
           />
           <ToggleRow
             icon={Smartphone}
