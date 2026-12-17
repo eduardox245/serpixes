@@ -6,7 +6,7 @@
 
 ## 1. Archivos eliminados (estilo RPG 2D y legado incompatible)
 
-Se eliminaron por pertenecer al prototipo RPG pixel-art ("NEONBYTE CodeRunner"), al runner dependiente de Python del sistema o a artefactos generados obsoletos:
+Se eliminaron por pertenecer al prototipo RPG pixel-art anterior, al runner dependiente de Python del sistema o a artefactos generados obsoletos:
 
 ### Escenas, vistas y componentes RPG
 - `src/components/BattleScene.tsx` (escena de combate 2D con jefes y barras de vida RPG)
@@ -37,14 +37,14 @@ Se eliminaron por pertenecer al prototipo RPG pixel-art ("NEONBYTE CodeRunner"),
 - `electron/runner.cjs` (dependía de Python instalado en el equipo; incompatible con Android/iOS)
 
 ### Assets visuales RPG y scripts obsoletos
-- `assets/badges/*` (`badge_boss.svg`, `badge_frontend.svg`, `badge_logic.svg`, `badge_python.svg`, `coderunner_emblem.jpg`)
+- `assets/badges/*` (insignias y emblema del prototipo RPG)
 - `assets/characters/*` (`bitling_pet.jpg`, `kael_mentor.jpg`, `nova_rival.jpg`, `nullvex_boss.jpg`)
 - `assets/heroes/*` (SVGs y sprite sheets de caballero, mago, ingeniero y arquero)
 - `assets/lobby/lobby_room.jpg`
 - `assets/sprites/*` y `public/assets/sprites/*` (portales, antorchas, tilesets, `guardian_glitch`, `sparkbit_*`)
 - `assets/worlds/*` (fondos de los mundos 1 a 9)
 - `scripts/generate-soulknight-pngs.mjs`, `scripts/test-curriculum.mjs`, `scripts/verify-electron.mjs`
-- `release/NEONBYTE CodeRunner 1.0.0.exe` (artefacto compilado anterior)
+- Binario antiguo compilado en `release/` (eliminado)
 
 ---
 
@@ -79,7 +79,7 @@ Se eliminaron por pertenecer al prototipo RPG pixel-art ("NEONBYTE CodeRunner"),
 │   └── favicon.svg                  # Identidad vectorial propia
 ├── src/
 │   ├── config/
-│   │   └── brand.ts                 # Única fuente de verdad para {{APP_NAME}} y {{APP_ID}}
+│   │   └── brand.ts                 # Única fuente de verdad para Serpixes y com.serpixes.app
 │   ├── styles/
 │   │   └── theme.css                # Tokens CSS + Tailwind v4 (claro/oscuro, AA, reduced-motion)
 │   ├── core/

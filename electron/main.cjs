@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 
-const PROTOCOL_SCHEME = 'learncode';
+const PROTOCOL_SCHEME = 'serpixes';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -26,7 +26,8 @@ function createWindow() {
     minWidth: 380,
     minHeight: 640,
     backgroundColor: '#0F172A',
-    title: '{{APP_NAME}}',
+    title: 'Serpixes',
+    icon: path.join(__dirname, '..', 'build-resources', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

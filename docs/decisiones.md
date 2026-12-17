@@ -3,8 +3,8 @@
 Este documento registra las decisiones tomadas cuando el alcance admite varias opciones razonables. Se actualiza al avanzar cada fase.
 
 ## 1. Identidad de marca y desacoplamiento
-- **Constantes centralizadas**: Todo nombre visible, identificador de paquete (`appId`), esquema de protocolo en Electron y metadatos viven en `src/config/brand.ts` usando `{{APP_NAME}}` y `{{APP_ID}}` como marcadores hasta recibir el nombre definitivo. Renombrar la aplicación completa requiere editar un único archivo (y sincronizar `capacitor.config.ts` / `package.json` al empaquetar).
-- **Cero rastros heredados**: Se eliminó por completo la identidad RPG ("NEONBYTE", héroes, sprites, mundos pixel-art, personajes). El estado previo queda respaldado en el commit `4acc608`.
+- **Constantes centralizadas**: Todo nombre visible (`Serpixes`), identificador de paquete (`com.serpixes.app`), esquema de protocolo en Electron (`serpixes`) y metadatos viven en `src/config/brand.ts`.
+- **Cero rastros heredados**: Se eliminó por completo la identidad del prototipo RPG anterior (héroes, sprites, mundos pixel-art, personajes). El estado previo queda respaldado en el commit `4acc608`.
 
 ## 2. Sistema de diseño e identidad visual propia
 - **Paleta propia (no verde Duolingo, no morado genérico)**:

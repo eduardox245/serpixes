@@ -1,7 +1,7 @@
 {
-  "name": "learncode-app",
+  "name": "serpixes",
   "version": "1.0.0",
-  "description": "Aplicación interactiva para aprender programación desde cero con lecciones cortas y práctica guiada.",
+  "description": "Serpixes — Aprende a programar paso a paso",
   "main": "electron/main.cjs",
   "scripts": {
     "dev:web": "vite",
@@ -64,17 +64,19 @@
     "vitest": "^5.1.2"
   },
   "build": {
-    "appId": "com.placeholder.learncode",
-    "productName": "{{APP_NAME}}",
+    "appId": "com.serpixes.app",
+    "productName": "Serpixes",
     "compression": "normal",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build-resources"
     },
     "files": [
       "dist/**/*",
       "electron/**/*"
     ],
     "win": {
+      "icon": "build-resources/icon.ico",
       "target": [
         "nsis",
         "portable"
@@ -84,7 +86,13 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Serpixes",
+      "artifactName": "Serpixes Setup ${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Serpixes Portable ${version}.${ext}"
     }
   }
 }

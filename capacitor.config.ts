@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.placeholder.learncode',
-  appName: '{{APP_NAME}}',
+  appId: 'com.serpixes.app',
+  appName: 'Serpixes',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

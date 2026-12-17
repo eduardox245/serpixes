@@ -1,8 +1,10 @@
 export const BRAND = {
-  appName: '{{APP_NAME}}',
-  appId: '{{APP_ID}}',
-  protocolScheme: 'app',
-  tagline: 'Aprende a programar paso a paso, desde cero.',
+  appName: 'Serpixes',
+  shortName: 'Serpixes',
+  appId: 'com.serpixes.app',
+  protocolScheme: 'serpixes',
+  tagline: 'Aprende a programar paso a paso',
+  version: '1.0.0',
   mascotName: 'Byte',
-  storagePrefix: 'learn_code_v1',
+  storagePrefix: 'serpixes_v1',
 } as const;

@@ -1,6 +1,7 @@
 {
-  "name": "{{APP_NAME}}",
-  "short_name": "{{APP_NAME}}",
+  "name": "Serpixes",
+  "short_name": "Serpixes",
+  "description": "Aprende a programar paso a paso",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0F172A",
