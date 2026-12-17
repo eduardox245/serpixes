@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
+import { LessonPlayer } from '@/features/exercises/LessonPlayer';
+import type { Lesson } from '@/features/exercises/schema';
 import { LearningPathView } from '@/features/learning-path/LearningPathView';
 import { AppShell, type NavTab } from '@/features/navigation/AppShell';
 import { LocalAuthView } from '@/features/onboarding/LocalAuthView';
@@ -13,8 +15,16 @@ import { ToastViewport } from '@/shared/components/Toast';
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('learn');
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [activeSession, setActiveSession] = useState<{
+    lesson: Lesson;
+    isPracticeMode: boolean;
+  } | null>(null);
 
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
+
+  const handleStartLesson = (lesson: Lesson, isPracticeMode = false) => {
+    setActiveSession({ lesson, isPracticeMode });
+  };
 
   return (
     <>
@@ -47,6 +57,12 @@ export function App() {
             </motion.div>
           )}
         </AnimatePresence>
+      ) : activeSession ? (
+        <LessonPlayer
+          lesson={activeSession.lesson}
+          isPracticeMode={activeSession.isPracticeMode}
+          onExit={() => setActiveSession(null)}
+        />
       ) : (
         <AppShell activeTab={activeTab} onSelectTab={setActiveTab}>
           <AnimatePresence mode="wait">
@@ -57,8 +73,12 @@ export function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
             >
-              {activeTab === 'learn' && <LearningPathView />}
-              {activeTab === 'practice' && <ReviewView />}
+              {activeTab === 'learn' && (
+                <LearningPathView onStartLesson={handleStartLesson} />
+              )}
+              {activeTab === 'practice' && (
+                <ReviewView onStartLesson={handleStartLesson} />
+              )}
               {activeTab === 'achievements' && <AchievementsView />}
               {activeTab === 'profile' && <ProfileView />}
             </motion.div>

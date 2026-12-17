@@ -1,0 +1,119 @@
+import { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { CheckCircle2, Clock, Flame, Target, Zap } from 'lucide-react';
+import { Button } from '@/shared/components/Button';
+import { Card } from '@/shared/components/Card';
+import { Mascot } from '@/shared/components/Mascot';
+
+export interface LessonSummaryStats {
+  lessonTitle: string;
+  earnedXp: number;
+  comboBonusXp: number;
+  accuracy: number;
+  elapsedSeconds: number;
+  streakDays: number;
+  isPracticeMode: boolean;
+}
+
+interface LessonSummaryProps {
+  stats: LessonSummaryStats;
+  onFinish: () => void;
+}
+
+function formatTime(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
+  useEffect(() => {
+    try {
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        confetti({
+          particleCount: 65,
+          spread: 70,
+          origin: { y: 0.62 },
+          colors: ['#2563EB', '#0D9488', '#F97316', '#FACC15'],
+        });
+      }
+    } catch {
+      // Ignore canvas unavailability in headless test environments
+    }
+  }, []);
+
+  return (
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+        className="w-full max-w-md space-y-6 text-center"
+      >
+        <div className="space-y-3">
+          <Mascot mood="celebrating" size={96} className="mx-auto" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--semantic-success-soft)] text-[var(--semantic-success)] text-xs font-extrabold uppercase tracking-wider">
+            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+            <span>{stats.isPracticeMode ? 'Práctica completada' : 'Lección completada'}</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            ¡Excelente trabajo!
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Terminaste <strong className="text-[var(--text-primary)]">{stats.lessonTitle}</strong>.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Card variant="elevated" className="p-4 space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-[var(--accent-xp)]">
+              <Zap className="w-5 h-5 fill-current" aria-hidden="true" />
+              <span className="text-xl font-extrabold">+{stats.earnedXp} XP</span>
+            </div>
+            <p className="text-xs font-bold text-[var(--text-muted)]">
+              {stats.comboBonusXp > 0
+                ? `Incluye +${stats.comboBonusXp} XP por combo`
+                : 'Experiencia ganada'}
+            </p>
+          </Card>
+
+          <Card variant="elevated" className="p-4 space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-[var(--semantic-success)]">
+              <Target className="w-5 h-5" aria-hidden="true" />
+              <span className="text-xl font-extrabold">{stats.accuracy}%</span>
+            </div>
+            <p className="text-xs font-bold text-[var(--text-muted)]">Precisión</p>
+          </Card>
+
+          <Card variant="elevated" className="p-4 space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-[var(--brand-primary)]">
+              <Clock className="w-5 h-5" aria-hidden="true" />
+              <span className="text-xl font-extrabold">
+                {formatTime(stats.elapsedSeconds)}
+              </span>
+            </div>
+            <p className="text-xs font-bold text-[var(--text-muted)]">Tiempo</p>
+          </Card>
+
+          <Card variant="elevated" className="p-4 space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-[var(--accent-streak)]">
+              <Flame className="w-5 h-5 fill-current" aria-hidden="true" />
+              <span className="text-xl font-extrabold">
+                {stats.streakDays} {stats.streakDays === 1 ? 'día' : 'días'}
+              </span>
+            </div>
+            <p className="text-xs font-bold text-[var(--text-muted)]">Racha actual</p>
+          </Card>
+        </div>
+
+        <Button variant="primary" size="lg" fullWidth onClick={onFinish}>
+          Continuar
+        </Button>
+      </motion.div>
+    </div>
+  );
+}

@@ -25,7 +25,11 @@ import { haptics } from '@/shared/haptics/haptics';
 
 const NODE_OFFSETS = [0, -44, -24, 34, 48, 18, -32];
 
-export function LearningPathView() {
+interface LearningPathViewProps {
+  onStartLesson?: (lesson: Lesson, isPracticeMode?: boolean) => void;
+}
+
+export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) {
   const activeCourseId = useProgressStore((s) => s.activeCourseId);
   const setActiveCourse = useProgressStore((s) => s.setActiveCourse);
   const completedLessons = useProgressStore((s) => s.completedLessons);
@@ -293,7 +297,7 @@ export function LearningPathView() {
 
             <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
               <span>{selectedLesson.exercises.length} ejercicios interactivos</span>
-              <span>Sesión interactiva en Fase 2</span>
+              <span>Feedback inmediato</span>
             </div>
 
             <div className="flex gap-3 pt-1">
@@ -307,7 +311,11 @@ export function LearningPathView() {
               <Button
                 variant="primary"
                 className="flex-1"
-                onClick={() => setSelectedLesson(null)}
+                onClick={() => {
+                  const target = selectedLesson;
+                  setSelectedLesson(null);
+                  onStartLesson?.(target, false);
+                }}
               >
                 <span>Empezar</span>
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />

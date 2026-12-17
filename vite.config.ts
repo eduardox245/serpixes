@@ -21,6 +21,16 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom'],
           motion: ['framer-motion'],
+          codemirror: [
+            '@codemirror/state',
+            '@codemirror/view',
+            '@codemirror/commands',
+            '@codemirror/language',
+            '@codemirror/lang-python',
+            '@codemirror/lang-javascript',
+            '@codemirror/lang-html',
+            '@codemirror/lang-sql',
+          ],
         },
       },
     },
