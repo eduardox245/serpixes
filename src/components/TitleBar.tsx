@@ -5,6 +5,8 @@ export type ScreenId = 'home' | 'map' | 'lesson' | 'sandbox' | 'profile';
 
 interface TitleBarProps {
   screen: ScreenId;
+  playerLevel?: number;
+  playerXp?: number;
   sfxMuted: boolean;
   sfxVolume: number;
   bgmEnabled: boolean;
@@ -18,6 +20,8 @@ interface TitleBarProps {
 
 export const TitleBar: React.FC<TitleBarProps> = ({
   screen,
+  playerLevel = 1,
+  playerXp = 0,
   sfxMuted,
   sfxVolume,
   bgmEnabled,
@@ -32,66 +36,110 @@ export const TitleBar: React.FC<TitleBarProps> = ({
     window.neonbyte?.windowControl(action);
   };
 
+  // Segmented Arcade XP bar (8 segments per 200 XP level)
+  const xpIntoLevel = playerXp % 200;
+  const filledSegments = Math.max(playerXp > 0 ? 1 : 0, Math.min(8, Math.round((xpIntoLevel / 200) * 8)));
+
   return (
     <header className="app-topbar">
-      {/* Brand */}
-      <button
-        className="nodrag"
-        onClick={() => onNavigate('home')}
-        style={{
-          background: 'transparent',
-          border: 'none',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-        }}
-      >
-        <span
+      {/* Stylized NEONBYTE Emblem + Arcade Level/XP HUD */}
+      <div className="nodrag" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <button
+          onClick={() => onNavigate('home')}
           style={{
-            width: 10,
-            height: 10,
-            borderRadius: 3,
-            background: '#38bdf8',
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 9,
           }}
-        />
-        <span className="brand-title">NEONBYTE</span>
-      </button>
+        >
+          <span
+            style={{
+              width: 14,
+              height: 14,
+              background: 'linear-gradient(135deg, #00F0FF 0%, #FF2A85 100%)',
+              border: '2px solid #f4f2ff',
+              boxShadow: '2px 2px 0 #05040a, 0 0 10px rgba(0, 240, 255, 0.55)',
+              display: 'inline-block',
+            }}
+          />
+          <span className="brand-title">NEONBYTE</span>
+        </button>
 
-      {/* Calm Minimal View Navigation */}
-      <nav className="nodrag" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {/* Segmented Arcade XP Bar */}
+        <div
+          title={`Nivel ${playerLevel} • ${playerXp} XP`}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '4px 10px',
+            background: '#0b0914',
+            border: '2px solid #2d284b',
+            borderRadius: 5,
+            boxShadow: '2px 2px 0 #05040a',
+          }}
+        >
+          <span className="pixel-label" style={{ fontSize: 9, color: '#FFB800' }}>
+            NV.{playerLevel}
+          </span>
+          <div style={{ display: 'flex', gap: 2 }}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <span
+                key={i}
+                style={{
+                  width: 6,
+                  height: 9,
+                  background: i < filledSegments ? '#00F0FF' : '#1b1730',
+                  border: '1px solid #05040a',
+                  boxShadow: i < filledSegments ? '0 0 6px rgba(0, 240, 255, 0.65)' : 'none',
+                }}
+              />
+            ))}
+          </div>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: '#938bb5' }}>
+            {playerXp} XP
+          </span>
+        </div>
+      </div>
+
+      {/* Cartridge / Module Navigation Tabs */}
+      <nav className="nodrag" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <button
           className={`nav-link ${screen === 'home' || screen === 'map' || screen === 'lesson' ? 'active' : ''}`}
           onClick={() => onNavigate('home')}
         >
-          <BookOpen size={15} /> Cursos
+          <BookOpen size={14} /> Cursos
         </button>
         <button
           className={`nav-link ${screen === 'sandbox' ? 'active' : ''}`}
           onClick={() => onNavigate('sandbox')}
         >
-          <Code2 size={15} /> Práctica libre
+          <Code2 size={14} /> Práctica libre
         </button>
         <button
           className={`nav-link ${screen === 'profile' ? 'active' : ''}`}
           onClick={() => onNavigate('profile')}
         >
-          <User size={15} /> Perfil y logros
+          <User size={14} /> Perfil y logros
         </button>
       </nav>
 
-      {/* Discreet Music + SFX Controls + Native Window Controls */}
+      {/* Retro Hardware Audio Switches + Native Window Controls */}
       <div className="nodrag" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        {/* Background Music Control */}
+        {/* BGM Switch */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 5,
             padding: '3px 8px',
-            borderRadius: 8,
-            background: 'rgba(148, 163, 184, 0.06)',
-            border: '1px solid var(--border-soft)',
+            borderRadius: 5,
+            background: '#0d0b18',
+            border: '2px solid #2d284b',
+            boxShadow: '2px 2px 0 #05040a',
           }}
         >
           <button
@@ -101,7 +149,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             aria-label={bgmEnabled ? 'Pausar música' : 'Activar música'}
             style={{
               padding: 3,
-              color: bgmEnabled && bgmVolume > 0 ? '#a78bfa' : '#64748b',
+              color: bgmEnabled && bgmVolume > 0 ? '#FF2A85' : '#645c85',
             }}
           >
             <Music size={14} />
@@ -116,15 +164,15 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             title={`Música: ${Math.round((bgmEnabled ? bgmVolume : 0) * 100)}%`}
             aria-label="Volumen de música"
             style={{
-              width: 52,
+              width: 48,
               height: 4,
-              accentColor: '#a78bfa',
+              accentColor: '#FF2A85',
               cursor: 'pointer',
             }}
           />
         </div>
 
-        {/* SFX Control */}
+        {/* SFX Switch */}
         <div
           style={{
             display: 'flex',
@@ -132,9 +180,10 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             gap: 5,
             marginRight: 6,
             padding: '3px 8px',
-            borderRadius: 8,
-            background: 'rgba(148, 163, 184, 0.06)',
-            border: '1px solid var(--border-soft)',
+            borderRadius: 5,
+            background: '#0d0b18',
+            border: '2px solid #2d284b',
+            boxShadow: '2px 2px 0 #05040a',
           }}
         >
           <button
@@ -142,7 +191,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             onClick={onToggleSfxMute}
             title={sfxMuted ? 'Activar efectos de sonido' : 'Silenciar efectos de sonido'}
             aria-label={sfxMuted ? 'Activar sonidos' : 'Silenciar sonidos'}
-            style={{ padding: 3, color: sfxMuted ? '#64748b' : '#38bdf8' }}
+            style={{ padding: 3, color: sfxMuted ? '#645c85' : '#00F0FF' }}
           >
             {sfxMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
@@ -156,9 +205,9 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             title={`Efectos: ${Math.round((sfxMuted ? 0 : sfxVolume) * 100)}%`}
             aria-label="Volumen de sonido"
             style={{
-              width: 52,
+              width: 48,
               height: 4,
-              accentColor: '#38bdf8',
+              accentColor: '#00F0FF',
               cursor: 'pointer',
             }}
           />

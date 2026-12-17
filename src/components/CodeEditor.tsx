@@ -14,17 +14,21 @@ function registerCalmThemes() {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'comment', foreground: '64748b', fontStyle: 'italic' },
-      { token: 'keyword', foreground: '7dd3fc', fontStyle: 'bold' },
-      { token: 'string', foreground: '6ee7b7' },
-      { token: 'number', foreground: 'fcd34d' },
+      { token: 'comment', foreground: '6272a4', fontStyle: 'italic' },
+      { token: 'keyword', foreground: 'ff79c6', fontStyle: 'bold' },
+      { token: 'identifier', foreground: 'e2e8f0' },
+      { token: 'type', foreground: '22d3ee' },
+      { token: 'string', foreground: '34d399' },
+      { token: 'number', foreground: 'fbbf24' },
+      { token: 'delimiter', foreground: '94a3b8' },
     ],
     colors: {
-      'editor.background': '#0b0f19',
-      'editor.lineHighlightBackground': '#141b2d',
-      'editorCursor.foreground': '#38bdf8',
-      'editorLineNumber.foreground': '#475569',
-      'editorLineNumber.activeForeground': '#cbd5e1',
+      'editor.background': '#08070e',
+      'editor.lineHighlightBackground': '#141124',
+      'editorCursor.foreground': '#00f0ff',
+      'editorLineNumber.foreground': '#4f4673',
+      'editorLineNumber.activeForeground': '#00f0ff',
+      'editor.selectionBackground': '#5a4fcf44',
     },
   });
 
@@ -185,7 +189,14 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       }
     });
 
+    // Ensure Monaco measures its full height immediately & on any container resize
+    const rafLayout = requestAnimationFrame(() => editor.layout());
+    const ro = new ResizeObserver(() => editor.layout());
+    ro.observe(containerRef.current);
+
     return () => {
+      cancelAnimationFrame(rafLayout);
+      ro.disconnect();
       sub.dispose();
       keySub.dispose();
       editor.dispose();
@@ -215,30 +226,53 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   }, [theme]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-      {/* Clean Minimal Editor Header */}
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', minHeight: 0, overflow: 'hidden' }}>
+      {/* Combat Code Terminal Header */}
       <div
         style={{
           height: 50,
-          background: '#101522',
-          borderBottom: '1px solid var(--border-soft)',
+          background: 'linear-gradient(180deg, #161326 0%, #100e1c 100%)',
+          borderBottom: '2px solid var(--border-soft)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '0 18px',
+          padding: '0 16px',
           gap: 12,
           flexShrink: 0,
         }}
       >
-        <span
+        <div
           style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 13.5,
-            color: '#cbd5e1',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            background: '#090812',
+            border: '2px solid #2d284b',
+            borderBottom: '2px solid var(--temple-accent)',
+            borderRadius: 5,
+            padding: '4px 12px',
           }}
         >
-          {fileLabel}
-        </span>
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              background: 'var(--temple-accent)',
+              boxShadow: '0 0 8px var(--temple-accent)',
+              display: 'inline-block',
+            }}
+          />
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 13,
+              fontWeight: 700,
+              color: '#f4f2ff',
+            }}
+          >
+            {fileLabel}
+          </span>
+        </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {onHint && (
@@ -258,7 +292,11 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
         </div>
       </div>
 
-      <div ref={containerRef} style={{ flex: 1, minHeight: 0, width: '100%' }} />
+      <div
+        ref={containerRef}
+        onClick={() => editorRef.current?.focus()}
+        style={{ flex: 1, minHeight: 180, width: '100%', position: 'relative' }}
+      />
     </div>
   );
 };

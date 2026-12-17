@@ -1,23 +1,27 @@
 :root {
-  --bg-base: #0d111c;
-  --bg-surface: #141a29;
-  --bg-elevated: #1b2336;
-  --bg-hover: #222c44;
-  --border-soft: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.26);
+  /* Arcane Cyber-Dungeon Palette (Soul Knight / CrossCode / Hyper Light Drifter) */
+  --bg-base: #08070e;
+  --bg-surface: #110f1d;
+  --bg-elevated: #181528;
+  --bg-hover: #211d36;
+  --border-soft: #2d284b;
+  --border-strong: #5a4fcf;
+  --shadow-hard: #05040a;
+  --temple-accent: #00f0ff;
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-primary: #f4f2ff;
+  --text-secondary: #d0cbe6;
+  --text-muted: #938bb5;
 
-  --accent-blue: #38bdf8;
-  --accent-emerald: #34d399;
-  --accent-amber: #fbbf24;
-  --accent-violet: #a78bfa;
-  --accent-rose: #fb7185;
+  --accent-blue: #00f0ff;
+  --accent-magenta: #ff2a85;
+  --accent-emerald: #00e676;
+  --accent-amber: #ffb800;
+  --accent-violet: #8b5cf6;
+  --accent-rose: #ff3b7a;
 
   --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
   --font-pixel: 'Press Start 2P', 'Cascadia Code', Consolas, monospace;
 }
 
@@ -62,18 +66,20 @@ html, body, #root {
   background: var(--bg-base);
 }
 
-/* Minimal calm desktop titlebar */
+/* Arcane Cyber-Dungeon Global Player HUD Topbar */
 .app-topbar {
-  height: 52px;
-  background: #0b0f19;
-  border-bottom: 1px solid var(--border-soft);
+  height: 54px;
+  background: linear-gradient(180deg, #141124 0%, #0b0914 100%);
+  border-bottom: 2px solid var(--border-soft);
+  box-shadow: 0 3px 0 #05040a, inset 0 -1px 0 color-mix(in srgb, var(--temple-accent) 40%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 18px 0 22px;
+  padding: 0 16px 0 20px;
   -webkit-app-region: drag;
   user-select: none;
   flex-shrink: 0;
+  z-index: 20;
 }
 
 .nodrag {
@@ -83,29 +89,47 @@ html, body, #root {
 .brand-title {
   font-family: var(--font-pixel);
   font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  color: #f4f2ff;
+  text-shadow: 2px 2px 0 #05040a, 0 0 12px color-mix(in srgb, var(--temple-accent) 55%, transparent);
 }
 
 .pixel-label {
   font-family: var(--font-pixel);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
-/* Calm Buttons */
+/* Tactile RPG Panel Utility (Hard Offset Shadow + Double Bevel) */
+.rpg-panel {
+  background: linear-gradient(180deg, #151224 0%, #100e1c 100%);
+  border: 2px solid var(--border-soft);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 #05040a, inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Arcade / RPG Physical Buttons (Solid Bottom Lip + Tactile Press) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 10px;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 14px;
-  padding: 9px 16px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  padding: 8px 15px;
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
-  border: 1px solid transparent;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
+  border: 2px solid transparent;
+  border-bottom-width: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 2px 2px 0 #05040a;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .btn:disabled {
@@ -114,67 +138,77 @@ html, body, #root {
 }
 
 .btn-primary {
-  background: #2563eb;
+  background: linear-gradient(180deg, #6b5ce7 0%, #4e3fd1 100%);
   color: #ffffff;
-  border-color: #3b82f6;
+  border-color: #8c7fff;
+  border-bottom-color: #2f238c;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #1d4ed8;
-  transform: translateY(-1px);
+  background: linear-gradient(180deg, #7c6ef5 0%, #5b4be0 100%);
 }
 
 .btn-success {
-  background: #059669;
-  color: #ffffff;
-  border-color: #10b981;
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  color: #041c13;
+  border-color: #34d399;
+  border-bottom-color: #046c4e;
 }
 .btn-success:hover:not(:disabled) {
-  background: #047857;
-  transform: translateY(-1px);
+  background: linear-gradient(180deg, #22d396 0%, #0ea976 100%);
 }
 
 .btn-ghost {
   background: transparent;
   color: var(--text-secondary);
   border-color: transparent;
+  border-bottom-width: 2px;
+  box-shadow: none;
 }
 .btn-ghost:hover:not(:disabled) {
-  background: rgba(148, 163, 184, 0.1);
+  background: #1b1730;
+  border-color: var(--border-soft);
   color: #ffffff;
 }
 
 .btn-outline {
   background: var(--bg-surface);
   color: var(--text-primary);
-  border-color: var(--border-strong);
+  border-color: var(--border-soft);
+  border-bottom-color: #1c1833;
 }
 .btn-outline:hover:not(:disabled) {
   background: var(--bg-elevated);
-  border-color: rgba(148, 163, 184, 0.45);
+  border-color: var(--temple-accent);
+  border-bottom-color: #2c2452;
 }
 
+/* Cartridge / Module Navigation Tabs */
 .nav-link {
-  background: transparent;
-  border: 1px solid transparent;
+  background: #100e1c;
+  border: 2px solid #231e3b;
+  border-bottom-width: 3px;
   color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 5px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  transition: all 0.15s ease;
+  transition: all 0.12s ease;
 }
 .nav-link:hover {
   color: var(--text-primary);
-  background: rgba(148, 163, 184, 0.09);
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
 }
 .nav-link.active {
   color: #ffffff;
-  background: var(--bg-elevated);
-  border-color: var(--border-soft);
+  background: #1c1833;
+  border-color: var(--temple-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 12px color-mix(in srgb, var(--temple-accent) 26%, transparent);
 }
 
 /* Main View Container */
@@ -191,6 +225,49 @@ html, body, #root {
   padding: 44px 32px 64px;
 }
 
+@keyframes neonBorderPulse {
+  0%, 100% {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--card-neon, #22d3ee), 0 0 16px color-mix(in srgb, var(--card-neon, #22d3ee) 42%, transparent);
+  }
+  50% {
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 0 1.5px var(--card-neon, #22d3ee), 0 0 30px color-mix(in srgb, var(--card-neon, #22d3ee) 72%, transparent);
+  }
+}
+
+@keyframes sparkFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes sparkCelebrate {
+  0% { transform: translateY(0) scale(1) rotate(0deg); }
+  35% { transform: translateY(-14px) scale(1.16) rotate(-6deg); }
+  65% { transform: translateY(-10px) scale(1.12) rotate(6deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes sparkShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-5deg); }
+  40% { transform: translateX(6px) rotate(5deg); }
+  60% { transform: translateX(-5px) rotate(-3deg); }
+  80% { transform: translateX(4px) rotate(3deg); }
+}
+
+@keyframes moodFade {
+  0% { opacity: 0.35; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.neon-game-title {
+  font-family: var(--font-pixel);
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  color: #e0f2fe;
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.65), 0 0 28px rgba(168, 85, 247, 0.35);
+  line-height: 1.35;
+}
+
 .course-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -199,8 +276,8 @@ html, body, #root {
 }
 
 .course-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-soft);
+  background: linear-gradient(180deg, #111629 0%, #0b0f1d 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 18px;
   padding: 0;
   overflow: hidden;
@@ -209,32 +286,217 @@ html, body, #root {
   justify-content: space-between;
   cursor: pointer;
   text-align: left;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
 }
 .course-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-strong);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+  transform: translateY(-5px);
+  border-color: var(--card-neon, #22d3ee);
+  animation: neonBorderPulse 1.8s ease-in-out infinite;
 }
 
 .course-banner-art {
   position: relative;
   width: 100%;
-  height: 158px;
+  height: 174px;
   overflow: hidden;
-  background: #0b0f19;
-  border-bottom: 1px solid var(--border-soft);
+  background: #070a14;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
 
 .course-banner-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  image-rendering: pixelated;
-  transition: transform 0.35s ease;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
 }
 .course-card:hover .course-banner-art img {
-  transform: scale(1.04);
+  transform: scale(1.08);
+  filter: brightness(1.08) contrast(1.04);
+}
+
+.iso-progress-track {
+  width: 168px;
+  height: 11px;
+  background: #070a14;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 4px;
+  transform: skewX(-18deg);
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.iso-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #06b6d4, #22d3ee, #a855f7);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+}
+
+.sparkbit-floating {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  width: 66px;
+  height: 66px;
+  pointer-events: none;
+  z-index: 10;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+}
+.sparkbit-floating.idle {
+  animation: sparkFloat 2.8s ease-in-out infinite;
+}
+.sparkbit-floating.happy {
+  animation: sparkCelebrate 0.9s ease-in-out infinite;
+}
+.sparkbit-floating.error {
+  animation: sparkShake 0.42s ease-in-out infinite;
+}
+
+.mentor-portrait-corner {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #22d3ee;
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.28);
+  background: #070a14;
+  flex-shrink: 0;
+  animation: moodFade 0.28s ease;
+}
+.mentor-portrait-corner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  transition: filter 0.3s ease;
+}
+
+/* Interactive Soul Knight 2D Lobby */
+@keyframes portalPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 14px var(--portal-color, #22d3ee), inset 0 0 10px var(--portal-color, #22d3ee);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.07);
+    box-shadow: 0 0 28px var(--portal-color, #22d3ee), inset 0 0 16px var(--portal-color, #22d3ee);
+  }
+}
+
+@keyframes heroBreathe {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+  50% { transform: translate(-50%, -50%) translateY(-4px); }
+}
+
+.lobby-stage-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 24px 16px;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 42%, #18132c 0%, #08070e 76%);
+  overflow: hidden;
+}
+
+.lobby-room-frame {
+  position: relative;
+  width: min(100%, calc((100vh - 152px) * 16 / 9), 1120px);
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid var(--border-soft);
+  box-shadow: 6px 6px 0 #05040a, 0 0 0 1px rgba(0, 240, 255, 0.16), 0 0 36px rgba(90, 79, 207, 0.16);
+  background: #06050c;
+  user-select: none;
+}
+
+.lobby-room-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.lobby-portal-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 2px solid var(--portal-color, #22d3ee);
+  background: color-mix(in srgb, var(--portal-color, #22d3ee) 14%, transparent);
+  cursor: pointer;
+  z-index: 4;
+  animation: portalPulse 2.4s ease-in-out infinite;
+  transition: background 0.18s ease, border-width 0.18s ease;
+}
+.lobby-portal-btn:hover {
+  background: color-mix(in srgb, var(--portal-color, #22d3ee) 32%, transparent);
+  z-index: 12;
+}
+
+.lobby-portal-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: rgba(9, 13, 24, 0.94);
+  border: 1px solid var(--portal-color, #22d3ee);
+  border-radius: 10px;
+  padding: 6px 11px;
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.lobby-hero-hotspot {
+  position: absolute;
+  width: 7.5%;
+  height: 15.5%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  z-index: 6;
+  animation: heroBreathe 2.6s ease-in-out infinite;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.lobby-hero-hotspot:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+}
+.lobby-hero-hotspot.selected {
+  border-color: #facc15;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.55), inset 0 0 12px rgba(250, 204, 21, 0.2);
+}
+
+.lobby-hero-tag {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: rgba(9, 13, 24, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  color: #fde047;
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  pointer-events: none;
 }
 
 .course-banner-fade {
@@ -312,29 +574,32 @@ html, body, #root {
   justify-content: space-between;
   gap: 20px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
-  padding: 20px 24px;
+  border: 2px solid var(--border-soft);
+  border-radius: 6px;
+  padding: 18px 22px;
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s ease;
+  box-shadow: 4px 4px 0 #05040a;
+  transition: all 0.12s ease;
 }
 .lesson-row-card:hover {
   background: var(--bg-elevated);
-  border-color: var(--border-strong);
-  transform: translateX(4px);
+  border-color: var(--temple-accent);
+  transform: translate(2px, -2px);
+  box-shadow: 4px 6px 0 #05040a;
 }
 
 .lesson-number-badge {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-pixel);
-  font-size: 14px;
+  font-size: 13px;
   flex-shrink: 0;
+  box-shadow: 2px 2px 0 #05040a;
 }
 
 /* Screen 3: Focused Lesson Workspace (Only 2 main areas) */
@@ -348,8 +613,9 @@ html, body, #root {
 
 .lesson-subbar {
   height: 54px;
-  background: #101522;
-  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(180deg, #141124 0%, #0d0b18 100%);
+  border-bottom: 2px solid var(--border-soft);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--temple-accent) 32%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -366,14 +632,14 @@ html, body, #root {
 }
 
 .lesson-reading-pane {
-  background: var(--bg-base);
-  border-right: 1px solid var(--border-soft);
+  background: radial-gradient(circle at top left, color-mix(in srgb, var(--temple-accent) 7%, var(--bg-base)), var(--bg-base) 54%);
+  border-right: 2px solid var(--border-soft);
   overflow-y: auto;
-  padding: 30px 34px 48px;
+  padding: 26px 30px 48px;
 }
 
 .lesson-prose {
-  font-size: 16.5px;
+  font-size: 16px;
   line-height: 1.72;
   color: var(--text-secondary);
 }
@@ -382,37 +648,40 @@ html, body, #root {
   font-family: var(--font-mono);
   font-size: 14.5px;
   line-height: 1.65;
-  background: #090d16;
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  padding: 16px 18px;
-  color: #dbeafe;
+  background: #0a0814;
+  border: 2px solid var(--border-soft);
+  border-left: 4px solid var(--temple-accent);
+  border-radius: 5px;
+  padding: 15px 18px;
+  color: #e4e0ff;
   overflow-x: auto;
   white-space: pre-wrap;
+  box-shadow: 4px 4px 0 #05040a;
 }
 
 .lesson-workspace-pane {
   display: grid;
-  grid-template-rows: 1fr 240px;
+  grid-template-rows: minmax(0, 1fr) 230px;
   min-height: 0;
+  height: 100%;
   overflow: hidden;
-  background: #0b0f19;
+  background: #090812;
 }
 
 .console-pane {
-  border-top: 1px solid var(--border-soft);
-  background: #0d1220;
+  border-top: 2px solid var(--border-soft);
+  background: #0c0a17;
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
 }
 
-/* Clean Modal (Hints & Profile) */
+/* Arcane Modal (Hints & All Courses) */
 .clean-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(6, 9, 18, 0.72);
+  background: rgba(5, 4, 12, 0.8);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -422,15 +691,15 @@ html, body, #root {
 }
 
 .clean-modal {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  background: linear-gradient(180deg, #161326 0%, #100e1c 100%);
+  border: 2px solid var(--border-strong);
+  border-radius: 6px;
   width: min(560px, 94vw);
   max-height: 82vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 6px 6px 0 #05040a, 0 0 28px rgba(90, 79, 207, 0.25);
 }
 
 .window-btn {

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+  <defs>
+    <radialGradient id="sbGlow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="34" r="28" fill="url(#sbGlow)"/>
+  <!-- Floating shadow -->
+  <ellipse cx="32" cy="56" rx="14" ry="3" fill="#020617" opacity="0.65"/>
+  <!-- Neon Cyan Tail -->
+  <rect x="44" y="34" width="8" height="6" fill="#06b6d4"/>
+  <rect x="48" y="28" width="8" height="8" fill="#22d3ee"/>
+  <rect x="52" y="24" width="6" height="6" fill="#bae6fd"/>
+  <!-- Fox Ears -->
+  <rect x="16" y="10" width="8" height="12" fill="#0ea5e9"/>
+  <rect x="18" y="12" width="4" height="8" fill="#67e8f9"/>
+  <rect x="38" y="10" width="8" height="12" fill="#0ea5e9"/>
+  <rect x="40" y="12" width="4" height="8" fill="#67e8f9"/>
+  <!-- Head & Body -->
+  <rect x="16" y="20" width="30" height="24" fill="#0284c7"/>
+  <rect x="18" y="22" width="26" height="20" fill="#0ea5e9"/>
+  <!-- Visor / Dark Face Mask -->
+  <rect x="20" y="25" width="22" height="11" fill="#090d1a"/>
+  <!-- Calm Blinking Cyan Eyes -->
+  <rect x="23" y="28" width="5" height="6" fill="#22d3ee">
+    <animate attributeName="height" values="6;6;1;6;6" keyTimes="0;0.84;0.89;0.94;1" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="28;28;31;28;28" keyTimes="0;0.84;0.89;0.94;1" dur="3.6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="34" y="28" width="5" height="6" fill="#22d3ee">
+    <animate attributeName="height" values="6;6;1;6;6" keyTimes="0;0.84;0.89;0.94;1" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="28;28;31;28;28" keyTimes="0;0.84;0.89;0.94;1" dur="3.6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="24" y="29" width="2" height="2" fill="#ffffff"/>
+  <rect x="35" y="29" width="2" height="2" fill="#ffffff"/>
+  <!-- Chest Circuit Gem -->
+  <rect x="28" y="38" width="6" height="4" fill="#fde047"/>
+  <!-- Paws -->
+  <rect x="20" y="44" width="6" height="5" fill="#38bdf8"/>
+  <rect x="36" y="44" width="6" height="5" fill="#38bdf8"/>
+</svg>

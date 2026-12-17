@@ -1,4 +1,5 @@
 export type LanguageId = 'logic' | 'python' | 'html' | 'javascript' | 'sql';
+export type HeroId = 'knight' | 'ranger' | 'mage' | 'engineer';
 
 export type CharacterId = 'kael' | 'nova' | 'bitling' | 'nullvex';
 export type CharacterMood = 'normal' | 'happy' | 'surprised' | 'thinking';
@@ -105,6 +106,7 @@ export interface BadgeDef {
 
 export interface PlayerState {
   name: string;
+  selectedHeroId?: HeroId;
   xp: number;
   level: number;
   coins: number;

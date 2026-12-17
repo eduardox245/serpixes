@@ -8,10 +8,13 @@ import {
   X,
   Terminal,
   Eye,
+  Sparkles,
 } from 'lucide-react';
-import { ExecutionResult, LevelNode, WorldDef } from '../types/game';
+import { CharacterMood, ExecutionResult, HeroId, LevelNode, WorldDef } from '../types/game';
 import { CHARACTERS } from '../data/characters';
+import { getHeroById } from '../data/heroes';
 import { CodeEditor } from '../components/CodeEditor';
+import { BattleScene, BattleState } from '../components/BattleScene';
 import { sfx } from '../audio/sfx';
 
 function renderRichText(text: string): React.ReactNode {
@@ -31,8 +34,8 @@ function renderRichText(text: string): React.ReactNode {
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: '0.9em',
-            background: 'rgba(56, 189, 248, 0.12)',
-            color: '#bae6fd',
+            background: 'rgba(34, 211, 238, 0.12)',
+            color: '#67e8f9',
             padding: '2px 6px',
             borderRadius: 6,
           }}
@@ -48,6 +51,9 @@ function renderRichText(text: string): React.ReactNode {
 interface LessonViewProps {
   course: WorldDef;
   level: LevelNode;
+  selectedHeroId?: HeroId;
+  playerXp: number;
+  courseProgressPct: number;
   hasNextLevel: boolean;
   isCompleted: boolean;
   code: string;
@@ -64,6 +70,9 @@ interface LessonViewProps {
 export const LessonView: React.FC<LessonViewProps> = ({
   course,
   level,
+  selectedHeroId,
+  playerXp,
+  courseProgressPct,
   hasNextLevel,
   isCompleted,
   code,
@@ -81,12 +90,24 @@ export const LessonView: React.FC<LessonViewProps> = ({
   const [consoleTab, setConsoleTab] = useState<'console' | 'preview'>(
     level.language === 'html' ? 'preview' : 'console'
   );
+  const [sparkState, setSparkState] = useState<'idle' | 'happy' | 'error'>('idle');
 
   useEffect(() => {
     setHintOpen(false);
     setRevealedHints(1);
+    setSparkState('idle');
     setConsoleTab(level.language === 'html' ? 'preview' : 'console');
   }, [level.id, level.language]);
+
+  // Trigger SparkBit reaction for ~1.2s whenever a new execution result arrives, then return to Idle
+  useEffect(() => {
+    if (!result) return;
+    setSparkState(result.allPassed ? 'happy' : 'error');
+    const timer = window.setTimeout(() => {
+      setSparkState('idle');
+    }, 1250);
+    return () => window.clearTimeout(timer);
+  }, [result]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -110,51 +131,153 @@ export const LessonView: React.FC<LessonViewProps> = ({
     setHintOpen(true);
   };
 
+  // Mentor / Rival expression state with smooth fade transitions
+  const speaker = CHARACTERS[level.speaker] || CHARACTERS.kael;
+  const mentorMood: CharacterMood = hintOpen
+    ? 'thinking'
+    : result?.allPassed
+    ? 'happy'
+    : 'normal';
+  const moodBadge = speaker.moodBadges[mentorMood];
+
+  const sparkSpriteSrc =
+    sparkState === 'happy'
+      ? './sprites/sparkbit_happy.svg'
+      : sparkState === 'error'
+      ? './sprites/sparkbit_error.svg'
+      : './sprites/sparkbit_idle.svg';
+
+  const battleState: BattleState = running
+    ? 'charging'
+    : result
+    ? result.allPassed
+      ? 'victory'
+      : 'miss'
+    : 'idle';
+
   return (
     <div className="lesson-shell">
-      {/* Minimal Lesson Sub-Header */}
+      {/* Clean Lesson HUD: Logo/Back, Course & Lesson, Isometric Progress Bar, XP only (ZERO coins/gems) */}
       <div className="lesson-subbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
           <button className="btn btn-ghost" onClick={onBackToMap} style={{ padding: '6px 10px' }}>
-            <ArrowLeft size={16} /> Volver al mapa
+            <ArrowLeft size={16} /> Mapa
           </button>
-          <span style={{ color: 'rgba(148,163,184,0.3)' }}>|</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="pixel-label" style={{ fontSize: 11, color: course.accentColor }}>
-              {String(level.order).padStart(2, '0')}
+          <span style={{ color: 'rgba(148,163,184,0.28)' }}>|</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            <span className="pixel-label" style={{ fontSize: 10, color: course.accentColor, flexShrink: 0 }}>
+              {course.name.toUpperCase()}
             </span>
-            <span style={{ fontSize: 15.5, fontWeight: 700, color: '#f8fafc' }}>{level.title}</span>
+            <span style={{ color: '#64748b' }}>•</span>
+            <span
+              style={{
+                fontSize: 15,
+                fontWeight: 700,
+                color: '#f8fafc',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {level.order}. {level.title}
+            </span>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {isCompleted && (
-            <span style={{ fontSize: 13.5, fontWeight: 600, color: '#34d399', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <CheckCircle2 size={16} /> Completada
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexShrink: 0 }}>
+          {/* Animated Isometric Progress Bar */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div className="iso-progress-track" title={`Progreso del curso: ${courseProgressPct}%`}>
+              <div className="iso-progress-fill" style={{ width: `${courseProgressPct}%` }} />
+            </div>
+            <span style={{ fontSize: 12.5, fontFamily: 'var(--font-mono)', color: '#94a3b8' }}>
+              {courseProgressPct}%
             </span>
-          )}
+          </div>
+
+          {/* Discreet Chosen Hero + Clean XP Counter */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '3px 11px 3px 6px',
+              borderRadius: 9,
+              background: 'rgba(34, 211, 238, 0.1)',
+              border: '1px solid rgba(34, 211, 238, 0.3)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 13,
+              fontWeight: 700,
+              color: '#67e8f9',
+            }}
+          >
+            <img
+              src={getHeroById(selectedHeroId).sprite}
+              alt={getHeroById(selectedHeroId).name}
+              style={{ width: 24, height: 24, imageRendering: 'pixelated' }}
+            />
+            <Sparkles size={13} color="#22d3ee" />
+            {playerXp} XP
+          </div>
         </div>
       </div>
 
       {/* ONLY Two Spacious Main Areas */}
       <div className="lesson-split">
-        {/* LEFT AREA: Theory, Example, Objectives & Success Card */}
+        {/* LEFT AREA: Theory with Corner Mentor Portrait (Mood Fade) + Objectives */}
         <article className="lesson-reading-pane">
-          <div style={{ maxWidth: 620, display: 'flex', flexDirection: 'column', gap: 26 }}>
-            {/* Context / Story */}
-            <div>
-              <div className="pixel-label" style={{ fontSize: 10, color: course.accentColor, marginBottom: 10 }}>
-                {course.name.toUpperCase()} • LECCIÓN {level.order}
-              </div>
-              <h1 style={{ fontSize: 26, fontWeight: 800, color: '#f8fafc', lineHeight: 1.25, marginBottom: 14 }}>
-                {level.title}
-              </h1>
-              <p className="lesson-prose">{renderRichText(level.story)}</p>
-            </div>
+          <div style={{ maxWidth: 620, display: 'flex', flexDirection: 'column', gap: 24 }}>
+            {/* Theory Box with Mentor Portrait in Corner */}
+            <div
+              style={{
+                background: 'linear-gradient(180deg, #12182c 0%, #0d1222 100%)',
+                border: '1px solid rgba(148, 163, 184, 0.16)',
+                borderRadius: 16,
+                padding: '24px 26px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 16,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
+                <div>
+                  <div className="pixel-label" style={{ fontSize: 10, color: course.accentColor, marginBottom: 8 }}>
+                    LECCIÓN {String(level.order).padStart(2, '0')}
+                  </div>
+                  <h1 style={{ fontSize: 24, fontWeight: 800, color: '#f8fafc', lineHeight: 1.25 }}>
+                    {level.title}
+                  </h1>
+                </div>
 
-            {/* Theory & Example */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#f1f5f9' }}>Concepto clave</h2>
+                {/* Mentor Portrait with Mood Fade Transition */}
+                <div
+                  key={mentorMood}
+                  className="mentor-portrait-corner"
+                  style={{ borderColor: mentorMood === 'thinking' ? '#fbbf24' : speaker.accent }}
+                  title={`${speaker.name} — ${moodBadge.label}`}
+                >
+                  <img
+                    src={speaker.portrait}
+                    alt={speaker.name}
+                    style={{ filter: moodBadge.filter }}
+                  />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: 2,
+                      right: 2,
+                      fontSize: 11,
+                      background: 'rgba(7, 10, 20, 0.88)',
+                      borderRadius: 5,
+                      padding: '1px 4px',
+                    }}
+                  >
+                    {moodBadge.emoji}
+                  </span>
+                </div>
+              </div>
+
+              <p className="lesson-prose">{renderRichText(level.story)}</p>
               <p className="lesson-prose">{renderRichText(level.theory.summary)}</p>
 
               <div style={{ marginTop: 4 }}>
@@ -183,15 +306,14 @@ export const LessonView: React.FC<LessonViewProps> = ({
 
             {/* Objectives */}
             <div
+              className="rpg-panel"
               style={{
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-soft)',
-                borderRadius: 14,
                 padding: '20px 22px',
+                borderColor: 'var(--border-strong)',
               }}
             >
-              <h2 style={{ fontSize: 17, fontWeight: 700, color: '#f8fafc', marginBottom: 12 }}>
-                Qué debes hacer
+              <h2 className="pixel-label" style={{ fontSize: 11.5, color: '#FFB800', marginBottom: 14 }}>
+                MISIÓN: QUÉ DEBES HACER
               </h2>
               <ol
                 style={{
@@ -210,12 +332,22 @@ export const LessonView: React.FC<LessonViewProps> = ({
               </ol>
             </div>
 
+            {/* 16-bit Full-Body Dungeon Combat Arena (236px tall, zero clipping!) */}
+            <BattleScene
+              courseId={course.id}
+              level={level}
+              heroId={getHeroById(selectedHeroId).id}
+              accentColor={course.accentColor}
+              state={battleState}
+              isCompleted={isCompleted}
+            />
+
             {/* Clear Success Card when Passed */}
             {result?.allPassed && (
               <div
                 style={{
                   background: 'rgba(16, 185, 129, 0.1)',
-                  border: '1px solid rgba(52, 211, 153, 0.4)',
+                  border: '1px solid rgba(52, 211, 153, 0.45)',
                   borderRadius: 14,
                   padding: '22px 24px',
                 }}
@@ -227,7 +359,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   </h3>
                 </div>
                 <p style={{ fontSize: 15.5, color: '#a7f3d0', marginBottom: 18, lineHeight: 1.55 }}>
-                  Tu solución superó todas las pruebas. Ganaste +{level.xpReward} XP.
+                  Tu código superó todas las pruebas. Ganaste +{level.xpReward} XP.
                 </p>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                   {hasNextLevel && (
@@ -244,7 +376,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
           </div>
         </article>
 
-        {/* RIGHT AREA: Wide Code Editor + Clean Console/Preview Below */}
+        {/* RIGHT AREA: Full-Height Neon Monaco Editor + Console with SparkBit */}
         <section className="lesson-workspace-pane">
           <CodeEditor
             code={code}
@@ -258,12 +390,19 @@ export const LessonView: React.FC<LessonViewProps> = ({
             onHint={openHintModal}
           />
 
-          {/* Clean Console / Live Preview */}
-          <div className="console-pane">
+          {/* Clean Console / Live Preview with Floating SparkBit in Top-Right Corner */}
+          <div className="console-pane" style={{ position: 'relative' }}>
+            {/* Floating Animated SparkBit Companion Sprite */}
+            <img
+              src={sparkSpriteSrc}
+              alt={`SparkBit (${sparkState})`}
+              className={`sparkbit-floating ${sparkState}`}
+            />
+
             <div
               style={{
                 height: 40,
-                padding: '0 16px',
+                padding: '0 90px 0 16px',
                 borderBottom: '1px solid var(--border-soft)',
                 display: 'flex',
                 alignItems: 'center',
@@ -305,7 +444,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
               )}
             </div>
 
-            <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px' }}>
+            <div style={{ flex: 1, overflowY: 'auto', padding: '14px 86px 14px 18px' }}>
               {consoleTab === 'preview' && level.language === 'html' ? (
                 <iframe
                   title="Vista previa HTML/CSS"
@@ -317,7 +456,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     minHeight: 165,
                     border: '1px solid var(--border-soft)',
                     borderRadius: 10,
-                    background: '#0b0f19',
+                    background: '#080b16',
                   }}
                 />
               ) : !result ? (
@@ -332,7 +471,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                         fontFamily: 'var(--font-mono)',
                         fontSize: 14,
                         color: '#e2e8f0',
-                        background: '#090d16',
+                        background: '#070a14',
                         border: '1px solid var(--border-soft)',
                         borderRadius: 10,
                         padding: '10px 14px',
@@ -403,7 +542,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         </section>
       </div>
 
-      {/* Dismissible Hint Modal (ONLY visible when user clicks "Pista") */}
+      {/* Dismissible Hint Modal */}
       {hintOpen && (
         <div className="clean-modal-backdrop" onClick={() => setHintOpen(false)}>
           <div className="clean-modal" onClick={(e) => e.stopPropagation()}>
@@ -418,20 +557,21 @@ export const LessonView: React.FC<LessonViewProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <img
-                  src={CHARACTERS.kael.portrait}
-                  alt="Kael"
+                  src={speaker.portrait}
+                  alt={speaker.name}
                   style={{
-                    width: 40,
-                    height: 40,
+                    width: 44,
+                    height: 44,
                     borderRadius: 10,
                     objectFit: 'cover',
                     imageRendering: 'pixelated',
-                    border: '1px solid var(--border-strong)',
+                    border: '2px solid #fbbf24',
+                    filter: speaker.moodBadges.thinking.filter,
                   }}
                 />
                 <div>
                   <div style={{ fontSize: 16, fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Lightbulb size={16} color="#fbbf24" /> Pista de Kael
+                    <Lightbulb size={16} color="#fbbf24" /> Pista de {speaker.name.split(' ')[0]}
                   </div>
                   <div style={{ fontSize: 13, color: '#94a3b8' }}>
                     {revealedHints} de {level.hints.length} {level.hints.length === 1 ? 'pista' : 'pistas'}

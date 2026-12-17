@@ -57,24 +57,29 @@ function createWindow() {
         const report = await mainWindow.webContents.executeJavaScript(`
           (async () => {
             const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-            // 1. Screen 1: Home / Courses (NO editor visible here)
-            const homeHasCourseCards = document.querySelectorAll('.course-card').length >= 5;
-            const homeHasBanners = document.querySelectorAll('.course-banner-art img').length >= 5;
+            // 1. Screen 1: Real 60 FPS Playable Canvas Lobby (NO static photo, NO editor)
+            const lobbyCanvas = document.querySelector('canvas.lobby-canvas');
+            const homeHasPlayableCanvas = !!lobbyCanvas;
+            const homeHasNoStaticPhoto = !document.querySelector('.lobby-room-bg');
             const homeHasVolumeControl = !!document.querySelector('input[type="range"][aria-label="Volumen de sonido"]');
             const homeHasMusicControl = !!document.querySelector('input[type="range"][aria-label="Volumen de música"]');
             const homeHasNoEditor = !document.querySelector('.monaco-editor');
 
-            // 2. Click Course 2 (Python desde Cero) -> Screen 2: Course Map
-            const courseCards = Array.from(document.querySelectorAll('.course-card'));
-            const pyCard = courseCards.find((el) => el.innerText.includes('Python desde Cero'));
-            pyCard.click();
+            // 2. Walk into the Python portal (704, 118) by clicking on it on the 960x540 canvas
+            const rect = lobbyCanvas.getBoundingClientRect();
+            const clickX = rect.left + (704 / 960) * rect.width;
+            const clickY = rect.top + (118 / 540) * rect.height;
+            lobbyCanvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: clickX, clientY: clickY }));
+            await wait(2400);
             await wait(350);
+            const mapHasDungeonCanvas = !!document.querySelector('canvas.dungeon-map-canvas');
             const mapHasLessons = document.querySelectorAll('.lesson-row-card').length === 10;
-            const mapHasBackBtn = document.body.innerText.includes('Volver a cursos');
+            const mapHasBackBtn = document.body.innerText.includes('Volver al Lobby');
 
-            // 3. Click Lesson 1 -> Screen 3: Focused Lesson View
+            // 3. Click Lesson 1 -> Screen 3: Focused Lesson View with Combat Room
             document.querySelector('.lesson-row-card').click();
             await wait(800);
+            const lessonHasBattleRoom = !!document.querySelector('canvas.battle-room-canvas');
             const lessonHasMonaco = !!document.querySelector('.monaco-editor');
             const hintClosedInitially = !document.querySelector('.clean-modal');
 
@@ -96,13 +101,15 @@ function createWindow() {
             const consoleHasResult = consoleText.includes('pruebas pasaron');
 
             return {
-              homeHasCourseCards,
-              homeHasBanners,
+              homeHasPlayableCanvas,
+              homeHasNoStaticPhoto,
               homeHasVolumeControl,
               homeHasMusicControl,
               homeHasNoEditor,
+              mapHasDungeonCanvas,
               mapHasLessons,
               mapHasBackBtn,
+              lessonHasBattleRoom,
               lessonHasMonaco,
               hintClosedInitially,
               hintOpened,

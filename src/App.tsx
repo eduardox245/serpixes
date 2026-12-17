@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ExecutionResult,
+  HeroId,
   LevelNode,
   PlayerState,
   SandboxProject,
@@ -22,6 +23,7 @@ const TODAY = () => new Date().toISOString().slice(0, 10);
 
 const DEFAULT_STATE: PlayerState = {
   name: 'CodeRunner',
+  selectedHeroId: 'knight',
   xp: 0,
   level: 1,
   coins: 150,
@@ -216,6 +218,47 @@ export default function App() {
     }));
   };
 
+  const handleShopItemAction = (item: ShopItem) => {
+    setPlayer((prev) => {
+      const isOwned = prev.ownedItems.includes(item.id);
+      if (!isOwned && prev.coins < item.priceCoins) {
+        sfx.playError();
+        return prev;
+      }
+
+      const nextCoins = isOwned ? prev.coins : prev.coins - item.priceCoins;
+      const nextOwned = isOwned ? prev.ownedItems : [...prev.ownedItems, item.id];
+      const nextBadges =
+        !isOwned && !prev.unlockedBadges.includes('badge_shopper')
+          ? [...prev.unlockedBadges, 'badge_shopper']
+          : prev.unlockedBadges;
+
+      let nextPetSkin = prev.equippedPetSkin;
+      let nextFrame = prev.equippedFrame;
+      let nextExtraHints = prev.extraHints;
+
+      if (item.category === 'pet-skin') nextPetSkin = item.value;
+      else if (item.category === 'frame') nextFrame = item.value;
+      else if (item.category === 'consumable' && item.value.startsWith('hints:')) {
+        const add = parseInt(item.value.split(':')[1] || '3', 10);
+        nextExtraHints += add;
+      }
+
+      if (isOwned) sfx.playClick();
+      else sfx.playSuccess();
+
+      return {
+        ...prev,
+        coins: nextCoins,
+        ownedItems: item.category === 'consumable' ? prev.ownedItems : nextOwned,
+        unlockedBadges: nextBadges,
+        equippedPetSkin: nextPetSkin,
+        equippedFrame: nextFrame,
+        extraHints: nextExtraHints,
+      };
+    });
+  };
+
   const handleSaveSandbox = (projects: SandboxProject[]) => {
     setPlayer((prev) => ({ ...prev, sandboxProjects: projects }));
   };
@@ -251,10 +294,18 @@ export default function App() {
     bgm.setVolume(nextVolume);
   };
 
+  const activeTempleAccent =
+    screen === 'map' || screen === 'lesson' ? selectedCourse.accentColor : '#00F0FF';
+
   return (
-    <div className="app-root">
+    <div
+      className="app-root"
+      style={{ '--temple-accent': activeTempleAccent } as React.CSSProperties}
+    >
       <TitleBar
         screen={screen}
+        playerLevel={player.level}
+        playerXp={player.xp}
         sfxMuted={player.audioMuted}
         sfxVolume={player.audioVolume}
         bgmEnabled={bgmEnabled}
@@ -273,6 +324,10 @@ export default function App() {
         <HomeView
           worlds={WORLDS}
           completedLevels={player.completedLevels}
+          selectedHeroId={player.selectedHeroId}
+          onSelectHero={(heroId: HeroId) =>
+            setPlayer((prev) => ({ ...prev, selectedHeroId: heroId }))
+          }
           onSelectCourse={handleOpenCourse}
         />
       )}
@@ -281,6 +336,7 @@ export default function App() {
         <CourseMapView
           course={selectedCourse}
           completedLevels={player.completedLevels}
+          selectedHeroId={player.selectedHeroId}
           onBackToCourses={() => {
             sfx.playClick();
             setScreen('home');
@@ -293,6 +349,17 @@ export default function App() {
         <LessonView
           course={selectedCourse}
           level={selectedLevel}
+          selectedHeroId={player.selectedHeroId}
+          playerXp={player.xp}
+          courseProgressPct={
+            selectedCourse.levels.length > 0
+              ? Math.round(
+                  (selectedCourse.levels.filter((l) => player.completedLevels.includes(l.id)).length /
+                    selectedCourse.levels.length) *
+                    100
+                )
+              : 0
+          }
           hasNextLevel={Boolean(nextLesson)}
           isCompleted={player.completedLevels.includes(selectedLevel.id)}
           code={code}
@@ -331,6 +398,7 @@ export default function App() {
             setScreen('home');
           }}
           onSelectTheme={handleSelectTheme}
+          onShopAction={handleShopItemAction}
         />
       )}
     </div>

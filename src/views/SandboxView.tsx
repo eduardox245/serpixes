@@ -93,11 +93,11 @@ export const SandboxView: React.FC<SandboxViewProps> = ({
 
   return (
     <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '290px 1fr', minHeight: 0, overflow: 'hidden' }}>
-      {/* Clean Projects Sidebar */}
+      {/* Arcane Cyber-Dungeon Projects Sidebar */}
       <aside
         style={{
-          background: '#101522',
-          borderRight: '1px solid var(--border-soft)',
+          background: '#110f1d',
+          borderRight: '2px solid var(--border-soft)',
           padding: 20,
           display: 'flex',
           flexDirection: 'column',
@@ -106,8 +106,8 @@ export const SandboxView: React.FC<SandboxViewProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: '#f8fafc' }}>Mis proyectos</h2>
-          <button className="btn btn-primary" style={{ padding: '6px 11px', fontSize: 13 }} onClick={() => createNew(language)}>
+          <h2 className="pixel-label" style={{ fontSize: 11, color: '#00F0FF' }}>PROYECTOS</h2>
+          <button className="btn btn-primary" style={{ padding: '6px 11px', fontSize: 12.5 }} onClick={() => createNew(language)}>
             <Plus size={14} /> Nuevo
           </button>
         </div>
@@ -192,7 +192,7 @@ export const SandboxView: React.FC<SandboxViewProps> = ({
       </aside>
 
       {/* Spacious Editor + Console */}
-      <div className="lesson-workspace-pane">
+      <div className="lesson-workspace-pane" style={{ gridTemplateRows: '1fr 235px' }}>
         <CodeEditor
           code={code}
           language={language}
