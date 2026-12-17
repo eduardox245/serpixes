@@ -128,6 +128,7 @@ export const PYTHON_UNIT1_LESSONS: Lesson[] = [
         tests: [
           { id: 't1', description: 'Usa un f-string', assertionCode: 'f"' },
           { id: 't2', description: 'Imprime Hola Elena', expectedStdout: 'Hola Elena' },
+          { id: 't3', description: 'Utiliza la variable nombre dentro de llaves', hidden: true, assertionCode: '{nombre}' },
         ],
         hints: [
           'Escribe `print(f"Hola {nombre}")`.',

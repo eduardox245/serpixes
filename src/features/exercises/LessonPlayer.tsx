@@ -5,12 +5,14 @@ import {
   CheckCircle2,
   Flame,
   Lightbulb,
+  Loader2,
   RotateCcw,
   ShieldCheck,
   Terminal,
   X,
   XCircle,
 } from 'lucide-react';
+import { runCode } from '@/core/runners';
 import type { Exercise, Lesson } from './schema';
 import {
   validateExercise,
@@ -66,6 +68,8 @@ export function LessonPlayer({
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [showOutOfHearts, setShowOutOfHearts] = useState(false);
   const [summaryStats, setSummaryStats] = useState<LessonSummaryStats | null>(null);
+  const [isRunningCode, setIsRunningCode] = useState(false);
+  const [runnerStatusMsg, setRunnerStatusMsg] = useState<string | null>(null);
 
   const startedAtRef = useRef(Date.now());
 
@@ -197,9 +201,55 @@ export function LessonPlayer({
     }
   };
 
-  const handleCheck = () => {
-    if (!canCheck || status !== 'idle') return;
-    const result = validateExercise(exercise, buildSubmission());
+  const handleCheck = async () => {
+    if (!canCheck || status !== 'idle' || isRunningCode) return;
+
+    let result: ValidationResult;
+
+    if (exercise.type === 'type_code' || exercise.type === 'mini_project') {
+      setIsRunningCode(true);
+      setRunnerStatusMsg('Ejecutando código...');
+      try {
+        const runRes = await runCode({
+          language: exercise.language,
+          code: typedCode,
+          tests: exercise.tests,
+          onStatusChange: (_st, msg) => {
+            if (msg) setRunnerStatusMsg(msg);
+          },
+        });
+
+        if (runRes.stderr && !runRes.ok) {
+          result = {
+            isCorrect: false,
+            message: runRes.friendlyError ?? exercise.feedbackWrong,
+            output: runRes.stdout,
+            passedTests: runRes.testResults?.map((t) => ({
+              id: t.id,
+              description: t.description,
+              passed: t.passed,
+            })),
+          };
+        } else {
+          const submission: ExerciseSubmission =
+            exercise.type === 'type_code'
+              ? { type: 'type_code', code: typedCode, runnerStdout: runRes.stdout }
+              : {
+                  type: 'mini_project',
+                  code: typedCode,
+                  checkedItems: projectChecklist,
+                  runnerStdout: runRes.stdout,
+                };
+          result = validateExercise(exercise, submission);
+        }
+      } finally {
+        setIsRunningCode(false);
+        setRunnerStatusMsg(null);
+      }
+    } else {
+      result = validateExercise(exercise, buildSubmission());
+    }
+
     setValidation(result);
 
     if (result.isCorrect) {
@@ -543,10 +593,19 @@ export function LessonPlayer({
                   variant="primary"
                   size="lg"
                   fullWidth
-                  disabled={!canCheck}
-                  onClick={handleCheck}
+                  disabled={!canCheck || isRunningCode}
+                  onClick={() => {
+                    void handleCheck();
+                  }}
                 >
-                  Comprobar
+                  {isRunningCode ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                      <span>{runnerStatusMsg ?? 'Preparando entorno...'}</span>
+                    </>
+                  ) : (
+                    'Comprobar'
+                  )}
                 </Button>
               </div>
             </motion.div>

@@ -1,62 +1,249 @@
-import { Code2, Cpu, Database, Globe, Terminal } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  Code2,
+  Database,
+  Globe,
+  Loader2,
+  Play,
+  RotateCcw,
+  Terminal,
+} from 'lucide-react';
+import { runCode, type CodeRunResult } from '@/core/runners';
+import type { SupportedLanguage } from '@/features/exercises/schema';
+import { CodeMirrorEditor } from '@/features/exercises/components/CodeMirrorEditor';
+import { InlineCodeText } from '@/features/exercises/components/InlineCodeText';
+import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 
-const RUNNERS = [
+const DesktopMonacoEditor = lazy(() => import('./DesktopMonacoEditor'));
+
+type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html';
+
+const SANDBOX_LANGS: {
+  id: SandboxLang;
+  label: string;
+  icon: typeof Terminal;
+  starter: string;
+}[] = [
   {
-    name: 'JavaScript / TypeScript',
-    engine: 'Web Worker aislado + transpilación rápida',
-    icon: Code2,
-  },
-  {
-    name: 'Python (offline)',
-    engine: 'Pyodide (WebAssembly) en Worker con carga diferida',
+    id: 'python',
+    label: 'Python',
     icon: Terminal,
+    starter: 'nombre = "Mundo"\nprint(f"Hola, {nombre}")\n',
   },
   {
-    name: 'SQL',
-    engine: 'sql.js en Web Worker con tablas de práctica',
+    id: 'javascript',
+    label: 'JavaScript',
+    icon: Code2,
+    starter: 'const numeros = [2, 4, 6];\nconst suma = numeros.reduce((a, b) => a + b, 0);\nconsole.log("Total:", suma);\n',
+  },
+  {
+    id: 'typescript',
+    label: 'TypeScript',
+    icon: Code2,
+    starter: 'function saludar(nombre: string): string {\n  return `Hola, ${nombre}`;\n}\nconsole.log(saludar("TypeScript"));\n',
+  },
+  {
+    id: 'sql',
+    label: 'SQL',
     icon: Database,
+    starter: 'SELECT nombre, curso, puntos\nFROM estudiantes\nWHERE puntos >= 80\nORDER BY puntos DESC;\n',
   },
   {
-    name: 'HTML y CSS',
-    engine: 'Vista previa segura en iframe sandbox',
+    id: 'html',
+    label: 'HTML / CSS',
     icon: Globe,
+    starter: '<style>\n  .tarjeta { padding: 16px; border-radius: 12px; background: #eff6ff; color: #1e3a8a; }\n</style>\n<div class="tarjeta">\n  <h2>Mi primera tarjeta</h2>\n  <p>Edita este HTML y presiona Ejecutar para verlo en vivo.</p>\n</div>\n',
   },
 ];
 
 export function SandboxView() {
-  return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-extrabold tracking-tight">Laboratorio libre</h1>
-        <p className="text-sm text-[var(--text-secondary)] mt-1">
-          Experimenta con código sin conexión. En escritorio carga Monaco Editor de forma diferida; en móvil utiliza un editor ligero táctil.
-        </p>
-      </header>
+  const [lang, setLang] = useState<SandboxLang>('javascript');
+  const [codeByLang, setCodeByLang] = useState<Record<SandboxLang, string>>(() => ({
+    python: SANDBOX_LANGS[0].starter,
+    javascript: SANDBOX_LANGS[1].starter,
+    typescript: SANDBOX_LANGS[2].starter,
+    sql: SANDBOX_LANGS[3].starter,
+    html: SANDBOX_LANGS[4].starter,
+  }));
+  const [isRunning, setIsRunning] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<CodeRunResult | null>(null);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
+  );
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {RUNNERS.map((runner) => {
-          const Icon = runner.icon;
+  useEffect(() => {
+    const handleResize = () => setIsDesktopViewport(window.innerWidth >= 1024);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const currentCode = codeByLang[lang];
+
+  const handleRun = async () => {
+    if (isRunning) return;
+    setIsRunning(true);
+    setStatusMessage('Preparando entorno...');
+    try {
+      const runRes = await runCode({
+        language: lang as SupportedLanguage,
+        code: currentCode,
+        onStatusChange: (_st, msg) => {
+          if (msg) setStatusMessage(msg);
+        },
+      });
+      setResult(runRes);
+    } finally {
+      setIsRunning(false);
+      setStatusMessage(null);
+    }
+  };
+
+  const handleReset = () => {
+    const preset = SANDBOX_LANGS.find((l) => l.id === lang);
+    if (!preset) return;
+    setCodeByLang((prev) => ({ ...prev, [lang]: preset.starter }));
+    setResult(null);
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Language selector */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {SANDBOX_LANGS.map((item) => {
+          const Icon = item.icon;
+          const active = item.id === lang;
           return (
-            <Card key={runner.name} className="p-4 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] flex items-center justify-center shrink-0">
-                <Icon className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-sm font-extrabold">{runner.name}</h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">{runner.engine}</p>
-              </div>
-            </Card>
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setLang(item.id);
+                setResult(null);
+              }}
+              className={[
+                'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold border-2 transition-colors cursor-pointer',
+                active
+                  ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]',
+              ].join(' ')}
+            >
+              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{item.label}</span>
+            </button>
           );
         })}
       </div>
 
-      <Card className="p-5 flex items-center gap-3 text-sm text-[var(--text-secondary)]">
-        <Cpu className="w-5 h-5 text-[var(--brand-primary)] shrink-0" aria-hidden="true" />
-        <span>
-          Los motores locales intercambiables (`CodeRunner`) se activan en la Fase 3.
-        </span>
-      </Card>
+      {/* Editor: Monaco lazy ONLY on desktop (>=1024px), CodeMirror 6 on mobile/tablet */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
+          <span>
+            Editor: {isDesktopViewport ? 'Monaco (escritorio)' : 'CodeMirror 6 (móvil)'}
+          </span>
+          <span>Aislado · Límite 4 s · Sin red</span>
+        </div>
+
+        {isDesktopViewport ? (
+          <Suspense
+            fallback={
+              <div className="h-[280px] rounded-[var(--radius-md)] bg-[var(--bg-code)] text-slate-300 flex items-center justify-center gap-2 text-sm font-bold">
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Cargando editor de escritorio...</span>
+              </div>
+            }
+          >
+            <DesktopMonacoEditor
+              value={currentCode}
+              onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
+              language={lang}
+            />
+          </Suspense>
+        ) : (
+          <CodeMirrorEditor
+            value={currentCode}
+            onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
+            language={lang}
+            minHeight="220px"
+          />
+        )}
+      </div>
+
+      {/* Action bar */}
+      <div className="flex items-center gap-3">
+        <Button
+          variant="primary"
+          disabled={isRunning}
+          onClick={() => {
+            void handleRun();
+          }}
+        >
+          {isRunning ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span>{statusMessage ?? 'Ejecutando...'}</span>
+            </>
+          ) : (
+            <>
+              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+              <span>Ejecutar</span>
+            </>
+          )}
+        </Button>
+
+        <Button variant="secondary" onClick={handleReset} disabled={isRunning}>
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
+          <span>Restablecer</span>
+        </Button>
+      </div>
+
+      {/* Output / Error / HTML Preview */}
+      {result && (
+        <div className="space-y-3">
+          {result.friendlyError && (
+            <Card className="p-4 bg-[var(--semantic-danger-soft)] border-[var(--semantic-danger)]/40 flex items-start gap-3">
+              <AlertCircle
+                className="w-5 h-5 text-[var(--semantic-danger)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="space-y-1 text-sm">
+                <p className="font-extrabold text-[var(--semantic-danger)]">
+                  Revisa tu código
+                </p>
+                <p className="font-bold text-[var(--text-primary)]">
+                  <InlineCodeText text={result.friendlyError} />
+                </p>
+              </div>
+            </Card>
+          )}
+
+          {result.htmlPreview ? (
+            <Card className="overflow-hidden">
+              <div className="px-4 py-2 bg-[var(--bg-surface-muted)] border-b border-[var(--border-subtle)] text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                Vista previa segura (iframe sandbox)
+              </div>
+              <iframe
+                title="Vista previa HTML/CSS"
+                sandbox="allow-scripts"
+                srcDoc={result.htmlPreview}
+                className="w-full h-56 bg-white border-0"
+              />
+            </Card>
+          ) : (
+            <Card className="overflow-hidden">
+              <div className="px-4 py-2 bg-[var(--bg-surface-muted)] border-b border-[var(--border-subtle)] flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                <span>Salida ({result.durationMs} ms)</span>
+                {result.truncated && <span>Salida truncada por límite</span>}
+              </div>
+              <pre className="p-4 text-sm font-mono whitespace-pre-wrap overflow-x-auto min-h-[64px]">
+                {result.stdout || '(Sin salida en consola)'}
+              </pre>
+            </Card>
+          )}
+        </div>
+      )}
     </div>
   );
 }

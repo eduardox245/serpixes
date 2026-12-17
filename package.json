@@ -10,6 +10,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:content": "vitest run content/verify-solutions.test.ts",
     "test:watch": "vitest",
     "cap:sync": "vite build && cap sync",
     "package:win": "vite build && electron-builder --win"
@@ -37,6 +38,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "sql.js": "^1.13.0",
+    "sucrase": "^3.35.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

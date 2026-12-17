@@ -83,6 +83,7 @@ export const FindBugExerciseSchema = BaseExerciseSchema.extend({
 const CodeTestCaseSchema = z.object({
   id: z.string().min(1),
   description: z.string().min(3),
+  hidden: z.boolean().optional(),
   expectedStdout: z.string().optional(),
   assertionCode: z.string().optional(),
   domSelector: z.string().optional(),
