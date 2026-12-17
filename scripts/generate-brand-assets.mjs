@@ -1,0 +1,122 @@
+import fs from 'fs';
+import path from 'path';
+import sharp from 'sharp';
+
+const root = process.cwd();
+const iconsDir = path.join(root, 'public', 'icons');
+const outDir = path.join(root, 'build-resources');
+
+const ensureDir = (dir) => fs.mkdirSync(dir, { recursive: true });
+
+/**
+ * Packs multiple PNG buffers (16, 32, 48, 64, 128, 256) into a standard Windows .ico file.
+ */
+function buildIcoFromPngs(pngEntries) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // ICO type
+  header.writeUInt16LE(pngEntries.length, 4);
+
+  const dirEntries = [];
+  let offset = 6 + pngEntries.length * 16;
+
+  for (const { size, data } of pngEntries) {
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(size >= 256 ? 0 : size, 0);
+    entry.writeUInt8(size >= 256 ? 0 : size, 1);
+    entry.writeUInt8(0, 2); // color palette
+    entry.writeUInt8(0, 3); // reserved
+    entry.writeUInt16LE(1, 4); // planes
+    entry.writeUInt16LE(32, 6); // bpp
+    entry.writeUInt32LE(data.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    dirEntries.push(entry);
+    offset += data.length;
+  }
+
+  return Buffer.concat([header, ...dirEntries, ...pngEntries.map((e) => e.data)]);
+}
+
+async function generateSplash(bgHex, iconSvgPath, width, height, destPath) {
+  const iconSize = Math.round(Math.min(width, height) * 0.28);
+  const iconPng = await sharp(iconSvgPath).resize(iconSize, iconSize).png().toBuffer();
+
+  await sharp({
+    create: {
+      width,
+      height,
+      channels: 4,
+      background: bgHex,
+    },
+  })
+    .composite([{ input: iconPng, gravity: 'centre' }])
+    .png()
+    .toFile(destPath);
+}
+
+async function main() {
+  const darkIconSvg = path.join(iconsDir, 'app-icon-dark.svg');
+  const lightIconSvg = path.join(iconsDir, 'app-icon-light.svg');
+  const fgSvg = path.join(iconsDir, 'android-foreground.svg');
+  const bgSvg = path.join(iconsDir, 'android-background.svg');
+  const monoSvg = path.join(iconsDir, 'ic_stat_byte.svg');
+
+  const androidDir = path.join(outDir, 'android');
+  const iosDir = path.join(outDir, 'ios');
+  const splashDir = path.join(outDir, 'splash');
+  ensureDir(androidDir);
+  ensureDir(iosDir);
+  ensureDir(splashDir);
+
+  // 1. Android icons (mipmap densities + Play Store 512 + adaptive layers + monochrome notification)
+  const androidSizes = [
+    ['mipmap-mdpi', 48],
+    ['mipmap-hdpi', 72],
+    ['mipmap-xhdpi', 96],
+    ['mipmap-xxhdpi', 144],
+    ['mipmap-xxxhdpi', 192],
+  ];
+  for (const [folder, size] of androidSizes) {
+    const dir = path.join(androidDir, folder);
+    ensureDir(dir);
+    await sharp(darkIconSvg).resize(size, size).png().toFile(path.join(dir, 'ic_launcher.png'));
+    await sharp(darkIconSvg).resize(size, size).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+    await sharp(fgSvg).resize(size, size).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+    await sharp(bgSvg).resize(size, size).png().toFile(path.join(dir, 'ic_launcher_background.png'));
+  }
+  await sharp(darkIconSvg).resize(512, 512).png().toFile(path.join(androidDir, 'playstore-icon-512.png'));
+  await sharp(monoSvg).resize(96, 96).png().toFile(path.join(androidDir, 'ic_stat_byte.png'));
+
+  // 2. iOS AppIcon sizes (including 1024 App Store)
+  const iosSizes = [40, 58, 60, 80, 87, 120, 152, 167, 180, 1024];
+  for (const size of iosSizes) {
+    await sharp(darkIconSvg)
+      .resize(size, size)
+      .flatten({ background: '#0F172A' })
+      .png()
+      .toFile(path.join(iosDir, `AppIcon-${size}.png`));
+  }
+
+  // 3. Windows multi-resolution .ico (16, 32, 48, 64, 128, 256)
+  const icoSizes = [16, 32, 48, 64, 128, 256];
+  const pngEntries = [];
+  for (const size of icoSizes) {
+    const data = await sharp(darkIconSvg).resize(size, size).png().toBuffer();
+    pngEntries.push({ size, data });
+  }
+  fs.writeFileSync(path.join(outDir, 'icon.ico'), buildIcoFromPngs(pngEntries));
+  await sharp(darkIconSvg).resize(512, 512).png().toFile(path.join(outDir, 'icon.png'));
+  await sharp(lightIconSvg).resize(512, 512).png().toFile(path.join(outDir, 'icon-light.png'));
+
+  // 4. Splash screens (light & dark portrait + universal 2732x2732)
+  await generateSplash('#F8FAFC', lightIconSvg, 1080, 1920, path.join(splashDir, 'splash-light-1080x1920.png'));
+  await generateSplash('#0F172A', darkIconSvg, 1080, 1920, path.join(splashDir, 'splash-dark-1080x1920.png'));
+  await generateSplash('#0F172A', darkIconSvg, 2732, 2732, path.join(splashDir, 'splash-2732x2732.png'));
+
+  console.log('Generated all Byte brand assets in build-resources/ (Android, iOS, Windows .ico, Splash).');
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -1,5 +1,6 @@
 import { Terminal } from 'lucide-react';
 import type { PredictOutputExercise } from '../schema';
+import { SyntaxCode } from './SyntaxCode';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
@@ -26,7 +27,9 @@ export function PredictOutputExerciseView({
           <span>{exercise.language}</span>
         </div>
         <pre className="text-sm sm:text-base font-mono leading-relaxed whitespace-pre-wrap">
-          <code>{exercise.code}</code>
+          <code>
+            <SyntaxCode code={exercise.code} />
+          </code>
         </pre>
       </div>
 

@@ -1,5 +1,6 @@
 import { Bug, CheckCircle2 } from 'lucide-react';
 import type { FindBugExercise } from '../schema';
+import { SyntaxCode } from './SyntaxCode';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
@@ -58,7 +59,9 @@ export function FindBugExerciseView({
               <span className="w-6 text-xs text-slate-500 font-bold select-none shrink-0">
                 {idx + 1}
               </span>
-              <code className="flex-1 whitespace-pre-wrap break-all">{line}</code>
+              <code className="flex-1 whitespace-pre-wrap break-all">
+                <SyntaxCode code={line} />
+              </code>
             </button>
           );
         })}

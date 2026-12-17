@@ -16,7 +16,7 @@ Este documento registra las decisiones tomadas cuando el alcance admite varias o
   - Código: `JetBrains Mono` con fallback `ui-monospace, monospace`.
   - Se respetan unidades relativas (`rem`) para escalar correctamente con la configuración de fuente del sistema operativo.
 - **Mascota propia**:
-  - **Kubo** (nombre provisional ajustable en `brand.ts`): un pequeño bloque-lámpara geométrico minimalista dibujado en SVG vectorial propio con 5 expresiones coherentes (`idle`, `happy`, `thinking`, `encouraging`, `celebrating`). Funciona en modo claro y oscuro, respeta `prefers-reduced-motion` y no copia a ninguna mascota existente.
+  - **Byte** (nombre provisional ajustable en `brand.ts`): serpiente joven, redondeada y simpática en SVG vectorial por capas (cuerpo teal menta `#14B8A6`/`#0F766E`, cresta `{ }` índigo `#4F46E5`, bufanda coral `#F97316`), con 8 poses (`idle`, `greeting`, `thinking`, `celebrating`, `encouraging`, `sleeping`, `pointing`, `magnifying`), parpadeo cada 3–5 s, respiración suave y seguimiento de cursor en bienvenida. Sin parecido con el logo de Python ni mascotas existentes.
 - **Iconografía**: `lucide-react` exclusivamente. Cero emojis como iconos de interfaz.
 
 ## 3. Arquitectura por funcionalidades (`src/features/`)

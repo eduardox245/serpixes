@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <!-- Monochrome pure-white silhouette for Android notification status bar -->
+  <path d="M41 22C41 17 38 15 35 15C38 15 41 13 41 9" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M55 22C55 17 58 15 61 15C58 15 55 13 55 9" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M18 46C18 33.85 27.85 24 40 24H56C68.15 24 78 33.85 78 46C78 58.15 68.15 68 56 68H40C27.85 68 18 58.15 18 46ZM35 42C31.686 42 29 44.686 29 48C29 51.314 31.686 54 35 54C38.314 54 41 51.314 41 48C41 44.686 38.314 42 35 42ZM61 42C57.686 42 55 44.686 55 48C55 51.314 57.686 54 61 54C64.314 54 67 51.314 67 48C67 44.686 64.314 42 61 42Z" fill="#FFFFFF" />
+  <rect x="24" y="72" width="48" height="12" rx="6" fill="#FFFFFF" />
+</svg>

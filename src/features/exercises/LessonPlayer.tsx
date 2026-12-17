@@ -425,16 +425,20 @@ export function LessonPlayer({
 
           {/* Everyday Analogy Callout */}
           {analogyText && (
-            <div className="flex items-start gap-3 p-3.5 rounded-[var(--radius-lg)] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary)]/20">
+            <div className="flex items-start gap-3 p-4 rounded-[20px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary)]/20 shadow-[var(--shadow-sm)]">
               <Mascot
                 mood={
                   status === 'correct'
-                    ? 'happy'
+                    ? 'celebrating'
                     : status === 'wrong'
                     ? 'encouraging'
+                    : hintLevel > 0 || exercise.type === 'find_bug' || exercise.type === 'predict_output'
+                    ? 'magnifying'
+                    : exercise.type === 'tap_fill' || exercise.type === 'reorder'
+                    ? 'pointing'
                     : 'idle'
                 }
-                size={44}
+                size={52}
               />
               <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] leading-relaxed">
                 <InlineCodeText text={analogyText} />
@@ -531,20 +535,26 @@ export function LessonPlayer({
             />
           )}
 
-          {/* Output Panel (reference layout) */}
-          {(validation?.output ||
-            (exercise.type === 'tap_fill' && exercise.expectedOutput)) && (
-            <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden">
-              <div className="px-3.5 py-2 bg-[var(--bg-surface-muted)] border-b border-[var(--border-subtle)] flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Salida</span>
-              </div>
-              <pre className="p-3.5 text-sm font-mono text-[var(--text-primary)] whitespace-pre-wrap min-h-[44px]">
-                {validation?.output ??
-                  (status === 'idle' ? 'Comprueba tu código para ver la salida...' : '')}
-              </pre>
-            </div>
-          )}
+          {/* Output Panel: animates into view when checking */}
+          <AnimatePresence>
+            {validation?.output && (
+              <motion.div
+                initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                className="rounded-[18px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-hidden"
+              >
+                <div className="px-4 py-2 bg-[var(--bg-surface-muted)] border-b border-[var(--border-subtle)] flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                  <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Salida</span>
+                </div>
+                <pre className="p-4 text-sm font-mono text-[var(--text-primary)] whitespace-pre-wrap min-h-[44px]">
+                  {validation.output}
+                </pre>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Progressive Hints (up to 3 levels) */}
           {exercise.hints.length > 0 && status !== 'correct' && (

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Infinity as InfinityIcon } from 'lucide-react';
 
@@ -14,18 +15,35 @@ export function HeartsIndicator({
   unlimited = false,
   compact = false,
 }: HeartsIndicatorProps) {
+  const prevHeartsRef = useRef(hearts);
+  const [lostPulseKey, setLostPulseKey] = useState(0);
+
+  useEffect(() => {
+    if (!unlimited && hearts < prevHeartsRef.current) {
+      setLostPulseKey((k) => k + 1);
+    }
+    prevHeartsRef.current = hearts;
+  }, [hearts, unlimited]);
+
   const ariaLabel = unlimited
     ? 'Vidas ilimitadas'
     : `${hearts} de ${maxHearts} vidas disponibles`;
 
   return (
-    <div
+    <motion.div
+      key={lostPulseKey}
+      animate={
+        lostPulseKey > 0
+          ? { x: [0, -5, 5, -3, 3, 0], scale: [1, 1.24, 0.92, 1] }
+          : undefined
+      }
+      transition={{ duration: 0.28 }}
       className="inline-flex items-center gap-1.5 text-[var(--semantic-danger)] font-extrabold text-sm select-none"
       aria-label={ariaLabel}
     >
       <motion.span
         key={unlimited ? 'inf' : hearts}
-        initial={{ scale: 0.85 }}
+        initial={{ scale: 0.8 }}
         animate={{ scale: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 20 }}
         className="inline-flex items-center"
@@ -45,6 +63,6 @@ export function HeartsIndicator({
           {hearts}/{maxHearts}
         </span>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -87,7 +87,7 @@ describe('Design System Base Components', () => {
     });
   });
 
-  it('renders Mascot across all 6 expressive moods', () => {
+  it('renders Byte Mascot across all 8 layered SVG poses', () => {
     const moods: MascotMood[] = [
       'idle',
       'greeting',
@@ -95,15 +95,21 @@ describe('Design System Base Components', () => {
       'celebrating',
       'encouraging',
       'sleeping',
+      'pointing',
+      'magnifying',
     ];
-    render(
+    const { container } = render(
       <div>
         {moods.map((m) => (
-          <Mascot key={m} mood={m} size={48} />
+          <Mascot key={m} mood={m} size={48} followCursor={m === 'greeting'} />
         ))}
       </div>
     );
-    expect(screen.getAllByRole('img')).toHaveLength(6);
+    expect(screen.getAllByRole('img')).toHaveLength(8);
+    expect(container.querySelector('[data-layer="body"]')).not.toBeNull();
+    expect(container.querySelector('[data-layer="crest"]')).not.toBeNull();
+    expect(container.querySelector('[data-layer="scarf"]')).not.toBeNull();
+    expect(container.querySelector('[data-layer="eyes"]')).not.toBeNull();
   });
 
   it('renders ChestModal, LevelUpModal, EditorSkeleton, and SplashScreen cleanly', () => {
