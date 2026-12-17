@@ -1,23 +1,17 @@
-import { useEffect, type ReactNode } from 'react';
-import {
-  BookOpen,
-  Code2,
-  Flame,
-  Gem,
-  Heart,
-  Infinity as InfinityIcon,
-  RotateCcw,
-  User,
-} from 'lucide-react';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { Award, BookOpen, Dumbbell, Gem, User } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import { entitlements } from '@/core/entitlements';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
+import { HeartsIndicator } from '@/shared/components/HeartsIndicator';
 import { Mascot } from '@/shared/components/Mascot';
+import { StreakFlame } from '@/shared/components/StreakFlame';
+import { XPBadge } from '@/shared/components/XPBadge';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
-export type NavTab = 'learn' | 'review' | 'sandbox' | 'profile';
+export type NavTab = 'learn' | 'practice' | 'achievements' | 'profile';
 
 interface AppShellProps {
   activeTab: NavTab;
@@ -27,8 +21,8 @@ interface AppShellProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof BookOpen }[] = [
   { id: 'learn', label: 'Aprender', icon: BookOpen },
-  { id: 'review', label: 'Repasar', icon: RotateCcw },
-  { id: 'sandbox', label: 'Laboratorio', icon: Code2 },
+  { id: 'practice', label: 'Práctica', icon: Dumbbell },
+  { id: 'achievements', label: 'Logros', icon: Award },
   { id: 'profile', label: 'Perfil', icon: User },
 ];
 
@@ -38,8 +32,17 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
 
   const streakDays = useProgressStore((s) => s.streakDays);
   const gems = useProgressStore((s) => s.gems);
+  const xp = useProgressStore((s) => s.xp);
   const hearts = useProgressStore((s) => s.hearts);
-  const reviewCount = useProgressStore((s) => s.getDueReviewItems().length);
+  const maxHearts = useProgressStore((s) => s.maxHearts);
+  const reviewQueue = useProgressStore((s) => s.reviewQueue);
+
+  const dueReviewCount = useMemo(() => {
+    const nowMs = Date.now();
+    return Object.values(reviewQueue).filter(
+      (item) => new Date(item.nextReviewAt).getTime() <= nowMs
+    ).length;
+  }, [reviewQueue]);
 
   const unlimitedHearts = entitlements.hasFeature('unlimited_hearts') || !heartsEnabled;
 
@@ -89,17 +92,17 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={[
-                  'flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] text-sm font-bold transition-colors cursor-pointer text-left',
+                  'flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] text-sm font-extrabold transition-colors cursor-pointer text-left',
                   isActive
-                    ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] border border-[var(--brand-primary)]/25'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] border border-transparent',
+                    ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] border-2 border-[var(--brand-primary)]/30'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] border-2 border-transparent',
                 ].join(' ')}
               >
                 <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span className="flex-1">{item.label}</span>
-                {item.id === 'review' && reviewCount > 0 && (
+                {item.id === 'practice' && dueReviewCount > 0 && (
                   <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[var(--accent-streak)] text-white">
-                    {reviewCount}
+                    {dueReviewCount}
                   </span>
                 )}
               </button>
@@ -107,15 +110,23 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
           })}
         </nav>
 
-        <div className="pt-4 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-2 text-center">
-          <StatChip icon={Flame} value={String(streakDays)} colorVar="var(--accent-streak)" label="Racha" />
-          <StatChip icon={Gem} value={String(gems)} colorVar="var(--accent-gems)" label="Gemas" />
-          <StatChip
-            icon={Heart}
-            value={unlimitedHearts ? '∞' : String(hearts)}
-            colorVar="var(--semantic-danger)"
-            label="Vidas"
-          />
+        <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <StreakFlame days={streakDays} />
+            <div className="inline-flex items-center gap-1 text-sm font-extrabold text-[var(--accent-gems)]">
+              <Gem className="w-4 h-4" aria-hidden="true" />
+              <span>{gems}</span>
+            </div>
+            <HeartsIndicator
+              hearts={hearts}
+              maxHearts={maxHearts}
+              unlimited={unlimitedHearts}
+              compact
+            />
+          </div>
+          <div className="flex justify-center">
+            <XPBadge xp={xp} size="sm" />
+          </div>
         </div>
       </aside>
 
@@ -128,23 +139,21 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 text-sm font-extrabold text-[var(--accent-streak)]" aria-label={`Racha de ${streakDays} días`}>
-            <Flame className="w-4 h-4" aria-hidden="true" />
-            <span>{streakDays}</span>
-          </div>
-          <div className="flex items-center gap-1 text-sm font-extrabold text-[var(--accent-gems)]" aria-label={`${gems} gemas`}>
+        <div className="flex items-center gap-3.5">
+          <StreakFlame days={streakDays} />
+          <div
+            className="inline-flex items-center gap-1 text-sm font-extrabold text-[var(--accent-gems)]"
+            aria-label={`${gems} gemas`}
+          >
             <Gem className="w-4 h-4" aria-hidden="true" />
             <span>{gems}</span>
           </div>
-          <div className="flex items-center gap-1 text-sm font-extrabold text-[var(--semantic-danger)]" aria-label={unlimitedHearts ? 'Vidas ilimitadas' : `${hearts} vidas`}>
-            <Heart className="w-4 h-4" aria-hidden="true" />
-            {unlimitedHearts ? (
-              <InfinityIcon className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <span>{hearts}</span>
-            )}
-          </div>
+          <HeartsIndicator
+            hearts={hearts}
+            maxHearts={maxHearts}
+            unlimited={unlimitedHearts}
+            compact
+          />
         </div>
       </header>
 
@@ -177,38 +186,16 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               ].join(' ')}
             >
               <Icon className="w-5 h-5" aria-hidden="true" />
-              <span className="text-[11px] font-bold leading-none">{item.label}</span>
-              {item.id === 'review' && reviewCount > 0 && (
+              <span className="text-[11px] font-extrabold leading-none">{item.label}</span>
+              {item.id === 'practice' && dueReviewCount > 0 && (
                 <span className="absolute top-1 right-2 w-4 h-4 rounded-full bg-[var(--accent-streak)] text-white text-[10px] font-extrabold flex items-center justify-center">
-                  {reviewCount}
+                  {dueReviewCount}
                 </span>
               )}
             </button>
           );
         })}
       </nav>
-    </div>
-  );
-}
-
-function StatChip({
-  icon: Icon,
-  value,
-  colorVar,
-  label,
-}: {
-  icon: typeof Flame;
-  value: string;
-  colorVar: string;
-  label: string;
-}) {
-  return (
-    <div
-      className="flex flex-col items-center justify-center py-2 px-1 rounded-[var(--radius-sm)] bg-[var(--bg-surface-muted)]"
-      aria-label={`${label}: ${value}`}
-    >
-      <Icon className="w-4 h-4 mb-1" style={{ color: colorVar }} aria-hidden="true" />
-      <span className="text-xs font-extrabold">{value}</span>
     </div>
   );
 }

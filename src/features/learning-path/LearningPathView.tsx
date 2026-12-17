@@ -7,9 +7,7 @@ import {
   Gift,
   Lock,
   Play,
-  Sparkles,
   Target,
-  X,
 } from 'lucide-react';
 import { COURSES, getCourseById } from '@content/catalog';
 import type { Lesson } from '@/features/exercises/schema';
@@ -18,7 +16,10 @@ import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 import { Mascot } from '@/shared/components/Mascot';
+import { Modal } from '@/shared/components/Modal';
 import { ProgressBar } from '@/shared/components/ProgressBar';
+import { XPBadge } from '@/shared/components/XPBadge';
+import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
@@ -34,7 +35,7 @@ export function LearningPathView() {
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
-  const [chestToast, setChestToast] = useState<string | null>(null);
+  const pushToast = useToastStore((s) => s.push);
 
   const course = getCourseById(activeCourseId);
   const dailyGoalPct = Math.min(100, (dailyXp / Math.max(1, dailyGoalXp)) * 100);
@@ -50,8 +51,7 @@ export function LearningPathView() {
     if (claimed) {
       soundEngine.lessonComplete();
       haptics.success();
-      setChestToast(`Cofre abierto: +${gems} gemas añadidas a tu cuenta.`);
-      setTimeout(() => setChestToast(null), 3200);
+      pushToast(`Cofre abierto: +${gems} gemas añadidas a tu cuenta.`, 'success');
     }
   };
 
@@ -111,16 +111,6 @@ export function LearningPathView() {
           </div>
         </div>
       </Card>
-
-      {chestToast && (
-        <div
-          role="status"
-          className="px-4 py-3 rounded-[var(--radius-md)] bg-[var(--semantic-success-soft)] border border-[var(--semantic-success)]/30 text-[var(--semantic-success)] text-sm font-bold flex items-center gap-2"
-        >
-          <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{chestToast}</span>
-        </div>
-      )}
 
       {/* Units Vertical Path */}
       {course.units.length === 0 ? (
@@ -272,37 +262,25 @@ export function LearningPathView() {
         </div>
       )}
 
-      {/* Lesson Preview Sheet */}
-      {selectedLesson && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="lesson-preview-title"
-        >
-          <Card className="w-full max-w-md p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--brand-primary)]">
-                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                  {selectedLesson.estimatedMinutes} min · +{selectedLesson.xpReward} XP
-                </span>
-                <h3 id="lesson-preview-title" className="text-xl font-extrabold mt-1">
-                  {selectedLesson.title}
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)] mt-1">
-                  {selectedLesson.subtitle}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedLesson(null)}
-                aria-label="Cerrar vista previa"
-                className="p-2 rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] cursor-pointer"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
+      {/* Lesson Preview Modal / BottomSheet */}
+      <Modal
+        open={selectedLesson !== null}
+        onClose={() => setSelectedLesson(null)}
+        title={selectedLesson?.title}
+      >
+        {selectedLesson && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--brand-primary)]">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                {selectedLesson.estimatedMinutes} min
+              </span>
+              <XPBadge xp={selectedLesson.xpReward} size="sm" prefix="+" />
             </div>
+
+            <p className="text-sm text-[var(--text-secondary)]">
+              {selectedLesson.subtitle}
+            </p>
 
             <div className="p-4 rounded-[var(--radius-md)] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary)]/20">
               <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-primary)] mb-1">
@@ -315,7 +293,7 @@ export function LearningPathView() {
 
             <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
               <span>{selectedLesson.exercises.length} ejercicios interactivos</span>
-              <span>Motor de sesión listo en Fase 2</span>
+              <span>Sesión interactiva en Fase 2</span>
             </div>
 
             <div className="flex gap-3 pt-1">
@@ -335,9 +313,9 @@ export function LearningPathView() {
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </Button>
             </div>
-          </Card>
-        </div>
-      )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

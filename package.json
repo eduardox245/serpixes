@@ -18,6 +18,8 @@
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^15.0.3",
     "idb-keyval": "^6.3.0",

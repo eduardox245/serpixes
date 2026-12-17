@@ -2,6 +2,7 @@ import {
   Award,
   Flame,
   Heart,
+  LogOut,
   Moon,
   Smartphone,
   Sun,
@@ -10,10 +11,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { entitlements } from '@/core/entitlements';
+import { useProfileStore } from '@/core/store/useProfileStore';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore, type ThemeMode } from '@/core/store/useSettingsStore';
+import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 import { Mascot } from '@/shared/components/Mascot';
+import { useToastStore } from '@/shared/components/useToastStore';
 
 const GOAL_PRESETS = [20, 50, 100, 150];
 
@@ -21,6 +25,11 @@ export function ProfileView() {
   const xp = useProgressStore((s) => s.xp);
   const streakDays = useProgressStore((s) => s.streakDays);
   const completedCount = useProgressStore((s) => Object.keys(s.completedLessons).length);
+
+  const profiles = useProfileStore((s) => s.profiles);
+  const activeProfileId = useProfileStore((s) => s.activeProfileId);
+  const signOut = useProfileStore((s) => s.signOut);
+  const activeProfile = profiles.find((p) => p.id === activeProfileId);
 
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
@@ -32,19 +41,36 @@ export function ProfileView() {
   const setHeartsEnabled = useSettingsStore((s) => s.setHeartsEnabled);
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
   const setDailyGoalXp = useSettingsStore((s) => s.setDailyGoalXp);
+  const pushToast = useToastStore((s) => s.push);
 
   const planState = entitlements.getState();
 
   return (
     <div className="space-y-6">
-      <header className="flex items-center gap-4">
-        <Mascot mood="happy" size={64} />
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Tu perfil</h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Progreso guardado localmente en IndexedDB (offline-first).
-          </p>
+      <header className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-4">
+          <Mascot mood="happy" size={64} />
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight">
+              {activeProfile ? activeProfile.name : 'Tu perfil'}
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Perfil local guardado en este dispositivo (offline-first).
+            </p>
+          </div>
         </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            signOut();
+            pushToast('Sesión local cerrada. Tus datos siguen guardados en este dispositivo.', 'info');
+          }}
+        >
+          <LogOut className="w-4 h-4" aria-hidden="true" />
+          <span>Cambiar perfil</span>
+        </Button>
       </header>
 
       {/* Key Metrics */}
@@ -70,7 +96,6 @@ export function ProfileView() {
       <Card className="p-5 space-y-5">
         <h2 className="text-base font-extrabold">Preferencias</h2>
 
-        {/* Theme */}
         <div className="space-y-2">
           <p className="text-sm font-bold">Apariencia</p>
           <div className="grid grid-cols-3 gap-2">
@@ -103,7 +128,6 @@ export function ProfileView() {
           </div>
         </div>
 
-        {/* Daily Goal */}
         <div className="space-y-2">
           <p className="text-sm font-bold">Meta diaria (XP)</p>
           <div className="grid grid-cols-4 gap-2">
@@ -111,7 +135,10 @@ export function ProfileView() {
               <button
                 key={goal}
                 type="button"
-                onClick={() => setDailyGoalXp(goal)}
+                onClick={() => {
+                  setDailyGoalXp(goal);
+                  pushToast(`Meta diaria actualizada a ${goal} XP.`, 'success');
+                }}
                 className={[
                   'py-2.5 rounded-[var(--radius-md)] border text-xs font-extrabold cursor-pointer transition-colors',
                   dailyGoalXp === goal
@@ -125,7 +152,6 @@ export function ProfileView() {
           </div>
         </div>
 
-        {/* Toggles */}
         <div className="divide-y divide-[var(--border-subtle)]">
           <ToggleRow
             icon={soundEnabled ? Volume2 : VolumeX}
