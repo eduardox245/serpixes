@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- High-contrast simplified Byte head for 16px and 32px Windows icons -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="3" />
+  <!-- Bold rounded teal snake head -->
+  <rect x="10" y="12" width="44" height="32" rx="16" fill="#14B8A6" />
+  <!-- Big crisp eyes -->
+  <circle cx="23" cy="26" r="7.5" fill="#FFFFFF" />
+  <circle cx="24" cy="26" r="4" fill="#0F172A" />
+  <circle cx="41" cy="26" r="7.5" fill="#FFFFFF" />
+  <circle cx="42" cy="26" r="4" fill="#0F172A" />
+  <!-- Signature coral scarf bar -->
+  <rect x="12" y="45" width="40" height="10" rx="5" fill="#F97316" />
+</svg>

@@ -56,14 +56,17 @@ async function generateSplash(bgHex, iconSvgPath, width, height, destPath) {
 
 async function main() {
   const darkIconSvg = path.join(iconsDir, 'app-icon-dark.svg');
+  const smallIconSvg = path.join(iconsDir, 'app-icon-small.svg');
   const lightIconSvg = path.join(iconsDir, 'app-icon-light.svg');
   const fgSvg = path.join(iconsDir, 'android-foreground.svg');
   const bgSvg = path.join(iconsDir, 'android-background.svg');
   const monoSvg = path.join(iconsDir, 'ic_stat_byte.svg');
 
+  const buildDir = path.join(root, 'build');
   const androidDir = path.join(outDir, 'android');
   const iosDir = path.join(outDir, 'ios');
   const splashDir = path.join(outDir, 'splash');
+  ensureDir(buildDir);
   ensureDir(androidDir);
   ensureDir(iosDir);
   ensureDir(splashDir);
@@ -97,14 +100,17 @@ async function main() {
       .toFile(path.join(iosDir, `AppIcon-${size}.png`));
   }
 
-  // 3. Windows multi-resolution .ico (16, 32, 48, 64, 128, 256)
+  // 3. Windows multi-resolution .ico (16, 32 simplified head; 48, 64, 128, 256 detailed PNG-compressed)
   const icoSizes = [16, 32, 48, 64, 128, 256];
   const pngEntries = [];
   for (const size of icoSizes) {
-    const data = await sharp(darkIconSvg).resize(size, size).png().toBuffer();
+    const src = size <= 32 ? smallIconSvg : darkIconSvg;
+    const data = await sharp(src).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
     pngEntries.push({ size, data });
   }
-  fs.writeFileSync(path.join(outDir, 'icon.ico'), buildIcoFromPngs(pngEntries));
+  const icoBuffer = buildIcoFromPngs(pngEntries);
+  fs.writeFileSync(path.join(buildDir, 'icon.ico'), icoBuffer);
+  fs.writeFileSync(path.join(outDir, 'icon.ico'), icoBuffer);
   await sharp(darkIconSvg).resize(512, 512).png().toFile(path.join(outDir, 'icon.png'));
   await sharp(lightIconSvg).resize(512, 512).png().toFile(path.join(outDir, 'icon-light.png'));
 

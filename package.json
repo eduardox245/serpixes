@@ -2,6 +2,7 @@
   "name": "serpixes",
   "version": "1.0.0",
   "description": "Serpixes — Aprende a programar paso a paso",
+  "author": "Serpixes",
   "main": "electron/main.cjs",
   "scripts": {
     "dev:web": "vite",
@@ -58,6 +59,7 @@
     "electron-builder": "^25.1.8",
     "jsdom": "^31.3.0",
     "monaco-editor": "^0.52.2",
+    "rcedit": "^5.0.2",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.7.3",
@@ -67,18 +69,25 @@
   "build": {
     "appId": "com.serpixes.app",
     "productName": "Serpixes",
+    "copyright": "Copyright © 2026 Serpixes",
     "compression": "normal",
+    "afterPack": "scripts/after-pack.cjs",
     "directories": {
       "output": "release",
-      "buildResources": "build-resources"
+      "buildResources": "build"
     },
     "files": [
       "dist/**/*",
-      "electron/**/*",
-      "build-resources/icon.ico"
+      "electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
     ],
     "win": {
-      "icon": "build-resources/icon.ico",
+      "icon": "build/icon.ico",
       "target": [
         "nsis",
         "portable"
@@ -91,6 +100,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Serpixes",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
       "deleteAppDataOnUninstall": false,
       "artifactName": "Serpixes Setup ${version}.${ext}"
     },

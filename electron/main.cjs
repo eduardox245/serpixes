@@ -71,6 +71,13 @@ function readLegacyElectronSave() {
   return null;
 }
 
+function getWindowIconPath() {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'icon.ico');
+  }
+  return path.join(__dirname, '..', 'build', 'icon.ico');
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -79,7 +86,7 @@ function createWindow() {
     minHeight: 640,
     backgroundColor: '#0F172A',
     title: 'Serpixes',
-    icon: path.join(__dirname, '..', 'build-resources', 'icon.ico'),
+    icon: getWindowIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -101,6 +108,9 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.serpixes.app');
+  }
   const distDir = path.join(__dirname, '..', 'dist');
 
   protocol.handle(PROTOCOL_SCHEME, (request) => {
