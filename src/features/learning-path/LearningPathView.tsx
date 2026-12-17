@@ -12,6 +12,7 @@ import {
   Target,
 } from 'lucide-react';
 import { COURSES, getCourseById } from '@content/catalog';
+import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
@@ -50,6 +51,10 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   }, [syncHeartRegeneration]);
 
   const course = getCourseById(activeCourseId);
+  const isGuidedOnlyCourse =
+    getRunnerForLanguage(course.language)?.id === 'remote-runner' ||
+    course.language === 'http' ||
+    course.language === 'pseudocode';
   const dailyGoalPct = Math.min(100, (dailyXp / Math.max(1, dailyGoalXp)) * 100);
 
   const allLessons = course.units.flatMap((u) => u.lessons);
@@ -200,8 +205,15 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-85">
-                        Unidad {unit.order} · {course.shortTitle}
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-85 flex items-center gap-2">
+                        <span>
+                          Unidad {unit.order} · {course.shortTitle}
+                        </span>
+                        {isGuidedOnlyCourse && (
+                          <span className="px-2 py-0.5 rounded-full bg-white/25 text-[10px] font-extrabold">
+                            Práctica guiada
+                          </span>
+                        )}
                       </p>
                       <h2
                         id={`unit-title-${unit.id}`}

@@ -1,5 +1,6 @@
 import { CourseSchema, type Course, type Lesson } from '@/features/exercises/schema';
 import { FUNDAMENTOS_UNIT1_LESSONS } from './fundamentos/unidad-1/lecciones';
+import { FUNDAMENTOS_UNIT2_LESSONS } from './fundamentos/unidad-2/lecciones';
 import { PYTHON_UNIT1_LESSONS } from './python/unidad-1/lecciones';
 
 const rawCourses: Course[] = [
@@ -18,12 +19,23 @@ const rawCourses: Course[] = [
         id: 'fund-u1',
         courseId: 'fundamentos',
         order: 1,
-        title: 'Pensar en pasos',
+        title: 'Pensar en pasos y guardar datos',
         description:
-          'Algoritmos, variables como cajas con etiqueta, tipos de datos, decisiones y tu primer mini proyecto.',
+          'Algoritmos, variables como cajas con etiqueta, tipos de datos, cuentas simples y tu primer ticket.',
         accentHex: '#2563EB',
         chestRewardGems: 30,
         lessons: FUNDAMENTOS_UNIT1_LESSONS,
+      },
+      {
+        id: 'fund-u2',
+        courseId: 'fundamentos',
+        order: 2,
+        title: 'Decisiones, bucles y funciones',
+        description:
+          'Comparaciones, caminos con if/else/elif, repeticiones con for/while y tu primera función.',
+        accentHex: '#0284C7',
+        chestRewardGems: 40,
+        lessons: FUNDAMENTOS_UNIT2_LESSONS,
       },
     ],
   },

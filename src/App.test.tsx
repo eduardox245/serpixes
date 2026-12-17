@@ -39,7 +39,7 @@ describe('App Phase 1 Core Flows', () => {
     fireEvent.click(screen.getByRole('button', { name: /Crear mi plan y comenzar/i }));
 
     // 3. Inside App: Learning Path
-    expect(await screen.findByText('Pensar en pasos')).toBeInTheDocument();
+    expect(await screen.findByText('Pensar en pasos y guardar datos')).toBeInTheDocument();
     expect(screen.getByText('0 / 100 XP')).toBeInTheDocument();
 
     // Open & close lesson modal

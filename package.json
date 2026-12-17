@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:content": "vitest run content/verify-solutions.test.ts",
+    "content:new": "node scripts/new-lesson.mjs",
     "test:watch": "vitest",
     "cap:sync": "vite build && cap sync",
     "package:win": "vite build && electron-builder --win"
