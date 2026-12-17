@@ -1,58 +1,99 @@
-import { Award, CheckCircle2, Flame, Lock, Sparkles, Target, Trophy } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { Card } from '@/shared/components/Card';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 import { StreakFlame } from '@/shared/components/StreakFlame';
 import { XPBadge } from '@/shared/components/XPBadge';
+import { AchievementBadge, type BadgeArtworkId } from './AchievementBadge';
 
-const ACHIEVEMENTS = [
+interface AchievementDef {
+  id: BadgeArtworkId;
+  title: string;
+  description: string;
+  target: number;
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag';
+}
+
+const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'first_lesson',
     title: 'Primer paso',
     description: 'Completa tu primera lección guiada.',
-    icon: Sparkles,
     target: 1,
-    metric: 'lessons' as const,
+    metric: 'lessons',
   },
   {
     id: 'perfect_score',
     title: 'Precisión total',
     description: 'Termina una lección sin cometer ningún error.',
-    icon: Target,
     target: 1,
-    metric: 'achievement' as const,
+    metric: 'flag',
+  },
+  {
+    id: 'first_crown',
+    title: 'Corona de maestría',
+    description: 'Consigue tu primera corona al dominar una lección.',
+    target: 1,
+    metric: 'crowns',
   },
   {
     id: 'streak_3',
     title: 'Ritmo constante',
     description: 'Mantén una racha de 3 días seguidos practicando.',
-    icon: Flame,
     target: 3,
-    metric: 'streak' as const,
+    metric: 'streak',
+  },
+  {
+    id: 'streak_7',
+    title: 'Semana imparable',
+    description: 'Llega a 7 días consecutivos de aprendizaje.',
+    target: 7,
+    metric: 'streak',
   },
   {
     id: 'xp_250',
     title: 'Impulso inicial',
     description: 'Acumula 250 XP practicando en cualquier ruta.',
-    icon: Trophy,
     target: 250,
-    metric: 'xp' as const,
+    metric: 'xp',
+  },
+  {
+    id: 'first_review',
+    title: 'Sin miedo al error',
+    description: 'Completa tu primer ejercicio en modo repaso.',
+    target: 1,
+    metric: 'reviews',
+  },
+  {
+    id: 'explorer',
+    title: 'Mente curiosa',
+    description: 'Completa lecciones en al menos 2 rutas distintas.',
+    target: 2,
+    metric: 'courses',
   },
 ];
 
 export function AchievementsView() {
   const xp = useProgressStore((s) => s.xp);
   const streakDays = useProgressStore((s) => s.streakDays);
-  const completedCount = useProgressStore((s) => Object.keys(s.completedLessons).length);
+  const completedLessons = useProgressStore((s) => s.completedLessons);
   const unlockedIds = useProgressStore((s) => s.unlockedAchievements);
+  const reviewsCompletedCount = useProgressStore((s) => s.reviewsCompletedCount);
+
+  const completedList = Object.entries(completedLessons);
+  const completedCount = completedList.length;
+  const crownsCount = completedList.filter(([, rec]) => rec.masteryLevel === 2).length;
+  const coursesCount = new Set(completedList.map(([id]) => id.split('-')[0])).size;
+
+  const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Logros y progreso</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">Logros e insignias</h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1">
-            Cada hábito pequeño cuenta. Desbloquea medallas mientras aprendes.
+            {unlockedTotal} de {ACHIEVEMENTS.length} insignias desbloqueadas.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -63,36 +104,30 @@ export function AchievementsView() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {ACHIEVEMENTS.map((item) => {
-          const Icon = item.icon;
           const current =
             item.metric === 'lessons'
               ? completedCount
+              : item.metric === 'crowns'
+              ? crownsCount
               : item.metric === 'streak'
               ? streakDays
               : item.metric === 'xp'
               ? xp
+              : item.metric === 'reviews'
+              ? reviewsCompletedCount
+              : item.metric === 'courses'
+              ? coursesCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;
+
           const unlocked = unlockedIds.includes(item.id) || current >= item.target;
           const pct = Math.min(100, (current / item.target) * 100);
 
           return (
             <Card key={item.id} className="p-4 flex items-start gap-4">
-              <div
-                className={[
-                  'w-12 h-12 rounded-[var(--radius-md)] flex items-center justify-center shrink-0',
-                  unlocked
-                    ? 'bg-[var(--semantic-success-soft)] text-[var(--semantic-success)]'
-                    : 'bg-[var(--bg-surface-muted)] text-[var(--text-muted)]',
-                ].join(' ')}
-              >
-                {unlocked ? (
-                  <Icon className="w-6 h-6" aria-hidden="true" />
-                ) : (
-                  <Lock className="w-5 h-5" aria-hidden="true" />
-                )}
-              </div>
+              <AchievementBadge artwork={item.id} unlocked={unlocked} size={56} />
+
               <div className="flex-1 min-w-0 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-extrabold truncate">{item.title}</h2>
@@ -120,13 +155,6 @@ export function AchievementsView() {
           );
         })}
       </div>
-
-      <Card className="p-5 flex items-center gap-3.5">
-        <Award className="w-6 h-6 text-[var(--brand-primary)] shrink-0" aria-hidden="true" />
-        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-          Las ligas semanales locales y cofres por hitos se amplían en la Fase 5 junto con el historial de actividad.
-        </p>
-      </Card>
     </div>
   );
 }

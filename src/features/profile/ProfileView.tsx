@@ -1,30 +1,62 @@
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Award,
+  Bell,
+  Crown,
+  Download,
   Flame,
   Heart,
   LogOut,
   Moon,
   Smartphone,
+  Snowflake,
   Sun,
+  Trash2,
+  Upload,
   Volume2,
   VolumeX,
   Zap,
 } from 'lucide-react';
 import { entitlements } from '@/core/entitlements';
+import {
+  exportProgressJson,
+  importProgressJson,
+  wipeAllLocalData,
+} from '@/core/storage/backupService';
 import { useProfileStore } from '@/core/store/useProfileStore';
-import { useProgressStore } from '@/core/store/useProgressStore';
+import {
+  STREAK_FREEZE_COST_GEMS,
+  useProgressStore,
+} from '@/core/store/useProgressStore';
 import { useSettingsStore, type ThemeMode } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 import { Mascot } from '@/shared/components/Mascot';
+import { Modal } from '@/shared/components/Modal';
 import { useToastStore } from '@/shared/components/useToastStore';
+import { scheduleDailyReminder } from '@/shared/notifications/localNotifications';
+import { StreakCalendar } from './StreakCalendar';
 
 const GOAL_PRESETS = [20, 50, 100, 150];
 
+function formatCountdown(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
 export function ProfileView() {
   const xp = useProgressStore((s) => s.xp);
+  const gems = useProgressStore((s) => s.gems);
   const streakDays = useProgressStore((s) => s.streakDays);
-  const completedCount = useProgressStore((s) => Object.keys(s.completedLessons).length);
+  const streakFreezes = useProgressStore((s) => s.streakFreezes);
+  const activeDaysHistory = useProgressStore((s) => s.activeDaysHistory);
+  const frozenDaysHistory = useProgressStore((s) => s.frozenDaysHistory);
+  const hearts = useProgressStore((s) => s.hearts);
+  const maxHearts = useProgressStore((s) => s.maxHearts);
+  const completedLessons = useProgressStore((s) => s.completedLessons);
+  const buyStreakFreeze = useProgressStore((s) => s.buyStreakFreeze);
+  const syncHeartRegeneration = useProgressStore((s) => s.syncHeartRegeneration);
 
   const profiles = useProfileStore((s) => s.profiles);
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
@@ -41,9 +73,92 @@ export function ProfileView() {
   const setHeartsEnabled = useSettingsStore((s) => s.setHeartsEnabled);
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
   const setDailyGoalXp = useSettingsStore((s) => s.setDailyGoalXp);
-  const pushToast = useToastStore((s) => s.push);
+  const reminderEnabled = useSettingsStore((s) => s.reminderEnabled);
+  const reminderHour = useSettingsStore((s) => s.reminderHour);
+  const reminderMinute = useSettingsStore((s) => s.reminderMinute);
+  const setReminder = useSettingsStore((s) => s.setReminder);
 
+  const pushToast = useToastStore((s) => s.push);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [showWipeModal, setShowWipeModal] = useState(false);
+  const [nextHeartSec, setNextHeartSec] = useState<number | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const { nextHeartInSeconds } = syncHeartRegeneration();
+      setNextHeartSec(nextHeartInSeconds);
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, [syncHeartRegeneration, hearts]);
+
+  const completedEntries = Object.values(completedLessons);
+  const completedCount = completedEntries.length;
+  const crownsCount = completedEntries.filter((r) => r.masteryLevel === 2).length;
   const planState = entitlements.getState();
+
+  const handleToggleReminder = async (enabled: boolean) => {
+    setReminder(enabled);
+    const res = await scheduleDailyReminder(enabled, reminderHour, reminderMinute);
+    if (enabled) {
+      pushToast(
+        res.platform === 'native'
+          ? `Recordatorio diario programado a las ${String(reminderHour).padStart(2, '0')}:${String(reminderMinute).padStart(2, '0')}.`
+          : 'Preferencia de recordatorio guardada (se activará al empaquetar en móvil).',
+        'success'
+      );
+    } else {
+      pushToast('Recordatorio diario desactivado.', 'info');
+    }
+  };
+
+  const handleReminderTimeChange = async (value: string) => {
+    const [hStr, mStr] = value.split(':');
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (Number.isNaN(h) || Number.isNaN(m)) return;
+    setReminder(reminderEnabled, h, m);
+    if (reminderEnabled) {
+      await scheduleDailyReminder(true, h, m);
+    }
+  };
+
+  const handleExport = () => {
+    const json = exportProgressJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `progreso-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    pushToast('Respaldo JSON descargado correctamente.', 'success');
+  };
+
+  const handleImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const result = importProgressJson(text);
+    if (result.ok) {
+      pushToast('Progreso importado correctamente.', 'success');
+    } else {
+      pushToast(result.error, 'error');
+    }
+    e.target.value = '';
+  };
+
+  const handleBuyFreeze = () => {
+    const ok = buyStreakFreeze();
+    if (ok) {
+      pushToast('Protector de racha añadido (+1).', 'success');
+    } else if (streakFreezes >= 3) {
+      pushToast('Ya tienes el máximo de 3 protectores de racha.', 'info');
+    } else {
+      pushToast(`Necesitas ${STREAK_FREEZE_COST_GEMS} gemas para obtener un protector.`, 'warning');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -74,7 +189,7 @@ export function ProfileView() {
       </header>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="p-4 text-center">
           <Zap className="w-5 h-5 mx-auto text-[var(--brand-primary)] mb-1" aria-hidden="true" />
           <p className="text-xl font-extrabold">{xp}</p>
@@ -90,11 +205,44 @@ export function ProfileView() {
           <p className="text-xl font-extrabold">{completedCount}</p>
           <p className="text-xs font-bold text-[var(--text-muted)]">Lecciones</p>
         </Card>
+        <Card className="p-4 text-center">
+          <Crown className="w-5 h-5 mx-auto text-[var(--accent-xp)] mb-1" aria-hidden="true" />
+          <p className="text-xl font-extrabold">{crownsCount}</p>
+          <p className="text-xs font-bold text-[var(--text-muted)]">Coronas</p>
+        </Card>
       </div>
+
+      {/* Streak Calendar */}
+      <StreakCalendar activeDays={activeDaysHistory} frozenDays={frozenDaysHistory} />
+
+      {/* Streak Freeze Card */}
+      <Card className="p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-[var(--radius-md)] bg-[var(--accent-gems-soft)] text-[var(--accent-gems)] flex items-center justify-center shrink-0">
+            <Snowflake className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-sm font-extrabold">
+              Congelar racha ({streakFreezes}/3 disponibles)
+            </p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Protege tu racha automáticamente si un día no puedes estudiar.
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={streakFreezes >= 3 || gems < STREAK_FREEZE_COST_GEMS}
+          onClick={handleBuyFreeze}
+        >
+          Obtener ({STREAK_FREEZE_COST_GEMS} gemas)
+        </Button>
+      </Card>
 
       {/* Preferences */}
       <Card className="p-5 space-y-5">
-        <h2 className="text-base font-extrabold">Preferencias</h2>
+        <h2 className="text-base font-extrabold">Ajustes</h2>
 
         <div className="space-y-2">
           <p className="text-sm font-bold">Apariencia</p>
@@ -170,10 +318,87 @@ export function ProfileView() {
           <ToggleRow
             icon={Heart}
             label="Sistema de vidas"
-            description="Activa o desactiva el contador de corazones al estudiar."
+            description={
+              hearts < maxHearts && nextHeartSec !== null
+                ? `${hearts}/${maxHearts} corazones · próximo en ${formatCountdown(nextHeartSec)}`
+                : 'Activa o desactiva el contador de corazones al estudiar.'
+            }
             checked={heartsEnabled}
             onChange={setHeartsEnabled}
           />
+          <div className="py-3.5 space-y-3">
+            <ToggleRow
+              icon={Bell}
+              label="Recordatorio diario"
+              description="Recibe una notificación local para mantener tu racha."
+              checked={reminderEnabled}
+              onChange={(val) => {
+                void handleToggleReminder(val);
+              }}
+              noPadding
+            />
+            {reminderEnabled && (
+              <div className="pl-8 flex items-center gap-3">
+                <label htmlFor="reminder-time" className="text-xs font-bold text-[var(--text-secondary)]">
+                  Hora del recordatorio:
+                </label>
+                <input
+                  id="reminder-time"
+                  type="time"
+                  value={`${String(reminderHour).padStart(2, '0')}:${String(reminderMinute).padStart(2, '0')}`}
+                  onChange={(e) => {
+                    void handleReminderTimeChange(e.target.value);
+                  }}
+                  className="px-3 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs font-extrabold"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {/* Data Backup & Reset */}
+      <Card className="p-5 space-y-4">
+        <div>
+          <h2 className="text-base font-extrabold">Tus datos locales</h2>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Exporta un respaldo en JSON para mover tu progreso a otro dispositivo o restáuralo cuando quieras.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <Button variant="secondary" size="sm" onClick={handleExport}>
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>Exportar JSON</span>
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="w-4 h-4" aria-hidden="true" />
+            <span>Importar JSON</span>
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={(e) => {
+              void handleImportFile(e);
+            }}
+            className="hidden"
+            aria-label="Importar archivo de progreso JSON"
+          />
+
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => setShowWipeModal(true)}
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Borrar datos</span>
+          </Button>
         </div>
       </Card>
 
@@ -183,6 +408,39 @@ export function ProfileView() {
           {planState.plan === 'vip' ? 'Todo desbloqueado' : 'Estándar'}
         </span>
       </Card>
+
+      {/* Wipe Confirmation Modal */}
+      <Modal
+        open={showWipeModal}
+        onClose={() => setShowWipeModal(false)}
+        title="¿Borrar todos los datos locales?"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--text-secondary)]">
+            Esta acción eliminará tu perfil, rachas, XP, logros y ajustes en este dispositivo. Puedes exportar tu respaldo JSON antes si deseas conservarlos.
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => setShowWipeModal(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              className="flex-1"
+              onClick={() => {
+                wipeAllLocalData();
+                setShowWipeModal(false);
+                pushToast('Todos los datos locales fueron borrados.', 'info');
+              }}
+            >
+              Sí, borrar todo
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -193,15 +451,17 @@ function ToggleRow({
   description,
   checked,
   onChange,
+  noPadding = false,
 }: {
   icon: typeof Volume2;
   label: string;
   description: string;
   checked: boolean;
   onChange: (value: boolean) => void;
+  noPadding?: boolean;
 }) {
   return (
-    <div className="py-3.5 flex items-center justify-between gap-4">
+    <div className={`${noPadding ? '' : 'py-3.5'} flex items-center justify-between gap-4`}>
       <div className="flex items-start gap-3">
         <Icon className="w-5 h-5 text-[var(--text-secondary)] mt-0.5 shrink-0" aria-hidden="true" />
         <div>

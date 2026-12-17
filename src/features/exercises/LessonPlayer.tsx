@@ -75,6 +75,7 @@ export function LessonPlayer({
   const consumeHeart = useProgressStore((s) => s.consumeHeart);
   const refillHearts = useProgressStore((s) => s.refillHearts);
   const recordExerciseMistake = useProgressStore((s) => s.recordExerciseMistake);
+  const recordReviewSuccess = useProgressStore((s) => s.recordReviewSuccess);
   const recordLessonCompleted = useProgressStore((s) => s.recordLessonCompleted);
 
   const exercise = lesson.exercises[currentIndex];
@@ -210,6 +211,9 @@ export function LessonPlayer({
       }
       if (!hadMistakeOnCurrent) {
         setCorrectFirstTryCount((prev) => prev + 1);
+      }
+      if (practiceMode) {
+        recordReviewSuccess(exercise.id);
       }
       soundEngine.correct();
       haptics.success();

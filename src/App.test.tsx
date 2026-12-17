@@ -53,7 +53,7 @@ describe('App Phase 1 Core Flows', () => {
 
     // 5. Navigate to Logros
     fireEvent.click(screen.getAllByRole('button', { name: /Logros/i })[0]);
-    expect(await screen.findByText('Logros y progreso')).toBeInTheDocument();
+    expect(await screen.findByText('Logros e insignias')).toBeInTheDocument();
 
     // 6. Navigate to Perfil, toggle Dark Mode, and switch profile
     fireEvent.click(screen.getAllByRole('button', { name: /Perfil/i })[0]);
