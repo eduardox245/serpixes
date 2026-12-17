@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
@@ -30,6 +31,10 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
 
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
   const musicEnabled = useSettingsStore((s) => s.musicEnabled);
+
+  useEffect(() => {
+    void migrateLegacyProgressIfNeeded();
+  }, []);
 
   useEffect(() => {
     if (musicEnabled) {

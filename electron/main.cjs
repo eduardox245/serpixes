@@ -19,6 +19,58 @@ protocol.registerSchemesAsPrivileged([
 
 let mainWindow = null;
 
+function getStateFilePath() {
+  const userDataDir = app.getPath('userData');
+  if (!fs.existsSync(userDataDir)) {
+    fs.mkdirSync(userDataDir, { recursive: true });
+  }
+  return path.join(userDataDir, 'serpixes-state.json');
+}
+
+function readStateStore() {
+  try {
+    const filePath = getStateFilePath();
+    if (!fs.existsSync(filePath)) return {};
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeStateStore(storeObj) {
+  const filePath = getStateFilePath();
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(storeObj, null, 2), 'utf8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+/**
+ * Checks legacy data folders from previous versions so users keep their progress.
+ */
+function readLegacyElectronSave() {
+  const appDataDir = app.getPath('appData');
+  const userDataDir = app.getPath('userData');
+  const candidates = [
+    path.join(userDataDir, 'neonbyte-data', 'coderunner-save.json'),
+    path.join(appDataDir, 'neonbyte-coderunner', 'neonbyte-data', 'coderunner-save.json'),
+    path.join(appDataDir, 'NEONBYTE CodeRunner', 'neonbyte-data', 'coderunner-save.json'),
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const raw = fs.readFileSync(candidate, 'utf8');
+        return JSON.parse(raw);
+      }
+    } catch {
+      // Ignore unreadable legacy file and try next candidate
+    }
+  }
+  return null;
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -32,7 +84,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
+      sandbox: false,
     },
   });
 
@@ -71,6 +123,28 @@ app.whenReady().then(() => {
     }
     if (action === 'close') mainWindow.close();
   });
+
+  ipcMain.handle('storage:get', (_event, key) => {
+    const store = readStateStore();
+    return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null;
+  });
+
+  ipcMain.handle('storage:set', (_event, key, value) => {
+    const store = readStateStore();
+    store[key] = value;
+    writeStateStore(store);
+    return true;
+  });
+
+  ipcMain.handle('storage:remove', (_event, key) => {
+    const store = readStateStore();
+    delete store[key];
+    writeStateStore(store);
+    return true;
+  });
+
+  ipcMain.handle('storage:readLegacy', () => readLegacyElectronSave());
+  ipcMain.handle('storage:getUserDataPath', () => app.getPath('userData'));
 
   createWindow();
 

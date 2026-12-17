@@ -14,6 +14,7 @@
     "content:new": "node scripts/new-lesson.mjs",
     "test:watch": "vitest",
     "cap:sync": "vite build && cap sync",
+    "build:win": "vite build && electron-builder --win",
     "package:win": "vite build && electron-builder --win"
   },
   "dependencies": {
@@ -73,7 +74,8 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "build-resources/icon.ico"
     ],
     "win": {
       "icon": "build-resources/icon.ico",
@@ -89,10 +91,11 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Serpixes",
+      "deleteAppDataOnUninstall": false,
       "artifactName": "Serpixes Setup ${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Serpixes Portable ${version}.${ext}"
+      "artifactName": "Serpixes ${version} portable.${ext}"
     }
   }
 }
