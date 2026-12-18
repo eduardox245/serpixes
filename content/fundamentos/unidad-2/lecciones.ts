@@ -12,40 +12,62 @@ export const FUNDAMENTOS_UNIT2_LESSONS: Lesson[] = [
     title: 'Preguntas de sí o no (Booleanos)',
     subtitle: 'Compara precios y cantidades para obtener respuestas de verdadero (`True`) o falso (`False`).',
     gancho:
-      'Antes de pedir un menú de S/ 12, miras tu billetera con S/ 15 y te preguntas: "¿Me alcanza?". La respuesta solo puede ser sí o no.',
+      'Miras tu billetera con S/ 15 y el menú cuesta S/ 12. Te preguntas: "¿Me alcanza?". Solo hay sí o no.',
+    paraQue:
+      'Esto sirve para que tu programa compare números y responda sí (True) o no (False).',
     conceptAnalogy:
-      'Un booleano es como un interruptor de luz: solo tiene dos posiciones posibles, encendido (`True` = sí) o apagado (`False` = no).',
+      'Un booleano es un interruptor de luz. Solo tiene dos posiciones: encendido (True = sí) o apagado (False = no).',
+    dondeDejaDeParecerse:
+      'Un signo = guarda un valor en una caja. Para comparar si dos valores son iguales usas doble ==.',
     analogiaAlternativa:
-      'Piensa en el cartel de la puerta de una bodega: o está "Abierto" (`True`) o está "Cerrado" (`False`). No existe un punto medio.',
-    contextoLocal: 'Revisar si alcanza el dinero para el menú, el pasaje y el cambio en soles.',
+      'Piensa en el cartel de una bodega. Solo puede estar "Abierto" (True) o "Cerrado" (False).',
+    contextoLocal: 'Revisar si alcanza el dinero para el menú del día.',
     ejemploComentado: {
-      title: 'Preguntar si alcanza la plata en Python',
+      title: 'Preguntar si alcanza la plata',
       language: 'python',
       lines: [
-        { code: 'billetera = 15', explanation: 'Tienes 15 soles en la billetera.' },
-        { code: 'menu = 12', explanation: 'El menú del día cuesta 12 soles.' },
-        { code: 'print(billetera >= menu)', explanation: '`>=` pregunta si 15 es mayor o igual que 12. Muestra `True`.' },
+        { code: 'billetera = 15', explanation: 'Guarda 15 en la caja billetera.' },
+        { code: 'menu = 12', explanation: 'Guarda 12 en la caja menu.' },
+        { code: 'print(billetera >= menu)', explanation: 'Pregunta si 15 es mayor o igual que 12. Muestra True.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 15 en la caja billetera.',
+        variables: { billetera: 15 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Guardé 12 en la caja menu.',
+        variables: { billetera: 15, menu: 12 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Comparé 15 >= 12. Como es cierto, mostré True.',
+        variables: { billetera: 15, menu: 12 },
+        output: 'True',
+      },
+    ],
     erroresComunes: [
-      'Confundir `=` (guardar un dato) con `==` (preguntar si dos datos son iguales).',
-      'Escribir `true` en minúscula en lugar de `True` con mayúscula inicial.',
+      'Confundir = (guardar) con == (comparar si son iguales).',
+      'Escribir true en minúscula en lugar de True con mayúscula.',
     ],
     terminosGlosario: [
       {
         term: 'Booleano',
-        simpleDefinition: 'Tipo de dato que solo puede valer verdadero (`True`) o falso (`False`), como un interruptor.',
-        example: '15 >= 12 da como resultado el booleano True.',
+        simpleDefinition: 'Dato que solo vale verdadero (True) o falso (False).',
+        example: '15 >= 12 da True.',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Un booleano solo tiene dos valores: `True` (verdadero) y `False` (falso).',
-        '`==` pregunta si dos cosas son iguales; `!=` pregunta si son distintas; `>=` pregunta si es mayor o igual.',
-        'Un solo `=` guarda datos; dos `==` comparan.',
+        'Un booleano solo vale True (sí) o False (no).',
+        '== compara igualdad y >= pregunta si es mayor o igual.',
+        'Un = guarda datos; dos == comparan.',
       ],
       nextLessonTeaser:
-        'Ahora que sabes hacer preguntas de sí o no, usarás `if` y `else` para que tu programa decida qué hacer.',
+        'Sigue: usar esas respuestas para tomar decisiones con if y else.',
     },
     estimatedMinutes: 5,
     xpReward: 30,
@@ -224,47 +246,69 @@ export const FUNDAMENTOS_UNIT2_LESSONS: Lesson[] = [
     title: 'Tomar decisiones (if y else)',
     subtitle: 'Haz que tu programa elija automáticamente entre dos caminos posibles.',
     gancho:
-      'Cuando pagas en la bodega, si el dinero alcanza te entregan tu bolsa; si no alcanza, el dueño te avisa cuánto falta.',
+      'Pagas en la bodega. Si alcanza el dinero, recibes tu bolsa. Si no, te avisan cuánto falta.',
+    paraQue:
+      'Esto sirve para que tu programa elija automáticamente entre dos caminos.',
     conceptAnalogy:
-      'Un condicional `if / else` es una bifurcación en el camino: si la condición es cierta tomas el primer sendero (`if`); si es falsa tomas el otro (`else`).',
+      'Un condicional if / else es mirar el clima antes de salir. Si llueve (if), llevas paraguas. Si no (else), vas sin él.',
+    dondeDejaDeParecerse:
+      'En código solo corre un camino por vez, nunca los dos. Además, cada bloque adentro lleva 4 espacios (sangría).',
     analogiaAlternativa:
-      'Es como mirar por la ventana antes de salir: si llueve (`if`) sacas paraguas; si no (`else`), sales sin paraguas.',
-    contextoLocal: 'Cobro en bodega, envío de delivery y batería del celular.',
+      'Es como un semáforo en la esquina. Si está verde avanzas (if); si no, esperas (else).',
+    contextoLocal: 'Cobro en caja de bodega en soles.',
     ejemploComentado: {
       title: 'Decidir en caja si alcanza el dinero',
       language: 'python',
       lines: [
-        { code: 'pago = 10', explanation: 'El cliente entrega 10 soles.' },
-        { code: 'if pago >= 8:', explanation: 'Pregunta: ¿10 es mayor o igual que 8? Termina con dos puntos `:`.' },
-        { code: '    print("Gracias por su compra")', explanation: 'Los 4 espacios (sangría) indican que esto corre solo si es `True`.' },
-        { code: 'else:', explanation: 'Camino alternativo cuando la pregunta de arriba es `False`.' },
-        { code: '    print("Falta dinero")', explanation: 'Corre solo si no alcanzó el dinero.' },
+        { code: 'pago = 10', explanation: 'Guarda 10 en la caja pago.' },
+        { code: 'if pago >= 8:', explanation: 'Pregunta: ¿10 es mayor o igual que 8? Sí.' },
+        { code: '    print("Gracias")', explanation: 'Corre solo cuando la respuesta es sí (True).' },
+        { code: 'else:', explanation: 'Camino alternativo cuando la respuesta es no.' },
+        { code: '    print("Falta dinero")', explanation: 'Se salta porque ya entró al if.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 10 en la caja pago.',
+        variables: { pago: 10 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Pregunté si 10 >= 8. La respuesta es True (sí).',
+        variables: { pago: 10 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Entré al camino if y mostré Gracias. Salté el else.',
+        variables: { pago: 10 },
+        output: 'Gracias',
+      },
+    ],
     erroresComunes: [
-      'Olvidar los dos puntos `:` al final de `if ...:` o de `else:`.',
-      'Olvidar dejar espacios al inicio (sangría) en las líneas que van dentro del `if` o `else`.',
+      'Olvidar los dos puntos : al final de if o de else.',
+      'Olvidar la sangría (4 espacios) en las líneas dentro del bloque.',
     ],
     terminosGlosario: [
       {
         term: 'Condicional',
-        simpleDefinition: 'Instrucción (`if` / `else`) que permite al programa elegir qué hacer según una pregunta de sí o no.',
-        example: 'if pago >= 8: print("Listo")',
+        simpleDefinition: 'Instrucción (if / else) que elige un camino según una pregunta de sí o no.',
+        example: 'if pago >= 8: print("Gracias")',
       },
       {
         term: 'Sangría',
-        simpleDefinition: 'Los espacios en blanco al comienzo de una línea que le indican a Python que esa instrucción pertenece a un bloque.',
-        example: '    print("Gracias") lleva 4 espacios porque está dentro del if.',
+        simpleDefinition: 'Espacios al inicio de una línea que indican qué va dentro de un bloque.',
+        example: '    print("Gracias") lleva 4 espacios.',
       },
     ],
     resumen: {
       learnedPoints: [
-        '`if` ejecuta su bloque cuando la condición es `True`; `else` cuando es `False`.',
-        'En Python siempre terminamos `if` y `else` con dos puntos `:`.',
-        'La sangría (espacios al inicio) le dice a Python qué líneas están dentro de cada camino.',
+        'if corre cuando es True; else cuando es False.',
+        'Siempre termina if y else con dos puntos (:).',
+        'La sangría marca qué líneas van dentro de cada camino.',
       ],
       nextLessonTeaser:
-        '¿Y si hay 3 o más opciones, como distintas tarifas de delivery? Eso lo veremos con `elif`.',
+        'Sigue: manejar 3 o más opciones con elif.',
     },
     estimatedMinutes: 5,
     xpReward: 30,
@@ -448,38 +492,65 @@ export const FUNDAMENTOS_UNIT2_LESSONS: Lesson[] = [
     title: 'Elegir entre varias opciones (elif)',
     subtitle: 'Maneja 3 o más caminos ordenados sin enredar tu código.',
     gancho:
-      'En una app de delivery, el envío puede ser gratis (si pides S/ 50+), costar S/ 5 (desde S/ 20) o costar S/ 8 (si es menos).',
+      'El delivery cambia según tu compra. Es gratis desde S/ 50, cuesta S/ 5 desde S/ 20 o S/ 8 si es menos.',
+    paraQue:
+      'Esto sirve para elegir entre 3 o más opciones ordenadas sin enredarte.',
     conceptAnalogy:
-      '`elif` funciona como un semáforo: si está verde avanzas (`if`), si no pero está amarillo bajas la velocidad (`elif`), y si no es ninguno de esos (rojo) te detienes (`else`).',
+      'elif funciona como un semáforo. Verde avanza (if). Amarillo baja velocidad (elif). Rojo se detiene (else).',
+    dondeDejaDeParecerse:
+      'Python revisa de arriba hacia abajo. Apenas un camino es verdadero, entra ahí y se salta todos los demás.',
     analogiaAlternativa:
-      'Es como clasificar un paquete en la agencia: si es grande paga tarifa A (`if`), si es mediano paga tarifa B (`elif`), y si es chico paga tarifa C (`else`).',
-    contextoLocal: 'Tarifas de delivery en soles, semáforo y tallas de pedidos.',
+      'Es como tarifas de envío por tamaño: grande paga tarifa A, mediano paga B y chico paga C.',
+    contextoLocal: 'Tarifas de delivery en soles y semáforo.',
     ejemploComentado: {
-      title: 'Calcular tarifa de delivery con if / elif / else',
+      title: 'Tarifa de delivery con if, elif y else',
       language: 'python',
       lines: [
-        { code: 'compra = 30', explanation: 'Tu pedido suma 30 soles.' },
-        { code: 'if compra >= 50:', explanation: 'Primera pregunta: ¿llega a 50? Es `False`, sigue bajando.' },
-        { code: '    print("Envío gratis")', explanation: 'Se salta porque no llegó a 50.' },
-        { code: 'elif compra >= 20:', explanation: 'Segunda pregunta: ¿llega a 20? ¡Sí! Entra aquí y se detiene.' },
-        { code: '    print("Envío S/ 5")', explanation: 'Muestra `Envío S/ 5`.' },
-        { code: 'else:', explanation: 'Solo se usaría si la compra fuera menor de 20.' },
-        { code: '    print("Envío S/ 8")', explanation: 'Se salta porque ya entró al `elif`.' },
+        { code: 'compra = 30', explanation: 'Guarda 30 en la caja compra.' },
+        { code: 'if compra >= 50:', explanation: '¿Llega a 50? No (False).' },
+        { code: '    print("Envío gratis")', explanation: 'Se salta.' },
+        { code: 'elif compra >= 20:', explanation: '¿Llega a 20? Sí (True).' },
+        { code: '    print("Envío S/ 5")', explanation: 'Muestra Envío S/ 5 y termina.' },
+        { code: 'else:', explanation: 'Solo corre si fuera menor de 20.' },
+        { code: '    print("Envío S/ 8")', explanation: 'Se salta.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 30 en la caja compra.',
+        variables: { compra: 30 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Probé si 30 >= 50. Es False, sigo bajando.',
+        variables: { compra: 30 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Probé elif 30 >= 20. ¡Es True! Entro aquí.',
+        variables: { compra: 30 },
+      },
+      {
+        lineIndex: 4,
+        explanation: 'Mostré Envío S/ 5 y salté el resto.',
+        variables: { compra: 30 },
+        output: 'Envío S/ 5',
+      },
+    ],
     erroresComunes: [
-      'Escribir `elseif` o `else if` en lugar de `elif` (en Python siempre son 4 letras).',
-      'Creer que se ejecutan varios bloques a la vez: en cuanto uno es verdadero, los demás se saltan.',
+      'Escribir elseif o else if en lugar de elif.',
+      'Pensar que corren varios caminos a la vez: solo corre el primero verdadero.',
     ],
     terminosGlosario: [],
     resumen: {
       learnedPoints: [
-        '`elif` significa "si no se cumplió lo anterior, prueba esta otra condición".',
-        'Puedes poner tantos `elif` como opciones intermedias necesites.',
-        'Python solo ejecuta el primer camino que sea verdadero y salta los demás.',
+        'elif prueba otra opción si la anterior falló.',
+        'Puedes agregar varios elif en orden.',
+        'Solo corre el primer camino verdadero.',
       ],
       nextLessonTeaser:
-        'En la siguiente lección aprenderás a repetir una tarea automáticamente con un bucle `for`.',
+        'Sigue: repetir tareas sin copiar código usando el bucle for.',
     },
     estimatedMinutes: 5,
     xpReward: 30,
@@ -662,45 +733,74 @@ export const FUNDAMENTOS_UNIT2_LESSONS: Lesson[] = [
     title: 'Repetir tareas automáticamente (Bucle for)',
     subtitle: 'Recorre una lista de compras o contactos uno por uno sin copiar código.',
     gancho:
-      'Si tienes 5 productos en tu lista de la bodega, no haces 5 viajes distintos: recorres la lista renglón por renglón hasta terminarla.',
+      'Tienes una lista de compras con pan, leche y huevos. Quieres revisarlos uno por uno sin repetir trabajo.',
+    paraQue:
+      'Esto sirve para repetir una misma acción con cada elemento de una lista.',
     conceptAnalogy:
-      'Un bucle `for` es como pasar lista en una reunión familiar: tomas un nombre de la lista, lo saludas y pasas al siguiente hasta llegar al final.',
+      'Un bucle for es lavar platos de una pila. Haces lo mismo con cada plato hasta terminar la pila.',
+    dondeDejaDeParecerse:
+      'En cada vuelta, la caja item cambia sola por el siguiente elemento. Si olvidas la sangría, esa línea no se repite.',
     analogiaAlternativa:
-      'Piensa en lavar los platos después del almuerzo: haces exactamente la misma acción con cada plato de la pila hasta que no quede ninguno.',
-    contextoLocal: 'Lista de compras de bodega y saludos a un grupo de WhatsApp familiar.',
+      'Es como pasar lista en una reunión. Lees un nombre, saludas y pasas al siguiente.',
+    contextoLocal: 'Lista de compras de la bodega.',
     ejemploComentado: {
-      title: 'Recorrer tu lista de la bodega con un bucle for',
+      title: 'Recorrer tu lista de compras con for',
       language: 'python',
       lines: [
-        { code: 'compras = ["pan", "leche", "huevos"]', explanation: 'Los corchetes `[...]` guardan varios datos en una `lista`.' },
-        { code: 'for item in compras:', explanation: 'Toma cada elemento de `compras` uno por uno y lo llama `item`.' },
-        { code: '    print(item)', explanation: 'Con sangría: se repite 3 veces, mostrando pan, leche y huevos.' },
+        { code: 'compras = ["pan", "leche", "huevos"]', explanation: 'Guarda 3 productos en una lista.' },
+        { code: 'for item in compras:', explanation: 'Toma cada producto uno por uno en la caja item.' },
+        { code: '    print(item)', explanation: 'Se repite 3 veces y muestra cada producto.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Creé la lista compras con 3 productos.',
+        variables: { compras: '["pan", "leche", "huevos"]' },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 1: item vale "pan" y lo muestro.',
+        variables: { item: '"pan"' },
+        output: 'pan',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 2: item cambia a "leche" y lo muestro.',
+        variables: { item: '"leche"' },
+        output: 'pan\nleche',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 3: item cambia a "huevos" y termina el bucle.',
+        variables: { item: '"huevos"' },
+        output: 'pan\nleche\nhuevos',
+      },
+    ],
     erroresComunes: [
-      'Olvidar los dos puntos `:` al final de `for item in compras:`.',
-      'Olvidar la sangría en la línea que queremos repetir dentro del bucle.',
+      'Olvidar los dos puntos : al final de for item in compras:.',
+      'Olvidar la sangría en la línea que quieres repetir.',
     ],
     terminosGlosario: [
       {
         term: 'Lista',
-        simpleDefinition: 'Colección ordenada de varios valores guardados juntos entre corchetes `[...]`.',
-        example: 'compras = ["pan", "leche", "huevos"]',
+        simpleDefinition: 'Varios valores ordenados juntos entre corchetes [...].',
+        example: 'compras = ["pan", "leche"]',
       },
       {
         term: 'Bucle',
-        simpleDefinition: 'Instrucción que repite automáticamente un bloque de código varias veces.',
+        simpleDefinition: 'Instrucción que repite un bloque varias veces de forma automática.',
         example: 'for item in compras: print(item)',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Una lista agrupa varios valores entre corchetes: `["pan", "leche"]`.',
-        'El bucle `for` recorre cada elemento de la lista automáticamente, uno por uno.',
-        'Al igual que `if`, la cabecera `for` siempre termina con `:` y su contenido lleva sangría.',
+        'Una lista guarda varios datos entre corchetes.',
+        'El bucle for recorre cada dato uno por uno.',
+        'for termina en : y lo repetido lleva sangría.',
       ],
       nextLessonTeaser:
-        'A continuación aprenderás a guardar tus propias recetas con nombre usando funciones (`def`).',
+        'Sigue: guardar tus propias recetas con nombre usando funciones.',
     },
     estimatedMinutes: 5,
     xpReward: 35,
@@ -887,46 +987,73 @@ export const FUNDAMENTOS_UNIT2_LESSONS: Lesson[] = [
     title: 'Guardar tus propias recetas (Funciones)',
     subtitle: 'Agrupa pasos bajo un nombre con `def` para reutilizarlos cuando quieras.',
     gancho:
-      'Si cada mañana saludas a tus clientes con las mismas 3 frases, puedes guardar ese saludo como una receta y usarlo con una sola palabra.',
+      'Cada mañana saludas a tus clientes con las mismas frases. Puedes guardar ese saludo bajo un solo nombre.',
+    paraQue:
+      'Esto sirve para escribir un bloque una vez y usarlo muchas veces sin copiarlo.',
     conceptAnalogy:
-      'Una función es una receta guardada en tu cuaderno con un título: la escribes una sola vez y luego solo dices el nombre de la receta para prepararla.',
+      'Una función es una receta con nombre. Los ingredientes son los parámetros. Llamar la función es pedir el plato.',
+    dondeDejaDeParecerse:
+      'Escribir la receta con def no la ejecuta todavía. Solo corre cuando la llamas por su nombre con paréntesis.',
     analogiaAlternativa:
-      'Piensa en un botón de café expreso en una cafetera: por dentro hace varios pasos, pero tú solo presionas el botón cuando quieres tu café.',
-    contextoLocal: 'Saludos de bodega y cálculo repetido de cuentas en soles.',
+      'Piensa en el botón de café en una cafetera. Hace varios pasos por dentro cuando presionas un botón.',
+    contextoLocal: 'Saludos a clientes en la bodega.',
     ejemploComentado: {
-      title: 'Crear y usar una función de saludo',
+      title: 'Crear y llamar una función de saludo',
       language: 'python',
       lines: [
-        { code: 'def saludar(cliente):', explanation: '`def` crea la función `saludar`; `cliente` es el parámetro (dato que recibe).' },
-        { code: '    print("Bienvenido")', explanation: 'Paso dentro de la receta (con sangría).' },
-        { code: '    print(cliente)', explanation: 'Muestra el nombre recibido.' },
-        { code: 'saludar("Don Jorge")', explanation: 'Aquí llamas a la receta pasándole `"Don Jorge"`.' },
+        { code: 'def saludar(cliente):', explanation: 'Crea la receta saludar; cliente es su parámetro.' },
+        { code: '    print("Bienvenido")', explanation: 'Paso 1 dentro de la receta.' },
+        { code: '    print(cliente)', explanation: 'Paso 2: muestra el nombre recibido.' },
+        { code: 'saludar("Don Jorge")', explanation: 'Llama a la receta pasando "Don Jorge".' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé la receta saludar. Todavía no imprime nada.',
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Llamé a saludar("Don Jorge"). Ahora sí empieza la receta.',
+        variables: { cliente: '"Don Jorge"' },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Ejecuté el paso 1: mostré Bienvenido.',
+        variables: { cliente: '"Don Jorge"' },
+        output: 'Bienvenido',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Ejecuté el paso 2: mostré Don Jorge.',
+        variables: { cliente: '"Don Jorge"' },
+        output: 'Bienvenido\nDon Jorge',
+      },
+    ],
     erroresComunes: [
-      'Olvidar los paréntesis `()` o los dos puntos `:` al escribir `def nombre():`.',
-      'Definir la función pero olvidar llamarla después (si no la llamas, no se ejecuta).',
+      'Olvidar paréntesis () o dos puntos : al escribir def.',
+      'Crear la función pero olvidar llamarla después.',
     ],
     terminosGlosario: [
       {
         term: 'Función',
-        simpleDefinition: 'Bloque de código guardado con un nombre (`def`) para reutilizarlo cada vez que lo necesites.',
+        simpleDefinition: 'Bloque de pasos guardado con un nombre (def) para reutilizarlo.',
         example: 'def saludar(): print("Hola")',
       },
       {
         term: 'Parámetro',
-        simpleDefinition: 'Dato o ingrediente que una función recibe entre paréntesis para trabajar con él.',
-        example: 'En `def saludar(cliente):`, `cliente` es el parámetro.',
+        simpleDefinition: 'Dato que una función recibe entre paréntesis como ingrediente.',
+        example: 'En def saludar(cliente):, cliente es el parámetro.',
       },
     ],
     resumen: {
       learnedPoints: [
-        '`def` crea una función (una receta reutilizable con nombre).',
-        'Un parámetro es el dato que le pasas entre paréntesis para personalizarla.',
-        'Una función solo se ejecuta cuando la llamas por su nombre con paréntesis: `saludar()`.',
+        'def crea una función reutilizable con nombre.',
+        'Un parámetro es el dato que recibe entre paréntesis.',
+        'La función solo corre cuando la llamas con ().',
       ],
       nextLessonTeaser:
-        'Para cerrar la Unidad 2 harás un repaso completo y un mini proyecto real de caja en soles.',
+        'Sigue: tu mini proyecto final de Fundamentos.',
     },
     estimatedMinutes: 5,
     xpReward: 35,
@@ -1110,35 +1237,62 @@ export const FUNDAMENTOS_UNIT2_LESSONS: Lesson[] = [
     title: 'Repaso y mini proyecto: Caja inteligente',
     subtitle: 'Repasa comparaciones, decisiones, bucles y funciones, y arma tu cierre de Fundamentos.',
     gancho:
-      'Una bodega moderna calcula el total de un pedido de S/ 14 más S/ 4 de delivery y muestra el cobro final sin errores.',
+      'Un pedido cuesta S/ 14 y el envío S/ 4. Vamos a sumar el cobro final sin errores.',
+    paraQue:
+      'Esto sirve para juntar variables, cuentas, decisiones y funciones en un programa real.',
     conceptAnalogy:
-      'Ahora ya tienes toda la caja de herramientas básica: variables para recordar, operadores para calcular, `if` para decidir, `for` para repetir y `def` para reutilizar.',
+      'Ya tienes todas las piezas de tu bodega digital: cajas para guardar, calculadora para sumar y semáforo para decidir.',
+    dondeDejaDeParecerse:
+      'En una tienda real improvisas si falta un dato. En código, cada caja debe existir antes de usarla.',
     analogiaAlternativa:
-      'Es como haber aprendido a leer las señales de tránsito, usar el volante y los pedales: ya puedes conducir tus primeros trayectos con confianza.',
-    contextoLocal: 'Cobro de delivery en soles y resumen de pedido en bodega.',
+      'Es como aprender a conducir: ya conoces señales, volante y pedales para hacer tu primer viaje.',
+    contextoLocal: 'Cobro de pedido con envío en soles.',
     ejemploComentado: {
-      title: 'Cálculo de pedido con delivery en soles',
+      title: 'Cálculo de pedido con envío en soles',
       language: 'python',
       lines: [
-        { code: 'pedido = 14', explanation: 'El menú cuesta 14 soles.' },
-        { code: 'envio = 4', explanation: 'El mototaxi cobra 4 soles de delivery.' },
-        { code: 'total = pedido + envio', explanation: 'Suma ambos valores y guarda 18 en `total`.' },
-        { code: 'print(total)', explanation: 'Muestra el monto final (18 soles).' },
+        { code: 'pedido = 14', explanation: 'Guarda 14 en la caja pedido.' },
+        { code: 'envio = 4', explanation: 'Guarda 4 en la caja envio.' },
+        { code: 'total = pedido + envio', explanation: 'Suma 14 + 4 y guarda 18 en total.' },
+        { code: 'print(total)', explanation: 'Muestra 18 en pantalla.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 14 en la caja pedido.',
+        variables: { pedido: 14 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Guardé 4 en la caja envio.',
+        variables: { pedido: 14, envio: 4 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Sumé 14 + 4 y guardé 18 en total.',
+        variables: { pedido: 14, envio: 4, total: 18 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Mostré el total final (18) en pantalla.',
+        variables: { pedido: 14, envio: 4, total: 18 },
+        output: '18',
+      },
+    ],
     erroresComunes: [
-      'Olvidar imprimir el resultado final.',
-      'Confundir `=` (guardar) con `==` (comparar) al revisar condiciones.',
+      'Olvidar mostrar el total con print(total).',
+      'Confundir = (guardar) con == (comparar).',
     ],
     terminosGlosario: [],
     resumen: {
       learnedPoints: [
-        'Completaste todo el curso de Fundamentos de Programación desde cero absoluto.',
-        'Dominas variables, textos/números, cuentas, booleanos, `if/elif/else`, listas con `for` y funciones `def`.',
-        'Ya tienes la base mental para aprender Python, JavaScript o cualquier otro lenguaje.',
+        'Completaste todo Fundamentos desde cero.',
+        'Dominas variables, cuentas, decisiones, bucles y funciones.',
+        'Tienes la base para aprender cualquier lenguaje.',
       ],
       nextLessonTeaser:
-        '¡Felicidades! Estás listo para saltar a la ruta de Python desde Cero y escribir programas más completos.',
+        '¡Felicidades! Estás listo para saltar al curso de Python desde Cero.',
     },
     estimatedMinutes: 6,
     xpReward: 55,

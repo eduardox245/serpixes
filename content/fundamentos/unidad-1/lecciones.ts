@@ -745,40 +745,62 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
     title: 'Texto y números: cada dato en su lugar',
     subtitle: 'Distingue cuándo usar comillas (texto) y cuándo escribir números puros para calcular.',
     gancho:
-      'En una boleta de la bodega, "Arroz" es una palabra para leer, pero 5 es un número para sumar en la cuenta.',
+      'En una boleta de la bodega, "Leche" se lee y 5 se suma. No son iguales.',
+    paraQue:
+      'Esto sirve para que la computadora sepa qué datos puede sumar y cuáles solo debe leer.',
     conceptAnalogy:
-      'No guardas sopa en un sobre ni una carta en una olla: en programación, el texto (`string`) va entre comillas y los números van libres para poder calcular.',
+      'Usas distintos recipientes en casa. Una libreta guarda texto con comillas (string). Una billetera guarda números libres para sumar.',
+    dondeDejaDeParecerse:
+      'En papel escribes "5" y entiendes que es un número. En código, "5" con comillas es texto y no se puede sumar con 2.',
     analogiaAlternativa:
-      'El número de tu casa `"245"` en un sobre es solo texto (no vas a multiplicarlo), pero `245` soles en tu billetera sí es un número con el que haces cuentas.',
-    contextoLocal: 'Boletas de bodega, precios en soles y direcciones de delivery.',
+      'El número "245" de tu puerta es solo texto. En cambio, 245 soles en tu bolsillo sí se pueden sumar.',
+    contextoLocal: 'Boletas de bodega y precios en soles.',
     ejemploComentado: {
-      title: 'Texto vs número en una boleta real',
+      title: 'Texto y número en una boleta',
       language: 'python',
       lines: [
-        { code: 'producto = "Leche"', explanation: 'Lleva comillas porque es texto (un string).' },
-        { code: 'precio = 5', explanation: 'Sin comillas porque es un número para hacer cuentas.' },
-        { code: 'print(precio + 2)', explanation: 'Como es número, Python suma 5 + 2 y muestra 7.' },
+        { code: 'producto = "Leche"', explanation: 'Guarda el texto "Leche" con comillas.' },
+        { code: 'precio = 5', explanation: 'Guarda el número 5 sin comillas.' },
+        { code: 'print(precio + 2)', explanation: 'Suma 5 + 2 y muestra 7.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé el texto "Leche" en la caja producto.',
+        variables: { producto: '"Leche"' },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Guardé el número 5 en la caja precio.',
+        variables: { producto: '"Leche"', precio: 5 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Sumé 5 + 2 porque precio es un número, y mostré 7.',
+        variables: { producto: '"Leche"', precio: 5 },
+        output: '7',
+      },
+    ],
     erroresComunes: [
-      'Poner comillas a un número (`"5"`) y luego intentar sumarlo con otro número.',
+      'Poner comillas a un número ("5") y luego intentar sumarlo.',
       'Olvidar cerrar las comillas al final de un texto.',
     ],
     terminosGlosario: [
       {
         term: 'String',
-        simpleDefinition: 'Nombre técnico para cualquier dato de texto (palabras o frases) rodeado de comillas.',
-        example: '"Pan francés" y "Hola" son strings.',
+        simpleDefinition: 'Dato de texto (palabras o frases) rodeado siempre de comillas.',
+        example: '"Pan" y "Leche" son strings.',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Los textos (strings) siempre llevan comillas: `"Leche"`.',
-        'Los números con los que vas a calcular van SIN comillas: `5` o `3.50`.',
-        'Para decimales en programación siempre se usa punto (`.`), no coma.',
+        'Los textos (strings) siempre llevan comillas.',
+        'Los números para calcular van sin comillas.',
+        'Los decimales usan punto (3.50), no coma.',
       ],
       nextLessonTeaser:
-        'Ahora que sabes guardar números puros, vamos a hacer cuentas reales de soles y vueltos.',
+        'Sigue: calcular totales y vueltos en soles con +, - y *.',
     },
     estimatedMinutes: 5,
     xpReward: 30,
@@ -953,41 +975,68 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
     title: 'Hacer cuentas reales (+, -, *)',
     subtitle: 'Calcula totales y vueltos en soles automáticamente con operadores.',
     gancho:
-      'Si compras 4 gaseosas de 3 soles y pagas con un billete de 20, tu cabeza hace dos cuentas rápidas: multiplicar y restar.',
+      'Compras 4 panes de S/ 3 y pagas con S/ 20. Haces dos cuentas: multiplicar y restar.',
+    paraQue:
+      'Esto sirve para calcular totales y vueltos solos, sin equivocarte al sumar a mano.',
     conceptAnalogy:
-      'Los operadores matemáticos en código son las teclas de una calculadora que trabajan directamente con tus cajas con etiqueta.',
+      'Los operadores son los botones de una calculadora (+, -, *). Trabajan directo con los números de tus cajas.',
+    dondeDejaDeParecerse:
+      'En una calculadora común presionas "x" para multiplicar. En código, la "x" es una letra: para multiplicar usas el asterisco (*).',
     analogiaAlternativa:
-      'Es como una libreta mágica de bodega: escribes `total = precio * cantidad` una vez, y aunque cambie el precio, la cuenta se actualiza sola.',
-    contextoLocal: 'Compras en bodega, vueltos de billetes de S/ 20 y pasajes de mototaxi.',
+      'Es como una hoja de Excel de la bodega. Escribes total = precio * cantidad y la cuenta se calcula sola.',
+    contextoLocal: 'Compras y vueltos de billetes de S/ 20 en la bodega.',
     ejemploComentado: {
-      title: 'Calcular el vuelto de una compra en soles',
+      title: 'Calcular el vuelto en soles',
       language: 'python',
       lines: [
-        { code: 'pago = 20', explanation: 'Pagas con un billete de 20 soles.' },
-        { code: 'compra = 14', explanation: 'Tu compra costó 14 soles.' },
-        { code: 'vuelto = pago - compra', explanation: 'El operador `-` resta 20 - 14 y guarda 6 en `vuelto`.' },
+        { code: 'pago = 20', explanation: 'Guarda 20 en la caja pago.' },
+        { code: 'compra = 14', explanation: 'Guarda 14 en la caja compra.' },
+        { code: 'vuelto = pago - compra', explanation: 'Resta 20 - 14 y guarda 6 en vuelto.' },
         { code: 'print(vuelto)', explanation: 'Muestra 6 en pantalla.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé el billete de S/ 20 en la caja pago.',
+        variables: { pago: 20 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Guardé el gasto de S/ 14 en la caja compra.',
+        variables: { pago: 20, compra: 14 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Resté 20 - 14 y guardé 6 en la caja vuelto.',
+        variables: { pago: 20, compra: 14, vuelto: 6 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Abrí la caja vuelto y mostré 6 en pantalla.',
+        variables: { pago: 20, compra: 14, vuelto: 6 },
+        output: '6',
+      },
+    ],
     erroresComunes: [
-      'Escribir `x` en lugar de `*` para multiplicar (en código `x` es una letra, no multiplicación).',
-      'Invertir la resta (`compra - pago`) y obtener un vuelto negativo.',
+      'Usar la letra x en vez del asterisco * para multiplicar.',
+      'Invertir la resta (compra - pago) y sacar un vuelto negativo.',
     ],
     terminosGlosario: [
       {
         term: 'Operador',
-        simpleDefinition: 'Símbolo que realiza una acción entre dos datos, como sumar (`+`), restar (`-`) o multiplicar (`*`).',
-        example: 'En `precio * 3`, el asterisco `*` es el operador de multiplicación.',
+        simpleDefinition: 'Símbolo que hace una cuenta entre dos datos: sumar (+), restar (-) o multiplicar (*).',
+        example: 'En precio * 3, el * es el operador de multiplicación.',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Usamos `+` para sumar, `-` para restar y `*` (asterisco) para multiplicar.',
-        'Nunca usamos la letra `x` para multiplicar porque se confundiría con un nombre de variable.',
-        'Puedes guardar el resultado de una operación en una nueva variable como `vuelto` o `total`.',
+        'Usamos + para sumar, - para restar y * para multiplicar.',
+        'Nunca usamos la letra x para multiplicar.',
+        'Puedes guardar el resultado en una caja nueva como vuelto.',
       ],
       nextLessonTeaser:
-        'En la última lección de la unidad harás un repaso y construirás tu propia calculadora de vuelto.',
+        'Sigue: tu mini proyecto de caja registradora para la bodega.',
     },
     estimatedMinutes: 5,
     xpReward: 30,
@@ -1166,35 +1215,62 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
     title: 'Repaso y mini proyecto: Caja de la bodega',
     subtitle: 'Repasa toda la Unidad 1 y arma una calculadora real de compra y vuelto en soles.',
     gancho:
-      'Llega un cliente a la bodega con un billete de S/ 50 y compra víveres por S/ 32. Vamos a programar el cálculo exacto del vuelto.',
+      'Un cliente paga S/ 50 por una compra de S/ 32. Vamos a calcular su vuelto exacto.',
+    paraQue:
+      'Esto sirve para unir todo lo aprendido en un programa real que cobra y devuelve vuelto.',
     conceptAnalogy:
-      'En la caja de la bodega siempre haces lo mismo: anotas los precios en variables, restas para saber el vuelto y muestras el monto con `print()`.',
+      'En la caja de la bodega sigues siempre tres pasos: anotas los datos, restas y muestras el vuelto.',
+    dondeDejaDeParecerse:
+      'Un cajero humano recuerda el vuelto en su cabeza. Tu programa no muestra nada hasta que escribes print(vuelto).',
     analogiaAlternativa:
-      'Piensa en armar tu propia caja registradora de bolsillo: solo necesita saber cuánto costó, con cuánto pagaron y cuánto devolver.',
-    contextoLocal: 'Atención en caja de bodega en soles (S/).',
+      'Es tu propia caja registradora de bolsillo. Solo recibe el pago, resta el gasto y muestra el vuelto.',
+    contextoLocal: 'Caja registradora de bodega en soles (S/).',
     ejemploComentado: {
       title: 'Mini caja registradora completa',
       language: 'python',
       lines: [
-        { code: 'pago = 50', explanation: 'Billete que entrega el cliente (50 soles).' },
-        { code: 'compra = 32', explanation: 'Total de sus productos (32 soles).' },
-        { code: 'vuelto = pago - compra', explanation: 'Calcula el vuelto exacto (18 soles).' },
-        { code: 'print(vuelto)', explanation: 'Muestra el vuelto en la pantalla.' },
+        { code: 'pago = 50', explanation: 'Guarda el billete de S/ 50.' },
+        { code: 'compra = 32', explanation: 'Guarda el total de S/ 32.' },
+        { code: 'vuelto = pago - compra', explanation: 'Resta 50 - 32 y guarda 18 en vuelto.' },
+        { code: 'print(vuelto)', explanation: 'Muestra 18 en la pantalla.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 50 en la caja pago.',
+        variables: { pago: 50 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Guardé 32 en la caja compra.',
+        variables: { pago: 50, compra: 32 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Calculé 50 - 32 y guardé 18 en vuelto.',
+        variables: { pago: 50, compra: 32, vuelto: 18 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Mostré el vuelto final (18) en pantalla.',
+        variables: { pago: 50, compra: 32, vuelto: 18 },
+        output: '18',
+      },
+    ],
     erroresComunes: [
-      'Olvidar imprimir el resultado final con `print(vuelto)`.',
-      'Escribir mal el nombre de la variable al momento de restar o imprimir.',
+      'Olvidar mostrar el resultado final con print(vuelto).',
+      'Escribir mal una letra en el nombre de una caja.',
     ],
     terminosGlosario: [],
     resumen: {
       learnedPoints: [
-        'Completaste la Unidad 1: algoritmos, `print()`, variables, textos/números y cuentas reales.',
-        'Ya puedes leer un pequeño programa línea por línea y detectar errores comunes.',
-        'Construiste tu primera calculadora funcional de vuelto en soles.',
+        'Uniste pasos, print(), variables, números y operadores.',
+        'Ya lees código línea por línea y encuentras errores.',
+        'Armaste tu primera calculadora real de vuelto.',
       ],
       nextLessonTeaser:
-        'En la Unidad 2 tu programa aprenderá a tomar decisiones solo (por ejemplo, avisar si falta dinero para pagar).',
+        'Sigue: Unidad 2, donde tu programa tomará decisiones solo.',
     },
     estimatedMinutes: 6,
     xpReward: 50,

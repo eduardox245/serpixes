@@ -9,7 +9,20 @@ import { CourseSchema } from '@/features/exercises/schema';
 import { validateExercise, type ExerciseSubmission } from '@/features/exercises/validator';
 
 const UPGRADED_UNITS = new Set(['fund-u1', 'fund-u2', 'py-u1', 'py-u2', 'git-u1', 'git-u2']);
-const CLARITY_UPGRADED_LESSONS = new Set(['fund-u1-l1', 'fund-u1-l2', 'fund-u1-l3']);
+const CLARITY_UPGRADED_LESSONS = new Set([
+  'fund-u1-l1',
+  'fund-u1-l2',
+  'fund-u1-l3',
+  'fund-u1-l4',
+  'fund-u1-l5',
+  'fund-u1-l6',
+  'fund-u2-l1',
+  'fund-u2-l2',
+  'fund-u2-l3',
+  'fund-u2-l4',
+  'fund-u2-l5',
+  'fund-u2-l6',
+]);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {
   it('validates every course, unit, and lesson against Zod schemas', async () => {
