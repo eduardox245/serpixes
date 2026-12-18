@@ -23,8 +23,11 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react';
-import { entitlements } from '@/core/entitlements';
 import { useAuthStore } from '@/core/store/useAuthStore';
+import {
+  isEntitlementProActive,
+  useEntitlementStore,
+} from '@/core/store/useEntitlementStore';
 import {
   exportProgressJson,
   importProgressJson,
@@ -49,6 +52,8 @@ import { useToastStore } from '@/shared/components/useToastStore';
 import { scheduleDailyReminder } from '@/shared/notifications/localNotifications';
 import { DeleteAccountModal } from '@/features/auth/DeleteAccountModal';
 import { SaveProgressScreen } from '@/features/auth/SaveProgressScreen';
+import { ProDevPanel } from '@/features/pro/ProDevPanel';
+import { ProPaywallModal } from '@/features/pro/ProPaywallModal';
 import { SyncStatusBadge } from '@/features/sync/SyncStatusBadge';
 import { StreakCalendar } from './StreakCalendar';
 
@@ -112,6 +117,9 @@ export function ProfileView() {
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [showSignOutGoogleModal, setShowSignOutGoogleModal] = useState(false);
+  const [showProModal, setShowProModal] = useState(false);
+  const entitlementSnap = useEntitlementStore();
+  const isProActive = isEntitlementProActive(entitlementSnap);
   const [nextHeartSec, setNextHeartSec] = useState<number | null>(null);
 
   useEffect(() => {
@@ -127,7 +135,6 @@ export function ProfileView() {
   const completedEntries = Object.values(completedLessons);
   const completedCount = completedEntries.length;
   const crownsCount = completedEntries.filter((r) => r.masteryLevel === 2).length;
-  const planState = entitlements.getState();
 
   const handleToggleReminder = async (enabled: boolean) => {
     setReminder(enabled);
@@ -243,10 +250,14 @@ export function ProfileView() {
                   )}
                 </div>
                 <span
-                  className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[var(--brand-secondary)] text-white border-2 border-[var(--bg-surface-elevated)]"
+                  className={`absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border-2 border-[var(--bg-surface-elevated)] ${
+                    isProActive
+                      ? 'bg-[#FFC93C] text-[#2A1B00]'
+                      : 'bg-[var(--brand-secondary)] text-white'
+                  }`}
                   title="Plan actual"
                 >
-                  {planState.plan !== 'free' ? 'Pro' : 'Free'}
+                  {isProActive ? 'Pro' : 'Free'}
                 </span>
               </div>
 
@@ -970,12 +981,48 @@ export function ProfileView() {
         onClose={() => setShowDeleteAccountModal(false)}
       />
 
-      <Card className="p-4 flex items-center justify-between text-xs">
-        <span className="font-bold text-[var(--text-secondary)]">Acceso actual</span>
-        <span className="px-2.5 py-1 rounded-full bg-[var(--semantic-success-soft)] text-[var(--semantic-success)] font-extrabold uppercase">
-          {planState.plan === 'vip' ? 'Todo desbloqueado' : 'Estándar'}
-        </span>
+      {/* Tarjeta Serpixes Pro */}
+      <Card
+        variant="elevated"
+        className={`p-5 flex items-center justify-between gap-4 flex-wrap border-2 ${
+          isProActive
+            ? 'bg-[#23154E] text-white border-[#FFC93C]'
+            : 'bg-gradient-to-r from-[#23154E] to-[#3A227A] text-white border-[#FFC93C]/50'
+        }`}
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#FFC93C] text-[#2A1B00] flex items-center justify-center shrink-0">
+            <Crown className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-base font-extrabold">
+              {isProActive ? 'Eres Serpixes Pro' : 'Descubre Serpixes Pro'}
+            </p>
+            <p className="text-xs text-[#D5D0FF]">
+              {isProActive
+                ? 'Vidas ilimitadas, certificados, repaso inteligente y Byte Pro activos.'
+                : 'Vidas ilimitadas, certificados, repaso inteligente y trajes exclusivos de Byte.'}
+            </p>
+          </div>
+        </div>
+
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => setShowProModal(true)}
+        >
+          <Crown className="w-4 h-4" aria-hidden="true" />
+          <span>{isProActive ? 'Ver mi plan Pro' : 'Ver beneficios Pro'}</span>
+        </Button>
       </Card>
+
+      <ProDevPanel />
+
+      <ProPaywallModal
+        open={showProModal}
+        onClose={() => setShowProModal(false)}
+        context="profile"
+      />
 
       {/* Wipe Confirmation Modal */}
       <Modal

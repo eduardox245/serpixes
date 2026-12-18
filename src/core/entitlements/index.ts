@@ -1,10 +1,12 @@
-export type SubscriptionPlan = 'free' | 'vip';
+import type { ProFeatureId } from '@/config/proConfig';
+import {
+  hasPro,
+  isEntitlementProActive,
+  useEntitlementStore,
+} from '@/core/store/useEntitlementStore';
 
-export type EntitlementFeature =
-  | 'unlimited_hearts'
-  | 'premium_courses'
-  | 'no_ads'
-  | 'certificates';
+export type SubscriptionPlan = 'free' | 'pro';
+export type EntitlementFeature = ProFeatureId;
 
 export interface EntitlementState {
   plan: SubscriptionPlan;
@@ -17,36 +19,41 @@ export interface EntitlementState {
 export interface EntitlementsService {
   getState(): EntitlementState;
   hasFeature(feature: EntitlementFeature): boolean;
+  hasPro(feature: EntitlementFeature): boolean;
   canAccessCourse(courseId: string, isPremiumCourse?: boolean): boolean;
   shouldConsumeHeart(isPracticeMode: boolean): boolean;
 }
 
-/**
- * Current implementation: all features unlocked for personal use and beta testing.
- * Swap this provider for RevenueCat / Google Play Billing when monetization is enabled.
- */
-class AllUnlockedEntitlementsService implements EntitlementsService {
+class SerpixesEntitlementsService implements EntitlementsService {
   getState(): EntitlementState {
+    const proActive = isEntitlementProActive(useEntitlementStore.getState());
     return {
-      plan: 'vip',
-      unlimitedHearts: true,
-      premiumCourses: true,
-      noAds: true,
-      certificates: true,
+      plan: proActive ? 'pro' : 'free',
+      unlimitedHearts: hasPro('unlimited_hearts'),
+      premiumCourses: hasPro('pro_courses'),
+      noAds: true, // Serpixes never shows ads on any plan
+      certificates: hasPro('certificates'),
     };
   }
 
-  hasFeature(_feature: EntitlementFeature): boolean {
-    return true;
+  hasFeature(feature: EntitlementFeature): boolean {
+    return hasPro(feature);
   }
 
-  canAccessCourse(_courseId: string, _isPremiumCourse = false): boolean {
-    return true;
+  hasPro(feature: EntitlementFeature): boolean {
+    return hasPro(feature);
   }
 
-  shouldConsumeHeart(_isPracticeMode: boolean): boolean {
-    return false;
+  canAccessCourse(_courseId: string, isPremiumCourse = false): boolean {
+    if (!isPremiumCourse) return true;
+    return hasPro('pro_courses');
+  }
+
+  shouldConsumeHeart(isPracticeMode: boolean): boolean {
+    if (isPracticeMode) return false;
+    return !hasPro('unlimited_hearts');
   }
 }
 
-export const entitlements: EntitlementsService = new AllUnlockedEntitlementsService();
+export { hasPro, isEntitlementProActive, useEntitlementStore };
+export const entitlements: EntitlementsService = new SerpixesEntitlementsService();
