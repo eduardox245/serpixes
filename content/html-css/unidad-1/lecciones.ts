@@ -1,985 +1,910 @@
-import type { Lesson } from '@/features/exercises/schema';
+import { LessonSchema, type Lesson } from '@/features/exercises/schema';
 
 export const HTML_CSS_UNIT1_LESSONS: Lesson[] = [
-  {
-    "id": "html-u1-l1",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 1,
-    "title": "Tu primer título y párrafo (HTML puro)",
-    "subtitle": "¡Bienvenido a HTML! Todas las páginas de internet empiezan con bloques de texto sencillos llamados etiquetas. Mira la pestaña \"Vista previa\"",
-    "conceptAnalogy": "Una etiqueta en HTML es como un bloque de Lego escrito entre `< >`. Usamos `<h1>...</h1>` para el título principal y `<p>...</p>` para un párrafo de texto.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+  // =========================================================================
+  // LECCIÓN 1: Títulos y párrafos (<h1> y <p>)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'html-u1-l1',
+    courseId: 'html-css',
+    unitId: 'html-u1',
+    order: 1,
+    title: 'Títulos y párrafos en HTML',
+    subtitle: 'Arma el esqueleto básico de una página con <h1> y <p>.',
+    gancho:
+      'Quieres poner un aviso de tu bodega en internet. Necesitas un título grande arriba y un texto claro abajo.',
+    paraQue:
+      'Esto sirve para construir el esqueleto de cualquier página web. Sin HTML el navegador solo vería texto plano.',
+    conceptAnalogy:
+      'HTML es la estructura de una casa. Cada etiqueta marca una pieza: el letrero grande es <h1> y el texto es <p>.',
+    dondeDejaDeParecerse:
+      'Ojo: HTML solo arma paredes y piezas. No pinta ni decora colores. Para pintar usarás CSS después.',
+    analogiaAlternativa:
+      'Piensa en un cartel de bodega. Arriba va el nombre con letra gigante (<h1>). Debajo van los detalles en letra normal (<p>).',
+    contextoLocal: 'El aviso digital de la Bodega Don Pepe.',
+    ejemploComentado: {
+      title: 'Aviso simple de la bodega',
+      language: 'html',
+      lines: [
+        { code: '<h1>Bodega Don Pepe</h1>', explanation: 'Título principal grande en la parte superior.' },
+        { code: '<p>Pan fresco desde las 6 am.</p>', explanation: 'Párrafo normal con información útil.' },
+      ],
+    },
+    camaraLenta: [
       {
-        "id": "html-u1-l1-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Tu primer título y párrafo (HTML puro)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "Cada etiqueta se abre (`<h1>`) y se cierra con una barra (`</h1>`).",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: Cada etiqueta se abre (`<h1>`) y se cierra con una barra (`</h1>`)."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: Cada etiqueta se abre (`<h1>`) y se cierra con una barra (`</h1>`).",
-        "xp": 10
+        lineIndex: 0,
+        explanation: 'El navegador lee <h1> y dibuja "Bodega Don Pepe" con letra grande.',
+        output: 'Bodega Don Pepe (título grande)',
       },
       {
-        "id": "html-u1-l1-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Escribe un título principal usando `<h1>...</h1>`.",
-        "codeTemplate": "<h1>Mi primera ___",
-        "options": [
-          "web</h1>",
-          "<div>",
-          "<span/>"
-        ],
-        "answer": "web</h1>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Puedes escribir:\n<h1>Mi primera web</h1>\n<p>Estoy aprendiendo HTML desde cero.</p>",
-          "La pieza que completa la línea es: web</h1>"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"web</h1>\".",
-        "xp": 15
+        lineIndex: 1,
+        explanation: 'Luego lee <p> y muestra el horario en un párrafo ordenado.',
+        output: 'Bodega Don Pepe\nPan fresco desde las 6 am.',
+      },
+    ],
+    erroresComunes: [
+      'Olvidar la barra / al cerrar una etiqueta: <h1>Hola<h1>.',
+      'Escribir texto suelto sin ninguna etiqueta que indique si es título o párrafo.',
+    ],
+    terminosGlosario: [
+      {
+        term: 'HTML',
+        simpleDefinition: 'Lenguaje que define la estructura y las piezas de una página web.',
+        example: '<h1>Hola</h1>',
       },
       {
-        "id": "html-u1-l1-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<h1>Mi primera web</h1>\n<p>Estoy aprendiendo HTML desde cero.</p>",
-        "options": [
-          "Escribe un título principal usando `<h1>...</h1>`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        term: 'Etiqueta',
+        simpleDefinition: 'Marca entre < y > que le dice al navegador qué tipo de pieza es cada texto.',
+        example: '<p>Texto</p>',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'HTML arma la estructura de una página web.',
+        '<h1> muestra el título principal y <p> muestra un párrafo.',
+        'Cada etiqueta abierta se cierra con una barra /.',
+      ],
+      nextLessonTeaser: 'Ahora verás cómo agregar subtítulos y enlaces a otras páginas.',
+    },
+    estimatedMinutes: 4,
+    xpReward: 40,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'html-u1-l1-e1',
+        type: 'multiple_choice',
+        prompt: 'Si HTML es como construir una casa, ¿qué papel cumple en una página web?',
+        options: [
+          { id: 'a', label: 'Define la estructura y las piezas de la página', explanation: 'Correcto: HTML arma títulos, párrafos y botones.' },
+          { id: 'b', label: 'Solo sirve para enviar correos electrónicos', explanation: 'No, HTML sirve para construir páginas web.' },
+          { id: 'c', label: 'Borra archivos del celular', explanation: 'No, HTML solo dibuja contenido en el navegador.' },
         ],
-        "correctOutput": "Escribe un título principal usando `<h1>...</h1>`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Escribe un título principal usando `<h1>...</h1>`."
+        correctOptionId: 'a',
+        hints: [
+          'Recuerda la analogía de la casa.',
+          'Antes de pintar necesitas paredes y techo.',
+          'HTML arma la estructura y las piezas.',
         ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Exacto! HTML arma el esqueleto de la página: títulos, párrafos y botones.',
+        feedbackWrong: 'Recuerda: HTML es la estructura de la casa; define las piezas de la página.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l1-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "<p>Estoy aprendiendo HTML desde cero.</p>",
-          "<h1>Mi primera web</h1>"
+        id: 'html-u1-l1-e2',
+        type: 'tap_fill',
+        language: 'html',
+        prompt: 'Completa el título principal del aviso de la bodega:',
+        codeTemplate: '___Bodega Don Pepe___',
+        options: ['<h1>', '</h1>', '<p>', '</p>'],
+        answer: ['<h1>', '</h1>'],
+        hints: [
+          'El título principal usa h1.',
+          'Primero va la etiqueta de apertura sin barra.',
+          'Usa <h1> al inicio y </h1> al final.',
         ],
-        "correctOrder": [
-          "<h1>Mi primera web</h1>",
-          "<p>Estoy aprendiendo HTML desde cero.</p>"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <h1>Mi primera web</h1>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<h1>Mi primera web</h1>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l2",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 2,
-    "title": "Subtítulos y enlaces (<h2> y <a>)",
-    "subtitle": "Una página suele tener secciones con subtítulos (`<h2>`) y enlaces clicables (`<a>`) que llevan a otro sitio.",
-    "conceptAnalogy": "`<h2>...</h2>` crea un subtítulo más pequeño que `<h1>`. Para crear un enlace usamos `<a href=\"https://ejemplo.com\">Texto del enlace</a>`, donde `href` indica la dirección destino.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
-      {
-        "id": "html-u1-l2-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Subtítulos y enlaces (<h2> y <a>)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`href=\"...\"` va dentro de la etiqueta de apertura `<a>`.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `href=\"...\"` va dentro de la etiqueta de apertura `<a>`."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `href=\"...\"` va dentro de la etiqueta de apertura `<a>`.",
-        "xp": 10
+        feedbackCorrect: '¡Bien hecho! <h1> abre el título y </h1> lo cierra.',
+        feedbackWrong: 'El título principal abre con <h1> y cierra con </h1>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l2-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Agrega un subtítulo `<h2>...</h2>` con texto adentro.",
-        "codeTemplate": "<h1>Mi ___",
-        "options": [
-          "perfil</h1>",
-          "<div>",
-          "<span/>"
+        id: 'html-u1-l1-e3',
+        type: 'multiple_choice',
+        prompt: '¿Qué etiqueta se usa para escribir un párrafo normal de texto?',
+        options: [
+          { id: 'a', label: '<p>', explanation: 'Correcto: p viene de párrafo.' },
+          { id: 'b', label: '<h1>', explanation: '<h1> es para el título principal.' },
+          { id: 'c', label: '<t>', explanation: '<t> no es una etiqueta estándar de párrafo.' },
         ],
-        "answer": "perfil</h1>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Escribe:\n<h2>Enlaces útiles</h2>\n<a href=\"https://example.com\">Visitar sitio</a>",
-          "La pieza que completa la línea es: perfil</h1>"
+        correctOptionId: 'a',
+        hints: [
+          'Viene de la palabra "párrafo".',
+          'Es una sola letra entre < y >.',
+          'La respuesta correcta es <p>.',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"perfil</h1>\".",
-        "xp": 15
+        feedbackCorrect: '¡Correcto! <p> crea un párrafo limpio y fácil de leer.',
+        feedbackWrong: 'Para un párrafo normal siempre usamos <p>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l2-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<h1>Mi perfil</h1>\n<h2>Enlaces útiles</h2>\n<a href=\"https://example.com\">Visitar sitio</a>",
-        "options": [
-          "Agrega un subtítulo `<h2>...</h2>` con texto adentro.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'html-u1-l1-e4',
+        type: 'predict_output',
+        language: 'html',
+        prompt: '¿Qué mostrará el navegador con este código?',
+        code: '<h1>Oferta</h1>\n<p>3 panes por S/ 1</p>',
+        options: [
+          'Un título grande "Oferta" y debajo el párrafo "3 panes por S/ 1"',
+          'Solo mostrará las letras h1 y p en pantalla',
+          'Un botón naranja para pagar',
         ],
-        "correctOutput": "Agrega un subtítulo `<h2>...</h2>` con texto adentro.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Agrega un subtítulo `<h2>...</h2>` con texto adentro."
+        correctOutput: 'Un título grande "Oferta" y debajo el párrafo "3 panes por S/ 1"',
+        hints: [
+          'Las etiquetas no se ven, solo dan forma al texto.',
+          '<h1> hace letra grande y <p> hace texto normal.',
+          'Muestra el título grande y debajo el párrafo.',
         ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Así es! El navegador oculta las etiquetas y dibuja el título y el párrafo.',
+        feedbackWrong: 'El navegador interpreta <h1> como título grande y <p> como párrafo.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l2-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "<h2>Enlaces útiles</h2>",
-          "<h1>Mi perfil</h1>"
+        id: 'html-u1-l1-e5',
+        type: 'reorder',
+        language: 'html',
+        prompt: 'Ordena las piezas para formar un párrafo completo:',
+        items: ['<p>', 'Abierto hoy', '</p>'],
+        correctOrder: ['<p>', 'Abierto hoy', '</p>'],
+        hints: [
+          'Toda etiqueta empieza abriendo sin barra.',
+          'El texto siempre va en el medio.',
+          'Orden: <p>, luego Abierto hoy, luego </p>.',
         ],
-        "correctOrder": [
-          "<h1>Mi perfil</h1>",
-          "<h2>Enlaces útiles</h2>"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <h1>Mi perfil</h1>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<h1>Mi perfil</h1>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l3",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 3,
-    "title": "Listas y botones (HTML puro)",
-    "subtitle": "Las páginas web usan listas (como una lista del súper con viñetas) y botones para que la gente haga clic.",
-    "conceptAnalogy": "Para crear una lista con viñetas usamos `<ul>...</ul>` y dentro ponemos cada punto con `<li>...</li>`. Para un botón usamos `<button>...</button>`.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
-      {
-        "id": "html-u1-l3-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Listas y botones (HTML puro)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`<ul>` envuelve toda la lista y cada elemento va en `<li>...</li>`.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `<ul>` envuelve toda la lista y cada elemento va en `<li>...</li>`."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `<ul>` envuelve toda la lista y cada elemento va en `<li>...</li>`.",
-        "xp": 10
+        feedbackCorrect: '¡Perfecto! Abrir etiqueta, texto al medio y cerrar con barra.',
+        feedbackWrong: 'El orden correcto es: apertura <p>, texto y cierre </p>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l3-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Agrega al menos 2 elementos `<li>...</li>` dentro de `<ul>`.",
-        "codeTemplate": "<h1>Mis ___",
-        "options": [
-          "metas</h1>",
-          "<div>",
-          "<span/>"
+        id: 'html-u1-l1-e6',
+        type: 'find_bug',
+        language: 'html',
+        prompt: 'Encuentra la línea con la etiqueta mal cerrada:',
+        lines: [
+          '<h1>Bodega Don Pepe</h1>',
+          '<p>Pan caliente todos los días<p>',
         ],
-        "answer": "metas</h1>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Dentro de `<ul>` escribe dos `<li>` (ej. `<li>HTML</li>` y `<li>CSS</li>`) y debajo añade `<button>Empezar</bu",
-          "La pieza que completa la línea es: metas</h1>"
+        bugLineIndex: 1,
+        fixedLine: '<p>Pan caliente todos los días</p>',
+        hints: [
+          'Revisa los cierres al final de cada línea.',
+          'La línea 1 cierra bien con </h1>.',
+          'En la línea 2 falta la barra / en </p>.',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"metas</h1>\".",
-        "xp": 15
+        feedbackCorrect: '¡Buen ojo! La línea 2 escribió <p> al final en vez de </p>.',
+        feedbackWrong: 'Revisa el cierre de la línea 2: le falta la barra /.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l3-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<h1>Mis metas</h1>\n<ul>\n  <li>Aprender HTML</li>\n  <li>Crear mi primera página</li>\n</ul>\n<button>Empezar</button>",
-        "options": [
-          "Agrega al menos 2 elementos `<li>...</li>` dentro de `<ul>`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'html-u1-l1-e7',
+        type: 'match_pairs',
+        prompt: 'Une cada etiqueta con su papel en el aviso:',
+        pairs: [
+          { id: 'p1', left: '<h1>', right: 'Abre título principal' },
+          { id: 'p2', left: '</h1>', right: 'Cierra título principal' },
+          { id: 'p3', left: '<p>', right: 'Abre párrafo de texto' },
         ],
-        "correctOutput": "Agrega al menos 2 elementos `<li>...</li>` dentro de `<ul>`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Agrega al menos 2 elementos `<li>...</li>` dentro de `<ul>`."
+        hints: [
+          'La barra / siempre indica cierre.',
+          'h1 es título y p es párrafo.',
+          '<h1> abre título, </h1> cierra título, <p> abre párrafo.',
         ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Excelente! Ya distingues apertura, cierre y tipo de texto.',
+        feedbackWrong: 'Fíjate en la barra /: indica cierre. h1 es título y p es párrafo.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l3-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "<ul>",
-          "<h1>Mis metas</h1>"
+        id: 'html-u1-l1-e8',
+        type: 'type_code',
+        language: 'html',
+        prompt: 'Agrega un párrafo <p> con el texto Pan fresco debajo del título <h1>.',
+        starterCode: '<h1>Hola Web</h1>\n',
+        solutionCode: '<h1>Hola Web</h1>\n<p>Pan fresco</p>',
+        tests: [
+          { id: 't1', description: 'Existe <h1> con Hola Web', domSelector: 'h1', assertionCode: '<h1>Hola Web</h1>' },
+          { id: 't2', description: 'Existe <p> con Pan fresco', domSelector: 'p', assertionCode: '<p>Pan fresco</p>' },
         ],
-        "correctOrder": [
-          "<h1>Mis metas</h1>",
-          "<ul>"
+        hints: [
+          'Ya tienes el <h1> listo arriba.',
+          'Debajo agrega la etiqueta <p> y ciérrala con </p>.',
+          'Escribe: <p>Pan fresco</p>',
         ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <h1>Mis metas</h1>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<h1>Mis metas</h1>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l4",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 4,
-    "title": "Formularios simples (<form> e <input>)",
-    "subtitle": "Para pedirle información a un visitante (como su nombre o correo), HTML nos da cajas de texto llamadas `<input>` dentro de un `<form>`.",
-    "conceptAnalogy": "`<form>` agrupa un formulario. Adentro colocamos `<label>` (la etiqueta de texto), `<input type=\"text\">` (la caja para escribir) y `<button>` (el botón de enviar).",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+        feedbackCorrect: '¡Genial! Acabas de armar tu primera estructura real en HTML.',
+        feedbackWrong: 'Agrega debajo del título la línea exacta: <p>Pan fresco</p>',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 2: Subtítulos y enlaces (<h2> y <a>)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'html-u1-l2',
+    courseId: 'html-css',
+    unitId: 'html-u1',
+    order: 2,
+    title: 'Subtítulos y enlaces',
+    subtitle: 'Organiza secciones con <h2> y conecta páginas con <a>.',
+    gancho:
+      'Tu aviso ya tiene título. Ahora quieres poner un subtítulo de ofertas y un enlace para pedir por WhatsApp.',
+    paraQue:
+      'Esto sirve para ordenar textos largos y conectar una página con otra. Así funciona toda la web.',
+    conceptAnalogy:
+      'En una casa, <h2> es el letrero de cada habitación. Un enlace <a> es una puerta que te lleva a otro lugar.',
+    dondeDejaDeParecerse:
+      'Ojo: la puerta solo funciona si le pones dirección en href. Sin href, el enlace no te lleva a ningún lado.',
+    analogiaAlternativa:
+      'Un enlace <a> es como un cartel con flecha. El texto visible dice "Ver menú" y href guarda la dirección real.',
+    contextoLocal: 'Botón de enlace al catálogo y pedidos de la bodega.',
+    ejemploComentado: {
+      title: 'Sección de ofertas con enlace',
+      language: 'html',
+      lines: [
+        { code: '<h2>Ofertas del día</h2>', explanation: 'Subtítulo más pequeño que <h1>.' },
+        { code: '<a href="https://ejemplo.com">Ver catálogo</a>', explanation: 'Enlace que abre la dirección de href.' },
+      ],
+    },
+    camaraLenta: [
       {
-        "id": "html-u1-l4-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Formularios simples (<form> e <input>)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`<input />` no necesita etiqueta de cierre.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `<input />` no necesita etiqueta de cierre."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `<input />` no necesita etiqueta de cierre.",
-        "xp": 10
+        lineIndex: 0,
+        explanation: 'El navegador muestra "Ofertas del día" como subtítulo de sección.',
+        output: 'Ofertas del día (subtítulo)',
       },
       {
-        "id": "html-u1-l4-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Dentro de `<form>`, agrega un `<input type=\"text\" />`.",
-        "codeTemplate": "___",
-        "options": [
-          "<form>",
-          "<div>",
-          "<span/>"
-        ],
-        "answer": "<form>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Debajo de `<label>Tu nombre</label>` añade `<input type=\"text\" />` y `<button>Enviar</button>`.",
-          "La pieza que completa la línea es: <form>"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"<form>\".",
-        "xp": 15
+        lineIndex: 1,
+        explanation: 'Luego dibuja "Ver catálogo" subrayado. Al tocarlo, abre la dirección de href.',
+        output: 'Ofertas del día\n[Enlace: Ver catálogo -> https://ejemplo.com]',
+      },
+    ],
+    erroresComunes: [
+      'Escribir la dirección afuera del atributo href.',
+      'Olvidar cerrar las comillas en href="...".',
+    ],
+    terminosGlosario: [
+      {
+        term: 'Atributo',
+        simpleDefinition: 'Dato extra que va dentro de la etiqueta de apertura, como href en un enlace.',
+        example: 'href="https://ejemplo.com"',
       },
       {
-        "id": "html-u1-l4-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<form>\n  <label>Tu nombre</label>\n  <input type=\"text\" placeholder=\"Tu nombre\" />\n  <button>Enviar</button>\n</form>",
-        "options": [
-          "Dentro de `<form>`, agrega un `<input type=\"text\" />`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        term: 'Enlace',
+        simpleDefinition: 'Texto que al tocarlo te lleva a otra dirección web usando <a href="...">.',
+        example: '<a href="...">Ir</a>',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        '<h2> crea subtítulos para dividir secciones.',
+        '<a href="..."> crea enlaces que llevan a otra dirección.',
+        'href guarda el destino y el texto entre etiquetas es lo que ve la persona.',
+      ],
+      nextLessonTeaser: 'En la próxima lección armarás listados de productos y botones.',
+    },
+    estimatedMinutes: 4,
+    xpReward: 40,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'html-u1-l2-e1',
+        type: 'multiple_choice',
+        prompt: 'En la analogía de la casa, ¿qué representa un enlace <a>?',
+        options: [
+          { id: 'a', label: 'Una puerta que lleva a otra página o lugar', explanation: 'Correcto: <a> conecta páginas.' },
+          { id: 'b', label: 'El color de la pintura exterior', explanation: 'Los colores se hacen con CSS.' },
+          { id: 'c', label: 'Un candado que cierra el navegador', explanation: 'No, los enlaces abren destinos.' },
         ],
-        "correctOutput": "Dentro de `<form>`, agrega un `<input type=\"text\" />`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Dentro de `<form>`, agrega un `<input type=\"text\" />`."
+        correctOptionId: 'a',
+        hints: [
+          'Sirve para moverte de un sitio a otro.',
+          'Al tocarlo te transporta a otra dirección.',
+          'Es una puerta hacia otra página.',
         ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Exacto! Un enlace conecta tu página con cualquier otra dirección.',
+        feedbackWrong: 'Recuerda: el enlace <a> es la puerta que te lleva a otra dirección.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l4-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "<label>Tu nombre</label>",
-          "<form>"
+        id: 'html-u1-l2-e2',
+        type: 'tap_fill',
+        language: 'html',
+        prompt: 'Completa el enlace para abrir el catálogo:',
+        codeTemplate: '<a ___="https://bodega.pe">Ver precios___',
+        options: ['href', '</a>', 'src', '</p>'],
+        answer: ['href', '</a>'],
+        hints: [
+          'El atributo de dirección en un enlace es href.',
+          'La etiqueta <a> se cierra con </a>.',
+          'Usa href y </a>.',
         ],
-        "correctOrder": [
-          "<form>",
-          "<label>Tu nombre</label>"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <form>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<form>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l5",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 5,
-    "title": "Dar color y fondo (Primeros estilos CSS)",
-    "subtitle": "Ya sabes armar toda la estructura en HTML puro. Ahora llega CSS: las reglas de color y diseño que van dentro de `<style>...</style>`.",
-    "conceptAnalogy": "En CSS escribes el nombre de la etiqueta que quieres pintar (`body` o `h1`) y entre llaves `{ }` pones qué cambiar: `background` cambia el fondo y `color` cambia el color de las letras.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
-      {
-        "id": "html-u1-l5-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Dar color y fondo (Primeros estilos CSS)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "Cada regla CSS termina con punto y coma `;`.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: Cada regla CSS termina con punto y coma `;`."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: Cada regla CSS termina con punto y coma `;`.",
-        "xp": 10
+        feedbackCorrect: '¡Muy bien! href indica el destino y </a> cierra el enlace.',
+        feedbackWrong: 'Usa href para la dirección y </a> para cerrar la etiqueta <a>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l5-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Dentro de `body { ... }`, agrega un color de fondo con `background: #0f172a;`.",
-        "codeTemplate": "___",
-        "options": [
-          "<style>",
-          "<div>",
-          "<span/>"
+        id: 'html-u1-l2-e3',
+        type: 'multiple_choice',
+        prompt: '¿Qué etiqueta conviene usar para un subtítulo debajo del <h1>?',
+        options: [
+          { id: 'a', label: '<h2>', explanation: 'Correcto: es el encabezado de segundo nivel.' },
+          { id: 'b', label: '<a2>', explanation: 'Esa etiqueta no existe en HTML.' },
+          { id: 'c', label: '<subtitulo>', explanation: 'En HTML los subtítulos son <h2>, <h3>, etc.' },
         ],
-        "answer": "<style>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Agrega `background: #0f172a;` dentro de `body` y `color: #38bdf8;` dentro de `h1`.",
-          "La pieza que completa la línea es: <style>"
+        correctOptionId: 'a',
+        hints: [
+          'Sigue el orden numérico después de h1.',
+          'Usa la misma letra h.',
+          'La respuesta es <h2>.',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"<style>\".",
-        "xp": 15
+        feedbackCorrect: '¡Correcto! <h1> es el título mayor y <h2> organiza las secciones.',
+        feedbackWrong: 'Después de <h1> el subtítulo correcto es <h2>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l5-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<style>\n  body {\n    background: #0f172a;\n    color: white;\n    font-family: sans-serif;\n    padding: 20px;\n  }\n  h1 {\n    color: #38bdf8;\n  }\n</style>\n\n<h1>Mi página con estilo</h1>\n<p>Ahora tiene colores propios gracias a CSS.</p>",
-        "options": [
-          "Dentro de `body { ... }`, agrega un color de fondo con `background: #0f172a;`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'html-u1-l2-e4',
+        type: 'predict_output',
+        language: 'html',
+        prompt: '¿Qué texto verá la persona en pantalla?',
+        code: '<a href="https://bodega.pe">Pedir pan</a>',
+        options: ['Pedir pan', 'https://bodega.pe', 'href'],
+        correctOutput: 'Pedir pan',
+        hints: [
+          'La dirección de href queda oculta detrás del texto.',
+          'La persona ve lo que está entre <a> y </a>.',
+          'Verá solamente "Pedir pan".',
         ],
-        "correctOutput": "Dentro de `body { ... }`, agrega un color de fondo con `background: #0f172a;`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Dentro de `body { ... }`, agrega un color de fondo con `background: #0f172a;`."
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Así es! El texto visible va en el centro y la dirección va en href.',
+        feedbackWrong: 'La persona solo ve "Pedir pan"; la dirección href actúa por detrás.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l5-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "body {",
-          "<style>"
+        id: 'html-u1-l2-e5',
+        type: 'reorder',
+        language: 'html',
+        prompt: 'Ordena las partes de este enlace válido:',
+        items: ['<a ', 'href="https://pe.com">', 'Ir al mapa', '</a>'],
+        correctOrder: ['<a ', 'href="https://pe.com">', 'Ir al mapa', '</a>'],
+        hints: [
+          'Empieza abriendo <a.',
+          'Luego agrega el atributo href con su cierre >.',
+          'Al final va el texto y </a>.',
         ],
-        "correctOrder": [
-          "<style>",
-          "body {"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <style>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<style>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l6",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 6,
-    "title": "Espaciado y bordes redondeados",
-    "subtitle": "Para que una caja no se vea apretada ni cuadrada, en CSS usamos espacio interior (`padding`) y esquinas redondeadas (`border-radius`).",
-    "conceptAnalogy": "`padding: 20px;` crea un colchón de aire adentro de la caja para que el texto respire. `border-radius: 12px;` redondea las esquinas.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
-      {
-        "id": "html-u1-l6-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Espaciado y bordes redondeados\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "Las medidas en pantalla suelen escribirse en píxeles (`px`).",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: Las medidas en pantalla suelen escribirse en píxeles (`px`)."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: Las medidas en pantalla suelen escribirse en píxeles (`px`).",
-        "xp": 10
+        feedbackCorrect: '¡Perfecto! Ya sabes armar enlaces sin confundir el orden.',
+        feedbackWrong: 'Orden correcto: <a , luego href="...">, luego el texto y al final </a>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l6-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Dentro de `div { ... }`, agrega `padding: 20px;` y `border-radius: 12px;`.",
-        "codeTemplate": "___",
-        "options": [
-          "<style>",
-          "<div>",
-          "<span/>"
+        id: 'html-u1-l2-e6',
+        type: 'find_bug',
+        language: 'html',
+        prompt: 'Encuentra la línea donde el enlace no tiene dirección de destino:',
+        lines: [
+          '<h2>Contacto</h2>',
+          '<a>Llamar a la bodega</a>',
         ],
-        "answer": "<style>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Añade `padding: 20px;` y `border-radius: 12px;` dentro del bloque `div { ... }`.",
-          "La pieza que completa la línea es: <style>"
+        bugLineIndex: 1,
+        fixedLine: '<a href="tel:999888777">Llamar a la bodega</a>',
+        hints: [
+          'La línea 1 es un subtítulo normal.',
+          'Recuerda que una puerta sin dirección no lleva a ningún sitio.',
+          'A la línea 2 le falta el atributo href="...".',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"<style>\".",
-        "xp": 15
+        feedbackCorrect: '¡Exacto! Sin href, la etiqueta <a> no sabe adónde dirigirte.',
+        feedbackWrong: 'Revisa la línea 2: le falta href="..." para que el enlace funcione.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l6-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<style>\n  body { background: #0d111c; color: #f8fafc; font-family: sans-serif; padding: 20px; }\n  div {\n    background: #141a29;\n    border: 1px solid #38bdf8;\n    padding: 20px;\n    border-radius: 12px;\n  }\n</style>\n\n<div>\n  <h2>Caja con estilo</h2>\n  <p>Con ",
-        "options": [
-          "Dentro de `div { ... }`, agrega `padding: 20px;` y `border-radius: 12px;`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'html-u1-l2-e7',
+        type: 'match_pairs',
+        prompt: 'Relaciona cada parte con su significado:',
+        pairs: [
+          { id: 'p1', left: '<h2>', right: 'Subtítulo de sección' },
+          { id: 'p2', left: '<a>', right: 'Crea un enlace' },
+          { id: 'p3', left: 'href', right: 'Dirección de destino' },
         ],
-        "correctOutput": "Dentro de `div { ... }`, agrega `padding: 20px;` y `border-radius: 12px;`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Dentro de `div { ... }`, agrega `padding: 20px;` y `border-radius: 12px;`."
+        hints: [
+          'h2 es encabezado de nivel 2.',
+          'href guarda la dirección web.',
+          '<h2> subtítulo, <a> enlace, href destino.',
         ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Bien hecho! Dominas subtítulos y enlaces.',
+        feedbackWrong: 'Recuerda: <h2> subtítulo, <a> enlace y href es la dirección.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l6-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "body { background: #0d111c; color: #f8fafc; font-family: sans-serif; padding: 20px; }",
-          "<style>"
+        id: 'html-u1-l2-e8',
+        type: 'type_code',
+        language: 'html',
+        prompt: 'Escribe el texto Ir a tienda dentro del enlace <a>.',
+        starterCode: '<a href="https://bodega.pe"></a>',
+        solutionCode: '<a href="https://bodega.pe">Ir a tienda</a>',
+        tests: [
+          { id: 't1', description: 'Existe enlace con Ir a tienda', domSelector: 'a', assertionCode: 'Ir a tienda</a>' },
         ],
-        "correctOrder": [
-          "<style>",
-          "body { background: #0d111c; color: #f8fafc; font-family: sans-serif; padding: 20px; }"
+        hints: [
+          'El atributo href ya está escrito.',
+          'Solo coloca el texto entre > y </a>.',
+          'Escribe: <a href="https://bodega.pe">Ir a tienda</a>',
         ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <style>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<style>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l7",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 7,
-    "title": "Clases en CSS (Estilos con nombre propio)",
-    "subtitle": "Si tienes varios párrafos o cajas pero solo quieres pintar uno en especial, le pones un apodo llamado clase (`class=\"destacado\"`).",
-    "conceptAnalogy": "En HTML escribes `class=\"tarjeta\"` en la etiqueta. Luego, en CSS pones un punto adelante (`.tarjeta { ... }`) para darle estilo únicamente a ese elemento.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+        feedbackCorrect: '¡Excelente! Tu enlace funciona y muestra un texto claro.',
+        feedbackWrong: 'Coloca Ir a tienda justo entre > y </a>.',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 3: Listas y botones (<ul>, <li>, <button>)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'html-u1-l3',
+    courseId: 'html-css',
+    unitId: 'html-u1',
+    order: 3,
+    title: 'Listas y botones',
+    subtitle: 'Muestra productos con <ul> y <li>, y acciones con <button>.',
+    gancho:
+      'Quieres mostrar tres productos disponibles hoy y un botón para hacer el pedido rápido.',
+    paraQue:
+      'Esto sirve para mostrar catálogos, menús y acciones claras que la persona pueda tocar.',
+    conceptAnalogy:
+      '<ul> es una hoja de cuaderno para apuntes con viñetas. Cada <li> es un renglón. <button> es el timbre del mostrador.',
+    dondeDejaDeParecerse:
+      'Ojo: un <button> en HTML solo dibuja el botón. Para que haga una acción al tocarlo se conecta con JavaScript.',
+    analogiaAlternativa:
+      'Imagina una caja de lista (<ul>) con fichas dentro (<li>). Afuera pones un botón (<button>) para confirmar.',
+    contextoLocal: 'Lista de panes del día y botón de pedido en la bodega.',
+    ejemploComentado: {
+      title: 'Productos del día y botón de pedido',
+      language: 'html',
+      lines: [
+        { code: '<ul>', explanation: 'Abre la lista con viñetas.' },
+        { code: '  <li>Pan francés</li>', explanation: 'Primer renglón de la lista.' },
+        { code: '  <li>Leche fresca</li>', explanation: 'Segundo renglón de la lista.' },
+        { code: '</ul>', explanation: 'Cierra la lista.' },
+        { code: '<button>Pedir ahora</button>', explanation: 'Botón visible para tocar.' },
+      ],
+    },
+    camaraLenta: [
       {
-        "id": "html-u1-l7-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Clases en CSS (Estilos con nombre propio)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "En HTML NO se pone el punto (`class=\"tarjeta\"`).",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: En HTML NO se pone el punto (`class=\"tarjeta\"`)."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: En HTML NO se pone el punto (`class=\"tarjeta\"`).",
-        "xp": 10
+        lineIndex: 0,
+        explanation: '<ul> prepara el contenedor de la lista con puntos.',
+        output: '(lista iniciada)',
       },
       {
-        "id": "html-u1-l7-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Crea una regla `.tarjeta` en `<style>` con un `border` (por ejemplo `border: 2px solid #34d399;`).",
-        "codeTemplate": "___",
-        "options": [
-          "<style>",
-          "<div>",
-          "<span/>"
-        ],
-        "answer": "<style>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "En `<style>` escribe `.tarjeta { border: 2px solid #34d399; padding: 16px; }` y cambia `<div>` por `<div class",
-          "La pieza que completa la línea es: <style>"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"<style>\".",
-        "xp": 15
+        lineIndex: 1,
+        explanation: 'El primer <li> dibuja una viñeta con "Pan francés".',
+        output: '• Pan francés',
       },
       {
-        "id": "html-u1-l7-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<style>\n  body { background: #0d111c; color: #f8fafc; font-family: sans-serif; padding: 20px; }\n  .tarjeta {\n    border: 2px solid #34d399;\n    padding: 16px;\n    border-radius: 10px;\n  }\n</style>\n\n<div class=\"tarjeta\">\n  <h2>Tarjeta destacada</h2>\n  <p>Aplíca",
-        "options": [
-          "Crea una regla `.tarjeta` en `<style>` con un `border` (por ejemplo `border: 2px solid #34d399;`).",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
-        ],
-        "correctOutput": "Crea una regla `.tarjeta` en `<style>` con un `border` (por ejemplo `border: 2px solid #34d399;`).",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Crea una regla `.tarjeta` en `<style>` con un `border` (por ejemplo `border: 2px"
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        lineIndex: 2,
+        explanation: 'El segundo <li> agrega "Leche fresca" debajo.',
+        output: '• Pan francés\n• Leche fresca',
       },
       {
-        "id": "html-u1-l7-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "body { background: #0d111c; color: #f8fafc; font-family: sans-serif; padding: 20px; }",
-          "<style>"
-        ],
-        "correctOrder": [
-          "<style>",
-          "body { background: #0d111c; color: #f8fafc; font-family: sans-serif; padding: 20px; }"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <style>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<style>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l8",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 8,
-    "title": "Alinear elementos en fila (Flexbox)",
-    "subtitle": "Por defecto, las cajas en HTML se apilan una debajo de otra. Para poner una barra de menú en una sola fila ordenada usamos Flexbox.",
-    "conceptAnalogy": "Al poner `display: flex;` en `.barra`, todos sus hijos se acomodan en fila. Con `justify-content: space-between;` se reparten de lado a lado y con `align-items: center;` se centran verticalmente.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+        lineIndex: 4,
+        explanation: '<button> dibuja un botón con el texto "Pedir ahora".',
+        output: '• Pan francés\n• Leche fresca\n[ Pedir ahora ]',
+      },
+    ],
+    erroresComunes: [
+      'Poner texto suelto dentro de <ul> sin usar <li>.',
+      'Olvidar cerrar </ul> al terminar los productos.',
+    ],
+    terminosGlosario: [
       {
-        "id": "html-u1-l8-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Alinear elementos en fila (Flexbox)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`display: flex;` acomoda los elementos uno al lado del otro.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `display: flex;` acomoda los elementos uno al lado del otro."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `display: flex;` acomoda los elementos uno al lado del otro.",
-        "xp": 10
+        term: 'Lista',
+        simpleDefinition: 'Conjunto ordenado de elementos mostrados con viñetas usando <ul> y <li>.',
+        example: '<ul><li>Pan</li></ul>',
       },
       {
-        "id": "html-u1-l8-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "Dentro de `.barra { ... }`, agrega `display: flex;`, `justify-content: space-between;` y `align-items: center;`.",
-        "codeTemplate": "___",
-        "options": [
-          "<style>",
-          "<div>",
-          "<span/>"
+        term: 'Botón',
+        simpleDefinition: 'Elemento interactivo creado con <button> que invita a realizar una acción.',
+        example: '<button>Enviar</button>',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        '<ul> envuelve una lista con viñetas.',
+        'Cada elemento de la lista va dentro de <li>.',
+        '<button> dibuja un botón tocable en la página.',
+      ],
+      nextLessonTeaser: 'En la siguiente lección armarás un formulario completo de pedidos.',
+    },
+    estimatedMinutes: 4,
+    xpReward: 45,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'html-u1-l3-e1',
+        type: 'multiple_choice',
+        prompt: 'En una lista con viñetas, ¿qué etiqueta envuelve a cada renglón o producto?',
+        options: [
+          { id: 'a', label: '<li>', explanation: 'Correcto: li significa list item (elemento de lista).' },
+          { id: 'b', label: '<p>', explanation: '<p> es para párrafos fuera de listas.' },
+          { id: 'c', label: '<h1>', explanation: '<h1> es el título principal.' },
         ],
-        "answer": "<style>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Copia las 3 propiedades del ejemplo dentro de `.barra { ... }`.",
-          "La pieza que completa la línea es: <style>"
+        correctOptionId: 'a',
+        hints: [
+          'Viene de "list item" (elemento de lista).',
+          'Va siempre adentro de <ul>.',
+          'La etiqueta correcta es <li>.',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"<style>\".",
-        "xp": 15
+        feedbackCorrect: '¡Exacto! <li> representa cada renglón dentro de <ul>.',
+        feedbackWrong: 'Cada elemento dentro de <ul> debe llevar la etiqueta <li>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l8-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<style>\n  body { background: #0d111c; color: #fff; font-family: sans-serif; padding: 20px; }\n  .barra {\n    background: #141a29;\n    border: 1px solid #38bdf8;\n    border-radius: 10px;\n    padding: 14px 18px;\n    display: flex;\n    justify-content: space-betwe",
-        "options": [
-          "Dentro de `.barra { ... }`, agrega `display: flex;`, `justify-content: space-between;` y `align-items: center;",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'html-u1-l3-e2',
+        type: 'tap_fill',
+        language: 'html',
+        prompt: 'Completa la lista de compras con dos productos:',
+        codeTemplate: '___<li>Pan</li><li>Queso</li>___',
+        options: ['<ul>', '</ul>', '<button>', '</button>'],
+        answer: ['<ul>', '</ul>'],
+        hints: [
+          'Necesitas la etiqueta que abre y cierra la lista.',
+          'Empieza con <ul> sin barra.',
+          'Cierra con </ul> al final.',
         ],
-        "correctOutput": "Dentro de `.barra { ... }`, agrega `display: flex;`, `justify-content: space-between;` y `align-items: center;",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Dentro de `.barra { ... }`, agrega `display: flex;`, `justify-content: space-bet"
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Muy bien! <ul> y </ul> envuelven todos los elementos <li>.',
+        feedbackWrong: 'La lista se abre con <ul> y se cierra con </ul>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l8-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "body { background: #0d111c; color: #fff; font-family: sans-serif; padding: 20px; }",
-          "<style>"
+        id: 'html-u1-l3-e3',
+        type: 'multiple_choice',
+        prompt: '¿Qué etiqueta dibuja un botón en una página web?',
+        options: [
+          { id: 'a', label: '<button>', explanation: 'Correcto: crea un botón accesible.' },
+          { id: 'b', label: '<clic>', explanation: 'Esa etiqueta no existe en HTML.' },
+          { id: 'c', label: '<ul>', explanation: '<ul> crea listas con viñetas.' },
         ],
-        "correctOrder": [
-          "<style>",
-          "body { background: #0d111c; color: #fff; font-family: sans-serif; padding: 20px; }"
+        correctOptionId: 'a',
+        hints: [
+          'Es la palabra "botón" en inglés.',
+          'Empieza con b.',
+          'La etiqueta es <button>.',
         ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <style>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<style>\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "html-u1-l9",
-    "courseId": "html-css",
-    "unitId": "html-u1",
-    "order": 9,
-    "title": "Proyecto Final: Tablero en cuadrícula (CSS Grid)",
-    "subtitle": "¡Proyecto final de HTML y CSS! Vamos a acomodar 6 tarjetas de mochila en 3 columnas ordenadas usando una cuadrícula (`grid`).",
-    "conceptAnalogy": "`display: grid;` convierte una caja en una cuadrícula. `grid-template-columns: repeat(3, 1fr);` crea 3 columnas del mismo ancho y `gap: 12px;` agrega espacio entre cada tarjeta.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": true,
-    "exercises": [
-      {
-        "id": "html-u1-l9-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Proyecto Final: Tablero en cuadrícula (CSS Grid)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`repeat(3, 1fr)` significa: \"haz 3 columnas del mismo tamaño\".",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `repeat(3, 1fr)` significa: \"haz 3 columnas del mismo tamaño\"."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `repeat(3, 1fr)` significa: \"haz 3 columnas del mismo tamaño\".",
-        "xp": 10
+        feedbackCorrect: '¡Correcto! <button> crea un botón accesible con teclado y toque.',
+        feedbackWrong: 'Para crear un botón siempre usamos <button>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l9-e2",
-        "type": "tap_fill",
-        "language": "html",
-        "prompt": "En `.inventario`, agrega `display: grid;`, `grid-template-columns: repeat(3, 1fr);` y `gap: 12px;`.",
-        "codeTemplate": "___",
-        "options": [
-          "<style>",
-          "<div>",
-          "<span/>"
+        id: 'html-u1-l3-e4',
+        type: 'predict_output',
+        language: 'html',
+        prompt: '¿Cuántas viñetas mostrará este código?',
+        code: '<ul>\n  <li>Café</li>\n  <li>Azúcar</li>\n</ul>',
+        options: ['2 viñetas', '1 viñeta', '4 viñetas'],
+        correctOutput: '2 viñetas',
+        hints: [
+          'Cuenta cuántas etiquetas <li> hay adentro.',
+          'Café es una, Azúcar es otra.',
+          'Mostrará 2 viñetas.',
         ],
-        "answer": "<style>",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Copia las tres líneas del ejemplo dentro de `.inventario { ... }`.",
-          "La pieza que completa la línea es: <style>"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"<style>\".",
-        "xp": 15
+        feedbackCorrect: '¡Así es! Cada <li> genera una viñeta en la lista.',
+        feedbackWrong: 'Hay dos elementos <li> adentro, así que aparecen 2 viñetas.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l9-e3",
-        "type": "predict_output",
-        "language": "html",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "<style>\n  body { background: #0d111c; color: #e2e8f0; font-family: sans-serif; padding: 18px; }\n  .inventario {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 12px;\n  }\n  .slot { background: #141a29; border: 1px solid #a78bfa; border-ra",
-        "options": [
-          "En `.inventario`, agrega `display: grid;`, `grid-template-columns: repeat(3, 1fr);` y `gap: 12px;`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'html-u1-l3-e5',
+        type: 'reorder',
+        language: 'html',
+        prompt: 'Ordena las líneas para crear una lista válida:',
+        items: ['<ul>', '  <li>Arroz</li>', '</ul>'],
+        correctOrder: ['<ul>', '  <li>Arroz</li>', '</ul>'],
+        hints: [
+          'Primero se abre la caja <ul>.',
+          'En medio va el producto con <li>.',
+          'Al final se cierra con </ul>.',
         ],
-        "correctOutput": "En `.inventario`, agrega `display: grid;`, `grid-template-columns: repeat(3, 1fr);` y `gap: 12px;`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: En `.inventario`, agrega `display: grid;`, `grid-template-columns: repeat(3, 1fr"
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Perfecto! La jerarquía quedó limpia y ordenada.',
+        feedbackWrong: 'Primero <ul>, adentro <li>Arroz</li> y al final </ul>.',
+        xp: 10,
       },
       {
-        "id": "html-u1-l9-e4",
-        "type": "reorder",
-        "language": "html",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "body { background: #0d111c; color: #e2e8f0; font-family: sans-serif; padding: 18px; }",
-          "<style>"
+        id: 'html-u1-l3-e6',
+        type: 'find_bug',
+        language: 'html',
+        prompt: 'Encuentra la línea que rompe la lista:',
+        lines: [
+          '<ul>',
+          '  <li>Pan</li>',
+          '  Leche sin etiqueta',
+          '</ul>',
         ],
-        "correctOrder": [
-          "<style>",
-          "body { background: #0d111c; color: #e2e8f0; font-family: sans-serif; padding: 18px; }"
+        bugLineIndex: 2,
+        fixedLine: '  <li>Leche</li>',
+        hints: [
+          'Revisa si todos los productos tienen <li>.',
+          'La línea 2 está correcta.',
+          'La línea 3 dejó "Leche sin etiqueta" fuera de un <li>.',
         ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: <style>",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
+        feedbackCorrect: '¡Buen ojo! Todo elemento dentro de <ul> debe ir en un <li>.',
+        feedbackWrong: 'La línea 3 tiene texto suelto sin <li>.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l3-e7',
+        type: 'match_pairs',
+        prompt: 'Conecta cada etiqueta con su uso:',
+        pairs: [
+          { id: 'p1', left: '<ul>', right: 'Contenedor de lista' },
+          { id: 'p2', left: '<li>', right: 'Un elemento de la lista' },
+          { id: 'p3', left: '<button>', right: 'Botón de acción' },
         ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"<style>\".",
-        "xp": 15
-      }
-    ]
-  }
+        hints: [
+          'ul envuelve la lista entera.',
+          'li es cada ítem individual.',
+          'button crea el botón.',
+        ],
+        feedbackCorrect: '¡Excelente! Ya dominas listas y botones en HTML.',
+        feedbackWrong: 'Recuerda: <ul> contenedor, <li> elemento, <button> botón.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l3-e8',
+        type: 'type_code',
+        language: 'html',
+        prompt: 'Agrega un <button> con el texto Comprar debajo de la lista.',
+        starterCode: '<ul>\n  <li>Pan</li>\n</ul>\n',
+        solutionCode: '<ul>\n  <li>Pan</li>\n</ul>\n<button>Comprar</button>',
+        tests: [
+          { id: 't1', description: 'Existe botón con Comprar', domSelector: 'button', assertionCode: '<button>Comprar</button>' },
+        ],
+        hints: [
+          'Debajo de </ul> escribe la etiqueta de botón.',
+          'Coloca Comprar entre apertura y cierre.',
+          'Escribe: <button>Comprar</button>',
+        ],
+        feedbackCorrect: '¡Muy bien! Ya tienes tu lista de productos con su botón.',
+        feedbackWrong: 'Agrega al final la línea: <button>Comprar</button>',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 4: Mini proyecto - Formulario de pedidos (<form>, <label>, <input>)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'html-u1-l4',
+    courseId: 'html-css',
+    unitId: 'html-u1',
+    order: 4,
+    title: 'Mini proyecto: Formulario de pedidos',
+    subtitle: 'Recibe el nombre del cliente con <form>, <label> e <input>.',
+    gancho:
+      'Los vecinos quieren dejar su nombre para separar pan caliente. Necesitas un pequeño formulario en tu página.',
+    paraQue:
+      'Esto sirve para pedir datos al usuario: registros, búsquedas, pedidos o mensajes de contacto.',
+    conceptAnalogy:
+      'Un <form> es una ficha de papel. <label> es el texto "Nombre:" y <input> es la línea vacía donde escribes.',
+    dondeDejaDeParecerse:
+      'Ojo: <input> no lleva etiqueta de cierre como </input>. Se abre y termina en una sola marca.',
+    analogiaAlternativa:
+      'Piensa en un talonario de pedidos. El talonario es <form>, el título del campo es <label> y el recuadro es <input>.',
+    contextoLocal: 'Ficha rápida de pedidos de la Bodega Don Pepe.',
+    ejemploComentado: {
+      title: 'Formulario de pedido simple',
+      language: 'html',
+      lines: [
+        { code: '<form>', explanation: 'Abre el formulario completo.' },
+        { code: '  <label>Tu nombre</label>', explanation: 'Indica qué dato debe escribir la persona.' },
+        { code: '  <input type="text">', explanation: 'Casillero para escribir texto.' },
+        { code: '  <button>Enviar pedido</button>', explanation: 'Botón para confirmar el envío.' },
+        { code: '</form>', explanation: 'Cierra el formulario.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: '<form> agrupa todos los datos del pedido en un mismo bloque.',
+        output: '(inicio del formulario)',
+      },
+      {
+        lineIndex: 1,
+        explanation: '<label> muestra el aviso "Tu nombre" encima del casillero.',
+        output: 'Tu nombre',
+      },
+      {
+        lineIndex: 2,
+        explanation: '<input type="text"> dibuja la caja donde el cliente escribe.',
+        output: 'Tu nombre\n[________________]',
+      },
+      {
+        lineIndex: 3,
+        explanation: '<button> agrega el botón "Enviar pedido" al final.',
+        output: 'Tu nombre\n[________________]\n[ Enviar pedido ]',
+      },
+    ],
+    erroresComunes: [
+      'Poner un <input> sin <label>, dejando a la persona sin saber qué escribir.',
+      'Escribir </input> al final, cuando <input> se cierra sola.',
+    ],
+    terminosGlosario: [
+      {
+        term: 'Formulario',
+        simpleDefinition: 'Bloque <form> que agrupa campos de texto y un botón para enviar datos.',
+        example: '<form><input type="text"></form>',
+      },
+      {
+        term: 'Input',
+        simpleDefinition: 'Casillero interactivo donde el usuario escribe texto, números o claves.',
+        example: '<input type="text">',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        '<form> agrupa los campos de un pedido o registro.',
+        '<label> indica qué dato va en cada casillero.',
+        '<input type="text"> crea la caja para escribir y no lleva cierre.',
+      ],
+      nextLessonTeaser: '¡Unidad 1 lista! En la Unidad 2 pintarás y decorarás tu página con CSS.',
+    },
+    estimatedMinutes: 5,
+    xpReward: 55,
+    isMiniProject: true,
+    exercises: [
+      {
+        id: 'html-u1-l4-e1',
+        type: 'multiple_choice',
+        prompt: 'En un formulario, ¿para qué sirve la etiqueta <label>?',
+        options: [
+          { id: 'a', label: 'Indica a la persona qué dato debe escribir en el casillero', explanation: 'Correcto: hace el campo claro y accesible.' },
+          { id: 'b', label: 'Cambia el color de fondo de toda la pantalla', explanation: 'Los colores van en CSS.' },
+          { id: 'c', label: 'Envía el formulario automáticamente sin tocar nada', explanation: 'Para enviar se usa el botón.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Piensa en la palabra "Nombre:" en una ficha de papel.',
+          'Ayuda a que la persona sepa qué llenar.',
+          'Indica qué dato va en el casillero.',
+        ],
+        feedbackCorrect: '¡Exacto! Un buen <label> hace el formulario claro y accesible.',
+        feedbackWrong: '<label> es el texto guía que explica qué dato va en el casillero.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l4-e2',
+        type: 'tap_fill',
+        language: 'html',
+        prompt: 'Completa el casillero para pedir el nombre del cliente:',
+        codeTemplate: '<label>Nombre</label>\n<___ type="___">',
+        options: ['input', 'text', 'p', 'h1'],
+        answer: ['input', 'text'],
+        hints: [
+          'La etiqueta del casillero es input.',
+          'Para escribir letras el tipo es text.',
+          'Usa input y text.',
+        ],
+        feedbackCorrect: '¡Muy bien! <input type="text"> crea una caja de texto lista para escribir.',
+        feedbackWrong: 'La caja de texto se escribe <input type="text">.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l4-e3',
+        type: 'multiple_choice',
+        prompt: '¿Qué tiene de especial la etiqueta <input> frente a <p> o <button>?',
+        options: [
+          { id: 'a', label: 'No lleva etiqueta de cierre </input>', explanation: 'Correcto: <input> se cierra sola.' },
+          { id: 'b', label: 'Solo funciona si va afuera de la página', explanation: 'Siempre va dentro de la página.' },
+          { id: 'c', label: 'Siempre se muestra en color rojo', explanation: 'Su estilo es neutro por defecto.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Recuerda el aviso de "dónde deja de parecerse".',
+          'Se abre y se completa en una sola marca.',
+          'No lleva etiqueta de cierre </input>.',
+        ],
+        feedbackCorrect: '¡Correcto! <input> es una etiqueta vacía que se cierra sola.',
+        feedbackWrong: 'A diferencia de <p>, <input> no lleva etiqueta de cierre </input>.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l4-e4',
+        type: 'predict_output',
+        language: 'html',
+        prompt: '¿Qué elementos verá la persona en pantalla?',
+        code: '<form>\n  <label>Teléfono</label>\n  <input type="text">\n  <button>Guardar</button>\n</form>',
+        options: [
+          'El texto "Teléfono", una caja para escribir y un botón "Guardar"',
+          'Solo el botón "Guardar"',
+          'Una lista con tres viñetas',
+        ],
+        correctOutput: 'El texto "Teléfono", una caja para escribir y un botón "Guardar"',
+        hints: [
+          'Lee las tres etiquetas dentro de <form>.',
+          'Hay un label, un input y un button.',
+          'Muestra el texto, la caja y el botón.',
+        ],
+        feedbackCorrect: '¡Así es! Es un formulario pequeño, limpio y funcional.',
+        feedbackWrong: 'Se muestran los tres elementos: etiqueta, casillero de texto y botón.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l4-e5',
+        type: 'reorder',
+        language: 'html',
+        prompt: 'Ordena las líneas de este formulario de pedido:',
+        items: ['<form>', '  <label>Producto</label>', '  <input type="text">', '  <button>Pedir</button>', '</form>'],
+        correctOrder: ['<form>', '  <label>Producto</label>', '  <input type="text">', '  <button>Pedir</button>', '</form>'],
+        hints: [
+          '<form> siempre va al inicio y </form> al final.',
+          'Primero va el label, luego el input y al final el button.',
+          'Sigue el orden: form, label, input, button, /form.',
+        ],
+        feedbackCorrect: '¡Excelente! Tu formulario tiene estructura profesional.',
+        feedbackWrong: 'Envuelve todo entre <form> y </form>, en orden: label, input, button.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l4-e6',
+        type: 'find_bug',
+        language: 'html',
+        prompt: 'Encuentra la línea con la etiqueta mal escrita:',
+        lines: [
+          '<form>',
+          '  <label>Nombre</label>',
+          '  <input type="text"></input>',
+          '</form>',
+        ],
+        bugLineIndex: 2,
+        fixedLine: '  <input type="text">',
+        hints: [
+          'Recuerda qué etiqueta NO lleva cierre.',
+          'Revisa la línea 3.',
+          '<input> no debe llevar </input>.',
+        ],
+        feedbackCorrect: '¡Buen ojo! <input type="text"> va solo, sin </input>.',
+        feedbackWrong: 'La línea 3 tiene </input> de más; <input> no lleva cierre.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l4-e7',
+        type: 'match_pairs',
+        prompt: 'Une cada pieza del formulario con su papel:',
+        pairs: [
+          { id: 'p1', left: '<form>', right: 'Agrupa todo el formulario' },
+          { id: 'p2', left: '<label>', right: 'Nombre visible del campo' },
+          { id: 'p3', left: '<input>', right: 'Casillero para escribir' },
+        ],
+        hints: [
+          'form es el talonario completo.',
+          'label explica qué escribir.',
+          'input es la caja de texto.',
+        ],
+        feedbackCorrect: '¡Perfecto! Ya entiendes todas las piezas de un formulario.',
+        feedbackWrong: 'Recuerda: <form> agrupa, <label> nombra, <input> recibe texto.',
+        xp: 10,
+      },
+      {
+        id: 'html-u1-l4-e8',
+        type: 'type_code',
+        language: 'html',
+        prompt: 'Completa el formulario agregando <button>Enviar</button> antes de </form>.',
+        starterCode: '<form>\n  <label>Cliente</label>\n  <input type="text">\n</form>',
+        solutionCode: '<form>\n  <label>Cliente</label>\n  <input type="text">\n  <button>Enviar</button>\n</form>',
+        tests: [
+          { id: 't1', description: 'Existe formulario con botón Enviar', domSelector: 'form button', assertionCode: '<button>Enviar</button>' },
+        ],
+        hints: [
+          'Agrega una línea justo antes de </form>.',
+          'Usa la etiqueta <button>.',
+          'Escribe: <button>Enviar</button>',
+        ],
+        feedbackCorrect: '¡Unidad 1 completada! Ya sabes crear títulos, enlaces, listas y formularios.',
+        feedbackWrong: 'Agrega <button>Enviar</button> dentro del <form>, antes de </form>.',
+        xp: 20,
+      },
+    ],
+  }),
 ];
