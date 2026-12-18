@@ -43,7 +43,7 @@ describe('App Phase 1 Core Flows', () => {
     expect(screen.getByText('0 / 100 XP')).toBeInTheDocument();
 
     // Open & close lesson modal
-    fireEvent.click(screen.getByRole('button', { name: /Qué es un algoritmo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Pensar paso a paso/i }));
     expect(await screen.findByText('Idea clave antes del código')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Cerrar' })[0]);
 

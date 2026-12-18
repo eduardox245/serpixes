@@ -21,6 +21,34 @@ export const SupportedLanguageSchema = z.enum([
 
 export type SupportedLanguage = z.infer<typeof SupportedLanguageSchema>;
 
+export const GlossaryTermSchema = z.object({
+  term: z.string().min(2),
+  simpleDefinition: z.string().min(10),
+  example: z.string().min(3),
+});
+
+export type GlossaryTerm = z.infer<typeof GlossaryTermSchema>;
+
+export const CommentedCodeLineSchema = z.object({
+  code: z.string().min(1),
+  explanation: z.string().min(5),
+});
+
+export const CommentedExampleSchema = z.object({
+  title: z.string().min(3),
+  language: SupportedLanguageSchema,
+  lines: z.array(CommentedCodeLineSchema).min(1).max(8),
+});
+
+export type CommentedExample = z.infer<typeof CommentedExampleSchema>;
+
+export const LessonSummaryInfoSchema = z.object({
+  learnedPoints: z.array(z.string().min(5)).min(2).max(4),
+  nextLessonTeaser: z.string().min(8),
+});
+
+export type LessonSummaryInfo = z.infer<typeof LessonSummaryInfoSchema>;
+
 const BaseExerciseSchema = z.object({
   id: z.string().min(3),
   prompt: z.string().min(5),
@@ -150,7 +178,14 @@ export const LessonSchema = z.object({
   order: z.number().int().min(1),
   title: z.string().min(3),
   subtitle: z.string().min(5),
+  gancho: z.string().min(10).optional(),
   conceptAnalogy: z.string().min(10),
+  analogiaAlternativa: z.string().min(10).optional(),
+  contextoLocal: z.string().min(5).optional(),
+  ejemploComentado: CommentedExampleSchema.optional(),
+  erroresComunes: z.array(z.string().min(5)).optional(),
+  terminosGlosario: z.array(GlossaryTermSchema).optional(),
+  resumen: LessonSummaryInfoSchema.optional(),
   estimatedMinutes: z.number().int().min(1).max(20).default(4),
   xpReward: z.number().int().min(10).max(150).default(25),
   isMiniProject: z.boolean().default(false),

@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import {
+  BookOpen,
   CheckCircle2,
   Flame,
   Lightbulb,
   Loader2,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Terminal,
@@ -70,6 +72,8 @@ export function LessonPlayer({
   const [summaryStats, setSummaryStats] = useState<LessonSummaryStats | null>(null);
   const [isRunningCode, setIsRunningCode] = useState(false);
   const [runnerStatusMsg, setRunnerStatusMsg] = useState<string | null>(null);
+  const [useAltAnalogy, setUseAltAnalogy] = useState(false);
+  const [showCommentedExample, setShowCommentedExample] = useState(true);
 
   const startedAtRef = useRef(Date.now());
 
@@ -332,6 +336,8 @@ export function LessonPlayer({
       streakDays: updatedState.streakDays,
       isPracticeMode: practiceMode,
       leveledUpTo: newLevel > prevLevel ? newLevel : undefined,
+      learnedPoints: lesson.resumen?.learnedPoints,
+      nextLessonTeaser: lesson.resumen?.nextLessonTeaser,
     });
   };
 
@@ -341,8 +347,13 @@ export function LessonPlayer({
 
   const progressPct =
     ((currentIndex + (status === 'correct' ? 1 : 0)) / lesson.exercises.length) * 100;
-  const analogyText =
-    exercise.analogy ?? (currentIndex === 0 ? lesson.conceptAnalogy : undefined);
+  const activeAnalogyText =
+    exercise.analogy ??
+    (currentIndex === 0
+      ? useAltAnalogy && lesson.analogiaAlternativa
+        ? lesson.analogiaAlternativa
+        : lesson.conceptAnalogy
+      : undefined);
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -423,26 +434,90 @@ export function LessonPlayer({
             </AnimatePresence>
           </div>
 
-          {/* Everyday Analogy Callout */}
-          {analogyText && (
-            <div className="flex items-start gap-3 p-4 rounded-[20px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary)]/20 shadow-[var(--shadow-sm)]">
-              <Mascot
-                mood={
-                  status === 'correct'
-                    ? 'celebrating'
-                    : status === 'wrong'
-                    ? 'encouraging'
-                    : hintLevel > 0 || exercise.type === 'find_bug' || exercise.type === 'predict_output'
-                    ? 'magnifying'
-                    : exercise.type === 'tap_fill' || exercise.type === 'reorder'
-                    ? 'pointing'
-                    : 'idle'
-                }
-                size={52}
-              />
-              <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] leading-relaxed">
-                <InlineCodeText text={analogyText} />
-              </p>
+          {/* Everyday Hook + Analogy Callout + "Explícamelo de otra forma" */}
+          {activeAnalogyText && (
+            <div className="p-4 rounded-[20px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary)]/20 shadow-[var(--shadow-sm)] space-y-2.5">
+              {currentIndex === 0 && lesson.gancho && (
+                <p className="text-xs font-extrabold text-[var(--brand-primary)] leading-snug">
+                  <InlineCodeText text={lesson.gancho} />
+                </p>
+              )}
+              <div className="flex items-start gap-3">
+                <Mascot
+                  mood={
+                    status === 'correct'
+                      ? 'celebrating'
+                      : status === 'wrong'
+                      ? 'encouraging'
+                      : hintLevel > 0 ||
+                        exercise.type === 'find_bug' ||
+                        exercise.type === 'predict_output'
+                      ? 'magnifying'
+                      : exercise.type === 'tap_fill' || exercise.type === 'reorder'
+                      ? 'pointing'
+                      : 'idle'
+                  }
+                  size={52}
+                />
+                <div className="flex-1 space-y-2">
+                  <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] leading-relaxed">
+                    <InlineCodeText text={activeAnalogyText} />
+                  </p>
+                  {currentIndex === 0 && lesson.analogiaAlternativa && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.tap();
+                        setUseAltAnalogy((v) => !v);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--brand-primary)] hover:underline cursor-pointer min-h-[32px]"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {useAltAnalogy
+                          ? 'Volver a la primera explicación'
+                          : 'Explícamelo de otra forma'}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Commented Line-by-Line Worked Example (shown on first exercise or toggleable) */}
+          {currentIndex === 0 && lesson.ejemploComentado && (
+            <div className="rounded-[18px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)]">
+              <button
+                type="button"
+                onClick={() => setShowCommentedExample((v) => !v)}
+                className="w-full px-4 py-2.5 bg-[var(--bg-surface-muted)] flex items-center justify-between text-xs font-extrabold text-[var(--text-primary)] cursor-pointer min-h-[44px]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                  <span>Ejemplo explicado: {lesson.ejemploComentado.title}</span>
+                </span>
+                <span className="text-[var(--text-muted)]">
+                  {showCommentedExample ? 'Ocultar' : 'Ver'}
+                </span>
+              </button>
+              {showCommentedExample && (
+                <div className="p-3.5 space-y-2 bg-[var(--bg-code)] text-[var(--text-code)]">
+                  {lesson.ejemploComentado.lines.map((line, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-xs sm:text-sm"
+                    >
+                      <code className="font-mono font-bold text-sky-300 shrink-0">
+                        {line.code}
+                      </code>
+                      <span className="text-slate-300">
+                        <InlineCodeText text={line.explanation} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

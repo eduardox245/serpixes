@@ -1,14 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { COURSES, getAllLessons } from './catalog';
 import { runCode } from '@/core/runners';
+import { validateLessonPedagogy } from '@/features/exercises/pedagogicalValidator';
 import { CourseSchema } from '@/features/exercises/schema';
 import { validateExercise, type ExerciseSubmission } from '@/features/exercises/validator';
+
+const UPGRADED_UNITS = new Set(['fund-u1']);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {
   it('validates every course, unit, and lesson against Zod schemas', () => {
     for (const course of COURSES) {
       expect(() => CourseSchema.parse(course)).not.toThrow();
     }
+  });
+
+  it('enforces the 15-point pedagogical rubric on all upgraded units', () => {
+    const allErrors: string[] = [];
+    for (const course of COURSES) {
+      const seenGlossary = new Set<string>();
+      for (const unit of course.units) {
+        for (const lesson of unit.lessons) {
+          for (const g of lesson.terminosGlosario ?? []) {
+            seenGlossary.add(g.term.toLowerCase());
+          }
+          if (UPGRADED_UNITS.has(unit.id)) {
+            allErrors.push(...validateLessonPedagogy(lesson, seenGlossary));
+          }
+        }
+      }
+    }
+    expect(allErrors, allErrors.join('\n')).toEqual([]);
   });
 
   it('executes ALL reference solutions against their validators and runners', async () => {

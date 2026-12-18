@@ -17,6 +17,8 @@ export interface LessonSummaryStats {
   streakDays: number;
   isPracticeMode: boolean;
   leveledUpTo?: number;
+  learnedPoints?: string[];
+  nextLessonTeaser?: string;
 }
 
 interface LessonSummaryProps {
@@ -115,6 +117,31 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
             <p className="text-xs font-bold text-[var(--text-muted)]">Racha actual</p>
           </Card>
         </div>
+
+        {stats.learnedPoints && stats.learnedPoints.length > 0 && (
+          <Card className="p-4 text-left space-y-2.5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-primary)]">
+              Lo que aprendiste hoy
+            </p>
+            <ul className="space-y-1.5">
+              {stats.learnedPoints.map((pt, idx) => (
+                <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm font-bold">
+                  <CheckCircle2
+                    className="w-4 h-4 text-[var(--semantic-success)] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+            {stats.nextLessonTeaser && (
+              <p className="pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">Siguiente paso:</strong>{' '}
+                {stats.nextLessonTeaser}
+              </p>
+            )}
+          </Card>
+        )}
 
         <Button variant="primary" size="lg" fullWidth onClick={onFinish}>
           Continuar
