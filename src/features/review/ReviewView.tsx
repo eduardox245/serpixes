@@ -89,14 +89,26 @@ export function ReviewView({ onStartLesson }: ReviewViewProps = {}) {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Práctica</h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">
-            Refuerza errores con repaso espaciado o practica un tema específico sin perder vidas.
-          </p>
+      <div className="relative overflow-hidden rounded-[24px] bg-[#694EF2] text-white border-b-[6px] border-[#4A31B5] p-5 sm:p-6 shadow-[var(--shadow-md)] space-y-4">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="shrink-0">
+              <Mascot mood="magnifying" size={80} />
+            </div>
+            <div className="min-w-0">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wide mb-1">
+                Sin perder vidas
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Práctica</h1>
+              <p className="text-xs sm:text-sm text-[#E4DEFF] mt-0.5">
+                Refuerza errores con repaso espaciado, juega con Byte o experimenta en el Laboratorio.
+              </p>
+            </div>
+          </div>
         </div>
+      </div>
 
+      <div className="flex justify-start">
         <Tabs
           ariaLabel="Modo de práctica"
           layoutGroupId="practice-tabs"
@@ -109,7 +121,7 @@ export function ReviewView({ onStartLesson }: ReviewViewProps = {}) {
             { id: 'sandbox', label: 'Laboratorio' },
           ]}
         />
-      </header>
+      </div>
 
       {subTab === 'byte' ? (
         <ByteCompanionView />

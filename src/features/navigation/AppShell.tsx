@@ -417,9 +417,9 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
             aria-label="Resumen rápido"
             className="hidden xl:flex xl:flex-col w-[320px] shrink-0 gap-4 sticky top-12"
           >
-            {/* 1. Hero Byte Stage Card (vibrant colored backdrop, NO dev text) */}
+            {/* 1. Hero Byte Stage Card (Byte Mint Emerald with code flair) */}
             {bytePresence !== 'summary_only' && (
-              <div className="relative overflow-hidden rounded-[22px] bg-[#6A4FE8] text-white p-5 shadow-[var(--shadow-md)] border-b-4 border-[#4930B8] flex flex-col items-center gap-3 text-center">
+              <div className="relative overflow-hidden rounded-[24px] bg-[#149F6D] text-white p-5 shadow-[var(--shadow-md)] border-b-[5px] border-[#0C734D] flex flex-col items-center gap-3 text-center">
                 <svg
                   className="absolute inset-0 w-full h-full pointer-events-none opacity-15"
                   viewBox="0 0 320 320"
@@ -478,7 +478,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 </p>
               </div>
 
-              <div className="rounded-[18px] bg-[#2672F0] text-white border-b-4 border-[#174EB0] p-3.5 space-y-1 shadow-[var(--shadow-sm)]">
+              <div className="rounded-[20px] bg-[#7C63FF] text-white border-b-[5px] border-[#5036C7] p-3.5 space-y-1 shadow-[var(--shadow-sm)]">
                 <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-85">
                   Gemas
                 </p>

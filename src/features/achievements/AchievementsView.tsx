@@ -1,6 +1,7 @@
 import { CheckCircle2 } from 'lucide-react';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { Card } from '@/shared/components/Card';
+import { Mascot } from '@/shared/components/Mascot';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 import { StreakFlame } from '@/shared/components/StreakFlame';
 import { XPBadge } from '@/shared/components/XPBadge';
@@ -89,18 +90,26 @@ export function AchievementsView() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Logros e insignias</h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">
-            {unlockedTotal} de {ACHIEVEMENTS.length} insignias desbloqueadas.
-          </p>
+      <div className="relative overflow-hidden rounded-[24px] bg-[#FF8A24] text-[#2B1400] border-b-[6px] border-[#C75A00] p-5 sm:p-6 shadow-[var(--shadow-md)] flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="shrink-0">
+            <Mascot mood="celebrating" size={80} />
+          </div>
+          <div className="min-w-0">
+            <span className="inline-block px-2.5 py-0.5 rounded-full bg-black/15 text-[11px] font-extrabold uppercase tracking-wide mb-1">
+              {unlockedTotal} de {ACHIEVEMENTS.length} insignias desbloqueadas
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Logros e insignias</h1>
+            <p className="text-xs sm:text-sm font-bold opacity-85 mt-0.5">
+              Cada racha, lección y corona suma medallas a tu perfil de programador.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 bg-white/85 dark:bg-[#152528]/90 px-3 py-2 rounded-[16px]">
           <StreakFlame days={streakDays} showLabel />
           <XPBadge xp={xp} />
         </div>
-      </header>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {ACHIEVEMENTS.map((item) => {

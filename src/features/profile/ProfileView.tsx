@@ -200,31 +200,80 @@ export function ProfileView() {
 
   return (
     <div className="space-y-6">
-      <header className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-4">
-          <Mascot mood="happy" size={64} />
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">
-              {activeProfile ? activeProfile.name : 'Tu perfil'}
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Perfil local guardado en este dispositivo (offline-first).
-            </p>
-          </div>
-        </div>
-
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            signOut();
-            pushToast('Sesión local cerrada. Tus datos siguen guardados en este dispositivo.', 'info');
-          }}
+      {/* Hero Banner de Estudiante de Programación */}
+      <div className="relative overflow-hidden rounded-[24px] bg-[#102924] text-[#EEFCF7] border-2 border-[#1E4A40] border-b-[6px] border-b-[#081A16] p-5 sm:p-6 shadow-[var(--shadow-md)]">
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-10"
+          viewBox="0 0 600 180"
+          fill="none"
+          aria-hidden="true"
         >
-          <LogOut className="w-4 h-4" aria-hidden="true" />
-          <span>Cambiar perfil</span>
-        </Button>
-      </header>
+          <circle cx="540" cy="30" r="70" fill="#3DDC97" />
+          <circle cx="480" cy="170" r="55" fill="#FF8A24" />
+          <text x="410" y="74" fill="#3DDC97" fontSize="34" fontWeight="800" fontFamily="monospace">
+            {'{ }'}
+          </text>
+          <text x="500" y="128" fill="#FFC93C" fontSize="26" fontWeight="800" fontFamily="monospace">
+            {'/>'}
+          </text>
+        </svg>
+
+        <div className="relative z-10 flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative shrink-0">
+              {authUser?.photoURL ? (
+                <div className="w-16 h-16 rounded-2xl p-1 bg-gradient-to-br from-[#3DDC97] via-[#FF8A24] to-[#7C63FF]">
+                  <img
+                    src={authUser.photoURL}
+                    alt={authUser.displayName ?? 'Foto de perfil'}
+                    className="w-full h-full rounded-[12px] object-cover bg-[#102924]"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-[#183C34] border-2 border-[#3DDC97]/50 flex items-center justify-center">
+                  <Mascot mood="happy" size={56} />
+                </div>
+              )}
+              <span
+                className={`absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border-2 border-[#102924] ${
+                  isProActive ? 'bg-[#FFC93C] text-[#2A1B00]' : 'bg-[#3DDC97] text-[#062419]'
+                }`}
+              >
+                {isProActive ? 'Pro' : `Nv. ${Math.max(1, Math.floor(xp / 150) + 1)}`}
+              </span>
+            </div>
+
+            <div className="min-w-0 space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white truncate">
+                {authUser?.displayName || activeProfile?.name || 'Tu perfil'}
+              </h1>
+              <p className="text-xs font-semibold text-[#98D4C2] truncate">
+                {authUser?.email || 'Perfil local guardado en este dispositivo (offline-first)'}
+              </p>
+              <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#3DDC97]/20 border border-[#3DDC97]/40 text-[#3DDC97] text-[11px] font-extrabold">
+                  <Zap className="w-3 h-3" aria-hidden="true" />
+                  <span>Nivel {Math.max(1, Math.floor(xp / 150) + 1)} · Programador en camino</span>
+                </span>
+                {authUser && <SyncStatusBadge interactive />}
+              </div>
+            </div>
+          </div>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              signOut();
+              pushToast('Sesión local cerrada. Tus datos siguen guardados en este dispositivo.', 'info');
+            }}
+          >
+            <LogOut className="w-4 h-4" aria-hidden="true" />
+            <span>Cambiar perfil</span>
+          </Button>
+        </div>
+      </div>
 
       {/* Tarjeta de Cuenta de Google (marco ilustrado + insignia de plan + sincronización) */}
       <Card
@@ -368,28 +417,28 @@ export function ProfileView() {
         </div>
       </Modal>
 
-      {/* Key Metrics */}
+      {/* Key Metrics — 4 vibrant color-coded 3D stat tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="p-4 text-center">
-          <Zap className="w-5 h-5 mx-auto text-[var(--brand-primary)] mb-1" aria-hidden="true" />
-          <p className="text-xl font-extrabold">{xp}</p>
-          <p className="text-xs font-bold text-[var(--text-muted)]">XP total</p>
-        </Card>
-        <Card className="p-4 text-center">
-          <Flame className="w-5 h-5 mx-auto text-[var(--accent-streak)] mb-1" aria-hidden="true" />
-          <p className="text-xl font-extrabold">{streakDays}</p>
-          <p className="text-xs font-bold text-[var(--text-muted)]">Días de racha</p>
-        </Card>
-        <Card className="p-4 text-center">
-          <Award className="w-5 h-5 mx-auto text-[var(--semantic-success)] mb-1" aria-hidden="true" />
-          <p className="text-xl font-extrabold">{completedCount}</p>
-          <p className="text-xs font-bold text-[var(--text-muted)]">Lecciones</p>
-        </Card>
-        <Card className="p-4 text-center">
-          <Crown className="w-5 h-5 mx-auto text-[var(--accent-xp)] mb-1" aria-hidden="true" />
-          <p className="text-xl font-extrabold">{crownsCount}</p>
-          <p className="text-xs font-bold text-[var(--text-muted)]">Coronas</p>
-        </Card>
+        <div className="rounded-[20px] bg-[#19B57D] text-white border-b-[5px] border-[#0E7D55] p-4 text-center shadow-[var(--shadow-sm)]">
+          <Zap className="w-6 h-6 mx-auto mb-1 text-[#FFF3D6]" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold">{xp}</p>
+          <p className="text-xs font-extrabold opacity-90">XP total</p>
+        </div>
+        <div className="rounded-[20px] bg-[#FF8A24] text-[#2B1400] border-b-[5px] border-[#C75A00] p-4 text-center shadow-[var(--shadow-sm)]">
+          <Flame className="w-6 h-6 mx-auto mb-1 fill-current" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold">{streakDays}</p>
+          <p className="text-xs font-extrabold opacity-85">Días de racha</p>
+        </div>
+        <div className="rounded-[20px] bg-[#7C63FF] text-white border-b-[5px] border-[#5036C7] p-4 text-center shadow-[var(--shadow-sm)]">
+          <Award className="w-6 h-6 mx-auto mb-1 text-[#FFC93C]" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold">{completedCount}</p>
+          <p className="text-xs font-extrabold opacity-90">Lecciones</p>
+        </div>
+        <div className="rounded-[20px] bg-[#FFC93C] text-[#2A1B00] border-b-[5px] border-[#C48200] p-4 text-center shadow-[var(--shadow-sm)]">
+          <Crown className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold">{crownsCount}</p>
+          <p className="text-xs font-extrabold opacity-85">Coronas</p>
+        </div>
       </div>
 
       {/* Streak Calendar */}
