@@ -56,7 +56,7 @@ export function SaveProgressScreen({
       } rounded-[22px] overflow-hidden border-2 border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] shadow-[var(--shadow-lg)]`}
     >
       {/* Escena del Mundo de Byte (El Nido) con Byte protagonista */}
-      <div className="relative h-52 sm:h-56 overflow-hidden bg-[#2C3E7A]">
+      <div className={`relative ${compact ? 'h-44' : 'h-52 sm:h-56'} overflow-hidden bg-[#163630]`}>
         <img
           src={isDark ? './scenes/nido-night.webp' : './scenes/nido-day.webp'}
           alt=""

@@ -304,9 +304,24 @@ app.whenReady().then(() => {
             grant_type: 'authorization_code',
             redirect_uri: redirectUri,
           });
-          // Optional local env only if Google Desktop OAuth client enforces client_secret
-          if (process.env.GOOGLE_DESKTOP_CLIENT_SECRET) {
-            bodyParams.set('client_secret', process.env.GOOGLE_DESKTOP_CLIENT_SECRET);
+          // Load optional GOOGLE_DESKTOP_CLIENT_SECRET from process.env or local .env (never committed)
+          let desktopSecret = process.env.GOOGLE_DESKTOP_CLIENT_SECRET || '';
+          if (!desktopSecret) {
+            try {
+              const envPath = path.join(__dirname, '..', '.env');
+              if (fs.existsSync(envPath)) {
+                const envRaw = fs.readFileSync(envPath, 'utf8');
+                const match = envRaw.match(/^\s*GOOGLE_DESKTOP_CLIENT_SECRET\s*=\s*(.+)\s*$/m);
+                if (match && match[1]) {
+                  desktopSecret = match[1].trim().replace(/^["']|["']$/g, '');
+                }
+              }
+            } catch {
+              // Ignore unreadable local .env
+            }
+          }
+          if (desktopSecret) {
+            bodyParams.set('client_secret', desktopSecret);
           }
 
           const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
