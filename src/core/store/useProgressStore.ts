@@ -78,6 +78,11 @@ export function toLocalDayKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Returns XP earned strictly today (0 if dailyXpDate is from an earlier day). */
+export function getTodayXp(dailyXp: number, dailyXpDate: string, now = new Date()): number {
+  return dailyXpDate === toLocalDayKey(now) ? Math.max(0, dailyXp) : 0;
+}
+
 export function localDaysBetween(dayA: string, dayB: string): number {
   const [yA, mA, dA] = dayA.split('-').map(Number);
   const [yB, mB, dB] = dayB.split('-').map(Number);

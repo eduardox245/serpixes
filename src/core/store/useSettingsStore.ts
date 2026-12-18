@@ -17,6 +17,7 @@ export interface SettingsState {
   heartsEnabled: boolean;
   reducedMotion: boolean;
   sidebarCollapsed: boolean;
+  placementDismissed: boolean;
   dailyGoalXp: number;
   reminderEnabled: boolean;
   reminderHour: number;
@@ -31,6 +32,7 @@ export interface SettingsState {
   setHeartsEnabled: (enabled: boolean) => void;
   setReducedMotion: (reduced: boolean) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  dismissPlacement: () => void;
   setDailyGoalXp: (xp: number) => void;
   setReminder: (enabled: boolean, hour?: number, minute?: number) => void;
 }
@@ -48,6 +50,7 @@ export const useSettingsStore = create<SettingsState>()(
       heartsEnabled: true,
       reducedMotion: false,
       sidebarCollapsed: false,
+      placementDismissed: false,
       dailyGoalXp: 50,
       reminderEnabled: false,
       reminderHour: 19,
@@ -63,6 +66,7 @@ export const useSettingsStore = create<SettingsState>()(
       setHeartsEnabled: (heartsEnabled) => set({ heartsEnabled }),
       setReducedMotion: (reducedMotion) => set({ reducedMotion }),
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
+      dismissPlacement: () => set({ placementDismissed: true }),
       setDailyGoalXp: (dailyGoalXp) =>
         set({ dailyGoalXp: Math.max(10, Math.min(300, dailyGoalXp)) }),
       setReminder: (reminderEnabled, hour, minute) =>

@@ -106,7 +106,7 @@ export function ByteCompanionView() {
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--brand-secondary-soft)] text-[var(--brand-secondary)]">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Etapa {evo.stage} · {evo.title}</span>
+              <span>{evo.title}</span>
             </span>
             <p className="text-xs text-[var(--text-secondary)] mt-1">{evo.nextMilestone}</p>
           </div>

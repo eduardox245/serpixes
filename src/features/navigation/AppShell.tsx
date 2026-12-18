@@ -6,9 +6,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Dumbbell,
+  Flame,
   Gem,
+  Heart,
   Keyboard,
   Minus,
+  Sparkles,
   Square,
   Target,
   User,
@@ -17,17 +20,14 @@ import {
 import { BRAND } from '@/config/brand';
 import { entitlements } from '@/core/entitlements';
 import { getByteEvolution } from '@/core/store/useByteStore';
-import { useProgressStore } from '@/core/store/useProgressStore';
+import { getTodayXp, useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { getContextualByteMessage } from '@/shared/byte/byteMessages';
 import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
-import { Card } from '@/shared/components/Card';
 import { HeartsIndicator } from '@/shared/components/HeartsIndicator';
 import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
-import { ProgressBar } from '@/shared/components/ProgressBar';
 import { StreakFlame } from '@/shared/components/StreakFlame';
-import { XPBadge } from '@/shared/components/XPBadge';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
@@ -45,11 +45,11 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS: { id: NavTab; label: string; icon: typeof BookOpen }[] = [
-  { id: 'learn', label: 'Aprender', icon: BookOpen },
-  { id: 'practice', label: 'Práctica', icon: Dumbbell },
-  { id: 'achievements', label: 'Logros', icon: Award },
-  { id: 'profile', label: 'Perfil', icon: User },
+const NAV_ITEMS: { id: NavTab; label: string; icon: typeof BookOpen; activeColor: string; activeDepth: string }[] = [
+  { id: 'learn', label: 'Aprender', icon: BookOpen, activeColor: '#6A4FE8', activeDepth: '#4930B8' },
+  { id: 'practice', label: 'Práctica', icon: Dumbbell, activeColor: '#2672F0', activeDepth: '#174EB0' },
+  { id: 'achievements', label: 'Logros', icon: Award, activeColor: '#F27A0E', activeDepth: '#B85500' },
+  { id: 'profile', label: 'Perfil', icon: User, activeColor: '#129A67', activeDepth: '#0A6E48' },
 ];
 
 const SHORTCUTS_LIST = [
@@ -72,14 +72,41 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
   const gems = useProgressStore((s) => s.gems);
   const xp = useProgressStore((s) => s.xp);
   const dailyXp = useProgressStore((s) => s.dailyXp);
-  const completedCount = Object.keys(useProgressStore((s) => s.completedLessons)).length;
-  const byteEvo = getByteEvolution(xp, streakDays, completedCount);
-  const contextualGreeting = useMemo(() => getContextualByteMessage({ streakDays }), [streakDays]);
+  const dailyXpDate = useProgressStore((s) => s.dailyXpDate);
   const hearts = useProgressStore((s) => s.hearts);
   const maxHearts = useProgressStore((s) => s.maxHearts);
   const reviewQueue = useProgressStore((s) => s.reviewQueue);
+  const completedCount = Object.keys(useProgressStore((s) => s.completedLessons)).length;
+
+  const byteEvo = getByteEvolution(xp, streakDays, completedCount);
+  const todayXp = getTodayXp(dailyXp, dailyXpDate);
+  const cappedTodayXp = Math.min(todayXp, dailyGoalXp);
+  const bonusTodayXp = Math.max(0, todayXp - dailyGoalXp);
+  const dailyGoalPct = Math.min(100, (todayXp / Math.max(1, dailyGoalXp)) * 100);
+  const contextualGreeting = useMemo(
+    () => getContextualByteMessage({ streakDays }),
+    [streakDays]
+  );
 
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
+  const [sidebarIdleSleep, setSidebarIdleSleep] = useState(false);
+
+  // Sidebar Byte naps gently if user is idle for 2 minutes, wakes on movement
+  useEffect(() => {
+    let timer = window.setTimeout(() => setSidebarIdleSleep(true), 120_000);
+    const wake = () => {
+      setSidebarIdleSleep(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setSidebarIdleSleep(true), 120_000);
+    };
+    window.addEventListener('pointerdown', wake, { passive: true });
+    window.addEventListener('keydown', wake, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+    };
+  }, []);
 
   const desktopBridge =
     typeof window !== 'undefined'
@@ -95,7 +122,6 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
   }, [reviewQueue]);
 
   const unlimitedHearts = entitlements.hasFeature('unlimited_hearts') || !heartsEnabled;
-  const dailyGoalPct = Math.min(100, (dailyXp / Math.max(1, dailyGoalXp)) * 100);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -109,7 +135,6 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
     void desktopBridge?.setTheme?.(resolved);
   }, [theme, desktopBridge]);
 
-  // Global desktop shortcuts: Ctrl+, for Settings, ? for Shortcuts modal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === ',') {
@@ -137,9 +162,14 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
     onSelectTab(tab);
   };
 
-  const sidebarWidthClass = sidebarCollapsed ? 'lg:w-[5.25rem]' : 'lg:w-[var(--sidebar-width)]';
-  const mainPadClass = sidebarCollapsed ? 'lg:pl-[5.25rem]' : 'lg:pl-[var(--sidebar-width)]';
+  const sidebarWidthClass = sidebarCollapsed ? 'lg:w-[5.25rem]' : 'lg:w-[16rem]';
+  const mainPadClass = sidebarCollapsed ? 'lg:pl-[5.25rem]' : 'lg:pl-[16rem]';
   const topOffsetClass = isDesktopApp ? 'pt-9' : '';
+
+  // Circular progress ring geometry for Daily Goal
+  const ringRadius = 34;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - dailyGoalPct / 100);
 
   return (
     <div
@@ -147,7 +177,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
     >
       {/* Custom Integrated Frameless Title Bar (Electron Desktop only) */}
       {isDesktopApp && (
-        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] flex items-center justify-between px-3">
+        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[#1A1E3D] text-[#F1F3FF] border-b border-[#2D3366] flex items-center justify-between px-3">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src="./icons/app-icon-small.svg"
@@ -157,7 +187,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               className="rounded-[4px]"
               aria-hidden="true"
             />
-            <span className="font-display font-extrabold text-xs tracking-tight text-[var(--text-primary)] truncate">
+            <span className="font-display font-extrabold text-xs tracking-tight truncate">
               {BRAND.appName}
             </span>
           </div>
@@ -167,7 +197,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               type="button"
               onClick={() => void desktopBridge?.windowControl?.('minimize')}
               aria-label="Minimizar ventana"
-              className="w-10 h-9 min-h-0 flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="w-10 h-9 min-h-0 flex items-center justify-center text-[#98A0C8] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -175,7 +205,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               type="button"
               onClick={() => void desktopBridge?.windowControl?.('maximize')}
               aria-label="Maximizar o restaurar ventana"
-              className="w-10 h-9 min-h-0 flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="w-10 h-9 min-h-0 flex items-center justify-center text-[#98A0C8] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             >
               <Square className="w-3 h-3" aria-hidden="true" />
             </button>
@@ -183,7 +213,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               type="button"
               onClick={() => void desktopBridge?.windowControl?.('close')}
               aria-label="Cerrar ventana"
-              className="w-10 h-9 min-h-0 flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--semantic-danger)] hover:text-white transition-colors cursor-pointer"
+              className="w-10 h-9 min-h-0 flex items-center justify-center text-[#98A0C8] hover:bg-[#E8434F] hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -198,24 +228,32 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         Saltar al contenido principal
       </a>
 
-      {/* Collapsible Desktop Sidebar */}
+      {/* Deep Indigo Brand Desktop Sidebar (same rich identity in Light & Dark) */}
       <aside
         aria-label="Navegación principal"
         className={[
-          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] px-3 py-5 z-20 transition-[width] duration-200',
+          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 bg-[#1A1E3D] text-[#F1F3FF] border-r-2 border-[#2D3366] px-3.5 py-5 z-20 transition-[width] duration-200',
           isDesktopApp ? 'lg:top-9' : 'lg:top-0',
           sidebarWidthClass,
         ].join(' ')}
       >
-        <div className="flex items-center justify-between gap-2 px-1 mb-7">
+        {/* Brand header */}
+        <div className="flex items-center justify-between gap-2 px-1 mb-6">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Mascot mood="neutral" size={38} />
+            <img
+              src="./icons/app-icon-small.svg"
+              alt=""
+              width={36}
+              height={36}
+              className="rounded-[10px] shrink-0 shadow-sm"
+              aria-hidden="true"
+            />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <p className="font-display font-extrabold text-lg tracking-tight truncate">
+                <p className="font-display font-extrabold text-xl tracking-tight text-white truncate">
                   {BRAND.appName}
                 </p>
-                <p className="text-xs font-semibold text-[var(--text-secondary)] truncate">
+                <p className="text-[11px] font-bold text-[#98A0C8] truncate">
                   Paso a paso
                 </p>
               </div>
@@ -226,7 +264,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             aria-label={sidebarCollapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
             title={sidebarCollapsed ? 'Expandir' : 'Contraer'}
-            className="p-1.5 min-h-[36px] rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+            className="p-1.5 min-h-[36px] rounded-[10px] text-[#98A0C8] hover:bg-white/10 hover:text-white cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -236,7 +274,8 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1.5 flex-1">
+        {/* Navigation links */}
+        <nav className="flex flex-col gap-2 flex-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -247,24 +286,29 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 title={sidebarCollapsed ? item.label : undefined}
-                className={[
-                  'relative flex items-center gap-3 px-3 py-3 min-h-[48px] rounded-[var(--radius-sm)] text-sm font-extrabold transition-colors cursor-pointer text-left',
-                  sidebarCollapsed ? 'justify-center' : '',
+                style={
                   isActive
-                    ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]',
+                    ? {
+                        backgroundColor: item.activeColor,
+                        borderBottomColor: item.activeDepth,
+                      }
+                    : undefined
+                }
+                className={[
+                  'relative flex items-center gap-3 px-3.5 py-3 min-h-[50px] rounded-[14px] text-[15px] font-extrabold transition-all cursor-pointer text-left',
+                  sidebarCollapsed ? 'justify-center px-2' : '',
+                  isActive
+                    ? 'text-white border-b-4 shadow-[0_4px_12px_rgba(0,0,0,0.22)]'
+                    : 'text-[#B8C0E6] hover:bg-white/10 hover:text-white',
                 ].join(' ')}
               >
-                {isActive && (
-                  <span
-                    className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[var(--brand-primary)]"
-                    aria-hidden="true"
-                  />
-                )}
-                <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <Icon
+                  className={`w-5 h-5 shrink-0 ${isActive ? 'fill-white/20' : ''}`}
+                  aria-hidden="true"
+                />
                 {!sidebarCollapsed && <span className="flex-1">{item.label}</span>}
                 {!sidebarCollapsed && item.id === 'practice' && dueReviewCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[var(--action-primary)] text-[var(--action-primary-text)]">
+                  <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[#FF8A24] text-[#2A1500]">
                     {dueReviewCount}
                   </span>
                 )}
@@ -273,25 +317,42 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
           })}
         </nav>
 
-        <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
+        {/* Bottom Byte companion (104px) + colored stat pills */}
+        <div className="pt-4 border-t border-[#2D3366] space-y-3">
           {!sidebarCollapsed && (
             <>
-              <div className="flex items-center justify-between px-1">
-                <StreakFlame days={streakDays} />
-                <div className="inline-flex items-center gap-1 text-sm font-extrabold text-[var(--accent-gems)]">
-                  <Gem className="w-4 h-4" aria-hidden="true" />
+              <div className="grid grid-cols-3 gap-1.5">
+                <div
+                  className="flex items-center justify-center gap-1 py-1.5 rounded-[10px] bg-[#FF8A24]/20 border border-[#FF8A24]/40 text-[#FFC93C] text-xs font-extrabold"
+                  title="Racha actual"
+                >
+                  <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  <span>{streakDays}</span>
+                </div>
+                <div
+                  className="flex items-center justify-center gap-1 py-1.5 rounded-[10px] bg-[#3D8BFF]/20 border border-[#3D8BFF]/40 text-[#7CB2FF] text-xs font-extrabold"
+                  title="Gemas"
+                >
+                  <Gem className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{gems}</span>
                 </div>
-                <HeartsIndicator
-                  hearts={hearts}
-                  maxHearts={maxHearts}
-                  unlimited={unlimitedHearts}
-                  compact
-                />
+                <div
+                  className="flex items-center justify-center gap-1 py-1.5 rounded-[10px] bg-[#FF5A6E]/20 border border-[#FF5A6E]/40 text-[#FF8594] text-xs font-extrabold"
+                  title="Vidas"
+                >
+                  <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  <span>{unlimitedHearts ? '∞' : hearts}</span>
+                </div>
               </div>
-              <div className="flex justify-center">
-                <XPBadge xp={xp} size="sm" />
-              </div>
+
+              {bytePresence !== 'summary_only' && (
+                <div className="flex flex-col items-center py-1 rounded-[16px] bg-[#242952] border border-[#343B73]">
+                  <Mascot
+                    mood={sidebarIdleSleep ? 'dormido' : 'neutral'}
+                    size={98}
+                  />
+                </div>
+              )}
             </>
           )}
 
@@ -300,7 +361,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
             onClick={() => setShowShortcutsModal(true)}
             aria-label="Ver atajos de teclado"
             title="Atajos de teclado (?)"
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[40px] rounded-[var(--radius-sm)] text-xs font-bold text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[40px] rounded-[12px] text-xs font-bold text-[#98A0C8] hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <Keyboard className="w-4 h-4 shrink-0" aria-hidden="true" />
             {!sidebarCollapsed && <span>Atajos (?)</span>}
@@ -308,19 +369,26 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         </div>
       </aside>
 
-      {/* Mobile / Tablet Top Status Bar (solid surface, zero glassmorphism) */}
-      <header className="lg:hidden sticky top-0 z-20 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 h-14 flex items-center justify-between">
+      {/* Mobile / Tablet Top Status Bar */}
+      <header className="lg:hidden sticky top-0 z-20 bg-[#1A1E3D] text-white border-b border-[#2D3366] px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Mascot mood="neutral" size={32} />
+          <img
+            src="./icons/app-icon-small.svg"
+            alt=""
+            width={28}
+            height={28}
+            className="rounded-[8px]"
+            aria-hidden="true"
+          />
           <span className="font-display font-extrabold text-base tracking-tight truncate">
             {BRAND.appName}
           </span>
         </div>
 
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3">
           <StreakFlame days={streakDays} />
           <div
-            className="inline-flex items-center gap-1 text-sm font-extrabold text-[var(--accent-gems)]"
+            className="inline-flex items-center gap-1 text-sm font-extrabold text-[#7CB2FF]"
             aria-label={`${gems} gemas`}
           >
             <Gem className="w-4 h-4" aria-hidden="true" />
@@ -335,78 +403,159 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         </div>
       </header>
 
-      {/* Main Content + Optional Right Desktop Summary Column */}
+      {/* Main Content + Vibrant Right Desktop Panel (no dead space) */}
       <main
         id="main-content"
-        className={`flex-1 ${mainPadClass} pb-[calc(var(--bottom-nav-height)+1rem)] lg:pb-10 transition-[padding] duration-200`}
+        className={`flex-1 ${mainPadClass} pb-[calc(var(--bottom-nav-height)+1rem)] lg:pb-12 transition-[padding] duration-200`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 flex items-start gap-6">
-          <div className="flex-1 min-w-0 max-w-3xl mx-auto">{children}</div>
+        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 flex items-start gap-7">
+          <div className="flex-1 min-w-0 max-w-[780px] mx-auto">{children}</div>
 
-          {/* Right Panel on wide desktop screens (Byte + Streak + Daily Goal + Mission) */}
+          {/* Right Panel on wide desktop: Hero Byte Stage + Colorful Stats + Daily Goal Ring */}
           <aside
             aria-label="Resumen rápido"
-            className="hidden xl:flex xl:flex-col w-72 shrink-0 gap-4 sticky top-12"
+            className="hidden xl:flex xl:flex-col w-[320px] shrink-0 gap-4 sticky top-12"
           >
+            {/* 1. Hero Byte Stage Card (vibrant colored backdrop, NO dev text) */}
             {bytePresence !== 'summary_only' && (
-              <Card variant="featured" className="p-4 flex flex-col items-center gap-2.5 text-center">
-                <div className="w-full flex items-center justify-between text-[11px] font-extrabold text-[var(--brand-secondary)]">
-                  <span>{byteEvo.title}</span>
-                  <span>Etapa {byteEvo.stage}</span>
+              <div className="relative overflow-hidden rounded-[22px] bg-[#6A4FE8] text-white p-5 shadow-[var(--shadow-md)] border-b-4 border-[#4930B8] flex flex-col items-center gap-3 text-center">
+                <svg
+                  className="absolute inset-0 w-full h-full pointer-events-none opacity-15"
+                  viewBox="0 0 320 320"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="44" cy="48" r="42" fill="#FFFFFF" />
+                  <circle cx="284" cy="276" r="56" fill="#FFFFFF" />
+                  <text x="230" y="64" fill="#FFFFFF" fontSize="32" fontWeight="800" fontFamily="monospace">
+                    {'{ }'}
+                  </text>
+                </svg>
+
+                <div className="relative z-10 w-full flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 text-xs font-extrabold">
+                    <Sparkles className="w-3.5 h-3.5 text-[#FFC93C]" aria-hidden="true" />
+                    <span>{byteEvo.title}</span>
+                  </span>
+                  <span className="text-xs font-extrabold opacity-85">Tócame</span>
                 </div>
-                <Mascot
-                  mood={
-                    dailyGoalPct >= 100
-                      ? 'meta_diaria'
-                      : streakDays > 0 && dailyXp === 0
-                      ? 'racha_riesgo'
-                      : 'neutral'
-                  }
-                  size={104}
-                  followCursor
-                />
+
+                <div className="relative z-10">
+                  <Mascot
+                    mood={
+                      dailyGoalPct >= 100
+                        ? 'meta_diaria'
+                        : streakDays > 0 && todayXp === 0
+                        ? 'racha_riesgo'
+                        : 'neutral'
+                    }
+                    size={220}
+                    followCursor
+                  />
+                </div>
+
                 {bytePresence === 'full' && (
-                  <ByteSpeechBubble text={contextualGreeting} className="w-full text-xs" />
+                  <div className="relative z-10 w-full">
+                    <ByteSpeechBubble text={contextualGreeting} className="w-full text-xs" />
+                  </div>
                 )}
-              </Card>
+              </div>
             )}
 
-            <Card variant="elevated" className="p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Tu ritmo hoy
-                </span>
-                <StreakFlame days={streakDays} showLabel />
+            {/* 2. Streak (Orange) & Gems (Blue) vibrant stat cards */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-[18px] bg-[#FF8A24] text-[#2A1500] border-b-4 border-[#B85500] p-3.5 space-y-1 shadow-[var(--shadow-sm)]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-80">
+                  Racha
+                </p>
+                <div className="flex items-center gap-1.5 font-display text-2xl font-extrabold">
+                  <Flame className="w-6 h-6 fill-current" aria-hidden="true" />
+                  <span>{streakDays}</span>
+                </div>
+                <p className="text-[11px] font-bold opacity-85">
+                  {streakDays === 1 ? 'día seguido' : 'días seguidos'}
+                </p>
               </div>
-              <ProgressBar
-                value={dailyGoalPct}
-                label="Meta diaria en panel lateral"
-                colorVar={
-                  dailyGoalPct >= 100 ? 'var(--semantic-success)' : 'var(--brand-secondary)'
-                }
-              />
-              <div className="flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
-                <span>
-                  Hoy: {dailyXp} de {dailyGoalXp} XP
-                </span>
-                <span className="text-[var(--accent-gems)] inline-flex items-center gap-1 font-extrabold">
-                  <Gem className="w-3.5 h-3.5" aria-hidden="true" />
-                  {gems}
-                </span>
-              </div>
-            </Card>
 
-            <Card variant="tinted" className="p-4 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--brand-secondary)]">
-                <Target className="w-4 h-4" aria-hidden="true" />
-                <span>Misión del día</span>
+              <div className="rounded-[18px] bg-[#2672F0] text-white border-b-4 border-[#174EB0] p-3.5 space-y-1 shadow-[var(--shadow-sm)]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-85">
+                  Gemas
+                </p>
+                <div className="flex items-center gap-1.5 font-display text-2xl font-extrabold">
+                  <Gem className="w-6 h-6" aria-hidden="true" />
+                  <span>{gems}</span>
+                </div>
+                <p className="text-[11px] font-bold opacity-85">Para accesorios</p>
               </div>
-              <p className="text-xs font-semibold text-[var(--text-primary)] leading-relaxed">
+            </div>
+
+            {/* 3. Daily Goal Circular Ring Card (orange/amber, NEVER green) */}
+            <div className="rounded-[20px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] p-4 shadow-[var(--shadow-sm)] flex items-center gap-4">
+              <div className="relative w-[84px] h-[84px] shrink-0 flex items-center justify-center">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 84 84" aria-hidden="true">
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="var(--progress-track)"
+                    strokeWidth="9"
+                  />
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="#F27A0E"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+                  />
+                </svg>
+                <span className="absolute font-display text-sm font-extrabold text-[var(--text-primary)]">
+                  {Math.round(dailyGoalPct)}%
+                </span>
+              </div>
+
+              <div className="min-w-0 space-y-1">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--action-primary)]">
+                  Meta diaria
+                </p>
+                <p className="font-display text-base font-extrabold text-[var(--text-primary)]">
+                  Hoy: {cappedTodayXp} / {dailyGoalXp} XP
+                </p>
+                {bonusTodayXp > 0 ? (
+                  <span className="inline-block px-2 py-0.5 rounded-full bg-[var(--accent-xp-soft)] text-[var(--accent-xp)] text-[11px] font-extrabold">
+                    +{bonusTodayXp} XP de bonus
+                  </span>
+                ) : (
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {dailyGoalPct >= 100 ? '¡Meta cumplida!' : 'Falta muy poco hoy'}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* 4. Daily Mission Card (tinted violet with visible reward) */}
+            <div className="rounded-[20px] bg-[var(--brand-secondary-soft)] border-2 border-[var(--brand-secondary)]/35 p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--brand-secondary)]">
+                  <Target className="w-4 h-4" aria-hidden="true" />
+                  <span>Misión del día</span>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFC93C] text-[#2A1B00] text-[11px] font-extrabold">
+                  <Gem className="w-3 h-3" aria-hidden="true" />
+                  +25
+                </span>
+              </div>
+              <p className="text-sm font-bold text-[var(--text-primary)] leading-snug">
                 {dailyGoalPct >= 100
-                  ? '¡Meta diaria completada! Repasa un tema o prueba el Laboratorio.'
-                  : `Completa 1 lección corta para sumar ${Math.max(10, dailyGoalXp - dailyXp)} XP y cuidar tu racha.`}
+                  ? '¡Meta diaria lista! Repasa tus errores o juega con Byte.'
+                  : `Completa 1 lección corta para sumar ${Math.max(10, dailyGoalXp - todayXp)} XP hoy.`}
               </p>
-            </Card>
+            </div>
           </aside>
         </div>
       </main>
@@ -414,7 +563,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
       {/* Mobile Bottom Navigation with Spring-Sliding Active Pill */}
       <nav
         aria-label="Navegación inferior"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] h-[var(--bottom-nav-height)] px-2 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-[var(--bg-surface-elevated)] border-t-2 border-[var(--border-subtle)] h-[var(--bottom-nav-height)] px-2 flex items-center justify-around"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
