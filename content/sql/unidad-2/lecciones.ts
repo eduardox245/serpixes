@@ -1,0 +1,868 @@
+import { LessonSchema, type Lesson } from '@/features/exercises/schema';
+
+export const SQL_UNIT2_LESSONS: Lesson[] = [
+  // =========================================================================
+  // LECCIÓN 1: Ordenar resultados (ORDER BY)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'sql-u2-l1',
+    courseId: 'sql',
+    unitId: 'sql-u2',
+    order: 1,
+    title: 'Ordenar resultados con ORDER BY',
+    subtitle: 'Ordena de mayor a menor (DESC) o de menor a mayor (ASC).',
+    gancho:
+      'Quieres publicar el podio de puntajes de mayor a menor. Ahora los nombres salen mezclados.',
+    paraQue:
+      'Esto sirve para mostrar rankings, precios de más barato a más caro o ventas recientes primero.',
+    conceptAnalogy:
+      'ORDER BY es como ordenar las fichas del archivero por puntaje antes de mostrarlas en la mesa.',
+    dondeDejaDeParecerse:
+      'Ojo: si no escribes DESC ni ASC, SQL ordena de menor a mayor (ASC) por defecto.',
+    analogiaAlternativa:
+      'Piensa en ordenar billetes. ASC sube de menor a mayor (10, 20, 50). DESC baja de mayor a menor (50, 20, 10).',
+    contextoLocal: 'Podio de puntajes del instituto.',
+    ejemploComentado: {
+      title: 'Podio del puntaje más alto al más bajo',
+      language: 'sql',
+      lines: [
+        { code: 'SELECT nombre, puntos', explanation: 'Elige nombre y puntaje.' },
+        { code: 'FROM estudiantes', explanation: 'Abre la tabla estudiantes.' },
+        { code: 'ORDER BY puntos DESC;', explanation: 'Ordena por puntos de mayor a menor.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Seleccionamos nombre y puntos de los 4 alumnos.',
+        output: 'Ana 95, Mateo 82, Sofía 100, Lucas 78',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'ORDER BY puntos DESC coloca 100 arriba y 78 al final.',
+        output: 'Sofía | 100\nAna | 95\nMateo | 82\nLucas | 78',
+      },
+    ],
+    erroresComunes: [
+      'Escribir ORDER puntos sin la palabra BY.',
+      'Esperar orden de mayor a menor sin escribir DESC.',
+    ],
+    terminosGlosario: [
+      {
+        term: 'ORDER BY',
+        simpleDefinition: 'Cláusula SQL que ordena las filas según una columna.',
+        example: 'ORDER BY puntos DESC;',
+      },
+      {
+        term: 'DESC',
+        simpleDefinition: 'Orden descendente: del número más grande al más chico (o de la Z a la A).',
+        example: 'ORDER BY puntos DESC',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'ORDER BY ordena el resultado según la columna que elijas.',
+        'DESC ordena de mayor a menor; ASC ordena de menor a mayor.',
+        'ORDER BY va al final de la consulta.',
+      ],
+      nextLessonTeaser: 'Ahora verás cómo contar cuántas filas cumplen una condición con COUNT.',
+    },
+    estimatedMinutes: 4,
+    xpReward: 40,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'sql-u2-l1-e1',
+        type: 'multiple_choice',
+        prompt: 'Quieres ver primero al estudiante con el puntaje más alto. ¿Qué palabra agregas al final de ORDER BY puntos?',
+        options: [
+          { id: 'a', label: 'DESC', explanation: 'Correcto: descendente va de mayor a menor.' },
+          { id: 'b', label: 'ASC', explanation: 'ASC pondría primero al puntaje más bajo.' },
+          { id: 'c', label: 'FROM', explanation: 'FROM solo elige la tabla.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Viene de "descendente" (baja del más alto al más bajo).',
+          'Son 4 letras.',
+          'Elige DESC.',
+        ],
+        feedbackCorrect: '¡Exacto! DESC pone el puntaje más alto arriba del podio.',
+        feedbackWrong: 'Para ir de mayor a menor usamos DESC (descendente).',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l1-e2',
+        type: 'tap_fill',
+        language: 'sql',
+        prompt: 'Completa la consulta para ordenar por puntos de mayor a menor:',
+        codeTemplate: 'SELECT nombre, puntos FROM estudiantes ___ ___ puntos DESC;',
+        options: ['ORDER', 'BY', 'WHERE', 'SELECT'],
+        answer: ['ORDER', 'BY'],
+        hints: [
+          'Son dos palabras: ordenar por.',
+          'Empieza con ORDER.',
+          'Usa ORDER y BY.',
+        ],
+        feedbackCorrect: '¡Muy bien! ORDER BY puntos DESC ordena el ranking perfecto.',
+        feedbackWrong: 'La cláusula completa se escribe ORDER BY.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l1-e3',
+        type: 'multiple_choice',
+        prompt: 'Si escribes ORDER BY puntos; sin poner ASC ni DESC, ¿cómo ordena SQL?',
+        options: [
+          { id: 'a', label: 'De menor a mayor (ASC)', explanation: 'Correcto: ASC es el orden por defecto.' },
+          { id: 'b', label: 'De mayor a menor (DESC)', explanation: 'Para eso debes escribir DESC.' },
+          { id: 'c', label: 'Al azar cada vez', explanation: 'SQL siempre usa ASC por defecto.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Recuerda el aviso de "dónde deja de parecerse".',
+          'Empieza por el número más chico.',
+          'Ordena de menor a mayor (ASC).',
+        ],
+        feedbackCorrect: '¡Correcto! Por defecto ORDER BY siempre ordena de menor a mayor.',
+        feedbackWrong: 'Sin escribir DESC, SQL ordena automáticamente de menor a mayor (ASC).',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l1-e4',
+        type: 'predict_output',
+        language: 'sql',
+        prompt: '¿Quién aparecerá en la primera fila con esta consulta?',
+        code: 'SELECT nombre, puntos FROM estudiantes ORDER BY puntos DESC;',
+        options: ['Sofía (100)', 'Lucas (78)', 'Mateo (82)'],
+        correctOutput: 'Sofía (100)',
+        hints: [
+          'DESC pone arriba el número más grande.',
+          'Sofía tiene 100 puntos.',
+          'Aparece Sofía (100) primero.',
+        ],
+        feedbackCorrect: '¡Así es! Sofía lidera el podio con 100 puntos.',
+        feedbackWrong: 'Con DESC el valor más alto va primero: Sofía tiene 100.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l1-e5',
+        type: 'reorder',
+        language: 'sql',
+        prompt: 'Ordena las líneas para listar alumnos ordenados por nombre:',
+        items: ['SELECT nombre', 'FROM estudiantes', 'ORDER BY nombre ASC;'],
+        correctOrder: ['SELECT nombre', 'FROM estudiantes', 'ORDER BY nombre ASC;'],
+        hints: [
+          'Empieza con SELECT.',
+          'Luego FROM estudiantes.',
+          'ORDER BY va al final.',
+        ],
+        feedbackCorrect: '¡Perfecto! Así ordenas nombres de la A a la Z.',
+        feedbackWrong: 'Orden correcto: SELECT, luego FROM y al final ORDER BY.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l1-e6',
+        type: 'find_bug',
+        language: 'sql',
+        prompt: 'Encuentra la línea a la que le falta la palabra BY:',
+        lines: [
+          'SELECT nombre, puntos',
+          'FROM estudiantes',
+          'ORDER puntos DESC;',
+        ],
+        bugLineIndex: 2,
+        fixedLine: 'ORDER BY puntos DESC;',
+        hints: [
+          'Revisa la línea 3.',
+          'ORDER siempre va acompañado de BY.',
+          'Debe decir ORDER BY puntos DESC;.',
+        ],
+        feedbackCorrect: '¡Buen ojo! Nunca olvides BY después de ORDER.',
+        feedbackWrong: 'A la línea 3 le falta BY entre ORDER y puntos.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l1-e7',
+        type: 'match_pairs',
+        prompt: 'Relaciona cada opción con su resultado:',
+        pairs: [
+          { id: 'p1', left: 'ORDER BY puntos DESC', right: '100, 95, 82, 78' },
+          { id: 'p2', left: 'ORDER BY puntos ASC', right: '78, 82, 95, 100' },
+          { id: 'p3', left: 'ORDER BY nombre ASC', right: 'Ana, Lucas, Mateo, Sofía' },
+        ],
+        hints: [
+          'DESC baja de 100 a 78.',
+          'ASC sube de 78 a 100.',
+          'Nombres en ASC van de la A a la Z.',
+        ],
+        feedbackCorrect: '¡Excelente! Dominas el orden ascendente y descendente.',
+        feedbackWrong: 'DESC baja de mayor a menor; ASC sube de menor a mayor (o A a Z).',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l1-e8',
+        type: 'type_code',
+        language: 'sql',
+        prompt: 'Ordena los estudiantes por puntos de mayor a menor.',
+        starterCode: 'SELECT nombre, puntos FROM estudiantes ',
+        solutionCode: 'SELECT nombre, puntos FROM estudiantes ORDER BY puntos DESC;',
+        tests: [
+          { id: 't1', description: 'Muestra a Sofía', expectedStdout: 'Sofía' },
+          { id: 't2', description: 'Usa ORDER BY puntos DESC', assertionCode: 'ORDER BY puntos DESC' },
+        ],
+        hints: [
+          'Agrega ORDER BY al final.',
+          'Usa la columna puntos y la palabra DESC.',
+          'Escribe: SELECT nombre, puntos FROM estudiantes ORDER BY puntos DESC;',
+        ],
+        feedbackCorrect: '¡Muy bien! Ya sabes armar rankings en SQL.',
+        feedbackWrong: 'Agrega al final: ORDER BY puntos DESC;',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 2: Contar filas con COUNT(*)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'sql-u2-l2',
+    courseId: 'sql',
+    unitId: 'sql-u2',
+    order: 2,
+    title: 'Contar filas con COUNT(*)',
+    subtitle: 'Obtén el total exacto de registros sin contar a mano.',
+    gancho:
+      'El director no quiere leer todos los nombres. Solo pregunta: "¿Cuántos estudiantes hay en total?"',
+    paraQue:
+      'Esto sirve para saber totales al instante: cuántos pedidos hay hoy, cuántos alumnos aprobaron o cuántos productos quedan.',
+    conceptAnalogy:
+      'COUNT(*) es pedirle al encargado del archivero que cuente las fichas y te diga solo el número total.',
+    dondeDejaDeParecerse:
+      'Ojo: COUNT(*) no devuelve los nombres. Solo devuelve un único número con la cantidad de filas.',
+    analogiaAlternativa:
+      'En Excel sería como usar CONTARA sobre toda la tabla para ver el total en una sola celda.',
+    contextoLocal: 'Conteo total de estudiantes y alumnos por curso.',
+    ejemploComentado: {
+      title: 'Contar todos los estudiantes',
+      language: 'sql',
+      lines: [
+        { code: 'SELECT COUNT(*)', explanation: 'Cuenta cuántas filas hay en la tabla.' },
+        { code: 'FROM estudiantes;', explanation: 'Indica qué tabla contar.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'SQL recorre las filas de estudiantes sumando 1 por cada alumno.',
+        output: 'Contando: 1, 2, 3, 4...',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Devuelve un solo número como respuesta final: 4.',
+        output: 'COUNT(*)\n4',
+      },
+    ],
+    erroresComunes: [
+      'Escribir COUNT sin paréntesis: SELECT COUNT * FROM estudiantes;.',
+      'Esperar ver los nombres de las personas al usar solo COUNT(*).',
+    ],
+    terminosGlosario: [
+      {
+        term: 'COUNT',
+        simpleDefinition: 'Operación SQL que cuenta cuántas filas cumplen tu consulta.',
+        example: 'SELECT COUNT(*) FROM estudiantes;',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'COUNT(*) devuelve la cantidad total de filas.',
+        'Siempre lleva paréntesis alrededor del asterisco.',
+        'Puedes combinar COUNT(*) con WHERE para contar solo un grupo.',
+      ],
+      nextLessonTeaser: 'Ahora verás cómo combinar dos filtros con AND y OR.',
+    },
+    estimatedMinutes: 4,
+    xpReward: 40,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'sql-u2-l2-e1',
+        type: 'multiple_choice',
+        prompt: '¿Qué devuelve SELECT COUNT(*) FROM estudiantes; cuando hay 4 alumnos?',
+        options: [
+          { id: 'a', label: 'El número 4', explanation: 'Correcto: cuenta el total de filas.' },
+          { id: 'b', label: 'Los 4 nombres completos', explanation: 'COUNT(*) solo devuelve el número total.' },
+          { id: 'c', label: 'La suma de todos los puntos', explanation: 'Para sumar se usa SUM, no COUNT.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'COUNT significa "contar".',
+          'Solo te dice cuántas fichas hay.',
+          'Devuelve el número 4.',
+        ],
+        feedbackCorrect: '¡Exacto! COUNT(*) responde con un solo número: 4.',
+        feedbackWrong: 'COUNT(*) cuenta las filas y devuelve solo el número 4.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l2-e2',
+        type: 'tap_fill',
+        language: 'sql',
+        prompt: 'Completa la consulta para contar cuántos estudiantes hay:',
+        codeTemplate: 'SELECT ___(*) ___ estudiantes;',
+        options: ['COUNT', 'FROM', 'WHERE', 'ORDER'],
+        answer: ['COUNT', 'FROM'],
+        hints: [
+          'La operación para contar es COUNT.',
+          'Antes de la tabla siempre va FROM.',
+          'Usa COUNT y FROM.',
+        ],
+        feedbackCorrect: '¡Muy bien! SELECT COUNT(*) FROM estudiantes; cuenta toda la tabla.',
+        feedbackWrong: 'Usa COUNT para contar y FROM para indicar la tabla.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l2-e3',
+        type: 'multiple_choice',
+        prompt: '¿Qué cuenta SELECT COUNT(*) FROM estudiantes WHERE curso = \'Python\';?',
+        options: [
+          { id: 'a', label: 'Cuántos estudiantes llevan Python (2)', explanation: 'Correcto: primero filtra y luego cuenta.' },
+          { id: 'b', label: 'Todos los estudiantes sin filtrar (4)', explanation: 'WHERE filtra antes de contar.' },
+          { id: 'c', label: 'Cero siempre', explanation: 'Hay 2 estudiantes de Python.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'WHERE deja pasar solo a Ana y Sofía.',
+          'Luego COUNT(*) cuenta esas 2 filas.',
+          'Devuelve 2.',
+        ],
+        feedbackCorrect: '¡Correcto! Combinar COUNT(*) con WHERE es súper útil para reportes.',
+        feedbackWrong: 'WHERE filtra a Ana y Sofía, y COUNT(*) cuenta esas 2 filas.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l2-e4',
+        type: 'predict_output',
+        language: 'sql',
+        prompt: 'Con Ana (95), Mateo (82), Sofía (100) y Lucas (78), ¿qué número sale?',
+        code: 'SELECT COUNT(*) FROM estudiantes WHERE puntos >= 90;',
+        options: ['2', '4', '1'],
+        correctOutput: '2',
+        hints: [
+          'Solo Ana (95) y Sofía (100) tienen 90 o más.',
+          'Cuenta cuántas personas son.',
+          'El resultado es 2.',
+        ],
+        feedbackCorrect: '¡Clavado! 2 estudiantes tienen 90 puntos o más.',
+        feedbackWrong: 'Ana (95) y Sofía (100) cumplen >= 90, así que COUNT(*) devuelve 2.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l2-e5',
+        type: 'reorder',
+        language: 'sql',
+        prompt: 'Ordena las piezas para contar alumnos de SQL:',
+        items: ['SELECT COUNT(*)', 'FROM estudiantes', "WHERE curso = 'SQL';"],
+        correctOrder: ['SELECT COUNT(*)', 'FROM estudiantes', "WHERE curso = 'SQL';"],
+        hints: [
+          'Primero SELECT COUNT(*).',
+          'Luego FROM estudiantes.',
+          'Al final el filtro WHERE.',
+        ],
+        feedbackCorrect: '¡Perfecto! Consulta limpia y exacta.',
+        feedbackWrong: 'Orden correcto: SELECT COUNT(*), luego FROM, luego WHERE.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l2-e6',
+        type: 'find_bug',
+        language: 'sql',
+        prompt: 'Encuentra la línea donde faltan los paréntesis de COUNT:',
+        lines: [
+          'SELECT COUNT *',
+          'FROM estudiantes;',
+        ],
+        bugLineIndex: 0,
+        fixedLine: 'SELECT COUNT(*)',
+        hints: [
+          'Revisa la línea 1.',
+          'El asterisco debe ir dentro de paréntesis.',
+          'Debe decir SELECT COUNT(*).',
+        ],
+        feedbackCorrect: '¡Buen ojo! COUNT siempre lleva paréntesis: COUNT(*).',
+        feedbackWrong: 'En la línea 1 faltan los paréntesis alrededor de *.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l2-e7',
+        type: 'match_pairs',
+        prompt: 'Une cada pregunta con la consulta adecuada:',
+        pairs: [
+          { id: 'p1', left: '¿Cuántos alumnos hay?', right: 'SELECT COUNT(*) FROM estudiantes;' },
+          { id: 'p2', left: '¿Quién sacó más?', right: 'ORDER BY puntos DESC' },
+          { id: 'p3', left: 'Ver todos los datos', right: 'SELECT * FROM estudiantes;' },
+        ],
+        hints: [
+          'Cuántos = COUNT(*).',
+          'Más alto primero = ORDER BY DESC.',
+          'Todos los datos = SELECT *.',
+        ],
+        feedbackCorrect: '¡Excelente! Ya eliges la herramienta SQL correcta para cada pregunta.',
+        feedbackWrong: 'COUNT cuenta, ORDER BY ordena y SELECT * muestra todo.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l2-e8',
+        type: 'type_code',
+        language: 'sql',
+        prompt: 'Cuenta el total de estudiantes en la tabla estudiantes.',
+        starterCode: 'SELECT  FROM estudiantes;',
+        solutionCode: 'SELECT COUNT(*) FROM estudiantes;',
+        tests: [
+          { id: 't1', description: 'Devuelve el total 4', expectedStdout: '4' },
+        ],
+        hints: [
+          'Entre SELECT y FROM escribe COUNT(*).',
+          'No olvides los paréntesis.',
+          'Escribe: SELECT COUNT(*) FROM estudiantes;',
+        ],
+        feedbackCorrect: '¡Muy bien! Contaste toda la tabla con una sola línea.',
+        feedbackWrong: 'Escribe exactamente: SELECT COUNT(*) FROM estudiantes;',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 3: Combinar filtros con AND y OR
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'sql-u2-l3',
+    courseId: 'sql',
+    unitId: 'sql-u2',
+    order: 3,
+    title: 'Combinar filtros con AND y OR',
+    subtitle: 'Exige dos reglas a la vez (AND) o cualquiera de las dos (OR).',
+    gancho:
+      'Buscas a estudiantes de Python que además tengan más de 95 puntos. Un solo filtro no alcanza.',
+    paraQue:
+      'Esto sirve para hacer búsquedas precisas en tablas reales, como "productos en oferta Y con stock".',
+    conceptAnalogy:
+      'AND es un portero estricto: pide boleto Y DNI. OR es más flexible: deja pasar con boleto O con invitación.',
+    dondeDejaDeParecerse:
+      'Ojo: después de AND u OR debes repetir el nombre de la columna. No escribas curso = \'Python\' OR \'SQL\'.',
+    analogiaAlternativa:
+      'AND achica los resultados porque exige todo. OR agranda los resultados porque acepta cualquiera de las opciones.',
+    contextoLocal: 'Filtrar alumnos de Python con puntaje perfecto.',
+    ejemploComentado: {
+      title: 'Estudiantes de Python con más de 95 puntos',
+      language: 'sql',
+      lines: [
+        { code: 'SELECT nombre, puntos', explanation: 'Elige nombre y puntaje.' },
+        { code: 'FROM estudiantes', explanation: 'Usa la tabla estudiantes.' },
+        { code: "WHERE curso = 'Python' AND puntos > 95;", explanation: 'Exige ambas condiciones a la vez.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 2,
+        explanation: "Ana (95) es de Python pero no supera 95. Sofía (100) cumple ambas reglas.",
+        output: 'Sofía | 100',
+      },
+    ],
+    erroresComunes: [
+      "Olvidar repetir la columna tras OR: WHERE curso = 'Python' OR 'SQL'.",
+      'Usar AND cuando en realidad querías aceptar cualquiera de dos cursos (OR).',
+    ],
+    terminosGlosario: [
+      {
+        term: 'AND',
+        simpleDefinition: 'Une dos condiciones en WHERE y exige que ambas se cumplan.',
+        example: "WHERE curso = 'Python' AND puntos > 95",
+      },
+      {
+        term: 'OR',
+        simpleDefinition: 'Une dos condiciones en WHERE y acepta que se cumpla al menos una.',
+        example: "WHERE curso = 'Python' OR curso = 'SQL'",
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'AND exige que se cumplan las dos condiciones a la vez.',
+        'OR acepta filas que cumplan al menos una condición.',
+        'Repite siempre el nombre de la columna después de AND u OR.',
+      ],
+      nextLessonTeaser: 'En el mini proyecto final armarás un reporte filtrado y ordenado.',
+    },
+    estimatedMinutes: 4,
+    xpReward: 45,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'sql-u2-l3-e1',
+        type: 'multiple_choice',
+        prompt: 'Quieres alumnos que lleven Python Y además tengan 100 puntos. ¿Qué palabra usas?',
+        options: [
+          { id: 'a', label: 'AND', explanation: 'Correcto: AND exige ambas condiciones.' },
+          { id: 'b', label: 'OR', explanation: 'OR aceptaría a cualquiera con solo una de las dos.' },
+          { id: 'c', label: 'DESC', explanation: 'DESC solo ordena resultados.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Es el portero estricto que exige todo.',
+          'Significa "Y" en inglés.',
+          'Elige AND.',
+        ],
+        feedbackCorrect: '¡Exacto! AND exige que se cumplan ambas reglas al mismo tiempo.',
+        feedbackWrong: 'Para exigir que se cumplan dos condiciones a la vez usamos AND.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l3-e2',
+        type: 'tap_fill',
+        language: 'sql',
+        prompt: 'Trae a quienes estudian Python o SQL:',
+        codeTemplate: "SELECT nombre FROM estudiantes WHERE curso = 'Python' ___ ___ = 'SQL';",
+        options: ['OR', 'curso', 'AND', 'puntos'],
+        answer: ['OR', 'curso'],
+        hints: [
+          'Un alumno no lleva ambos cursos a la vez, así que usa OR.',
+          'Recuerda repetir el nombre de la columna curso.',
+          'Usa OR y curso.',
+        ],
+        feedbackCorrect: '¡Muy bien! Usaste OR y repetiste la columna curso.',
+        feedbackWrong: 'Usa OR para aceptar cualquiera de los dos cursos y repite curso.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l3-e3',
+        type: 'multiple_choice',
+        prompt: '¿Por qué da error o falla escribir WHERE curso = \'Python\' OR \'SQL\'?',
+        options: [
+          { id: 'a', label: 'Porque faltó repetir curso = antes de \'SQL\'', explanation: 'Correcto: cada lado de OR debe ser una comparación completa.' },
+          { id: 'b', label: 'Porque SQL no tiene la palabra OR', explanation: 'SQL sí tiene OR.' },
+          { id: 'c', label: 'Porque Python no existe', explanation: 'El problema es la falta de la columna.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Recuerda el aviso de "dónde deja de parecerse".',
+          'Cada lado del OR debe llevar su columna y su =.',
+          'Faltó escribir curso = antes de \'SQL\'.',
+        ],
+        feedbackCorrect: "¡Correcto! Siempre escribe curso = 'Python' OR curso = 'SQL'.",
+        feedbackWrong: "Después de OR debes escribir la comparación completa: curso = 'SQL'.",
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l3-e4',
+        type: 'predict_output',
+        language: 'sql',
+        prompt: '¿Quién cumple esta consulta con AND?',
+        code: "SELECT nombre FROM estudiantes WHERE curso = 'Python' AND puntos = 95;",
+        options: ['Ana', 'Sofía', 'Mateo'],
+        correctOutput: 'Ana',
+        hints: [
+          'Ana lleva Python y tiene 95 puntos.',
+          'Sofía lleva Python pero tiene 100.',
+          'El resultado es Ana.',
+        ],
+        feedbackCorrect: '¡Clavado! Solo Ana cumple ambas condiciones.',
+        feedbackWrong: 'Ana es la única de Python con exactamente 95 puntos.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l3-e5',
+        type: 'reorder',
+        language: 'sql',
+        prompt: 'Ordena las piezas de este filtro doble:',
+        items: ['SELECT nombre', 'FROM estudiantes', "WHERE curso = 'Python'", 'AND puntos >= 90;'],
+        correctOrder: ['SELECT nombre', 'FROM estudiantes', "WHERE curso = 'Python'", 'AND puntos >= 90;'],
+        hints: [
+          'Empieza con SELECT y FROM.',
+          'Luego el primer filtro con WHERE.',
+          'Al final une el segundo con AND.',
+        ],
+        feedbackCorrect: '¡Perfecto! Filtro doble bien armado.',
+        feedbackWrong: 'Orden correcto: SELECT, FROM, WHERE y al final AND.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l3-e6',
+        type: 'find_bug',
+        language: 'sql',
+        prompt: 'Encuentra la línea donde se olvidó repetir la columna después de OR:',
+        lines: [
+          'SELECT nombre',
+          'FROM estudiantes',
+          "WHERE curso = 'Python' OR 'SQL';",
+        ],
+        bugLineIndex: 2,
+        fixedLine: "WHERE curso = 'Python' OR curso = 'SQL';",
+        hints: [
+          'Revisa la línea 3.',
+          'Después de OR falta la columna y el signo =.',
+          "Debe decir OR curso = 'SQL';.",
+        ],
+        feedbackCorrect: "¡Buen ojo! Siempre repite curso = después de OR.",
+        feedbackWrong: "En la línea 3 falta curso = antes de 'SQL'.",
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l3-e7',
+        type: 'match_pairs',
+        prompt: 'Conecta cada palabra con su efecto:',
+        pairs: [
+          { id: 'p1', left: 'AND', right: 'Exige ambas condiciones' },
+          { id: 'p2', left: 'OR', right: 'Acepta cualquiera de las dos' },
+          { id: 'p3', left: 'COUNT(*)', right: 'Cuenta el total de filas' },
+        ],
+        hints: [
+          'AND es estricto.',
+          'OR es flexible.',
+          'COUNT(*) cuenta filas.',
+        ],
+        feedbackCorrect: '¡Excelente! Ya combinas filtros con total seguridad.',
+        feedbackWrong: 'AND exige todo, OR acepta cualquiera y COUNT(*) cuenta.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l3-e8',
+        type: 'type_code',
+        language: 'sql',
+        prompt: "Trae el nombre de quien estudia 'Python' AND tiene puntos = 100.",
+        starterCode: "SELECT nombre FROM estudiantes WHERE curso = 'Python' ",
+        solutionCode: "SELECT nombre FROM estudiantes WHERE curso = 'Python' AND puntos = 100;",
+        tests: [
+          { id: 't1', description: 'Encuentra a Sofía', expectedStdout: 'Sofía' },
+          { id: 't2', description: 'Usa AND', assertionCode: 'AND puntos = 100' },
+        ],
+        hints: [
+          'Agrega AND al final de la línea.',
+          'Luego compara puntos = 100.',
+          "Escribe: SELECT nombre FROM estudiantes WHERE curso = 'Python' AND puntos = 100;",
+        ],
+        feedbackCorrect: '¡Muy bien! Combinaste dos filtros reales con AND.',
+        feedbackWrong: 'Agrega al final: AND puntos = 100;',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 4: Mini proyecto - Reporte filtrado y ordenado
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'sql-u2-l4',
+    courseId: 'sql',
+    unitId: 'sql-u2',
+    order: 4,
+    title: 'Mini proyecto: Reporte filtrado y ordenado',
+    subtitle: 'Une SELECT, FROM, WHERE y ORDER BY en un reporte profesional.',
+    gancho:
+      'Necesitas un cuadro de honor. Solo entran alumnos con 80 puntos o más, ordenados de mayor a menor.',
+    paraQue:
+      'Esto sirve para crear informes claros de ventas, notas o inventario en segundos.',
+    conceptAnalogy:
+      'Eliges columnas (SELECT), abres la hoja (FROM), filtras (WHERE) y ordenas las fichas (ORDER BY).',
+    dondeDejaDeParecerse:
+      'Ojo: ORDER BY siempre va al final, después de WHERE. Nunca pongas WHERE después de ORDER BY.',
+    analogiaAlternativa:
+      'Es como armar un podio. Primero filtras quiénes clasificaron. Después los ordenas del primero al último.',
+    contextoLocal: 'Cuadro de honor ordenado del instituto.',
+    ejemploComentado: {
+      title: 'Reporte completo filtrado y ordenado',
+      language: 'sql',
+      lines: [
+        { code: 'SELECT nombre, puntos', explanation: 'Muestra solo nombre y puntaje.' },
+        { code: 'FROM estudiantes', explanation: 'Abre la tabla estudiantes.' },
+        { code: 'WHERE puntos >= 80', explanation: 'Filtra solo a quienes tienen 80 o más.' },
+        { code: 'ORDER BY puntos DESC;', explanation: 'Ordena del puntaje más alto al más bajo.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 2,
+        explanation: 'WHERE puntos >= 80 deja fuera a Lucas (78) y deja a Ana, Mateo y Sofía.',
+        output: 'Filtrados: Ana (95), Mateo (82), Sofía (100)',
+      },
+      {
+        lineIndex: 3,
+        explanation: 'ORDER BY puntos DESC ordena el podio empezando por Sofía.',
+        output: 'Sofía | 100\nAna | 95\nMateo | 82',
+      },
+    ],
+    erroresComunes: [
+      'Poner ORDER BY antes de WHERE.',
+      'Poner punto y coma ; en medio de la consulta antes de terminar.',
+    ],
+    terminosGlosario: [
+      {
+        term: 'Cláusula',
+        simpleDefinition: 'Cada bloque principal de una consulta SQL, como SELECT, FROM, WHERE u ORDER BY.',
+        example: 'SELECT ... FROM ... WHERE ... ORDER BY ...;',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'El orden completo es SELECT → FROM → WHERE → ORDER BY.',
+        'Puedes filtrar con WHERE y ordenar con ORDER BY en la misma consulta.',
+        'El punto y coma ; va solo una vez, al final de toda la consulta.',
+      ],
+      nextLessonTeaser: '¡Curso SQL completado! Ya sabes consultar, filtrar, contar y ordenar datos reales.',
+    },
+    estimatedMinutes: 5,
+    xpReward: 60,
+    isMiniProject: true,
+    exercises: [
+      {
+        id: 'sql-u2-l4-e1',
+        type: 'multiple_choice',
+        prompt: '¿Cuál es el orden correcto cuando usas filtro y ordenamiento juntos?',
+        options: [
+          { id: 'a', label: 'SELECT → FROM → WHERE → ORDER BY', explanation: 'Correcto: primero filtras y al final ordenas.' },
+          { id: 'b', label: 'SELECT → ORDER BY → FROM → WHERE', explanation: 'ORDER BY siempre va al final.' },
+          { id: 'c', label: 'WHERE → ORDER BY → SELECT → FROM', explanation: 'Siempre se empieza por SELECT.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Primero filtras con WHERE.',
+          'ORDER BY siempre cierra la consulta.',
+          'SELECT → FROM → WHERE → ORDER BY.',
+        ],
+        feedbackCorrect: '¡Exacto! Ese es el orden universal de SQL.',
+        feedbackWrong: 'Recuerda: SELECT, luego FROM, luego WHERE y al final ORDER BY.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l4-e2',
+        type: 'tap_fill',
+        language: 'sql',
+        prompt: 'Completa el reporte de Python ordenado de mayor a menor:',
+        codeTemplate: "SELECT nombre, puntos FROM estudiantes ___ curso = 'Python' ___ BY puntos DESC;",
+        options: ['WHERE', 'ORDER', 'FROM', 'COUNT'],
+        answer: ['WHERE', 'ORDER'],
+        hints: [
+          'Primero va el filtro WHERE.',
+          'Luego el ordenamiento ORDER BY.',
+          'Usa WHERE y ORDER.',
+        ],
+        feedbackCorrect: '¡Muy bien! Combinaste filtro y ordenamiento con precisión.',
+        feedbackWrong: 'Usa WHERE para filtrar por curso y ORDER para ordenar.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l4-e3',
+        type: 'multiple_choice',
+        prompt: '¿Dónde debe ir el punto y coma (;) en una consulta de varias líneas?',
+        options: [
+          { id: 'a', label: 'Solo al final de toda la consulta', explanation: 'Correcto: indica dónde termina la orden completa.' },
+          { id: 'b', label: 'Al final de cada palabra', explanation: 'Eso cortaría la consulta antes de tiempo.' },
+          { id: 'c', label: 'Antes de SELECT', explanation: 'Nunca va al principio.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Es como el punto final de una oración.',
+          'Solo cierra la consulta entera.',
+          'Va únicamente al final.',
+        ],
+        feedbackCorrect: '¡Correcto! Un solo punto y coma al final cierra toda la consulta.',
+        feedbackWrong: 'El punto y coma (;) va únicamente al final de la consulta completa.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l4-e4',
+        type: 'predict_output',
+        language: 'sql',
+        prompt: '¿Qué orden exacto sale con esta consulta?',
+        code: "SELECT nombre FROM estudiantes WHERE curso = 'Python' ORDER BY puntos DESC;",
+        options: ['Sofía primero, luego Ana', 'Ana primero, luego Sofía', 'Lucas primero'],
+        correctOutput: 'Sofía primero, luego Ana',
+        hints: [
+          'En Python están Ana (95) y Sofía (100).',
+          'DESC pone el puntaje mayor arriba.',
+          'Sale Sofía primero y luego Ana.',
+        ],
+        feedbackCorrect: '¡Así es! Sofía (100) queda primera y Ana (95) segunda.',
+        feedbackWrong: 'Sofía tiene 100 y Ana 95; con DESC sale Sofía primero.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l4-e5',
+        type: 'reorder',
+        language: 'sql',
+        prompt: 'Ordena todas las líneas de este reporte final:',
+        items: ['SELECT nombre, puntos', 'FROM estudiantes', 'WHERE puntos >= 80', 'ORDER BY puntos DESC;'],
+        correctOrder: ['SELECT nombre, puntos', 'FROM estudiantes', 'WHERE puntos >= 80', 'ORDER BY puntos DESC;'],
+        hints: [
+          'Empieza con SELECT y FROM.',
+          'Filtra con WHERE.',
+          'Cierra ordenando con ORDER BY.',
+        ],
+        feedbackCorrect: '¡Perfecto! Consulta de nivel profesional.',
+        feedbackWrong: 'Orden correcto: SELECT, FROM, WHERE, ORDER BY.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l4-e6',
+        type: 'find_bug',
+        language: 'sql',
+        prompt: 'Encuentra la línea donde se puso ORDER BY antes de WHERE:',
+        lines: [
+          'SELECT nombre, puntos',
+          'FROM estudiantes',
+          'ORDER BY puntos DESC',
+          'WHERE puntos >= 80;',
+        ],
+        bugLineIndex: 2,
+        fixedLine: 'WHERE puntos >= 80',
+        hints: [
+          'Recuerda qué va primero: filtrar u ordenar.',
+          'ORDER BY siempre va al final.',
+          'La línea 3 está antes de WHERE.',
+        ],
+        feedbackCorrect: '¡Buen ojo! Siempre se filtra con WHERE antes de ordenar con ORDER BY.',
+        feedbackWrong: 'La línea 3 tiene ORDER BY antes de WHERE.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l4-e7',
+        type: 'match_pairs',
+        prompt: 'Repasa las cuatro cláusulas principales de SQL:',
+        pairs: [
+          { id: 'p1', left: 'SELECT', right: 'Elige columnas' },
+          { id: 'p2', left: 'FROM', right: 'Elige tabla' },
+          { id: 'p3', left: 'WHERE', right: 'Filtra filas' },
+          { id: 'p4', left: 'ORDER BY', right: 'Ordena resultado' },
+        ],
+        hints: [
+          'SELECT columnas, FROM tabla.',
+          'WHERE filtra.',
+          'ORDER BY ordena.',
+        ],
+        feedbackCorrect: '¡Excelente! Tienes todo el mapa de SQL en la cabeza.',
+        feedbackWrong: 'SELECT columnas, FROM tabla, WHERE filas, ORDER BY orden.',
+        xp: 10,
+      },
+      {
+        id: 'sql-u2-l4-e8',
+        type: 'type_code',
+        language: 'sql',
+        prompt: 'Completa el reporte de alumnos con puntos >= 80 ordenados por puntos DESC.',
+        starterCode: 'SELECT nombre, puntos FROM estudiantes WHERE puntos >= 80 ',
+        solutionCode: 'SELECT nombre, puntos FROM estudiantes WHERE puntos >= 80 ORDER BY puntos DESC;',
+        tests: [
+          { id: 't1', description: 'Incluye a Sofía', expectedStdout: 'Sofía' },
+          { id: 't2', description: 'Ordena con ORDER BY puntos DESC', assertionCode: 'ORDER BY puntos DESC' },
+        ],
+        hints: [
+          'Solo falta agregar el ordenamiento al final.',
+          'Usa ORDER BY puntos DESC;.',
+          'Escribe: SELECT nombre, puntos FROM estudiantes WHERE puntos >= 80 ORDER BY puntos DESC;',
+        ],
+        feedbackCorrect: '¡Felicitaciones! Completaste el curso Bases de Datos SQL con claridad total.',
+        feedbackWrong: 'Agrega al final: ORDER BY puntos DESC;',
+        xp: 20,
+      },
+    ],
+  }),
+];
