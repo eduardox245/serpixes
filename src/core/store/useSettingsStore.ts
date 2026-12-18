@@ -42,7 +42,7 @@ export interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      theme: 'light',
+      theme: 'dark',
       soundEnabled: true,
       soundVolume: 0.7,
       byteSoundEnabled: true,

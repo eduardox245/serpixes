@@ -48,11 +48,11 @@
   --brand-secondary-soft: #F1EDFF;
   --brand-secondary-text: #FFFFFF;
 
-  /* Primary Action Byte Scarf Orange — Main CTAs & streaks */
-  --action-primary: #FF8A24;
-  --action-primary-hover: #F27C14;
-  --action-primary-depth: #CC6200;
-  --action-primary-soft: #FFF1E3;
+  /* Primary Action Purple — Featured CTA buttons ("Continuar aprendiendo", "Comenzar") */
+  --action-primary: #7C5CFF;
+  --action-primary-hover: #6B48F5;
+  --action-primary-depth: #5534D1;
+  --action-primary-soft: #F1EDFF;
   --action-primary-text: #FFFFFF;
 
   /* Streak, XP & Gems (Warm Gold) */
@@ -129,83 +129,84 @@
   --duration-slow: 420ms;
 }
 
-/* Dark Mode — Authentic Deep Slate-Charcoal (#131F24) with glowing Byte accents */
+/* Dark Mode — Serpixes Deep Navy Identity (#0D1526) matching Desktop & Mobile references */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #131F24;
-  --bg-surface: #1A2A31;
-  --bg-surface-muted: #20333C;
-  --bg-surface-elevated: #1F3139;
-  --bg-cream: #252E28;
-  --bg-code: #0E171B;
-  --bg-overlay: rgba(8, 14, 17, 0.78);
+  --bg-canvas: #0D1526;
+  --bg-sidebar: #0A1120;
+  --bg-surface: #152038;
+  --bg-surface-muted: #1A2744;
+  --bg-surface-elevated: #172440;
+  --bg-cream: #1D2B4A;
+  --bg-code: #09101E;
+  --bg-overlay: rgba(7, 11, 22, 0.78);
 
-  --bg-disabled: #2A3B43;
-  --text-disabled: #6B828D;
-  --border-disabled: #37464F;
-  --progress-track: #37464F;
+  --bg-disabled: #223152;
+  --text-disabled: #6B7FA6;
+  --border-disabled: #2E4068;
+  --progress-track: #263759;
 
-  --border-subtle: #2B3E47;
-  --border-strong: #3B525E;
+  --border-subtle: #243456;
+  --border-strong: #324773;
 
-  --text-primary: #FFFFFF;
-  --text-secondary: #A9BEC8;
-  --text-muted: #829BA7;
-  --text-inverse: #131F24;
+  --text-primary: #F8FAFF;
+  --text-secondary: #A6B6D6;
+  --text-muted: #7C8FB5;
+  --text-inverse: #0D1526;
   --text-code: #F1F8F5;
 
-  --brand-primary: #3DDC97;
-  --brand-primary-hover: #53E4A6;
-  --brand-primary-depth: #1EA86D;
-  --brand-primary-soft: #14362C;
-  --brand-primary-text: #062419;
+  --brand-primary: #2ED69E;
+  --brand-primary-hover: #42E2AC;
+  --brand-primary-depth: #1CA477;
+  --brand-primary-soft: #123B3B;
+  --brand-primary-text: #06211A;
 
-  --brand-secondary: #8F78FF;
-  --brand-secondary-hover: #A18EFF;
-  --brand-secondary-depth: #5E43D6;
-  --brand-secondary-soft: #252147;
+  --brand-secondary: #7C5CFF;
+  --brand-secondary-hover: #8E72FF;
+  --brand-secondary-depth: #5838D6;
+  --brand-secondary-soft: #262052;
   --brand-secondary-text: #FFFFFF;
 
-  --action-primary: #FF8A24;
-  --action-primary-hover: #FF9A42;
-  --action-primary-depth: #CC6200;
-  --action-primary-soft: #3D2815;
-  --action-primary-text: #2B1400;
+  --action-primary: #7C5CFF;
+  --action-primary-hover: #8E72FF;
+  --action-primary-depth: #5838D6;
+  --action-primary-soft: #262052;
+  --action-primary-text: #FFFFFF;
 
-  --accent-streak: #FF9600;
-  --accent-streak-depth: #CC7800;
-  --accent-streak-soft: #382A14;
+  --accent-streak: #FFB72B;
+  --accent-streak-depth: #CC8500;
+  --accent-streak-soft: #332717;
   --accent-streak-text: #2A1B00;
 
-  --accent-xp: #FFC800;
-  --accent-xp-soft: #382E14;
+  --accent-xp: #FFB72B;
+  --accent-xp-soft: #332717;
 
-  --accent-gems: #8F78FF;
-  --accent-gems-soft: #252147;
+  --accent-gems: #7C5CFF;
+  --accent-gems-soft: #262052;
 
-  --accent-hearts: #FF5A6E;
-  --semantic-danger: #FF5A6E;
-  --semantic-danger-depth: #C42B3E;
-  --semantic-danger-soft: #3D1F25;
+  --accent-hearts: #FF5A73;
+  --semantic-danger: #FF5A73;
+  --semantic-danger-depth: #C42B44;
+  --semantic-danger-soft: #3A1D2B;
   --semantic-danger-text: #FFFFFF;
 
-  --semantic-success: #3DDC97;
-  --semantic-success-depth: #1EA86D;
-  --semantic-success-soft: #14362C;
-  --semantic-success-text: #062419;
+  --semantic-success: #2ED69E;
+  --semantic-success-depth: #1CA477;
+  --semantic-success-soft: #123B3B;
+  --semantic-success-text: #06211A;
 
-  --semantic-warning: #FFC800;
-  --semantic-warning-soft: #382E14;
+  --semantic-warning: #FFB72B;
+  --semantic-warning-soft: #332717;
 
-  --unit-1: #3DDC97;
-  --unit-2: #8F78FF;
-  --unit-3: #FF8A24;
-  --unit-4: #38B6FF;
+  --unit-1: #2ED69E;
+  --unit-2: #7C5CFF;
+  --unit-3: #FF9B30;
+  --unit-4: #3B9EFF;
 
-  --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.42);
-  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.56);
+  --shadow-sm: 0 3px 0 rgba(5, 9, 18, 0.4);
+  --shadow-md: 0 10px 26px rgba(4, 8, 18, 0.46);
+  --shadow-lg: 0 18px 42px rgba(3, 6, 15, 0.62);
 }
 
 @layer base {

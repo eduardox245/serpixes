@@ -1,10 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
   ChevronRight,
   Clock,
+  Code2,
   Compass,
-  Snowflake,
+  Database,
+  Globe,
+  Layers,
+  Lock,
+  Play,
+  Target,
+  Terminal,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   COURSE_CONFIGS,
@@ -13,13 +24,10 @@ import {
   hasLoadedUnits,
   loadCourseUnits,
 } from '@content/catalog';
-import { getRunnerForLanguage } from '@/core/runners';
+import type { CourseConfig } from '@content/courseConfig';
 import type { Lesson, Unit } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
-import { CourseSelector } from './CourseSelector';
 import { WorldRegionPath } from './WorldRegionPath';
-import { getWorldRegionConfig } from './worldRegions';
-import { UnitSceneIllustration } from './UnitSceneIllustration';
 import { getTodayXp, useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
@@ -31,19 +39,31 @@ import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
-function darkenHex(hex: string): string {
-  if (hex === '#6A4FE8') return '#4930B8';
-  if (hex === '#2672F0') return '#174EB0';
-  if (hex === '#15935F' || hex === '#129A67') return '#0A6E48';
-  if (hex === '#D9640A' || hex === '#E86F0C') return '#9C4400';
-  return '#18214A';
-}
-
 interface LearningPathViewProps {
+  initialCourseId?: string | null;
   onStartLesson?: (lesson: Lesson, isPracticeMode?: boolean) => void;
 }
 
-export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) {
+function getCourseIcon(courseId: string) {
+  switch (courseId) {
+    case 'python':
+    case 'javascript':
+      return Code2;
+    case 'html-css':
+      return Globe;
+    case 'sql':
+      return Database;
+    case 'terminal-git':
+      return Terminal;
+    default:
+      return BookOpen;
+  }
+}
+
+export function LearningPathView({
+  initialCourseId = null,
+  onStartLesson,
+}: LearningPathViewProps = {}) {
   const activeCourseId = useProgressStore((s) => s.activeCourseId);
   const setActiveCourse = useProgressStore((s) => s.setActiveCourse);
   const completedLessons = useProgressStore((s) => s.completedLessons);
@@ -52,25 +72,25 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   const dailyXp = useProgressStore((s) => s.dailyXp);
   const dailyXpDate = useProgressStore((s) => s.dailyXpDate);
   const streakDays = useProgressStore((s) => s.streakDays);
-  const streakFreezes = useProgressStore((s) => s.streakFreezes);
   const syncHeartRegeneration = useProgressStore((s) => s.syncHeartRegeneration);
 
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
-  const theme = useSettingsStore((s) => s.theme);
   const placementDismissed = useSettingsStore((s) => s.placementDismissed);
   const dismissPlacement = useSettingsStore((s) => s.dismissPlacement);
-  const isDark =
-    theme === 'dark' ||
-    (theme === 'system' &&
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-color-scheme: dark)').matches);
 
+  // 3-level clean hierarchy: 'courses' -> 'course' (units) -> 'unit' (lessons)
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(initialCourseId);
+  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [openedChest, setOpenedChest] = useState<{ label: string; gems: number } | null>(null);
   const [showPlacement, setShowPlacement] = useState(false);
-  const [loadedUnits, setLoadedUnits] = useState<Unit[]>(() => getCourseById(activeCourseId).units);
+
+  const courseIdToLoad = selectedCourseId ?? activeCourseId;
+  const [loadedUnits, setLoadedUnits] = useState<Unit[]>(
+    () => getCourseById(courseIdToLoad).units
+  );
   const [isLoadingCourse, setIsLoadingCourse] = useState<boolean>(
-    () => !hasLoadedUnits(activeCourseId)
+    () => !hasLoadedUnits(courseIdToLoad)
   );
   const pushToast = useToastStore((s) => s.push);
 
@@ -79,15 +99,22 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   }, [syncHeartRegeneration]);
 
   useEffect(() => {
+    if (initialCourseId) {
+      setSelectedCourseId(initialCourseId);
+      setSelectedUnitId(null);
+    }
+  }, [initialCourseId]);
+
+  useEffect(() => {
     let cancelled = false;
-    const syncUnits = getCourseById(activeCourseId).units;
-    if (hasLoadedUnits(activeCourseId)) {
+    const syncUnits = getCourseById(courseIdToLoad).units;
+    if (hasLoadedUnits(courseIdToLoad)) {
       setLoadedUnits(syncUnits);
       setIsLoadingCourse(false);
       return;
     }
     setIsLoadingCourse(true);
-    loadCourseUnits(activeCourseId).then((units) => {
+    loadCourseUnits(courseIdToLoad).then((units) => {
       if (!cancelled) {
         setLoadedUnits(units);
         setIsLoadingCourse(false);
@@ -96,33 +123,50 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
     return () => {
       cancelled = true;
     };
-  }, [activeCourseId]);
+  }, [courseIdToLoad]);
 
-  const activeConfig = getCourseConfigById(activeCourseId);
-  const course = { ...getCourseById(activeCourseId), units: loadedUnits };
-  const isGuidedOnlyCourse =
-    activeConfig.isGuidedOnly ||
-    getRunnerForLanguage(course.language)?.id === 'remote-runner' ||
-    course.language === 'http' ||
-    course.language === 'pseudocode';
+  const availableCourses = useMemo(
+    () => COURSE_CONFIGS.filter((c) => c.status !== 'proximamente'),
+    []
+  );
 
   const todayXp = getTodayXp(dailyXp, dailyXpDate);
   const cappedTodayXp = Math.min(todayXp, dailyGoalXp);
-  const bonusTodayXp = Math.max(0, todayXp - dailyGoalXp);
-  const dailyGoalPct = Math.min(100, (todayXp / Math.max(1, dailyGoalXp)) * 100);
-
-  const allLessons = course.units.flatMap((u) => u.lessons);
-  const firstUncompletedIndex = allLessons.findIndex((l) => !completedLessons[l.id]);
-  const activeLessonIndex =
-    firstUncompletedIndex === -1 ? Math.max(0, allLessons.length - 1) : firstUncompletedIndex;
-
+  const dailyGoalPct = Math.min(100, Math.round((todayXp / Math.max(1, dailyGoalXp)) * 100));
   const totalCompletedAcrossAll = Object.keys(completedLessons).length;
-  const showPlacementCard =
-    !placementDismissed &&
-    totalCompletedAcrossAll < 4 &&
-    (course.id === 'fundamentos' || course.id === 'python');
+  const showPlacementCard = !placementDismissed && totalCompletedAcrossAll < 4;
 
-  const handleClaimChest = (chestId: string, gems: number, unlocked: boolean, label: string) => {
+  const activeConfig = getCourseConfigById(courseIdToLoad);
+  const allCourseLessons = useMemo(
+    () => loadedUnits.flatMap((u) => u.lessons),
+    [loadedUnits]
+  );
+  const firstUncompletedIndex = allCourseLessons.findIndex((l) => !completedLessons[l.id]);
+  const activeLessonIndex =
+    firstUncompletedIndex === -1
+      ? Math.max(0, allCourseLessons.length - 1)
+      : firstUncompletedIndex;
+  const nextPendingLesson = allCourseLessons[activeLessonIndex] ?? null;
+
+  const selectedUnit = useMemo(
+    () => loadedUnits.find((u) => u.id === selectedUnitId) ?? null,
+    [loadedUnits, selectedUnitId]
+  );
+
+  const handleOpenCourse = (course: CourseConfig) => {
+    soundEngine.tap();
+    haptics.light();
+    setActiveCourse(course.id);
+    setSelectedCourseId(course.id);
+    setSelectedUnitId(null);
+  };
+
+  const handleClaimChest = (
+    chestId: string,
+    gems: number,
+    unlocked: boolean,
+    label: string
+  ) => {
     if (!unlocked) return;
     const claimed = claimChest(chestId, gems);
     if (claimed) {
@@ -133,253 +177,369 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
     }
   };
 
-  // Ring geometry for compact Daily Goal banner
-  const miniRingR = 22;
-  const miniRingC = 2 * Math.PI * miniRingR;
-  const miniRingOffset = miniRingC * (1 - dailyGoalPct / 100);
+  const countCompletedInCourse = (courseId: string): number => {
+    const c = getCourseById(courseId);
+    if (c.units.length > 0) {
+      return c.units.flatMap((u) => u.lessons).filter((l) => Boolean(completedLessons[l.id]))
+        .length;
+    }
+    // Fallback prefix match if lazy units aren't loaded yet
+    return Object.keys(completedLessons).filter((id) => id.startsWith(courseId.slice(0, 3)))
+      .length;
+  };
 
   return (
     <div className="space-y-6">
-      {/* 1. Category Course Selector (Trigger + Bottom Sheet on Mobile / Wide Panel on Desktop) */}
-      <CourseSelector
-        courses={COURSE_CONFIGS}
-        activeCourse={activeConfig}
-        completedLessons={completedLessons}
-        onSelectCourse={setActiveCourse}
-      />
-
-      {/* 2. Daily Goal Strip with Orange Progress Ring (compact on desktop, prominent on mobile) */}
-      <div className="xl:hidden rounded-[20px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] p-4 shadow-[var(--shadow-sm)] flex items-center gap-4">
-        <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
-          <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
-            <circle
-              cx="28"
-              cy="28"
-              r={miniRingR}
-              fill="none"
-              stroke="var(--progress-track)"
-              strokeWidth="6"
-            />
-            <circle
-              cx="28"
-              cy="28"
-              r={miniRingR}
-              fill="none"
-              stroke="#F27A0E"
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={miniRingC}
-              strokeDashoffset={miniRingOffset}
-            />
-          </svg>
-          <span className="absolute text-[11px] font-extrabold">{Math.round(dailyGoalPct)}%</span>
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-extrabold">Meta diaria</span>
-            <div className="flex items-center gap-2">
-              {streakFreezes > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[var(--brand-primary)]">
-                  <Snowflake className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{streakFreezes}</span>
-                </span>
-              )}
-              <span className="text-sm font-extrabold text-[var(--action-primary)]">
-                {cappedTodayXp} / {dailyGoalXp} XP
-              </span>
-            </div>
-          </div>
-          <p className="text-xs font-semibold text-[var(--text-secondary)] mt-0.5">
-            {bonusTodayXp > 0
-              ? `¡Meta cumplida! +${bonusTodayXp} XP de bonus hoy.`
-              : 'Completa una lección corta de 3 a 5 minutos hoy.'}
-          </p>
-        </div>
-      </div>
-
-      {/* 3. Dismissible Placement Test Card (auto-hides if dismissed or >= 4 lessons done) */}
-      {showPlacementCard && (
-        <div className="relative rounded-[20px] bg-[var(--brand-secondary-soft)] border-2 border-[var(--brand-secondary)]/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 pr-6 sm:pr-0">
-            <div className="w-12 h-12 rounded-[14px] bg-[var(--brand-secondary)] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Compass className="w-6 h-6" aria-hidden="true" />
-            </div>
+      {/* ==================== LEVEL 1: COURSES CATALOG ==================== */}
+      {!selectedCourseId && (
+        <div className="space-y-6">
+          {/* Header with Byte peeking above "Tu objetivo de hoy" (Mobile Ref 1 Panel 2 + Desktop Clean) */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <p className="text-base font-extrabold">¿Ya sabes algo de programación?</p>
-              <p className="text-sm text-[var(--text-secondary)]">
-                Haz la prueba opcional de 9 preguntas para saltar las lecciones que ya dominas.
+              <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight">
+                Aprender
+              </h1>
+              <p className="text-sm font-semibold text-[var(--text-secondary)]">
+                Elige un curso para explorar sus unidades y lecciones.
               </p>
             </div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-extrabold self-start sm:self-auto">
+              <Zap className="w-4 h-4 text-[#FFB72B] fill-current" aria-hidden="true" />
+              <span>{todayXp} XP hoy</span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                soundEngine.tap();
-                setShowPlacement(true);
-              }}
-            >
-              Prueba de nivel
-            </Button>
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.tap();
-                dismissPlacement();
-              }}
-              aria-label="Ocultar prueba de nivel"
-              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-black/10 cursor-pointer"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
+          {/* Daily Goal Card with Byte peeking cleanly */}
+          <div className="rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 shadow-[var(--shadow-sm)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="shrink-0 -my-2">
+                <Mascot mood="saludo" size={84} />
+              </div>
+              <div className="space-y-1.5 flex-1">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-[#2ED69E]" aria-hidden="true" />
+                  <p className="font-display text-base font-black">Tu objetivo de hoy</p>
+                </div>
+                <p className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">
+                  {cappedTodayXp} / {dailyGoalXp} XP · {dailyGoalPct}% completado
+                </p>
+                <div className="w-full sm:w-64 h-2.5 rounded-full bg-[var(--progress-track)] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#2ED69E] transition-all duration-500"
+                    style={{ width: `${Math.max(4, dailyGoalPct)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {nextPendingLesson && (
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => {
+                  soundEngine.tap();
+                  onStartLesson?.(nextPendingLesson, false);
+                }}
+              >
+                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                <span>Comenzar</span>
+              </Button>
+            )}
+          </div>
+
+          {/* Dismissible Placement Test Banner */}
+          {showPlacementCard && (
+            <div className="rounded-[20px] bg-[#262052] border border-[#7C5CFF]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-[12px] bg-[#7C5CFF] flex items-center justify-center shrink-0">
+                  <Compass className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-sm font-extrabold">¿Ya sabes algo de programación?</p>
+                  <p className="text-xs text-white/80">
+                    Haz la prueba de nivel opcional para saltar lo que ya dominas.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button variant="primary" size="sm" onClick={() => setShowPlacement(true)}>
+                  Prueba de nivel
+                </Button>
+                <button
+                  type="button"
+                  onClick={dismissPlacement}
+                  aria-label="Ocultar prueba de nivel"
+                  className="p-2 rounded-full text-white/75 hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Courses Grid (Clean Cards — zero endless vertical scroll!) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {availableCourses.map((course) => {
+              const Icon = getCourseIcon(course.id);
+              const done = countCompletedInCourse(course.id);
+              const total = Math.max(1, course.lessonCountHint);
+              const pct = Math.min(100, Math.round((done / total) * 100));
+              const isCurrentCourse = course.id === activeCourseId;
+
+              return (
+                <button
+                  key={course.id}
+                  type="button"
+                  onClick={() => handleOpenCourse(course)}
+                  className={[
+                    'rounded-[22px] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] border p-5 text-left shadow-[var(--shadow-sm)] transition-all cursor-pointer group flex flex-col justify-between gap-4',
+                    isCurrentCourse
+                      ? 'border-[#2ED69E]/70 ring-1 ring-[#2ED69E]/30'
+                      : 'border-[var(--border-subtle)] hover:border-[#7C5CFF]/60',
+                  ].join(' ')}
+                >
+                  <div className="flex items-start gap-4">
+                    <div
+                      className="w-14 h-14 rounded-[16px] flex items-center justify-center text-white shrink-0 shadow-sm"
+                      style={{ backgroundColor: course.color || '#7C5CFF' }}
+                    >
+                      <Icon className="w-7 h-7" aria-hidden="true" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="font-display text-lg font-black truncate">
+                          {course.title}
+                        </h2>
+                        {isCurrentCourse && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#2ED69E]/20 text-[#2ED69E] text-[10px] font-black uppercase">
+                            En curso
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] mt-0.5 line-clamp-2">
+                        {course.description}
+                      </p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 mt-1" />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-extrabold">
+                      <span className="text-[var(--text-secondary)]">
+                        {course.lessonCountHint} lecciones
+                      </span>
+                      <span className="text-[#2ED69E]">
+                        {done} / {total} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-[var(--progress-track)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#2ED69E] transition-all duration-500"
+                        style={{ width: `${Math.max(done > 0 ? 6 : 0, pct)}%` }}
+                      />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      <PlacementTestModal open={showPlacement} onClose={() => setShowPlacement(false)} />
+      {/* ==================== LEVEL 2: UNITS INSIDE SELECTED COURSE ==================== */}
+      {selectedCourseId && !selectedUnit && (
+        <div className="space-y-6">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.tap();
+              setSelectedCourseId(null);
+              setSelectedUnitId(null);
+            }}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7C5CFF] text-xs font-extrabold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Todos los cursos</span>
+          </button>
 
-      {/* 4. El Mundo de Byte — 6 Illustrated Regions Path */}
-      {isLoadingCourse ? (
-        <div className="rounded-[26px] border-2 border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-10 text-center space-y-3">
-          <Mascot mood="pensando" size={96} className="mx-auto" />
-          <p className="text-sm font-extrabold text-[var(--text-secondary)]">
-            Cargando {course.title}...
-          </p>
-        </div>
-      ) : course.units.length === 0 ? (
-        (() => {
-          const previewRegion = getWorldRegionConfig('', course.id);
-          const previewImg = isDark ? previewRegion.nightImage : previewRegion.dayImage;
-          const previewGround = isDark ? previewRegion.nightGround : previewRegion.dayGround;
-          return (
-            <section
-              className="rounded-[26px] border-2 border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)]"
-              style={{ background: previewGround }}
-            >
-              <div
-                className="relative h-[260px] sm:h-[300px] w-full overflow-hidden"
-                style={{
-                  WebkitMaskImage:
-                    'linear-gradient(to bottom, black 0%, black 58%, transparent 100%)',
-                  maskImage:
-                    'linear-gradient(to bottom, black 0%, black 58%, transparent 100%)',
+          {/* Course Hero Card */}
+          <div className="rounded-[24px] bg-gradient-to-r from-[#162547] to-[#1D325E] border border-[#2C4475] p-6 text-white shadow-[var(--shadow-md)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-black uppercase tracking-wider">
+                {activeConfig.category}
+              </span>
+              <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight">
+                {activeConfig.title}
+              </h1>
+              <p className="text-sm text-[#C4D3F0] max-w-xl">{activeConfig.description}</p>
+            </div>
+
+            {nextPendingLesson && (
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => {
+                  soundEngine.tap();
+                  onStartLesson?.(nextPendingLesson, false);
                 }}
               >
-                <img
-                  src={previewImg}
-                  alt=""
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
-              <div className="relative -mt-12 px-6 pb-8 text-center space-y-4">
-                <div className="inline-flex px-3 py-1 rounded-full bg-black/50 text-white text-[11px] font-extrabold tracking-wide backdrop-blur-[2px] border border-white/15">
-                  {previewRegion.regionBadge}
-                </div>
-                <Mascot mood="pensando" size={116} className="mx-auto" />
-                <h2 className="text-xl sm:text-2xl font-extrabold">{course.title}</h2>
-                <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-md mx-auto">
-                  {course.description} Muy pronto podrás recorrer <strong>{previewRegion.regionBadge.split('·')[1]?.trim()}</strong> paso a paso con Byte hasta <strong>{previewRegion.landmarkTitle}</strong>.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                  <Button variant="primary" onClick={() => setActiveCourse('fundamentos')}>
-                    Ir a Fundamentos
-                  </Button>
-                  <Button variant="secondary" onClick={() => setActiveCourse('python')}>
-                    Ir a Python
-                  </Button>
-                </div>
-              </div>
-            </section>
-          );
-        })()
-      ) : (
-        <div className="space-y-10">
-          {course.units.map((unit) => {
-            const unitCompletedCount = unit.lessons.filter(
-              (l) => Boolean(completedLessons[l.id])
-            ).length;
-            const unitPct =
-              unit.lessons.length > 0
-                ? Math.round((unitCompletedCount / unit.lessons.length) * 100)
-                : 0;
-            const unitDepth = darkenHex(unit.accentHex);
+                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                <span>Continuar</span>
+              </Button>
+            )}
+          </div>
 
-            return (
-              <section
-                key={unit.id}
-                aria-labelledby={`unit-title-${unit.id}`}
-                className="rounded-[26px] border-2 border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)]"
-                style={{
-                  backgroundColor: `${unit.accentHex}10`,
-                }}
-              >
-                {/* Sticky Vibrant Unit Header with Large Left Illustration */}
+          {isLoadingCourse ? (
+            <div className="space-y-3">
+              {[1, 2].map((n) => (
                 <div
-                  className="sticky top-14 lg:top-0 z-10 p-4 sm:p-5 text-white shadow-[var(--shadow-md)] border-b-4"
-                  style={{
-                    backgroundColor: unit.accentHex,
-                    borderBottomColor: unitDepth,
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="shrink-0 p-1.5 rounded-[18px] bg-white/15 shadow-xs">
-                        <UnitSceneIllustration unitId={unit.id} size={64} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold uppercase tracking-wider opacity-90 flex items-center gap-2">
-                          <span>
-                            Unidad {unit.order} · {course.shortTitle}
-                          </span>
-                          {isGuidedOnlyCourse && (
-                            <span className="px-2 py-0.5 rounded-full bg-black/20 text-[10px] font-extrabold">
-                              Práctica guiada
-                            </span>
-                          )}
-                        </p>
-                        <h2
-                          id={`unit-title-${unit.id}`}
-                          className="text-xl sm:text-2xl font-extrabold mt-0.5 truncate"
-                        >
-                          {unit.title}
-                        </h2>
-                        <p className="text-xs sm:text-sm opacity-90 mt-0.5 line-clamp-2 max-w-xl">
-                          {unit.description}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 px-3.5 py-1.5 rounded-full bg-black/20 text-sm font-extrabold">
-                      {unitCompletedCount}/{unit.lessons.length}
-                    </span>
-                  </div>
-
-                  {/* Thick bright unit progress bar (white on unit color, NEVER green) */}
-                  <div className="mt-3.5 h-3.5 w-full rounded-full bg-black/25 overflow-hidden p-0.5">
-                    <div
-                      className="h-full rounded-full bg-white transition-all duration-300"
-                      style={{ width: `${Math.max(unitPct, 3)}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* El Mundo de Byte — 6-layer Illustrated Region Path */}
-                <WorldRegionPath
-                  unit={unit}
-                  allCourseLessons={allLessons}
-                  activeLessonIndex={activeLessonIndex}
-                  completedLessons={completedLessons}
-                  claimedChests={claimedChests}
-                  streakDays={streakDays}
-                  onSelectLesson={setSelectedLesson}
-                  onClaimChest={handleClaimChest}
+                  key={n}
+                  className="h-28 rounded-[22px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] animate-pulse"
                 />
-              </section>
-            );
-          })}
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <h2 className="font-display text-lg font-black flex items-center gap-2">
+                <Layers className="w-5 h-5 text-[#8B6CFF]" aria-hidden="true" />
+                <span>Unidades del curso ({loadedUnits.length})</span>
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {loadedUnits.map((unit, uIdx) => {
+                  const unitDone = unit.lessons.filter((l) =>
+                    Boolean(completedLessons[l.id])
+                  ).length;
+                  const unitTotal = Math.max(1, unit.lessons.length);
+                  const unitPct = Math.round((unitDone / unitTotal) * 100);
+                  const firstGlobalIdx = allCourseLessons.findIndex(
+                    (l) => l.id === unit.lessons[0]?.id
+                  );
+                  const isUnitLocked =
+                    uIdx > 0 && unitDone === 0 && firstGlobalIdx > activeLessonIndex;
+                  const isUnitComplete = unitDone >= unitTotal;
+
+                  return (
+                    <button
+                      key={unit.id}
+                      type="button"
+                      disabled={isUnitLocked}
+                      onClick={() => {
+                        if (isUnitLocked) return;
+                        soundEngine.tap();
+                        haptics.light();
+                        setSelectedUnitId(unit.id);
+                      }}
+                      className={[
+                        'rounded-[22px] bg-[var(--bg-surface)] border p-5 text-left shadow-[var(--shadow-sm)] transition-all flex flex-col justify-between gap-4',
+                        isUnitLocked
+                          ? 'opacity-65 cursor-not-allowed border-[var(--border-subtle)]'
+                          : 'cursor-pointer hover:bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] hover:border-[#2ED69E]',
+                      ].join(' ')}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#9B82FF]">
+                            Unidad {unit.order}
+                            {isUnitComplete && (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#2ED69E]" />
+                            )}
+                          </span>
+                          <h3 className="font-display text-lg font-black leading-snug">
+                            {unit.title}
+                          </h3>
+                          <p className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">
+                            {unit.description}
+                          </p>
+                        </div>
+
+                        <div className="w-10 h-10 rounded-[12px] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+                          {isUnitLocked ? (
+                            <Lock className="w-4 h-4 text-[var(--text-muted)]" />
+                          ) : (
+                            <ChevronRight className="w-5 h-5 text-[#2ED69E]" />
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs font-extrabold">
+                          <span className="text-[var(--text-secondary)]">
+                            {unitDone} de {unitTotal} lecciones
+                          </span>
+                          <span className="text-[#2ED69E]">{unitPct}%</span>
+                        </div>
+                        <div className="h-2.5 rounded-full bg-[var(--progress-track)] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#2ED69E] transition-all duration-500"
+                            style={{ width: `${Math.max(unitDone > 0 ? 6 : 0, unitPct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================== LEVEL 3: LESSONS INSIDE SELECTED UNIT ==================== */}
+      {selectedCourseId && selectedUnit && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.tap();
+                setSelectedUnitId(null);
+              }}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7C5CFF] text-xs font-extrabold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>{activeConfig.shortTitle} · Unidades</span>
+            </button>
+
+            <span className="text-xs font-extrabold text-[var(--text-secondary)]">
+              Unidad {selectedUnit.order} de {loadedUnits.length}
+            </span>
+          </div>
+
+          {/* Unit Header Banner */}
+          <div className="rounded-[24px] bg-gradient-to-r from-[#6B48F5] to-[#5232CC] p-5 sm:p-6 text-white shadow-[var(--shadow-md)] space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-wider text-white/80">
+                  Unidad {selectedUnit.order} · {activeConfig.shortTitle}
+                </p>
+                <h1 className="font-display text-2xl font-black leading-tight mt-0.5">
+                  {selectedUnit.title}
+                </h1>
+                <p className="text-xs sm:text-sm text-white/85 mt-1">
+                  {selectedUnit.description}
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-black/25 text-xs font-black shrink-0">
+                {selectedUnit.lessons.filter((l) => Boolean(completedLessons[l.id])).length} /{' '}
+                {selectedUnit.lessons.length}
+              </span>
+            </div>
+          </div>
+
+          {/* Unit Lessons Path */}
+          <div className="rounded-[26px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-hidden">
+            <WorldRegionPath
+              unit={selectedUnit}
+              allCourseLessons={allCourseLessons}
+              activeLessonIndex={activeLessonIndex}
+              completedLessons={completedLessons}
+              claimedChests={claimedChests}
+              streakDays={streakDays}
+              onSelectLesson={setSelectedLesson}
+              onClaimChest={handleClaimChest}
+            />
+          </div>
         </div>
       )}
 
@@ -387,32 +547,21 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
       <Modal
         open={Boolean(selectedLesson)}
         onClose={() => setSelectedLesson(null)}
-        title={selectedLesson?.title}
+        title={selectedLesson?.title ?? ''}
       >
         {selectedLesson && (
           <div className="space-y-4">
-            <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+            <p className="text-sm font-semibold text-[var(--text-secondary)]">
               {selectedLesson.subtitle}
             </p>
-
-            <div className="p-4 rounded-[16px] bg-[var(--brand-secondary-soft)] border-2 border-[var(--brand-secondary)]/25 space-y-1">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-secondary)]">
-                Idea clave antes del código
-              </p>
-              <p className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">
-                {selectedLesson.conceptAnalogy}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between text-xs font-extrabold text-[var(--text-secondary)] pt-1">
+            <div className="flex items-center gap-4 text-xs font-extrabold text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4" aria-hidden="true" />
-                {selectedLesson.estimatedMinutes} min · {selectedLesson.exercises.length} ejercicios
+                <Clock className="w-4 h-4 text-[#2ED69E]" />
+                {selectedLesson.estimatedMinutes} min
               </span>
-              <XPBadge xp={selectedLesson.xpReward} size="sm" />
+              <XPBadge xp={selectedLesson.xpReward} />
             </div>
-
-            <div className="flex flex-col gap-2.5 pt-2">
+            <div className="flex gap-2.5 pt-2">
               <Button
                 variant="primary"
                 size="lg"
@@ -423,25 +572,8 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                   onStartLesson?.(target, false);
                 }}
               >
-                <span>
-                  {completedLessons[selectedLesson.id]
-                    ? 'Volver a practicar por corona'
-                    : 'Empezar lección'}
-                </span>
-                <ChevronRight className="w-5 h-5" aria-hidden="true" />
-              </Button>
-
-              <Button
-                variant="secondary"
-                size="md"
-                fullWidth
-                onClick={() => {
-                  const target = selectedLesson;
-                  setSelectedLesson(null);
-                  onStartLesson?.(target, true);
-                }}
-              >
-                Modo práctica (sin perder vidas)
+                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                <span>Empezar lección</span>
               </Button>
             </div>
           </div>
@@ -450,9 +582,14 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
       <ChestModal
         open={Boolean(openedChest)}
+        chestLabel={openedChest?.label ?? ''}
         gemsReward={openedChest?.gems ?? 0}
-        chestLabel={openedChest?.label ?? 'Cofre'}
         onClose={() => setOpenedChest(null)}
+      />
+
+      <PlacementTestModal
+        open={showPlacement}
+        onClose={() => setShowPlacement(false)}
       />
     </div>
   );

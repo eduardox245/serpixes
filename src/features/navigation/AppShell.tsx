@@ -1,37 +1,26 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Award,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Dumbbell,
-  Flame,
-  Gem,
-  Heart,
+  Home,
   Keyboard,
+  LogOut,
   Minus,
-  Sparkles,
+  Settings,
   Square,
-  Target,
+  Trophy,
   User,
   X,
 } from 'lucide-react';
 import { BRAND } from '@/config/brand';
-import { entitlements } from '@/core/entitlements';
-import { getByteEvolution } from '@/core/store/useByteStore';
-import { getTodayXp, useProgressStore } from '@/core/store/useProgressStore';
+import { useProfileStore } from '@/core/store/useProfileStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
-import { getContextualByteMessage } from '@/shared/byte/byteMessages';
-import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
-import { HeartsIndicator } from '@/shared/components/HeartsIndicator';
 import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
-import { StreakFlame } from '@/shared/components/StreakFlame';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
-export type NavTab = 'learn' | 'practice' | 'achievements' | 'profile';
+export type NavTab = 'home' | 'learn' | 'practice' | 'achievements' | 'profile';
 
 interface DesktopBridge {
   isDesktop?: boolean;
@@ -45,11 +34,17 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS: { id: NavTab; label: string; icon: typeof BookOpen; activeColor: string; activeDepth: string }[] = [
-  { id: 'learn', label: 'Aprender', icon: BookOpen, activeColor: '#19B57D', activeDepth: '#0E7D55' },
-  { id: 'practice', label: 'Práctica', icon: Dumbbell, activeColor: '#7C63FF', activeDepth: '#5036C7' },
-  { id: 'achievements', label: 'Logros', icon: Award, activeColor: '#FF8A24', activeDepth: '#C75A00' },
-  { id: 'profile', label: 'Perfil', icon: User, activeColor: '#1F8FE5', activeDepth: '#1363A6' },
+const NAV_ITEMS: {
+  id: NavTab;
+  label: string;
+  icon: typeof Home;
+  iconColor: string;
+}[] = [
+  { id: 'home', label: 'Inicio', icon: Home, iconColor: '#2ED69E' },
+  { id: 'learn', label: 'Aprender', icon: BookOpen, iconColor: '#8B6CFF' },
+  { id: 'practice', label: 'Práctica', icon: Dumbbell, iconColor: '#9E7BFF' },
+  { id: 'achievements', label: 'Logros', icon: Trophy, iconColor: '#FFB72B' },
+  { id: 'profile', label: 'Perfil', icon: User, iconColor: '#3B9EFF' },
 ];
 
 const SHORTCUTS_LIST = [
@@ -62,66 +57,15 @@ const SHORTCUTS_LIST = [
 
 export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
   const theme = useSettingsStore((s) => s.theme);
-  const heartsEnabled = useSettingsStore((s) => s.heartsEnabled);
-  const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
-  const sidebarCollapsed = useSettingsStore((s) => s.sidebarCollapsed);
-  const setSidebarCollapsed = useSettingsStore((s) => s.setSidebarCollapsed);
-  const bytePresence = useSettingsStore((s) => s.bytePresence);
-
-  const streakDays = useProgressStore((s) => s.streakDays);
-  const gems = useProgressStore((s) => s.gems);
-  const xp = useProgressStore((s) => s.xp);
-  const dailyXp = useProgressStore((s) => s.dailyXp);
-  const dailyXpDate = useProgressStore((s) => s.dailyXpDate);
-  const hearts = useProgressStore((s) => s.hearts);
-  const maxHearts = useProgressStore((s) => s.maxHearts);
-  const reviewQueue = useProgressStore((s) => s.reviewQueue);
-  const completedCount = Object.keys(useProgressStore((s) => s.completedLessons)).length;
-
-  const byteEvo = getByteEvolution(xp, streakDays, completedCount);
-  const todayXp = getTodayXp(dailyXp, dailyXpDate);
-  const cappedTodayXp = Math.min(todayXp, dailyGoalXp);
-  const bonusTodayXp = Math.max(0, todayXp - dailyGoalXp);
-  const dailyGoalPct = Math.min(100, (todayXp / Math.max(1, dailyGoalXp)) * 100);
-  const contextualGreeting = useMemo(
-    () => getContextualByteMessage({ streakDays }),
-    [streakDays]
-  );
+  const signOutProfile = useProfileStore((s) => s.signOut);
 
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
-  const [sidebarIdleSleep, setSidebarIdleSleep] = useState(false);
-
-  // Sidebar Byte naps gently if user is idle for 2 minutes, wakes on movement
-  useEffect(() => {
-    let timer = window.setTimeout(() => setSidebarIdleSleep(true), 120_000);
-    const wake = () => {
-      setSidebarIdleSleep(false);
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setSidebarIdleSleep(true), 120_000);
-    };
-    window.addEventListener('pointerdown', wake, { passive: true });
-    window.addEventListener('keydown', wake, { passive: true });
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('pointerdown', wake);
-      window.removeEventListener('keydown', wake);
-    };
-  }, []);
 
   const desktopBridge =
     typeof window !== 'undefined'
       ? (window as unknown as { desktopBridge?: DesktopBridge }).desktopBridge
       : undefined;
   const isDesktopApp = Boolean(desktopBridge?.isDesktop);
-
-  const dueReviewCount = useMemo(() => {
-    const nowMs = Date.now();
-    return Object.values(reviewQueue).filter(
-      (item) => new Date(item.nextReviewAt).getTime() <= nowMs
-    ).length;
-  }, [reviewQueue]);
-
-  const unlimitedHearts = entitlements.hasFeature('unlimited_hearts') || !heartsEnabled;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -162,29 +106,22 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
     onSelectTab(tab);
   };
 
-  const sidebarWidthClass = sidebarCollapsed ? 'lg:w-[5.25rem]' : 'lg:w-[16rem]';
-  const mainPadClass = sidebarCollapsed ? 'lg:pl-[5.25rem]' : 'lg:pl-[16rem]';
   const topOffsetClass = isDesktopApp ? 'pt-9' : '';
-
-  // Circular progress ring geometry for Daily Goal
-  const ringRadius = 34;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference * (1 - dailyGoalPct / 100);
 
   return (
     <div
       className={`min-h-[100dvh] flex flex-col lg:flex-row bg-[var(--bg-canvas)] text-[var(--text-primary)] ${topOffsetClass}`}
     >
-      {/* Custom Integrated Frameless Title Bar (Electron Desktop only) */}
+      {/* Custom Frameless Title Bar (Electron Desktop only) */}
       {isDesktopApp && (
-        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[var(--bg-canvas)] text-[var(--text-primary)] border-b-2 border-[var(--border-subtle)] flex items-center justify-between px-3">
+        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[var(--bg-sidebar,var(--bg-canvas))] text-[var(--text-primary)] border-b border-[var(--border-subtle)] flex items-center justify-between px-3">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src="./icons/app-icon-small.svg"
               alt=""
-              width={18}
-              height={18}
-              className="rounded-[4px]"
+              width={20}
+              height={20}
+              className="rounded-[5px]"
               aria-hidden="true"
             />
             <span className="font-display font-extrabold text-xs tracking-tight truncate">
@@ -197,7 +134,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               type="button"
               onClick={() => void desktopBridge?.windowControl?.('minimize')}
               aria-label="Minimizar ventana"
-              className="w-10 h-9 min-h-0 flex items-center justify-center text-[#98A0C8] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className="w-10 h-9 min-h-0 flex items-center justify-center text-[var(--text-secondary)] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -205,7 +142,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               type="button"
               onClick={() => void desktopBridge?.windowControl?.('maximize')}
               aria-label="Maximizar o restaurar ventana"
-              className="w-10 h-9 min-h-0 flex items-center justify-center text-[#98A0C8] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className="w-10 h-9 min-h-0 flex items-center justify-center text-[var(--text-secondary)] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             >
               <Square className="w-3 h-3" aria-hidden="true" />
             </button>
@@ -213,7 +150,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               type="button"
               onClick={() => void desktopBridge?.windowControl?.('close')}
               aria-label="Cerrar ventana"
-              className="w-10 h-9 min-h-0 flex items-center justify-center text-[#98A0C8] hover:bg-[#E8434F] hover:text-white transition-colors cursor-pointer"
+              className="w-10 h-9 min-h-0 flex items-center justify-center text-[var(--text-secondary)] hover:bg-[#FF5A73] hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -228,51 +165,31 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         Saltar al contenido principal
       </a>
 
-      {/* Clean Luminous Left Sidebar (White in Light, #131F24 in Dark) */}
+      {/* FIXED LEFT SIDEBAR (Desktop — faithful to Reference Image 2) */}
       <aside
         aria-label="Navegación principal"
         className={[
-          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 bg-[var(--bg-canvas)] text-[var(--text-primary)] border-r-2 border-[var(--border-subtle)] px-4 py-5 z-20 transition-[width] duration-200',
+          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 lg:w-[236px] bg-[var(--bg-sidebar,var(--bg-surface))] text-[var(--text-primary)] border-r border-[var(--border-subtle)] px-4 py-5 z-20',
           isDesktopApp ? 'lg:top-9' : 'lg:top-0',
-          sidebarWidthClass,
         ].join(' ')}
       >
-        {/* Brand header */}
-        <div className="flex items-center justify-between gap-2 px-1 mb-7">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src="./icons/app-icon-small.svg"
-              alt=""
-              width={38}
-              height={38}
-              className="rounded-[12px] shrink-0 shadow-sm"
-              aria-hidden="true"
-            />
-            {!sidebarCollapsed && (
-              <div className="min-w-0">
-                <p className="font-display font-extrabold text-2xl tracking-tight text-[var(--brand-primary)] truncate">
-                  {BRAND.appName}
-                </p>
-              </div>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            aria-label={sidebarCollapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
-            title={sidebarCollapsed ? 'Expandir' : 'Contraer'}
-            className="p-1.5 min-h-[36px] rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
-          >
-            {sidebarCollapsed ? (
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            )}
-          </button>
+        {/* Top Brand Logo + Serpixes */}
+        <div className="flex items-center gap-3 px-2 mb-7">
+          <img
+            src="./icons/app-icon-small.svg"
+            alt=""
+            width={36}
+            height={36}
+            className="rounded-[10px] shrink-0 shadow-sm"
+            aria-hidden="true"
+          />
+          <span className="font-display font-black text-xl tracking-tight text-[var(--text-primary)] truncate">
+            {BRAND.appName}
+          </span>
         </div>
 
-        {/* Navigation links — clean Duolingo-style large colorful icons + tinted active pill */}
-        <nav className="flex flex-col gap-2 flex-1">
+        {/* 5 Primary Navigation Buttons with large colored icons & turquoise active pill */}
+        <nav className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -282,269 +199,101 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 type="button"
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                title={sidebarCollapsed ? item.label : undefined}
                 className={[
-                  'relative flex items-center gap-3.5 px-4 py-3 min-h-[52px] rounded-[16px] text-sm font-extrabold uppercase tracking-wide transition-all cursor-pointer text-left',
-                  sidebarCollapsed ? 'justify-center px-2' : '',
+                  'w-full flex items-center gap-3.5 px-3.5 py-3 rounded-[16px] text-sm font-extrabold transition-all cursor-pointer border-2',
                   isActive
-                    ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary-depth)] dark:text-[var(--brand-primary)] border-2 border-[var(--brand-primary)]'
-                    : 'text-[var(--text-secondary)] border-2 border-transparent hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]',
+                    ? 'bg-[var(--brand-primary-soft)] border-[#2ED69E] text-[var(--text-primary)] shadow-[0_0_16px_rgba(46,214,158,0.18)]'
+                    : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]',
                 ].join(' ')}
               >
-                <span
-                  style={{ backgroundColor: item.activeColor }}
-                  className="w-8 h-8 rounded-[10px] text-white flex items-center justify-center shrink-0 shadow-sm"
-                >
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                </span>
-                {!sidebarCollapsed && <span className="flex-1">{item.label}</span>}
-                {!sidebarCollapsed && item.id === 'practice' && dueReviewCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[var(--action-primary)] text-white">
-                    {dueReviewCount}
-                  </span>
-                )}
+                <Icon
+                  className="w-6 h-6 shrink-0"
+                  style={{ color: isActive ? '#2ED69E' : item.iconColor }}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Bottom Byte companion (clean stage) */}
-        <div className="pt-4 border-t-2 border-[var(--border-subtle)] space-y-3">
-          {!sidebarCollapsed && bytePresence !== 'summary_only' && (
-            <div className="flex flex-col items-center py-2 rounded-[18px] bg-[var(--bg-surface-muted)] border-2 border-[var(--border-subtle)]">
-              <Mascot
-                mood={sidebarIdleSleep ? 'dormido' : 'saludo'}
-                size={104}
-                followCursor
-              />
+        {/* Bottom Byte Companion Card */}
+        <div className="mt-auto pt-5 space-y-4">
+          <div className="rounded-[20px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 text-center shadow-[var(--shadow-sm)]">
+            <div className="flex justify-center -mt-1">
+              <Mascot mood="idle" size={96} followCursor />
             </div>
-          )}
+            <p className="font-display font-black text-base mt-1">{BRAND.mascotName}</p>
+            <p className="text-[11px] font-semibold text-[var(--text-secondary)] leading-snug">
+              Tu compañera de aprendizaje
+            </p>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setShowShortcutsModal(true)}
-            aria-label="Ver atajos de teclado"
-            title="Atajos de teclado (?)"
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[40px] rounded-[12px] text-xs font-bold text-[#98A0C8] hover:bg-white/10 hover:text-white cursor-pointer"
-          >
-            <Keyboard className="w-4 h-4 shrink-0" aria-hidden="true" />
-            {!sidebarCollapsed && <span>Atajos (?)</span>}
-          </button>
+          {/* Footer quick links: Configuración & Cerrar sesión */}
+          <div className="space-y-1 border-t border-[var(--border-subtle)] pt-3">
+            <button
+              type="button"
+              onClick={() => handleNavClick('profile')}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-[12px] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <Settings className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Configuración</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.tap();
+                signOutProfile();
+              }}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-[12px] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[#FF5A73] transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* Mobile / Tablet Top Status Bar */}
-      <header className="lg:hidden sticky top-0 z-20 bg-[#1A1E3D] text-white border-b border-[#2D3366] px-4 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img
-            src="./icons/app-icon-small.svg"
-            alt=""
-            width={28}
-            height={28}
-            className="rounded-[8px]"
-            aria-hidden="true"
-          />
-          <span className="font-display font-extrabold text-base tracking-tight truncate">
-            {BRAND.appName}
-          </span>
-        </div>
+      {/* MAIN CONTENT AREA */}
+      <div className="flex-1 lg:pl-[236px] min-w-0 flex flex-col">
+        <main
+          id="main-content"
+          className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10"
+        >
+          {children}
+        </main>
+      </div>
 
-        <div className="flex items-center gap-3">
-          <StreakFlame days={streakDays} />
-          <div
-            className="inline-flex items-center gap-1 text-sm font-extrabold text-[#7CB2FF]"
-            aria-label={`${gems} gemas`}
-          >
-            <Gem className="w-4 h-4" aria-hidden="true" />
-            <span>{gems}</span>
-          </div>
-          <HeartsIndicator
-            hearts={hearts}
-            maxHearts={maxHearts}
-            unlimited={unlimitedHearts}
-            compact
-          />
-        </div>
-      </header>
-
-      {/* Main Content + Vibrant Right Desktop Panel (no dead space) */}
-      <main
-        id="main-content"
-        className={`flex-1 ${mainPadClass} pb-[calc(var(--bottom-nav-height)+1rem)] lg:pb-12 transition-[padding] duration-200`}
-      >
-        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 flex items-start gap-7">
-          <div className="flex-1 min-w-0 max-w-[780px] mx-auto">{children}</div>
-
-          {/* Right Panel on wide desktop: Hero Byte Stage + Colorful Stats + Daily Goal Ring */}
-          <aside
-            aria-label="Resumen rápido"
-            className="hidden xl:flex xl:flex-col w-[320px] shrink-0 gap-4 sticky top-12"
-          >
-            {/* 0. Clean Duolingo-style Top Stats Bar (Streak, Gems, Hearts) */}
-            <div className="flex items-center justify-between gap-2 px-1">
-              <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-muted)] text-[#FF8A24] font-extrabold text-sm"
-                title="Racha actual"
-              >
-                <Flame className="w-5 h-5 fill-current" aria-hidden="true" />
-                <span>{streakDays}</span>
-              </div>
-              <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-muted)] text-[#7C63FF] font-extrabold text-sm"
-                title="Gemas"
-              >
-                <Gem className="w-5 h-5" aria-hidden="true" />
-                <span>{gems}</span>
-              </div>
-              <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-muted)] text-[#FF4B4B] font-extrabold text-sm"
-                title="Vidas"
-              >
-                <Heart className="w-5 h-5 fill-current" aria-hidden="true" />
-                <span>{unlimitedHearts ? '∞' : hearts}</span>
-              </div>
-            </div>
-
-            {/* 1. Clean Luminous Byte Companion Card */}
-            {bytePresence !== 'summary_only' && (
-              <div className="rounded-[22px] bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-5 flex flex-col items-center gap-3 text-center">
-                <div className="w-full flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--brand-primary-soft)] text-[var(--brand-primary-depth)] dark:text-[var(--brand-primary)] text-xs font-extrabold">
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{byteEvo.title}</span>
-                  </span>
-                  <span className="text-xs font-bold text-[var(--text-muted)]">Tócame</span>
-                </div>
-
-                <Mascot
-                  mood={
-                    dailyGoalPct >= 100
-                      ? 'meta_diaria'
-                      : streakDays > 0 && todayXp === 0
-                      ? 'racha_riesgo'
-                      : 'saludo'
-                  }
-                  size={172}
-                  followCursor
-                />
-
-                {bytePresence === 'full' && (
-                  <ByteSpeechBubble text={contextualGreeting} className="w-full text-xs" />
-                )}
-              </div>
-            )}
-
-            {/* 3. Daily Goal Circular Ring Card (orange/amber, NEVER green) */}
-            <div className="rounded-[20px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] p-4 shadow-[var(--shadow-sm)] flex items-center gap-4">
-              <div className="relative w-[84px] h-[84px] shrink-0 flex items-center justify-center">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 84 84" aria-hidden="true">
-                  <circle
-                    cx="42"
-                    cy="42"
-                    r={ringRadius}
-                    fill="none"
-                    stroke="var(--progress-track)"
-                    strokeWidth="9"
-                  />
-                  <circle
-                    cx="42"
-                    cy="42"
-                    r={ringRadius}
-                    fill="none"
-                    stroke="#F27A0E"
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    strokeDasharray={ringCircumference}
-                    strokeDashoffset={ringOffset}
-                    style={{ transition: 'stroke-dashoffset 0.5s ease' }}
-                  />
-                </svg>
-                <span className="absolute font-display text-sm font-extrabold text-[var(--text-primary)]">
-                  {Math.round(dailyGoalPct)}%
-                </span>
-              </div>
-
-              <div className="min-w-0 space-y-1">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--action-primary)]">
-                  Meta diaria
-                </p>
-                <p className="font-display text-base font-extrabold text-[var(--text-primary)]">
-                  Hoy: {cappedTodayXp} / {dailyGoalXp} XP
-                </p>
-                {bonusTodayXp > 0 ? (
-                  <span className="inline-block px-2 py-0.5 rounded-full bg-[var(--accent-xp-soft)] text-[var(--accent-xp)] text-[11px] font-extrabold">
-                    +{bonusTodayXp} XP de bonus
-                  </span>
-                ) : (
-                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
-                    {dailyGoalPct >= 100 ? '¡Meta cumplida!' : 'Falta muy poco hoy'}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* 4. Daily Mission Card (tinted violet with visible reward) */}
-            <div className="rounded-[20px] bg-[var(--brand-secondary-soft)] border-2 border-[var(--brand-secondary)]/35 p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--brand-secondary)]">
-                  <Target className="w-4 h-4" aria-hidden="true" />
-                  <span>Misión del día</span>
-                </div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFC93C] text-[#2A1B00] text-[11px] font-extrabold">
-                  <Gem className="w-3 h-3" aria-hidden="true" />
-                  +25
-                </span>
-              </div>
-              <p className="text-sm font-bold text-[var(--text-primary)] leading-snug">
-                {dailyGoalPct >= 100
-                  ? '¡Meta diaria lista! Repasa tus errores o juega con Byte.'
-                  : `Completa 1 lección corta para sumar ${Math.max(10, dailyGoalXp - todayXp)} XP hoy.`}
-              </p>
-            </div>
-          </aside>
-        </div>
-      </main>
-
-      {/* Mobile Bottom Navigation with Spring-Sliding Active Pill */}
+      {/* MOBILE BOTTOM NAVIGATION BAR (Safe-area aware for Android/iOS) */}
       <nav
-        aria-label="Navegación inferior"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-[var(--bg-surface-elevated)] border-t-2 border-[var(--border-subtle)] h-[var(--bottom-nav-height)] px-2 flex items-center justify-around"
+        aria-label="Navegación móvil"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-sidebar,var(--bg-surface))] border-t border-[var(--border-subtle)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
       >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleNavClick(item.id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={[
-                'relative flex flex-col items-center justify-center gap-1 min-w-[68px] min-h-[48px] rounded-[var(--radius-md)] px-2 py-1 transition-colors cursor-pointer',
-                isActive
-                  ? 'text-[var(--brand-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-              ].join(' ')}
-            >
-              <span className="relative inline-flex items-center justify-center rounded-full px-3.5 py-1">
-                {isActive && (
-                  <motion.span
-                    layoutId="bottom-nav-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-[var(--brand-primary-soft)] -z-10"
-                  />
-                )}
+        <div className="max-w-md mx-auto grid grid-cols-5 gap-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNavClick(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={[
+                  'flex flex-col items-center justify-center gap-1 py-1.5 min-h-[48px] rounded-[14px] transition-colors cursor-pointer',
+                  isActive
+                    ? 'text-[#8B6CFF] bg-[#7C5CFF]/15'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                ].join(' ')}
+              >
                 <Icon className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <span className="text-[11px] font-extrabold leading-none">{item.label}</span>
-              {item.id === 'practice' && dueReviewCount > 0 && (
-                <span className="absolute top-1 right-2 w-4 h-4 rounded-full bg-[var(--action-primary)] text-[var(--action-primary-text)] text-[10px] font-extrabold flex items-center justify-center">
-                  {dueReviewCount}
+                <span className="text-[10px] font-extrabold leading-none truncate">
+                  {item.label}
                 </span>
-              )}
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Keyboard Shortcuts Help Modal */}
@@ -553,20 +302,24 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         onClose={() => setShowShortcutsModal(false)}
         title="Atajos de teclado"
       >
-        <div className="space-y-2.5">
-          {SHORTCUTS_LIST.map((item) => (
-            <div
-              key={item.keys}
-              className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border-subtle)] last:border-b-0"
-            >
-              <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">
-                {item.desc}
-              </span>
-              <kbd className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-muted)] border border-[var(--border-strong)] font-mono text-xs font-extrabold text-[var(--text-primary)] shrink-0">
-                {item.keys}
-              </kbd>
-            </div>
-          ))}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+            <Keyboard className="w-4 h-4" />
+            <span>Navega más rápido desde tu teclado:</span>
+          </div>
+          <ul className="space-y-2">
+            {SHORTCUTS_LIST.map((s) => (
+              <li
+                key={s.keys}
+                className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border-subtle)] last:border-0 text-sm"
+              >
+                <span className="text-[var(--text-secondary)] font-semibold">{s.desc}</span>
+                <kbd className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface-muted)] border border-[var(--border-strong)] font-mono text-xs font-extrabold shrink-0">
+                  {s.keys}
+                </kbd>
+              </li>
+            ))}
+          </ul>
         </div>
       </Modal>
     </div>

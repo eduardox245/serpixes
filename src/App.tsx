@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
+import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSyncStore } from '@/core/store/useSyncStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
@@ -10,6 +11,7 @@ import { AccountMergeModal } from '@/features/auth/AccountMergeModal';
 import { ByteLabView } from '@/features/byte-lab/ByteLabView';
 import { LessonPlayer } from '@/features/exercises/LessonPlayer';
 import type { Lesson } from '@/features/exercises/schema';
+import { HomeDashboardView } from '@/features/home/HomeDashboardView';
 import { LearningPathView } from '@/features/learning-path/LearningPathView';
 import { AppShell, type NavTab } from '@/features/navigation/AppShell';
 import { LocalAuthView } from '@/features/onboarding/LocalAuthView';
@@ -41,7 +43,8 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
       typeof window !== 'undefined' &&
       (window.location.pathname === '/byte-lab' || window.location.hash === '#/byte-lab')
   );
-  const [activeTab, setActiveTab] = useState<NavTab>('learn');
+  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [selectedCourseToOpen, setSelectedCourseToOpen] = useState<string | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [activeSession, setActiveSession] = useState<{
     lesson: Lesson;
@@ -98,8 +101,8 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
         setShowOnboarding(false);
         return true;
       }
-      if (activeTab !== 'learn') {
-        setActiveTab('learn');
+      if (activeTab !== 'home') {
+        setActiveTab('home');
         return true;
       }
       const now = Date.now();
@@ -202,8 +205,25 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
             >
+              {activeTab === 'home' && (
+                <HomeDashboardView
+                  onNavigate={(tab) => {
+                    if (tab === 'learn') setSelectedCourseToOpen(null);
+                    setActiveTab(tab);
+                  }}
+                  onStartLesson={handleStartLesson}
+                  onOpenCourse={(courseId) => {
+                    useProgressStore.getState().setActiveCourse(courseId);
+                    setSelectedCourseToOpen(courseId);
+                    setActiveTab('learn');
+                  }}
+                />
+              )}
               {activeTab === 'learn' && (
-                <LearningPathView onStartLesson={handleStartLesson} />
+                <LearningPathView
+                  initialCourseId={selectedCourseToOpen}
+                  onStartLesson={handleStartLesson}
+                />
               )}
               {activeTab === 'practice' && (
                 <ReviewView onStartLesson={handleStartLesson} />

@@ -1,34 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <defs>
-    <radialGradient id="byteBgSmall" cx="50%" cy="46%" r="62%">
-      <stop offset="0%" stop-color="#6A4FE8" />
-      <stop offset="100%" stop-color="#4B5BF0" />
-    </radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs><clipPath id="r"><rect x="0" y="0" width="1024" height="1024" rx="224"/></clipPath></defs><g clip-path="url(#r)">
+    
+      <rect x="0" y="0" width="1024" height="1024" fill="#0D182D"/>
+      <!-- Subtle soft night hills matching the brand reference -->
+      <ellipse cx="180" cy="170" rx="340" ry="220" fill="#162747" opacity="0.55"/>
+      <ellipse cx="890" cy="880" rx="380" ry="260" fill="#162747" opacity="0.65"/>
+      <ellipse cx="140" cy="860" rx="290" ry="210" fill="#13223F" opacity="0.7"/>
+    
+    <g transform="translate(512, 553.0) scale(0.96) translate(-512, -545)">
+      <!-- Subtle ground shadow under Byte -->
+      <ellipse cx="500" cy="872" rx="250" ry="40" fill="#070E1C" opacity="0.45"/>
 
-  <!-- Simplified ultra-legible Byte head for 16, 24 and 32 px -->
-  <rect width="512" height="512" rx="96" fill="url(#byteBgSmall)" />
+      <!-- Left curled tail -->
+      <path d="M432 848 C275 862 178 784 202 694 C224 612 346 616 408 672 C448 708 446 806 432 848 Z"
+        fill="#32D49B" stroke="#1E274D" stroke-width="24" stroke-linejoin="round"/>
+      <path d="M262 734 C290 694 352 694 382 726" stroke="#1FA679" stroke-width="22" stroke-linecap="round" fill="none"/>
 
-  <!-- Bold orange scarf peek -->
-  <path d="M116 392C168 366 344 366 396 392L414 468H98L116 392Z" fill="#FF8A24" stroke="#8F4200" stroke-width="18" />
+      <!-- Main S-curve turquoise body -->
+      <path d="M430 510 C406 608 286 656 268 750 C252 840 364 888 510 888 C656 888 746 822 738 718 C730 622 648 582 632 504 Z"
+        fill="#38DAA0" stroke="#1E274D" stroke-width="24" stroke-linejoin="round"/>
+      <!-- Soft inner turquoise shading -->
+      <path d="M294 750 C294 814 374 854 470 858 C390 830 350 782 358 726 C366 678 414 646 454 614 C366 646 294 686 294 750 Z"
+        fill="#22B583" opacity="0.55"/>
 
-  <!-- Simplified crest dot & braces -->
-  <circle cx="256" cy="84" r="30" fill="#FF8A24" stroke="#2D1D7A" stroke-width="14" />
-  <path d="M204 128C194 96 176 84 156 84" stroke="#7C63FF" stroke-width="26" stroke-linecap="round" />
-  <path d="M308 128C318 96 336 84 356 84" stroke="#7C63FF" stroke-width="26" stroke-linecap="round" />
+      <!-- Continuous cream belly -->
+      <path d="M526 526 C510 622 462 704 446 784 C438 832 494 864 574 856 C662 848 702 784 694 704 C686 632 630 574 614 518 Z"
+        fill="#FFF3D4"/>
+      <path d="M526 526 C510 622 462 704 446 784 C438 832 494 864 574 856 C662 848 702 784 694 704 C686 632 630 574 614 518"
+        stroke="#1E274D" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 
-  <!-- Thick bold head -->
-  <rect x="64" y="128" width="384" height="274" rx="137" fill="#3DDC97" stroke="#146E4A" stroke-width="24" />
+      <!-- Rounded adorable head -->
+      <path d="M332 392 C332 256 444 198 558 214 C670 230 734 320 726 424 C718 520 630 568 518 560 C398 552 332 496 332 392 Z"
+        fill="#38DAA0" stroke="#1E274D" stroke-width="24" stroke-linejoin="round"/>
+      <!-- Forehead soft highlight -->
+      <path d="M430 270 Q536 238 632 278" stroke="#6EF2C2" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.75"/>
 
-  <!-- Oversized legible eyes -->
-  <circle cx="182" cy="250" r="56" fill="#FFFFFF" stroke="#146E4A" stroke-width="14" />
-  <circle cx="186" cy="250" r="31" fill="#12152A" />
-  <circle cx="174" cy="236" r="12" fill="#FFFFFF" />
+      <!-- Rosy cheeks -->
+      <ellipse cx="404" cy="456" rx="28" ry="16" fill="#FF7B94" opacity="0.28"/>
+      <ellipse cx="654" cy="456" rx="28" ry="16" fill="#FF7B94" opacity="0.28"/>
 
-  <circle cx="330" cy="250" r="56" fill="#FFFFFF" stroke="#146E4A" stroke-width="14" />
-  <circle cx="326" cy="250" r="31" fill="#12152A" />
-  <circle cx="314" cy="236" r="12" fill="#FFFFFF" />
+      <!-- Big expressive glossy eyes -->
+      <g transform="translate(460, 404)">
+        <ellipse cx="0" cy="0" rx="42" ry="54" fill="#1A2242"/>
+        <ellipse cx="-14" cy="-18" rx="16" ry="19" fill="#FFFFFF"/>
+        <circle cx="13" cy="17" r="7.5" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(612, 404)">
+        <ellipse cx="0" cy="0" rx="42" ry="54" fill="#1A2242"/>
+        <ellipse cx="-14" cy="-18" rx="16" ry="19" fill="#FFFFFF"/>
+        <circle cx="13" cy="17" r="7.5" fill="#FFFFFF"/>
+      </g>
 
-  <!-- Bold smile -->
-  <path d="M206 318C230 350 282 350 306 318" stroke="#12152A" stroke-width="22" stroke-linecap="round" />
+      <!-- Warm gentle smile -->
+      <path d="M510 468 Q544 498 578 466" stroke="#1A2242" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+      <!-- Iconic Purple Beanie with Orange Patch -->
+      <g transform="translate(496, 260) rotate(-14) translate(-496, -260)">
+        <path d="M294 274 C294 138 408 74 536 90 C648 106 704 186 704 274 Z"
+          fill="#7B5CE6" stroke="#1E274D" stroke-width="24" stroke-linejoin="round"/>
+        <path d="M384 146 Q496 106 600 146" stroke="#9A80F5" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.72"/>
+        <path d="M270 258 C384 210 608 210 720 258 C736 290 720 330 688 330 C576 290 416 290 304 330 C272 330 256 290 270 258 Z"
+          fill="#6645CC" stroke="#1E274D" stroke-width="24" stroke-linejoin="round"/>
+        <rect x="528" y="238" width="74" height="48" rx="12" fill="#FF9B30" stroke="#1E274D" stroke-width="15"/>
+      </g>
+
+      <!-- Two clean turquoise accent marks on top-right matching the reference -->
+      <g stroke="#38DAA0" stroke-width="26" stroke-linecap="round">
+        <line x1="766" y1="264" x2="812" y2="210"/>
+        <line x1="794" y1="322" x2="856" y2="300"/>
+      </g>
+    </g>
+  </g>
 </svg>

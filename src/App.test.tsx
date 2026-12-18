@@ -42,13 +42,17 @@ describe('App Phase 1 Core Flows', () => {
     expect(await screen.findByText('Guarda tu progreso')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Más tarde/i }));
 
-    // 3. Inside App: Learning Path
-    expect(await screen.findByText('Pensar en pasos y guardar datos')).toBeInTheDocument();
+    // 3. Inside App: Home Dashboard -> open active course -> open Unit 1 -> open lesson modal
+    expect(await screen.findByText('¡Hola, Sofía!')).toBeInTheDocument();
     expect(screen.getByText('0 / 100 XP')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: /Fundamentos de Programación/i }));
+    expect(await screen.findByText('Pensar en pasos y guardar datos')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Pensar en pasos y guardar datos/i }));
+
     // Open & close lesson modal
-    fireEvent.click(screen.getByRole('button', { name: /Pensar paso a paso/i }));
-    expect(await screen.findByText('Idea clave antes del código')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /Pensar paso a paso/i }));
+    expect(await screen.findByRole('button', { name: /Empezar lección/i })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Cerrar' })[0]);
 
     // 4. Navigate to Práctica
