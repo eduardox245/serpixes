@@ -17,6 +17,7 @@ import { AppShell, type NavTab } from '@/features/navigation/AppShell';
 import { LocalAuthView } from '@/features/onboarding/LocalAuthView';
 import { OnboardingFlow } from '@/features/onboarding/OnboardingFlow';
 import { ProfileView } from '@/features/profile/ProfileView';
+import { ProPageView } from '@/features/pro/ProPageView';
 import { ReviewView } from '@/features/review/ReviewView';
 import { ambientMusic } from '@/shared/audio/ambientMusic';
 import { preloadByteSpriteSheets } from '@/shared/byte/byteSpriteManifest';
@@ -230,6 +231,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
               )}
               {activeTab === 'achievements' && <AchievementsView />}
               {activeTab === 'profile' && <ProfileView />}
+              {activeTab === 'pro' && <ProPageView onBack={() => setActiveTab('home')} />}
             </motion.div>
           </AnimatePresence>
         </AppShell>

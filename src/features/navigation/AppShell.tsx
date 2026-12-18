@@ -1,26 +1,33 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   BookOpen,
+  Crown,
   Dumbbell,
+  Flame,
+  Gem,
   Home,
   Keyboard,
   LogOut,
   Minus,
   Settings,
   Square,
+  Star,
   Trophy,
   User,
   X,
+  Zap,
 } from 'lucide-react';
+import { getCourseConfigById } from '@content/catalog';
 import { BRAND } from '@/config/brand';
 import { useProfileStore } from '@/core/store/useProfileStore';
+import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
-export type NavTab = 'home' | 'learn' | 'practice' | 'achievements' | 'profile';
+export type NavTab = 'home' | 'learn' | 'practice' | 'achievements' | 'profile' | 'pro';
 
 interface DesktopBridge {
   isDesktop?: boolean;
@@ -34,17 +41,12 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS: {
-  id: NavTab;
-  label: string;
-  icon: typeof Home;
-  iconColor: string;
-}[] = [
-  { id: 'home', label: 'Inicio', icon: Home, iconColor: '#2ED69E' },
-  { id: 'learn', label: 'Aprender', icon: BookOpen, iconColor: '#8B6CFF' },
-  { id: 'practice', label: 'Práctica', icon: Dumbbell, iconColor: '#9E7BFF' },
-  { id: 'achievements', label: 'Logros', icon: Trophy, iconColor: '#FFB72B' },
-  { id: 'profile', label: 'Perfil', icon: User, iconColor: '#3B9EFF' },
+const MAIN_NAV_ITEMS: { id: Exclude<NavTab, 'pro'>; label: string; icon: typeof Home }[] = [
+  { id: 'home', label: 'Inicio', icon: Home },
+  { id: 'learn', label: 'Aprender', icon: BookOpen },
+  { id: 'practice', label: 'Práctica', icon: Dumbbell },
+  { id: 'achievements', label: 'Logros', icon: Trophy },
+  { id: 'profile', label: 'Perfil', icon: User },
 ];
 
 const SHORTCUTS_LIST = [
@@ -58,6 +60,17 @@ const SHORTCUTS_LIST = [
 export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
   const theme = useSettingsStore((s) => s.theme);
   const signOutProfile = useProfileStore((s) => s.signOut);
+  const activeProfileId = useProfileStore((s) => s.activeProfileId);
+  const profiles = useProfileStore((s) => s.profiles);
+  const activeProfile = profiles.find((p) => p.id === activeProfileId);
+  const displayName = activeProfile?.name?.trim() || 'Estudiante';
+
+  const streakDays = useProgressStore((s) => s.streakDays);
+  const xp = useProgressStore((s) => s.xp);
+  const gems = useProgressStore((s) => s.gems);
+  const activeCourseId = useProgressStore((s) => s.activeCourseId);
+  const activeCourseConfig = getCourseConfigById(activeCourseId);
+  const level = Math.floor(xp / 100) + 1;
 
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
 
@@ -107,6 +120,8 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
   };
 
   const topOffsetClass = isDesktopApp ? 'pt-9' : '';
+  const sidebarByteBubble =
+    activeTab === 'pro' ? '¡Sube de nivel con Pro!' : '¡Hola, programador!';
 
   return (
     <div
@@ -114,7 +129,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
     >
       {/* Custom Frameless Title Bar (Electron Desktop only) */}
       {isDesktopApp && (
-        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[var(--bg-sidebar,var(--bg-canvas))] text-[var(--text-primary)] border-b border-[var(--border-subtle)] flex items-center justify-between px-3">
+        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[var(--bg-sidebar,var(--bg-surface))] text-[var(--text-primary)] border-b border-[var(--border-subtle)] flex items-center justify-between px-3">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src="./icons/app-icon-small.svg"
@@ -124,7 +139,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               className="rounded-[5px]"
               aria-hidden="true"
             />
-            <span className="font-display font-extrabold text-xs tracking-tight truncate">
+            <span className="font-display font-black text-xs tracking-wider uppercase text-[var(--accent-mint,#1FD2B2)] truncate">
               {BRAND.appName}
             </span>
           </div>
@@ -160,37 +175,37 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-[var(--radius-md)] focus:bg-[var(--brand-primary)] focus:text-white focus:font-extrabold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-[var(--radius-md)] focus:bg-[var(--accent-violet,#7C5CFF)] focus:text-white focus:font-extrabold"
       >
         Saltar al contenido principal
       </a>
 
-      {/* FIXED LEFT SIDEBAR (Desktop — faithful to Reference Image 2) */}
+      {/* FIXED LEFT SIDEBAR (Desktop — exact match to desktop-home & desktop-pro) */}
       <aside
         aria-label="Navegación principal"
         className={[
-          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 lg:w-[236px] bg-[var(--bg-sidebar,var(--bg-surface))] text-[var(--text-primary)] border-r border-[var(--border-subtle)] px-4 py-5 z-20',
+          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 lg:w-[228px] bg-[var(--bg-sidebar,var(--bg-surface))] text-[var(--text-primary)] border-r border-[var(--border-subtle)] px-3.5 py-5 z-20',
           isDesktopApp ? 'lg:top-9' : 'lg:top-0',
         ].join(' ')}
       >
-        {/* Top Brand Logo + Serpixes */}
-        <div className="flex items-center gap-3 px-2 mb-7">
+        {/* Top Logo SERPIXES */}
+        <div className="flex items-center gap-2.5 px-2.5 mb-7">
           <img
             src="./icons/app-icon-small.svg"
             alt=""
-            width={36}
-            height={36}
+            width={34}
+            height={34}
             className="rounded-[10px] shrink-0 shadow-sm"
             aria-hidden="true"
           />
-          <span className="font-display font-black text-xl tracking-tight text-[var(--text-primary)] truncate">
+          <span className="font-display font-black text-xl tracking-wider uppercase text-[#1FD2B2] truncate">
             {BRAND.appName}
           </span>
         </div>
 
-        {/* 5 Primary Navigation Buttons with large colored icons & turquoise active pill */}
+        {/* Main 5 Navigation Items (Active = Violet #7C5CFF pill) */}
         <nav className="space-y-1.5">
-          {NAV_ITEMS.map((item) => {
+          {MAIN_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
@@ -200,44 +215,58 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={[
-                  'w-full flex items-center gap-3.5 px-3.5 py-3 rounded-[16px] text-sm font-extrabold transition-all cursor-pointer border-2',
+                  'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[14px] text-sm font-extrabold transition-all cursor-pointer',
                   isActive
-                    ? 'bg-[var(--brand-primary-soft)] border-[#2ED69E] text-[var(--text-primary)] shadow-[0_0_16px_rgba(46,214,158,0.18)]'
-                    : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]',
+                    ? 'bg-[#7C5CFF] text-white shadow-[0_6px_18px_rgba(124,92,255,0.35)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)]',
                 ].join(' ')}
               >
-                <Icon
-                  className="w-6 h-6 shrink-0"
-                  style={{ color: isActive ? '#2ED69E' : item.iconColor }}
-                  aria-hidden="true"
-                />
+                <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{item.label}</span>
               </button>
             );
           })}
+
+          <div className="my-3 h-px bg-[var(--border-subtle)]" />
+
+          {/* Dedicated Serpixes Pro Item (Gold highlight when active, exact to desktop-pro) */}
+          <button
+            type="button"
+            onClick={() => handleNavClick('pro')}
+            aria-current={activeTab === 'pro' ? 'page' : undefined}
+            className={[
+              'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[14px] text-sm font-extrabold transition-all cursor-pointer border',
+              activeTab === 'pro'
+                ? 'bg-[#2A2112] border-[#F3B93B]/60 text-[#F3B93B] shadow-[0_6px_18px_rgba(243,185,59,0.2)]'
+                : 'border-transparent text-[#F3B93B] hover:bg-[#2A2112]/60',
+            ].join(' ')}
+          >
+            <Crown className="w-5 h-5 shrink-0 fill-current" aria-hidden="true" />
+            <span className="truncate">Serpixes Pro</span>
+          </button>
         </nav>
 
-        {/* Bottom Byte Companion Card */}
-        <div className="mt-auto pt-5 space-y-4">
-          <div className="rounded-[20px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 text-center shadow-[var(--shadow-sm)]">
-            <div className="flex justify-center -mt-1">
-              <Mascot mood="idle" size={96} followCursor />
+        {/* Bottom Byte Companion with dynamic speech bubble */}
+        <div className="mt-auto pt-4 space-y-3">
+          <div className="flex flex-col items-center text-center">
+            <div className="relative px-3.5 py-1.5 rounded-[14px] bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[11px] font-extrabold text-[var(--text-primary)] mb-1 shadow-sm">
+              {sidebarByteBubble}
+              <span
+                aria-hidden="true"
+                className="absolute left-1/2 -translate-x-1/2 -bottom-[5px] w-2.5 h-2.5 rotate-45 bg-[var(--bg-surface-elevated)] border-r border-b border-[var(--border-subtle)]"
+              />
             </div>
-            <p className="font-display font-black text-base mt-1">{BRAND.mascotName}</p>
-            <p className="text-[11px] font-semibold text-[var(--text-secondary)] leading-snug">
-              Tu compañera de aprendizaje
-            </p>
+            <Mascot mood={activeTab === 'pro' ? 'happy' : 'saludo'} size={108} followCursor />
           </div>
 
-          {/* Footer quick links: Configuración & Cerrar sesión */}
-          <div className="space-y-1 border-t border-[var(--border-subtle)] pt-3">
+          <div className="flex items-center justify-between gap-1 border-t border-[var(--border-subtle)] pt-2.5">
             <button
               type="button"
               onClick={() => handleNavClick('profile')}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-[12px] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] text-[11px] font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              <Settings className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Configuración</span>
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Ajustes</span>
             </button>
             <button
               type="button"
@@ -245,20 +274,101 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 soundEngine.tap();
                 signOutProfile();
               }}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-[12px] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[#FF5A73] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] text-[11px] font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[#FF5A73] transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Cerrar sesión</span>
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Salir</span>
             </button>
           </div>
         </div>
       </aside>
 
-      {/* MAIN CONTENT AREA */}
-      <div className="flex-1 lg:pl-[236px] min-w-0 flex flex-col">
+      {/* MAIN CONTENT WRAPPER */}
+      <div className="flex-1 lg:pl-[228px] min-w-0 flex flex-col">
+        {/* DESKTOP TOPBAR (Exact match to desktop-home: greeting + metrics pills + Pro CTA) */}
+        {activeTab !== 'pro' && (
+          <header className="hidden lg:flex items-center justify-between gap-4 px-8 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-sm sticky top-0 z-10">
+            <div className="min-w-0">
+              <p className="font-display text-xl font-black tracking-tight leading-tight truncate">
+                ¡Hola, {displayName}!
+              </p>
+              <p className="text-xs font-semibold text-[var(--text-secondary)] truncate">
+                {activeCourseConfig.title}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-extrabold">
+                <Flame className="w-4 h-4 text-[#FF8A3D] fill-current" aria-hidden="true" />
+                <span>
+                  {streakDays} {streakDays === 1 ? 'día' : 'días'}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-extrabold">
+                <Zap className="w-4 h-4 text-[#F3B93B] fill-current" aria-hidden="true" />
+                <span>{xp.toLocaleString('es-PE')} XP</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-extrabold">
+                <Gem className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
+                <span>{gems}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-extrabold">
+                <Star className="w-4 h-4 text-[#7C5CFF] fill-current" aria-hidden="true" />
+                <span>Nivel {level}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleNavClick('pro')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F3B93B] hover:brightness-105 text-[#1A1205] text-xs font-black uppercase tracking-wide shadow-sm transition-all cursor-pointer"
+              >
+                <Crown className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                <span>SERPIXES PRO</span>
+              </button>
+            </div>
+          </header>
+        )}
+
+        {/* MOBILE TOPBAR (Exact match to mobile-home: SERPIXES + streak + XP + PRO pill, safe-area aware) */}
+        {activeTab !== 'pro' && (
+          <header className="lg:hidden sticky top-0 z-20 flex items-center justify-between gap-2 px-4 pt-[calc(0.65rem+env(safe-area-inset-top,0px))] pb-2.5 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
+            <div className="flex items-center gap-2 min-w-0">
+              <img
+                src="./icons/app-icon-small.svg"
+                alt=""
+                width={26}
+                height={26}
+                className="rounded-[7px] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-display font-black text-base tracking-wider uppercase text-[#1FD2B2] truncate">
+                {BRAND.appName}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-extrabold">
+                <Flame className="w-3.5 h-3.5 text-[#FF8A3D] fill-current" aria-hidden="true" />
+                <span>{streakDays}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-extrabold">
+                <Zap className="w-3.5 h-3.5 text-[#F3B93B] fill-current" aria-hidden="true" />
+                <span>{xp} XP</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleNavClick('pro')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F3B93B] text-[#1A1205] text-[11px] font-black uppercase cursor-pointer"
+              >
+                <Crown className="w-3 h-3 fill-current" aria-hidden="true" />
+                <span>PRO</span>
+              </button>
+            </div>
+          </header>
+        )}
+
         <main
           id="main-content"
-          className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10"
+          className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10"
         >
           {children}
         </main>
@@ -270,7 +380,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-sidebar,var(--bg-surface))] border-t border-[var(--border-subtle)] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
       >
         <div className="max-w-md mx-auto grid grid-cols-5 gap-1">
-          {NAV_ITEMS.map((item) => {
+          {MAIN_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
@@ -282,8 +392,8 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 className={[
                   'flex flex-col items-center justify-center gap-1 py-1.5 min-h-[48px] rounded-[14px] transition-colors cursor-pointer',
                   isActive
-                    ? 'text-[#8B6CFF] bg-[#7C5CFF]/15'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                    ? 'text-[#7C5CFF] bg-[#7C5CFF]/15'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                 ].join(' ')}
               >
                 <Icon className="w-5 h-5" aria-hidden="true" />
@@ -314,7 +424,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border-subtle)] last:border-0 text-sm"
               >
                 <span className="text-[var(--text-secondary)] font-semibold">{s.desc}</span>
-                <kbd className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface-muted)] border border-[var(--border-strong)] font-mono text-xs font-extrabold shrink-0">
+                <kbd className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] font-mono text-xs font-extrabold shrink-0">
                   {s.keys}
                 </kbd>
               </li>

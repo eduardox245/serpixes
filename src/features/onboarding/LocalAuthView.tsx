@@ -1,13 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  ChevronRight,
+  Crown,
+  Flame,
   HardDrive,
   Plus,
   ShieldCheck,
 } from 'lucide-react';
 import { BRAND } from '@/config/brand';
+import {
+  isEntitlementProActive,
+  useEntitlementStore,
+} from '@/core/store/useEntitlementStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
@@ -21,11 +26,11 @@ interface LocalAuthViewProps {
   onStartOnboarding: () => void;
 }
 
-const GOAL_LABELS = {
-  career: 'Impulsar mi carrera',
-  projects: 'Crear apps y sitios',
-  automation: 'Automatizar tareas',
-  curiosity: 'Aprender desde cero',
+const GOAL_SHORT = {
+  career: 'Carrera',
+  projects: 'Apps y Web',
+  automation: 'Automatización',
+  curiosity: 'Desde cero',
 } as const;
 
 function GoogleGIcon() {
@@ -51,18 +56,37 @@ function GoogleGIcon() {
   );
 }
 
+/**
+ * High-fidelity Login view matching desktop-login (2-column split with profile cards grid)
+ * and mobile-login (centered safe-area stack). Preserves local profiles & Google Auth 100%.
+ */
 export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
   const profiles = useProfileStore((s) => s.profiles);
   const selectProfile = useProfileStore((s) => s.selectProfile);
   const createProfile = useProfileStore((s) => s.createProfile);
   const xp = useProgressStore((s) => s.xp);
+  const streakDays = useProgressStore((s) => s.streakDays);
+  const entitlement = useEntitlementStore();
+  const isPro = isEntitlementProActive(entitlement);
   const setDailyGoalXp = useSettingsStore((s) => s.setDailyGoalXp);
   const pushToast = useToastStore((s) => s.push);
+
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(
+    () => profiles[0]?.id ?? null
+  );
   const [showGoogleModal, setShowGoogleModal] = useState(false);
 
-  const currentLevel = Math.floor(xp / 100) + 1;
+  useEffect(() => {
+    if (!selectedProfileId && profiles.length > 0) {
+      setSelectedProfileId(profiles[0].id);
+    }
+  }, [profiles, selectedProfileId]);
 
-  const handleSelectProfile = (id: string, name: string, dailyGoalXp: number) => {
+  const currentLevel = Math.floor(xp / 100) + 1;
+  const selectedProfile =
+    profiles.find((p) => p.id === selectedProfileId) ?? profiles[0] ?? null;
+
+  const handleEnterProfile = (id: string, name: string, dailyGoalXp: number) => {
     soundEngine.tap();
     setDailyGoalXp(dailyGoalXp);
     selectProfile(id);
@@ -73,7 +97,7 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
     setShowGoogleModal(false);
     if (profiles.length > 0) {
       const first = profiles[0];
-      handleSelectProfile(first.id, first.name, first.dailyGoalXp);
+      handleEnterProfile(first.id, first.name, first.dailyGoalXp);
     } else {
       const created = createProfile({
         name: 'Estudiante',
@@ -87,160 +111,234 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 sm:px-8 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] bg-[#0B1222] text-white relative overflow-hidden">
-      {/* Soft turquoise & violet ambient waves matching Login reference */}
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 sm:px-8 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] bg-[#090E1A] text-[#EEF4FF] relative overflow-hidden">
+      {/* Subtle ambient glow (no excessive neon) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -bottom-28 -left-24 w-[420px] h-[420px] rounded-full bg-[#2ED69E]/16 blur-[110px]"
+        className="pointer-events-none fixed top-1/4 left-10 w-80 h-80 rounded-full bg-[#1FD2B2]/10 blur-[120px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-28 right-0 w-[380px] h-[380px] rounded-full bg-[#7C5CFF]/16 blur-[110px]"
+        className="pointer-events-none fixed bottom-0 right-10 w-80 h-80 rounded-full bg-[#7C5CFF]/12 blur-[120px]"
       />
+
+      {/* Mobile centered brand header */}
+      <div className="lg:hidden flex items-center justify-center gap-2.5 pb-4">
+        <img
+          src="./icons/app-icon-small.svg"
+          alt=""
+          width={32}
+          height={32}
+          className="rounded-[9px]"
+          aria-hidden="true"
+        />
+        <span className="font-display font-black text-xl tracking-wider uppercase text-[#1FD2B2]">
+          {BRAND.appName}
+        </span>
+      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="w-full max-w-[1040px] rounded-[30px] sm:bg-[#0E182D]/80 sm:border sm:border-[#1E2E50] sm:p-10 lg:p-12 shadow-[0_24px_60px_rgba(3,6,15,0.65)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10"
+        className="w-full max-w-[1060px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10"
       >
-        {/* LEFT COLUMN: Brand Logo + Protagonist Animated Byte + Welcome Phrase */}
-        <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
-          {/* Brand Logo */}
-          <div className="flex items-center gap-3">
+        {/* LEFT COLUMN (desktop-login & mobile-login hero) */}
+        <div className="lg:col-span-6 flex flex-col items-center text-center space-y-5">
+          {/* Desktop Brand Logo */}
+          <div className="hidden lg:flex items-center gap-3 self-start">
             <img
               src="./icons/app-icon-small.svg"
               alt=""
-              width={40}
-              height={40}
-              className="rounded-[12px] shadow-md"
+              width={38}
+              height={38}
+              className="rounded-[10px]"
               aria-hidden="true"
             />
-            <span className="font-display text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <span className="font-display font-black text-2xl tracking-wider uppercase text-[#1FD2B2]">
               {BRAND.appName}
             </span>
           </div>
 
-          {/* Expressive Protagonist Byte + Welcome Copy */}
-          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-5 pt-2">
-            <div className="relative shrink-0">
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-4 bottom-3 h-10 rounded-full bg-[#2ED69E]/25 blur-xl"
-              />
-              <Mascot mood="greeting" size={196} followCursor />
-            </div>
+          <div className="relative py-2 flex items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="absolute w-52 h-52 rounded-full bg-[#1FD2B2]/16 blur-3xl"
+            />
+            <Mascot mood="greeting" size={208} followCursor />
+          </div>
 
-            <div className="space-y-2.5 max-w-xs">
-              <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight leading-tight">
-                ¡Bienvenido a {BRAND.appName}!
-              </h1>
-              <p className="text-sm sm:text-base font-medium text-[#A9B9D8] leading-relaxed">
-                Aprende, practica y alcanza tus metas con Byte.
-              </p>
-            </div>
+          <div className="space-y-2 max-w-md">
+            <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight leading-tight text-[#EEF4FF]">
+              ¡Aprende a programar paso a paso!
+            </h1>
+            <p className="text-sm sm:text-base font-medium text-[#94A6C9]">
+              Aprende, practica y alcanza tus metas con Byte.
+            </p>
+          </div>
+
+          {/* Decorative 3-node journey line matching desktop-login */}
+          <div className="hidden lg:flex items-center gap-6 pt-2" aria-hidden="true">
+            <span className="w-3.5 h-3.5 rounded-full bg-[#1FD2B2]" />
+            <span className="w-12 border-t-2 border-dashed border-[#283B5E]" />
+            <span className="w-3.5 h-3.5 rounded-full bg-[#FF8A3D]" />
+            <span className="w-12 border-t-2 border-dashed border-[#283B5E]" />
+            <span className="w-3.5 h-3.5 rounded-full bg-[#7C5CFF]" />
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Rounded Navy Auth Card */}
-        <div className="lg:col-span-6 w-full max-w-[440px] mx-auto">
-          <div className="rounded-[26px] bg-[#131F36] border border-[#26385C] p-6 sm:p-7 shadow-[0_14px_34px_rgba(4,8,18,0.45)] space-y-5">
+        {/* RIGHT COLUMN: Profile Selection Card (desktop-login & mobile-login) */}
+        <div className="lg:col-span-6 w-full max-w-[460px] mx-auto">
+          <div className="rounded-[26px] bg-[#111A2E] border border-[#283B5E] p-6 sm:p-7 shadow-[var(--shadow-lg)] space-y-5">
             {profiles.length > 0 ? (
               <>
-                <div className="space-y-1">
-                  <h2 className="font-display text-2xl font-black tracking-tight">
-                    Bienvenido de nuevo
+                <div className="text-center space-y-1">
+                  <h2 className="font-display text-2xl font-black text-[#EEF4FF]">
+                    ¡Bienvenido de nuevo!
                   </h2>
-                  <p className="text-xs font-semibold text-[#98ABC9]">
-                    Elige tu perfil local
+                  <p className="text-xs font-semibold text-[#94A6C9]">
+                    Elige tu perfil local para continuar aprendiendo
                   </p>
                 </div>
 
-                {/* Existing local profiles with level & XP */}
-                <div className="space-y-2.5">
-                  {profiles.map((profile) => (
-                    <button
-                      key={profile.id}
-                      type="button"
-                      onClick={() =>
-                        handleSelectProfile(profile.id, profile.name, profile.dailyGoalXp)
-                      }
-                      className="w-full flex items-center gap-3.5 p-3.5 rounded-[18px] bg-[#192846] hover:bg-[#1F3154] border border-[#2C416E] hover:border-[#2ED69E] text-left transition-all cursor-pointer group"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-[#0E182D] border border-[#2C416E] flex items-center justify-center shrink-0 overflow-hidden">
-                        <img
-                          src="./icons/app-icon-small.svg"
-                          alt=""
-                          width={38}
-                          height={38}
-                          className="rounded-full"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-display font-extrabold text-base text-white truncate">
-                          {profile.name}
-                        </p>
-                        <p className="text-xs font-semibold text-[#9EB0D2] truncate">
-                          Nivel {currentLevel} · {xp} XP · {GOAL_LABELS[profile.goal]}
-                        </p>
-                      </div>
-                      <ChevronRight
-                        className="w-5 h-5 text-[#7C8FB5] group-hover:text-[#2ED69E] shrink-0 transition-colors"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  ))}
+                {/* 2-Column Profile Cards Grid + Dashed "Crear otro perfil" Card */}
+                <div className="grid grid-cols-2 gap-3">
+                  {profiles.map((profile) => {
+                    const isSel = selectedProfile?.id === profile.id;
+                    return (
+                      <button
+                        key={profile.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.tap();
+                          setSelectedProfileId(profile.id);
+                        }}
+                        onDoubleClick={() =>
+                          handleEnterProfile(profile.id, profile.name, profile.dailyGoalXp)
+                        }
+                        className={[
+                          'relative rounded-[18px] p-4 flex flex-col items-center text-center gap-2 transition-all cursor-pointer border-2',
+                          isSel
+                            ? 'bg-[#192642] border-[#1FD2B2] shadow-[0_0_20px_rgba(31,210,178,0.2)]'
+                            : 'bg-[#152038] border-[#283B5E] hover:border-[#7C5CFF]/60',
+                        ].join(' ')}
+                      >
+                        {isPro && (
+                          <span
+                            aria-label="Serpixes Pro"
+                            className="absolute top-2.5 right-2.5 text-[#F3B93B]"
+                          >
+                            <Crown className="w-4 h-4 fill-current" />
+                          </span>
+                        )}
+
+                        <div className="relative">
+                          <div className="w-14 h-14 rounded-full bg-[#090E1A] border-2 border-[#283B5E] flex items-center justify-center overflow-hidden">
+                            <img
+                              src="./icons/app-icon-small.svg"
+                              alt=""
+                              width={44}
+                              height={44}
+                              className="rounded-full"
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#F3B93B] text-[#1A1205] text-[10px] font-black whitespace-nowrap">
+                            Nivel {currentLevel}
+                          </span>
+                        </div>
+
+                        <div className="pt-1 min-w-0 w-full">
+                          <p className="font-display font-extrabold text-sm text-[#EEF4FF] truncate">
+                            {profile.name}
+                          </p>
+                          <p className="text-[11px] font-semibold text-[#94A6C9] flex items-center justify-center gap-1 mt-0.5">
+                            <span>{GOAL_SHORT[profile.goal]}</span>
+                            <span>·</span>
+                            <Flame className="w-3 h-3 text-[#FF8A3D] fill-current inline" />
+                            <span>{streakDays}d</span>
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+
+                  {/* Dashed "Crear otro perfil" card */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.tap();
+                      onStartOnboarding();
+                    }}
+                    className="rounded-[18px] p-4 flex flex-col items-center justify-center text-center gap-2 border-2 border-dashed border-[#283B5E] hover:border-[#1FD2B2] bg-[#0D1528]/60 hover:bg-[#152038] transition-all cursor-pointer min-h-[146px]"
+                  >
+                    <span className="w-11 h-11 rounded-full border-2 border-[#1FD2B2] text-[#1FD2B2] flex items-center justify-center">
+                      <Plus className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <p className="font-display text-xs font-extrabold text-[#EEF4FF]">
+                        Crear otro perfil
+                      </p>
+                      <p className="text-[10px] font-semibold text-[#94A6C9]">
+                        Agregar programador
+                      </p>
+                    </div>
+                  </button>
                 </div>
 
-                {/* Primary Turquoise CTA: Crear otro perfil */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.tap();
-                    onStartOnboarding();
-                  }}
-                  className="w-full py-3.5 px-5 rounded-[16px] bg-[#2ED69E] hover:bg-[#40E4AD] border-b-[4px] border-[#1CA477] active:translate-y-[2px] active:border-b-[2px] text-[#06211A] font-display font-black text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <Plus className="w-5 h-5 stroke-[2.8]" aria-hidden="true" />
-                  <span>Crear otro perfil</span>
-                </button>
+                {/* Primary Violet CTA: Continuar como <Nombre> */}
+                {selectedProfile && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleEnterProfile(
+                        selectedProfile.id,
+                        selectedProfile.name,
+                        selectedProfile.dailyGoalXp
+                      )
+                    }
+                    className="w-full py-3.5 px-5 rounded-[14px] bg-[#7C5CFF] hover:bg-[#8F74FF] border-b-[4px] border-[#5A39D6] active:translate-y-[2px] active:border-b-[2px] text-white font-display font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(124,92,255,0.32)] transition-all cursor-pointer"
+                  >
+                    <span>Continuar como {selectedProfile.name}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
               </>
             ) : (
               <>
-                <div className="space-y-1">
-                  <h2 className="font-display text-2xl font-black tracking-tight">
-                    Inicia sesión
+                <div className="text-center space-y-1">
+                  <h2 className="font-display text-2xl font-black text-[#EEF4FF]">
+                    ¡Empieza tu aventura!
                   </h2>
-                  <p className="text-xs font-semibold text-[#98ABC9]">
-                    Empieza gratis en menos de un minuto.
+                  <p className="text-xs font-semibold text-[#94A6C9]">
+                    Crea tu perfil gratis en menos de un minuto
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[#182643] border border-[#26385C]">
-                    <div className="w-10 h-10 rounded-[12px] bg-[#2ED69E]/20 text-[#2ED69E] flex items-center justify-center shrink-0">
+                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[#192642] border border-[#283B5E]">
+                    <div className="w-10 h-10 rounded-[12px] bg-[#1FD2B2]/18 text-[#1FD2B2] flex items-center justify-center shrink-0">
                       <HardDrive className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="text-sm font-extrabold text-white">
+                      <p className="text-sm font-extrabold text-[#EEF4FF]">
                         Sin cuenta ni contraseñas
                       </p>
-                      <p className="text-xs font-medium text-[#9DB0D4]">
+                      <p className="text-xs font-medium text-[#94A6C9]">
                         Tu perfil, rachas y progreso se guardan en tu dispositivo y funcionan sin internet.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[#182643] border border-[#26385C]">
+                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[#192642] border border-[#283B5E]">
                     <div className="w-10 h-10 rounded-[12px] bg-[#7C5CFF]/20 text-[#9B82FF] flex items-center justify-center shrink-0">
                       <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="text-sm font-extrabold text-white">
+                      <p className="text-sm font-extrabold text-[#EEF4FF]">
                         Pensado para empezar desde cero
                       </p>
-                      <p className="text-xs font-medium text-[#9DB0D4]">
+                      <p className="text-xs font-medium text-[#94A6C9]">
                         Lecciones cortas con ejemplos reales y práctica guiada con Byte.
                       </p>
                     </div>
@@ -253,28 +351,22 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                     soundEngine.tap();
                     onStartOnboarding();
                   }}
-                  className="w-full py-4 px-5 rounded-[16px] bg-[#2ED69E] hover:bg-[#40E4AD] border-b-[4px] border-[#1CA477] active:translate-y-[2px] active:border-b-[2px] text-[#06211A] font-display font-black text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3.5 px-5 rounded-[14px] bg-[#7C5CFF] hover:bg-[#8F74FF] border-b-[4px] border-[#5A39D6] active:translate-y-[2px] active:border-b-[2px] text-white font-display font-black text-base flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(124,92,255,0.32)] transition-all cursor-pointer"
                 >
                   <span>Empezar ahora</span>
-                  <ArrowRight className="w-5 h-5 stroke-[2.8]" aria-hidden="true" />
+                  <ArrowRight className="w-5 h-5" />
                 </button>
               </>
             )}
 
-            {/* Divider + Google Sign-In button */}
-            <div className="flex items-center gap-3">
-              <span className="flex-1 h-px bg-[#243456]" />
-              <span className="text-xs font-bold text-[#7C8FB5]">o continúa con</span>
-              <span className="flex-1 h-px bg-[#243456]" />
-            </div>
-
+            {/* Google Sign-In CTA */}
             <button
               type="button"
               onClick={() => {
                 soundEngine.tap();
                 setShowGoogleModal(true);
               }}
-              className="w-full py-3.5 px-5 rounded-[16px] bg-[#192846] hover:bg-[#223459] border border-[#2E4370] text-white font-display font-extrabold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-[14px] bg-[#192642] hover:bg-[#223459] border border-[#283B5E] text-[#EEF4FF] font-display font-extrabold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer"
             >
               <GoogleGIcon />
               <span>Continuar con Google</span>

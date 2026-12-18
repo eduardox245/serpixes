@@ -1,0 +1,19 @@
+/*
+ * Serpixes Official Design Tokens
+ * Exact palette and surface hierarchy derived from the 6 high-fidelity references.
+ */
+:root {
+  --bg-canvas: #090E1A;
+  --bg-surface: #111A2E;
+  --bg-surface-elevated: #192642;
+  --border-subtle: #283B5E;
+  --text-primary: #EEF4FF;
+  --text-secondary: #94A6C9;
+  --accent-mint: #1FD2B2;
+  --accent-violet: #7C5CFF;
+  --accent-tangerine: #FF8A3D;
+  --pro-gold: #F3B93B;
+  --pro-gold-text: #1A1205;
+  --pro-surface: #2A2112;
+  --pro-border: rgba(243, 185, 59, 0.45);
+}
