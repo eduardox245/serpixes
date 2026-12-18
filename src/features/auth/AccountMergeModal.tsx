@@ -1,4 +1,4 @@
-import { Cloud, Flame, Layers, Smartphone, Sparkles, Zap } from 'lucide-react';
+import { AlertTriangle, Cloud, Flame, Layers, Smartphone, Sparkles, Zap } from 'lucide-react';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { Button } from '@/shared/components/Button';
 import { Mascot } from '@/shared/components/Mascot';
@@ -13,7 +13,8 @@ export function AccountMergeModal() {
 
   if (!pendingMerge) return null;
 
-  const { localSummary, cloudSummary, user } = pendingMerge;
+  const { localSummary, cloudSummary, user, multiProfileWarning, differentAccountEmail } =
+    pendingMerge;
   const hasCloud = cloudSummary !== null;
 
   const handleChoice = (choice: 'keep_local' | 'use_cloud' | 'merge') => {
@@ -51,6 +52,27 @@ export function AccountMergeModal() {
             </p>
           </div>
         </div>
+
+        {(multiProfileWarning || differentAccountEmail) && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#2A2112] border border-[#F3B93B]/50 text-xs text-[#F7E5B8]"
+          >
+            <AlertTriangle className="w-4 h-4 text-[#F3B93B] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-1">
+              {differentAccountEmail && (
+                <p className="font-bold">
+                  El perfil activo estaba vinculado a otra cuenta ({differentAccountEmail}). No se sobrescribirá automáticamente.
+                </p>
+              )}
+              {multiProfileWarning && (
+                <p>
+                  Tienes varios perfiles locales en este dispositivo. El progreso actual es compartido localmente; confirma cómo deseas sincronizarlo con esta cuenta Google.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className={`grid gap-3 ${hasCloud ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
           {/* Resumen local */}

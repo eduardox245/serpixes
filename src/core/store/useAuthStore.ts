@@ -6,6 +6,7 @@ import {
   type AuthUser,
   type ProgressSnapshotSummary,
 } from '@/core/auth';
+import { useProfileStore } from './useProfileStore';
 import { useProgressStore } from './useProgressStore';
 import { fetchCloudBundle } from '@/core/sync/firestoreSyncService';
 
@@ -13,6 +14,10 @@ export interface PendingAccountMerge {
   user: AuthUser;
   localSummary: ProgressSnapshotSummary;
   cloudSummary: ProgressSnapshotSummary | null;
+  /** True when the device has 2+ local profiles sharing global device progress. */
+  multiProfileWarning?: boolean;
+  /** Non-null when the active local profile was already linked to a different Google UID. */
+  differentAccountEmail?: string | null;
 }
 
 interface AuthStoreState {
@@ -89,9 +94,27 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
         }
       }
 
+      const profileState = useProfileStore.getState();
+      const activeLocalProfile = profileState.profiles.find(
+        (p) => p.id === profileState.activeProfileId
+      );
+      const hasMultipleLocalProfiles = profileState.profiles.length > 1;
+      const differentAccountConflict =
+        Boolean(activeLocalProfile?.linkedUid) && activeLocalProfile?.linkedUid !== user.uid;
+
       const needsMergePrompt =
-        prevLinked !== user.uid &&
-        (hasMeaningfulLocalProgress(localSummary) || cloudSummary !== null);
+        differentAccountConflict ||
+        (prevLinked !== user.uid &&
+          (hasMeaningfulLocalProgress(localSummary) || cloudSummary !== null));
+
+      if (!needsMergePrompt) {
+        // Safe to link immediately without losing or mixing progress
+        profileState.linkProfileToGoogle({
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+        });
+      }
 
       set({
         user,
@@ -102,6 +125,11 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
               user,
               localSummary,
               cloudSummary,
+              multiProfileWarning:
+                hasMultipleLocalProfiles && hasMeaningfulLocalProgress(localSummary),
+              differentAccountEmail: differentAccountConflict
+                ? activeLocalProfile?.linkedEmail ?? activeLocalProfile?.linkedUid ?? null
+                : null,
             }
           : null,
         linkedUid: needsMergePrompt ? prevLinked : user.uid,
@@ -123,6 +151,14 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   resolvePendingMerge(choice) {
     const pending = get().pendingMerge;
     if (!pending) return;
+
+    // Safely associate or reuse the matching linked local profile without duplicates
+    useProfileStore.getState().linkProfileToGoogle({
+      uid: pending.user.uid,
+      email: pending.user.email,
+      displayName: pending.user.displayName,
+    });
+
     set({
       linkedUid: pending.user.uid,
       pendingMerge: null,
@@ -168,6 +204,7 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
       const { deleteUserCloudData } = await import('@/core/sync/firestoreSyncService');
       await deleteUserCloudData(currentUser.uid);
       await authService.deleteAccount();
+      useProfileStore.getState().unlinkProfileGoogle(currentUser.uid);
       set({
         user: null,
         status: 'unauthenticated',

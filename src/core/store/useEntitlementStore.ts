@@ -7,37 +7,51 @@ import {
   PRO_FEATURES,
   type ProFeatureId,
 } from '@/config/proConfig';
+import type {
+  BillingProviderId,
+  BillingSubscriptionStatus,
+  FirestoreEntitlementDoc,
+  ProProductId,
+  SubscriptionPlan,
+} from '@/core/billing/types';
 import {
   getBillingPlatformMode,
   purchaseLiveProduct,
   restoreLivePurchases,
   type BillingSyncResult,
   type StoreOfferingProduct,
-  type SubscriptionStatus,
 } from '@/core/entitlements/revenueCatService';
 import { indexedDBStorage } from '@/core/storage/indexedDbStorage';
 import { useAuthStore } from './useAuthStore';
 
 export interface EntitlementSnapshot {
-  plan: 'free' | 'pro';
-  status: SubscriptionStatus;
-  activeProductId: 'pro_mensual' | 'pro_anual' | null;
+  uid?: string | null;
+  plan: SubscriptionPlan;
+  status: BillingSubscriptionStatus;
+  provider?: BillingProviderId;
+  activeProductId: ProProductId | null;
   expiresAt: number | null;
   willRenew: boolean;
   lastVerifiedAt: number | null;
+  updatedAt?: number | null;
   mode: 'test' | 'live';
 }
 
 interface EntitlementStoreState extends EntitlementSnapshot {
+  uid: string | null;
+  provider: BillingProviderId;
+  updatedAt: number | null;
   busy: boolean;
   error: string | null;
 
   applyServerEntitlement: (result: BillingSyncResult, now?: number) => void;
+  applyCloudEntitlement: (uid: string, doc: FirestoreEntitlementDoc, now?: number) => void;
+  clearForUserSwitch: (nextUid: string | null) => void;
   purchaseProduct: (product: StoreOfferingProduct) => Promise<boolean>;
   restorePurchases: () => Promise<boolean>;
 
   // Test-mode simulation helpers (available only when real billing is disabled / dev)
-  simulatePurchase: (productId: 'pro_mensual' | 'pro_anual', now?: number) => void;
+  simulatePurchase: (productId: ProProductId, now?: number) => void;
   simulateCancel: (now?: number) => void;
   simulateGracePeriod: (now?: number) => void;
   simulateExpire: (now?: number) => void;
@@ -47,7 +61,7 @@ interface EntitlementStoreState extends EntitlementSnapshot {
 /**
  * Pure helper evaluating whether Pro is currently active considering:
  * - plan === 'pro'
- * - active, grace_period, or cancelled (still before expiresAt)
+ * - active, trialing, grace_period, or cancelled (still before expiresAt)
  * - offline cache grace period (72h since lastVerifiedAt when offline)
  */
 export function isEntitlementProActive(
@@ -73,27 +87,71 @@ export function isEntitlementProActive(
 export const useEntitlementStore = create<EntitlementStoreState>()(
   persist(
     (set, get) => ({
+      uid: null,
       plan: 'free',
       status: 'free',
+      provider: 'none',
       activeProductId: null,
       expiresAt: null,
       willRenew: false,
       lastVerifiedAt: null,
+      updatedAt: null,
       mode: isRealBillingEnabled() ? 'live' : 'test',
       busy: false,
       error: null,
 
       applyServerEntitlement(result, now = Date.now()) {
+        const currentUid = useAuthStore.getState().user?.uid ?? get().uid;
         set({
+          uid: currentUid,
           plan: result.plan,
           status: result.status,
+          provider: isRealBillingEnabled() ? 'revenuecat' : 'test',
           activeProductId: result.activeProductId,
           expiresAt: result.expiresAt,
           willRenew: result.willRenew,
           lastVerifiedAt: now,
+          updatedAt: now,
           mode: isRealBillingEnabled() ? 'live' : 'test',
           error: null,
         });
+      },
+
+      applyCloudEntitlement(uid, doc, now = Date.now()) {
+        // Server truth from `users/{uid}/entitlements/main` always wins
+        set({
+          uid,
+          plan: doc.plan,
+          status: doc.status,
+          provider: doc.provider,
+          activeProductId: doc.productId,
+          expiresAt: doc.expiresAt,
+          willRenew: doc.willRenew,
+          lastVerifiedAt: now,
+          updatedAt: doc.updatedAt,
+          mode: 'live',
+          error: null,
+        });
+      },
+
+      clearForUserSwitch(nextUid) {
+        const current = get();
+        // If switching between different accounts or signing out, never leak previous user's Pro
+        if (current.uid !== nextUid) {
+          set({
+            uid: nextUid,
+            plan: 'free',
+            status: 'free',
+            provider: 'none',
+            activeProductId: null,
+            expiresAt: null,
+            willRenew: false,
+            lastVerifiedAt: null,
+            updatedAt: null,
+            mode: isRealBillingEnabled() ? 'live' : 'test',
+            error: null,
+          });
+        }
       },
 
       async purchaseProduct(product) {
@@ -120,7 +178,7 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
             return res.plan === 'pro';
           }
 
-          // Test mode simulation
+          // Test mode simulation (no real charges)
           get().simulatePurchase(product.id);
           set({ busy: false });
           return true;
@@ -166,10 +224,12 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
         set({
           plan: 'pro',
           status: 'active',
+          provider: 'test',
           activeProductId: productId,
           expiresAt: now + durationMs,
           willRenew: true,
           lastVerifiedAt: now,
+          updatedAt: now,
           mode: 'test',
           error: null,
         });
@@ -181,10 +241,12 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
         set({
           plan: 'pro',
           status: 'cancelled',
+          provider: current.provider === 'none' ? 'test' : current.provider,
           activeProductId: current.activeProductId ?? 'pro_mensual',
           expiresAt: current.expiresAt && current.expiresAt > now ? current.expiresAt : fallbackEnd,
           willRenew: false,
           lastVerifiedAt: now,
+          updatedAt: now,
           mode: 'test',
           error: null,
         });
@@ -195,10 +257,12 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
         set({
           plan: 'pro',
           status: 'grace_period',
+          provider: current.provider === 'none' ? 'test' : current.provider,
           activeProductId: current.activeProductId ?? 'pro_mensual',
           expiresAt: now + 3 * 24 * 60 * 60 * 1000,
           willRenew: true,
           lastVerifiedAt: now,
+          updatedAt: now,
           mode: 'test',
           error: null,
         });
@@ -211,6 +275,7 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
           willRenew: false,
           expiresAt: now - 1000,
           lastVerifiedAt: now,
+          updatedAt: now,
           mode: 'test',
           error: null,
         });
@@ -220,10 +285,12 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
         set({
           plan: 'free',
           status: 'free',
+          provider: 'none',
           activeProductId: null,
           expiresAt: null,
           willRenew: false,
           lastVerifiedAt: null,
+          updatedAt: null,
           error: null,
         });
       },
@@ -232,12 +299,15 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
       name: `${BRAND.storagePrefix}entitlements`,
       storage: createJSONStorage(() => indexedDBStorage),
       partialize: (state) => ({
+        uid: state.uid,
         plan: state.plan,
         status: state.status,
+        provider: state.provider,
         activeProductId: state.activeProductId,
         expiresAt: state.expiresAt,
         willRenew: state.willRenew,
         lastVerifiedAt: state.lastVerifiedAt,
+        updatedAt: state.updatedAt,
         mode: state.mode,
       }),
     }
@@ -245,7 +315,7 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
 );
 
 /**
- * Single clean hook used across the app to gate Pro features.
+ * Single clean helper used across the app to gate Pro features.
  * Core learning remains 100% free and accessible.
  */
 export function hasPro(feature: ProFeatureId, now = Date.now()): boolean {

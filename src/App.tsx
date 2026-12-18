@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
+import { subscriptionManager } from '@/core/billing';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { useProgressStore } from '@/core/store/useProgressStore';
@@ -53,6 +54,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   } | null>(null);
 
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
+  const authUid = useAuthStore((s) => s.user?.uid ?? null);
   const musicEnabled = useSettingsStore((s) => s.musicEnabled);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
   const theme = useSettingsStore((s) => s.theme);
@@ -69,8 +71,14 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
       unsubKeyboard();
       unsubAuth();
       unsubSync();
+      subscriptionManager.stop();
     };
   }, []);
+
+  // Keep Firestore `users/{uid}/entitlements/main` reactive listener bound to the authenticated Google account
+  useEffect(() => {
+    subscriptionManager.start(authUid);
+  }, [authUid]);
 
   useEffect(() => {
     const resolved: 'light' | 'dark' =
