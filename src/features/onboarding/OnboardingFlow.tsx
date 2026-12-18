@@ -21,11 +21,11 @@ import {
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
-import { Card } from '@/shared/components/Card';
 import { Mascot } from '@/shared/components/Mascot';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
+import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
 
 interface OnboardingFlowProps {
   onCancel?: () => void;
@@ -179,12 +179,19 @@ export function OnboardingFlow({ onCancel, onComplete }: OnboardingFlowProps) {
             {step === 1 && (
               <div className="space-y-5">
                 <div className="flex items-center gap-3.5">
-                  <Mascot mood="greeting" size={64} followCursor />
-                  <Card className="p-3.5 flex-1">
-                    <p className="text-sm font-bold">
-                      ¡Hola! Soy Byte. Antes de empezar, ¿cómo te gustaría que te llamemos?
-                    </p>
-                  </Card>
+                  <Mascot
+                    mood={name.trim().length >= 2 ? 'acierto' : 'saludo'}
+                    size={72}
+                    followCursor
+                  />
+                  <ByteSpeechBubble
+                    text={
+                      name.trim().length >= 2
+                        ? `¡Mucho gusto, ${name.trim()}! Aprenderemos paso a paso.`
+                        : '¡Hola! Soy Byte. ¿Cómo te gustaría que te llamemos?'
+                    }
+                    className="flex-1"
+                  />
                 </div>
 
                 <div className="space-y-2">

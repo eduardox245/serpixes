@@ -16,6 +16,7 @@ import { COURSES, getCourseById } from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
+import { UnitSceneIllustration } from './UnitSceneIllustration';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
@@ -254,26 +255,31 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                   style={{ backgroundColor: unit.accentHex }}
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-85 flex items-center gap-2">
-                        <span>
-                          Unidad {unit.order} · {course.shortTitle}
-                        </span>
-                        {isGuidedOnlyCourse && (
-                          <span className="px-2 py-0.5 rounded-full bg-white/25 text-[10px] font-extrabold">
-                            Práctica guiada
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <div className="hidden sm:flex shrink-0 p-1.5 rounded-[16px] bg-white/15">
+                        <UnitSceneIllustration unitId={unit.id} size={56} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-85 flex items-center gap-2">
+                          <span>
+                            Unidad {unit.order} · {course.shortTitle}
                           </span>
-                        )}
-                      </p>
-                      <h2
-                        id={`unit-title-${unit.id}`}
-                        className="text-lg sm:text-xl font-extrabold mt-0.5 truncate"
-                      >
-                        {unit.title}
-                      </h2>
-                      <p className="text-xs sm:text-sm opacity-90 mt-1 line-clamp-2 max-w-xl">
-                        {unit.description}
-                      </p>
+                          {isGuidedOnlyCourse && (
+                            <span className="px-2 py-0.5 rounded-full bg-white/25 text-[10px] font-extrabold">
+                              Práctica guiada
+                            </span>
+                          )}
+                        </p>
+                        <h2
+                          id={`unit-title-${unit.id}`}
+                          className="text-lg sm:text-xl font-extrabold mt-0.5 truncate"
+                        >
+                          {unit.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm opacity-90 mt-1 line-clamp-2 max-w-xl">
+                          {unit.description}
+                        </p>
+                      </div>
                     </div>
                     <span className="shrink-0 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
                       {unitCompletedCount}/{unit.lessons.length}

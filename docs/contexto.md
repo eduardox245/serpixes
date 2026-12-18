@@ -33,7 +33,7 @@ Serpixes es una app para aprender programación desde cero, estilo Duolingo y Co
 - [ ] Fase 7: APK de Android y workflow de GitHub Actions para el .ipa sin firmar
 - [x] Mejorar calidad de las lecciones (Prompt 1): auditoría, esquema/validador, Fundamentos U1/U2, Python U1/U2 (24 lecciones, 192 ejercicios) y Paso 3 (prueba de nivel inicial, glosario, "Explícamelo de otra forma", reportar problema con exportación JSON)
 - [x] Rediseño completo (Partes 2A, 2B y 2C): paleta 3A claro/oscuro, tipografías locales, mascota Byte, icono multiplataforma, animaciones spring + control de volumen/movimiento reducido, y escritorio Electron sin marco
-- [ ] Superprompt Byte Vivo: Etapas 1, 2 y 3 completadas (rig 16 segmentos, 45 animaciones + sonidos propios + burbuja contextual, integración completa en lecciones con pista tras 15 s, camino de aprendizaje, panel derecho de escritorio, evolución de Byte, tienda cosmética con gemas, minijuego en Práctica → Byte, y control de presencia/voz en Ajustes); pendiente Etapa 4 (escenas ilustradas por unidad y pulido final)
+- [x] Superprompt Byte Vivo (Etapas 1 a 4 completadas): rig procedural de 16 segmentos en Canvas 2D con física de resortes, catálogo de 45 animaciones + sonidos propios + mensajes contextuales, evolución de Byte, tienda cosmética con gemas, minijuego en Práctica → Byte, pista con Byte tras 15 s, escenas ilustradas cotidianas por unidad (bodega, mototaxi, delivery, chat) y `/byte-lab` completo
 - [ ] Monetización VIP (todavía NO; solo la arquitectura `entitlements` preparada con todo desbloqueado)
 
 ## 4. Pedagogía (reglas fijas)
