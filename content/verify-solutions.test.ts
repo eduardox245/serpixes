@@ -5,7 +5,7 @@ import { validateLessonPedagogy } from '@/features/exercises/pedagogicalValidato
 import { CourseSchema } from '@/features/exercises/schema';
 import { validateExercise, type ExerciseSubmission } from '@/features/exercises/validator';
 
-const UPGRADED_UNITS = new Set(['fund-u1', 'fund-u2', 'py-u1']);
+const UPGRADED_UNITS = new Set(['fund-u1', 'fund-u2', 'py-u1', 'py-u2']);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {
   it('validates every course, unit, and lesson against Zod schemas', () => {

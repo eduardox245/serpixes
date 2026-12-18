@@ -2,6 +2,7 @@ import { CourseSchema, type Course, type Lesson } from '@/features/exercises/sch
 import { FUNDAMENTOS_UNIT1_LESSONS } from './fundamentos/unidad-1/lecciones';
 import { FUNDAMENTOS_UNIT2_LESSONS } from './fundamentos/unidad-2/lecciones';
 import { PYTHON_UNIT1_LESSONS } from './python/unidad-1/lecciones';
+import { PYTHON_UNIT2_LESSONS } from './python/unidad-2/lecciones';
 
 const rawCourses: Course[] = [
   {
@@ -60,6 +61,17 @@ const rawCourses: Course[] = [
         accentHex: '#0D9488',
         chestRewardGems: 35,
         lessons: PYTHON_UNIT1_LESSONS,
+      },
+      {
+        id: 'py-u2',
+        courseId: 'python',
+        order: 2,
+        title: 'Bucles y funciones en Python',
+        description:
+          'Aprende elif, bucles for y while, funciones con def, parámetros, return y arma tu presupuesto en soles.',
+        accentHex: '#7C3AED',
+        chestRewardGems: 45,
+        lessons: PYTHON_UNIT2_LESSONS,
       },
     ],
   },

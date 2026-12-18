@@ -31,7 +31,7 @@ Serpixes es una app para aprender programación desde cero, estilo Duolingo y Co
 - [ ] Verificar que el progreso se guarda y migra bien (IndexedDB en móvil, userData en Electron) y que existe exportar/importar progreso y perfiles múltiples
 - [ ] Optimizar tamaño y arranque del instalador de Windows (pesa mucho y tarda en abrir)
 - [ ] Fase 7: APK de Android y workflow de GitHub Actions para el .ipa sin firmar
-- [ ] Mejorar calidad de las lecciones (Prompt 1): auditoría, esquema/validador, Fundamentos U1, Fundamentos U2 y Python U1 completados; pendientes Python U2 y Paso 3 (prueba de nivel, glosario, reportar problema)
+- [ ] Mejorar calidad de las lecciones (Prompt 1): auditoría, esquema/validador, Fundamentos U1/U2 y Python U1/U2 completados; pendiente Paso 3 (prueba de nivel, glosario, reportar problema)
 - [ ] Rediseño completo con la nueva paleta, mascota, icono, animaciones y escritorio (Partes 2A, 2B y 2C)
 - [ ] Monetización VIP (todavía NO; solo la arquitectura `entitlements` preparada con todo desbloqueado)
 
