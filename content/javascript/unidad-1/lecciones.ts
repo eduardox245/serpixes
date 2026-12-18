@@ -1,876 +1,906 @@
-import type { Lesson } from '@/features/exercises/schema';
+import { LessonSchema, type Lesson } from '@/features/exercises/schema';
 
 export const JAVASCRIPT_UNIT1_LESSONS: Lesson[] = [
-  {
-    "id": "js-u1-l1",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 1,
-    "title": "Cajas fijas y cambiantes (const y let)",
-    "subtitle": "¡Bienvenido a JavaScript! Es el lenguaje que le da vida a las páginas web. Empecemos entendiendo la diferencia entre `const` (un dato fijo) ",
-    "conceptAnalogy": "Usa `const` cuando un dato no va a cambiar (como el nombre del juego) y `let` cuando sí va a subir o bajar (como tus vidas o monedas).",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+  // =========================================================================
+  // LECCIÓN 1: const y let
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'js-u1-l1',
+    courseId: 'javascript',
+    unitId: 'js-u1',
+    order: 1,
+    title: 'Cajas fijas y cambiantes (const y let)',
+    subtitle: 'Guarda datos fijos con const y datos que cambian con let.',
+    gancho:
+      'En tu bodega, el nombre del local no cambia. En cambio, el dinero en caja sube y baja cada hora.',
+    paraQue:
+      'Esto sirve para guardar datos en JavaScript y evitar cambiar por error algo que debe quedar fijo.',
+    conceptAnalogy:
+      'Una variable es una caja con etiqueta. const es una caja con candado fijo. let es una caja que puedes abrir y cambiar.',
+    dondeDejaDeParecerse:
+      'En una caja real caben varias cosas. Una variable guarda un solo dato: al asignar con let, el dato anterior se reemplaza.',
+    analogiaAlternativa:
+      'Piensa en tu DNI (const, nunca cambia) frente al saldo de tu billetera (let, cambia cuando pagas).',
+    contextoLocal: 'Nombre de bodega y dinero en caja en soles.',
+    ejemploComentado: {
+      title: 'Sumar una venta a la caja de la bodega',
+      language: 'javascript',
+      lines: [
+        { code: 'const tienda = "Don Pepe";', explanation: 'Guarda un nombre fijo que no va a cambiar.' },
+        { code: 'let caja = 50;', explanation: 'Guarda 50 en una caja que sí puede cambiar.' },
+        { code: 'caja = caja + 20;', explanation: 'Suma 20 al valor actual y guarda 70 en caja.' },
+        { code: 'console.log(caja);', explanation: 'Muestra 70 en la consola.' },
+      ],
+    },
+    camaraLenta: [
       {
-        "id": "js-u1-l1-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Cajas fijas y cambiantes (const y let)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`const` protege valores que no deberían cambiar por accidente.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `const` protege valores que no deberían cambiar por accidente."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `const` protege valores que no deberían cambiar por accidente.",
-        "xp": 10
+        lineIndex: 0,
+        explanation: 'Guardé "Don Pepe" en la caja fija tienda.',
+        variables: { tienda: '"Don Pepe"' },
       },
       {
-        "id": "js-u1-l1-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "Suma `10` a la variable `vidas` (que empieza en `3`) para que termine valiendo `13`.",
-        "codeTemplate": "const jugador = ___",
-        "options": [
-          "\"Alex\";",
-          "var_error",
-          "0"
-        ],
-        "answer": "\"Alex\";",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Debajo de `let vidas = 3;` escribe `vidas = vidas + 10;`.",
-          "La pieza que completa la línea es: \"Alex\";"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"\"Alex\";\".",
-        "xp": 15
+        lineIndex: 1,
+        explanation: 'Guardé 50 en la caja cambiante caja.',
+        variables: { tienda: '"Don Pepe"', caja: 50 },
       },
       {
-        "id": "js-u1-l1-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const jugador = \"Alex\";\nlet vidas = 3;\nvidas = vidas + 10;\nconsole.log(jugador, \"tiene\", vidas, \"vidas\");",
-        "options": [
-          "Suma `10` a la variable `vidas` (que empieza en `3`) para que termine valiendo `13`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
-        ],
-        "correctOutput": "Suma `10` a la variable `vidas` (que empieza en `3`) para que termine valiendo `13`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Suma `10` a la variable `vidas` (que empieza en `3`) para que termine valiendo `"
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        lineIndex: 2,
+        explanation: 'Sumé 50 + 20 y reemplacé el valor de caja por 70.',
+        variables: { tienda: '"Don Pepe"', caja: 70 },
       },
       {
-        "id": "js-u1-l1-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "let vidas = 3;",
-          "const jugador = \"Alex\";"
-        ],
-        "correctOrder": [
-          "const jugador = \"Alex\";",
-          "let vidas = 3;"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const jugador = \"Alex\";",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const jugador = \"Alex\";\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "js-u1-l2",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 2,
-    "title": "Plantillas de texto (Template strings)",
-    "subtitle": "Igual que las f-strings en Python, JavaScript tiene una forma comodísima de meter variables dentro de un texto usando comillas invertidas ``",
-    "conceptAnalogy": "En lugar de pegar textos con `+`, usa comillas invertidas `` `Hola ${nombre}` `` y coloca cada variable dentro de `${...}`.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+        lineIndex: 3,
+        explanation: 'Mostré 70 en la pantalla de salida.',
+        variables: { tienda: '"Don Pepe"', caja: 70 },
+        output: '70',
+      },
+    ],
+    erroresComunes: [
+      'Intentar cambiar una caja creada con const (JavaScript da error).',
+      'Volver a escribir let al actualizar la misma variable.',
+    ],
+    terminosGlosario: [
       {
-        "id": "js-u1-l2-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Plantillas de texto (Template strings)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "Usa comillas invertidas `` ` `` (no comillas normales) para que `${...}` funcione.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: Usa comillas invertidas `` ` `` (no comillas normales) para que `${...}` funcion"
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: Usa comillas invertidas `` ` `` (no comillas normales) para que `${...}` funcione.",
-        "xp": 10
+        term: 'Variable',
+        simpleDefinition: 'Caja con etiqueta donde guardas un dato en JavaScript.',
+        example: 'let caja = 50;',
       },
       {
-        "id": "js-u1-l2-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "Guarda en `mensaje` el texto `\"Hola Alex, tienes 50 monedas\"` usando una plantilla con `${nombre}` y `${monedas}`.",
-        "codeTemplate": "const nombre = ___",
-        "options": [
-          "\"Alex\";",
-          "var_error",
-          "0"
-        ],
-        "answer": "\"Alex\";",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Escribe: ``const mensaje = `Hola ${nombre}, tienes ${monedas} monedas`;``",
-          "La pieza que completa la línea es: \"Alex\";"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"\"Alex\";\".",
-        "xp": 15
+        term: 'const',
+        simpleDefinition: 'Palabra para crear una variable fija cuyo valor no cambia.',
+        example: 'const tienda = "Don Pepe";',
       },
       {
-        "id": "js-u1-l2-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const nombre = \"Alex\";\nconst monedas = 50;\nconst mensaje = `Hola ${nombre}, tienes ${monedas} monedas`;\nconsole.log(mensaje);",
-        "options": [
-          "Guarda en `mensaje` el texto `\"Hola Alex, tienes 50 monedas\"` usando una plantilla con `${nombre}` y `${moneda",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
-        ],
-        "correctOutput": "Guarda en `mensaje` el texto `\"Hola Alex, tienes 50 monedas\"` usando una plantilla con `${nombre}` y `${moneda",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Guarda en `mensaje` el texto `\"Hola Alex, tienes 50 monedas\"` usando una plantil"
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        term: 'let',
+        simpleDefinition: 'Palabra para crear una variable cuyo valor sí puede cambiar.',
+        example: 'let caja = 50; caja = 70;',
       },
       {
-        "id": "js-u1-l2-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "const monedas = 50;",
-          "const nombre = \"Alex\";"
-        ],
-        "correctOrder": [
-          "const nombre = \"Alex\";",
-          "const monedas = 50;"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const nombre = \"Alex\";",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const nombre = \"Alex\";\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "js-u1-l3",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 3,
-    "title": "Combinar condiciones (&& y ||)",
-    "subtitle": "Muchas veces necesitas comprobar dos cosas a la vez: por ejemplo, \"tiene boleto Y es mayor de edad\". Para eso existen `&&` y `||`.",
-    "conceptAnalogy": "`&&` significa \"Y\" (ambas condiciones deben ser verdaderas). `||` significa \"O\" (basta con que una sola sea verdadera).",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+        term: 'Consola',
+        simpleDefinition: 'Pantalla donde console.log() muestra resultados.',
+        example: 'console.log(caja);',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'const guarda un dato fijo.',
+        'let guarda un dato que puede cambiar.',
+        'console.log() muestra un resultado en la consola.',
+      ],
+      nextLessonTeaser: 'Sigue: armar mensajes personalizados con plantillas de texto.',
+    },
+    estimatedMinutes: 4,
+    xpReward: 30,
+    isMiniProject: false,
+    exercises: [
       {
-        "id": "js-u1-l3-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Combinar condiciones (&& y ||)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`true && true` es `true`; si una falla, el resultado es `false`.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
+        id: 'js-u1-l1-e1',
+        type: 'multiple_choice',
+        prompt: 'Quieres guardar el nombre de tu bodega, que nunca cambia. ¿Qué palabra usas?',
+        options: [
+          { id: 'a', label: 'const', explanation: 'Correcto: const protege valores fijos.' },
+          { id: 'b', label: 'let', explanation: 'let es para datos que sí van a cambiar.' },
+          { id: 'c', label: 'console', explanation: 'console.log solo muestra mensajes.' },
         ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `true && true` es `true`; si una falla, el resultado es `false`."
+        correctOptionId: 'a',
+        hints: [
+          'Piensa en la caja con candado fijo.',
+          'Viene de "constante".',
+          'Elige const.',
         ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `true && true` es `true`; si una falla, el resultado es `false`.",
-        "xp": 10
+        feedbackCorrect: '¡Muy bien! const evita cambiar por accidente un dato fijo.',
+        feedbackWrong: 'Para datos fijos que no cambian usamos const.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l3-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "En `puedeJugar`, comprueba que `tieneInternet && bateriaAlta` sean ambos verdaderos.",
-        "codeTemplate": "const tieneInternet = ___",
-        "options": [
-          "true;",
-          "var_error",
-          "0"
+        id: 'js-u1-l1-e2',
+        type: 'tap_fill',
+        language: 'javascript',
+        prompt: 'Crea la variable cambiante `vuelto` con el valor 10:',
+        codeTemplate: '___ vuelto = 10;',
+        options: ['let', 'const', 'print'],
+        answer: 'let',
+        hints: [
+          'El vuelto cambia en cada compra.',
+          'La caja que se puede abrir y cambiar usa let.',
+          'Toca let.',
         ],
-        "answer": "true;",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Cambia `const puedeJugar = false;` por `const puedeJugar = tieneInternet && bateriaAlta;`.",
-          "La pieza que completa la línea es: true;"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"true;\".",
-        "xp": 15
+        feedbackCorrect: '¡Exacto! Con let podrás actualizar vuelto después.',
+        feedbackWrong: 'Como vuelto va a cambiar, debes crearla con let.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l3-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const tieneInternet = true;\nconst bateriaAlta = true;\nconst puedeJugar = tieneInternet && bateriaAlta;\nconsole.log(\"¿Puede jugar?\", puedeJugar);",
-        "options": [
-          "En `puedeJugar`, comprueba que `tieneInternet && bateriaAlta` sean ambos verdaderos.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'js-u1-l1-e3',
+        type: 'predict_output',
+        language: 'javascript',
+        prompt: '¿Qué número aparecerá en la consola?',
+        code: 'let soles = 20;\nsoles = soles + 15;\nconsole.log(soles);',
+        options: ['35', '20', '15'],
+        correctOutput: '35',
+        hints: [
+          'Empieza con 20 en la caja soles.',
+          'Luego suma 20 + 15 y guarda el nuevo valor.',
+          'Muestra 35.',
         ],
-        "correctOutput": "En `puedeJugar`, comprueba que `tieneInternet && bateriaAlta` sean ambos verdaderos.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: En `puedeJugar`, comprueba que `tieneInternet && bateriaAlta` sean ambos verdade"
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Clavado! 20 + 15 = 35 reemplazó al valor anterior.',
+        feedbackWrong: 'soles empieza en 20 y luego se actualiza a 20 + 15 = 35.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l3-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "const bateriaAlta = true;",
-          "const tieneInternet = true;"
+        id: 'js-u1-l1-e4',
+        type: 'find_bug',
+        language: 'javascript',
+        prompt: 'Rosa quiso cambiar el valor de `stock`, pero JavaScript dio error. Toca la línea con el problema:',
+        lines: ['const stock = 10;', 'stock = 15;', 'console.log(stock);'],
+        bugLineIndex: 0,
+        fixedLine: 'let stock = 10;',
+        hints: [
+          'En la línea 2 se intenta cambiar el valor de stock.',
+          '¿Con qué palabra se creó stock en la línea 1?',
+          'Toca la línea 1: debe ser let stock = 10; porque luego cambia.',
         ],
-        "correctOrder": [
-          "const tieneInternet = true;",
-          "const bateriaAlta = true;"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const tieneInternet = true;",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const tieneInternet = true;\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "js-u1-l4",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 4,
-    "title": "Listas y agregar elementos (.push)",
-    "subtitle": "En JavaScript, una lista de elementos se llama arreglo y se escribe entre corchetes `[ ]`. Podemos agregar cosas nuevas al final con `.push(",
-    "conceptAnalogy": "Si tienes una lista como `const compras = [\"Pan\", \"Leche\"]`, escribir `compras.push(\"Fruta\")` agrega `\"Fruta\"` al final. `.length` te dice cuántos elementos tiene.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
-      {
-        "id": "js-u1-l4-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Listas y agregar elementos (.push)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`.push(elemento)` agrega un dato al final de la lista.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `.push(elemento)` agrega un dato al final de la lista."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `.push(elemento)` agrega un dato al final de la lista.",
-        "xp": 10
+        feedbackCorrect: '¡Buen ojo! Si un dato cambia después, debe nacer con let.',
+        feedbackWrong: 'En la línea 1 se usó const (caja con candado) y luego se intentó cambiar en la línea 2.',
+        xp: 15,
       },
       {
-        "id": "js-u1-l4-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "Usa `tareas.push(...)` para agregar `\"Practicar JS\"` a la lista `tareas`.",
-        "codeTemplate": "const tareas = [\"Leer\", ___",
-        "options": [
-          "\"Descansar\"];",
-          "var_error",
-          "0"
+        id: 'js-u1-l1-e5',
+        type: 'reorder',
+        language: 'javascript',
+        prompt: 'Ordena las líneas para guardar 30 soles, restar 12 y mostrar el vuelto:',
+        items: ['console.log(dinero);', 'let dinero = 30;', 'dinero = dinero - 12;'],
+        correctOrder: ['let dinero = 30;', 'dinero = dinero - 12;', 'console.log(dinero);'],
+        hints: [
+          'Primero crea la caja con let dinero = 30;.',
+          'Luego resta 12 y al final muestra con console.log.',
+          'Orden: let dinero = 30;, dinero = dinero - 12;, console.log(dinero);.',
         ],
-        "answer": "\"Descansar\"];",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Agrega esta línea: `tareas.push(\"Practicar JS\");`",
-          "La pieza que completa la línea es: \"Descansar\"];"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"\"Descansar\"];\".",
-        "xp": 15
+        feedbackCorrect: '¡Orden perfecto! Primero creas, luego actualizas y al final muestras.',
+        feedbackWrong: 'Primero crea la caja (let), después actualiza su valor y al final imprímelo.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l4-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const tareas = [\"Leer\", \"Descansar\"];\ntareas.push(\"Practicar JS\");\nconsole.log(\"Total de tareas:\", tareas.length);",
-        "options": [
-          "Usa `tareas.push(...)` para agregar `\"Practicar JS\"` a la lista `tareas`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'js-u1-l1-e6',
+        type: 'match_pairs',
+        prompt: 'Une cada palabra de JavaScript con su papel:',
+        pairs: [
+          { id: 'p1', left: 'const', right: 'Caja fija con candado' },
+          { id: 'p2', left: 'let', right: 'Caja que puedes cambiar' },
+          { id: 'p3', left: 'console.log()', right: 'Muestra el dato en pantalla' },
         ],
-        "correctOutput": "Usa `tareas.push(...)` para agregar `\"Practicar JS\"` a la lista `tareas`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Usa `tareas.push(...)` para agregar `\"Practicar JS\"` a la lista `tareas`."
+        hints: [
+          'const no cambia; let sí cambia.',
+          'console.log() imprime en la consola.',
+          'Une los tres pares.',
         ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Clarísimo! Ya manejas las bases de JavaScript.',
+        feedbackWrong: 'Recuerda: const = fija, let = cambiante, console.log() = mostrar.',
+        xp: 15,
       },
       {
-        "id": "js-u1-l4-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "tareas.push(\"Practicar JS\");",
-          "const tareas = [\"Leer\", \"Descansar\"];"
+        id: 'js-u1-l1-e7',
+        type: 'multiple_choice',
+        prompt: 'Si ya escribiste `let pan = 4;` y quieres cambiarlo a 6, ¿cómo escribes la segunda línea?',
+        options: [
+          { id: 'a', label: 'pan = 6;', explanation: 'Correcto: no repites let al actualizar la misma caja.' },
+          { id: 'b', label: 'let pan = 6;', explanation: 'Repetir let intenta crear otra caja con el mismo nombre y da error.' },
+          { id: 'c', label: 'const pan = 6;', explanation: 'Eso también intenta crear otra caja duplicada.' },
         ],
-        "correctOrder": [
-          "const tareas = [\"Leer\", \"Descansar\"];",
-          "tareas.push(\"Practicar JS\");"
+        correctOptionId: 'a',
+        hints: [
+          'La caja pan ya existe.',
+          'Solo pones el nombre y el nuevo valor.',
+          'La respuesta es pan = 6;.',
         ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const tareas = [\"Leer\", \"Descansar\"];",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const tareas = [\"Leer\", \"Descansar\"];\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "js-u1-l5",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 5,
-    "title": "Fichas de datos (Objetos { })",
-    "subtitle": "Si quieres guardar varios datos de una misma persona o personaje (su nombre, nivel y puntos) juntos en una sola ficha, en JavaScript usas un",
-    "conceptAnalogy": "Un objeto guarda parejas `propiedad: valor` (como una tarjeta de contacto). Para leer o cambiar una propiedad usas un punto: `jugador.nivel`.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
-      {
-        "id": "js-u1-l5-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Fichas de datos (Objetos { })\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "Cada propiedad dentro de `{ }` se separa con una coma `,`.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: Cada propiedad dentro de `{ }` se separa con una coma `,`."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: Cada propiedad dentro de `{ }` se separa con una coma `,`.",
-        "xp": 10
+        feedbackCorrect: '¡Exacto! Solo usas let la primera vez que creas la caja.',
+        feedbackWrong: 'Cuando la caja ya existe, solo escribes pan = 6; sin repetir let.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l5-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "Cambia `perfil.nivel` para que valga `2` (sube de nivel al personaje).",
-        "codeTemplate": "const perfil = { nombre: \"Ana\", nivel: 1 ___",
-        "options": [
-          "};",
-          "var_error",
-          "0"
+        id: 'js-u1-l1-e8',
+        type: 'type_code',
+        language: 'javascript',
+        prompt: 'Crea `let pago = 50;`, súmale 10 (`pago = pago + 10;`) y muéstralo con `console.log(pago);`.',
+        starterCode: 'let pago = 50;\n',
+        solutionCode: 'let pago = 50;\npago = pago + 10;\nconsole.log(pago);',
+        tests: [
+          { id: 't1', description: 'Muestra 60 en consola', expectedStdout: '60' },
         ],
-        "answer": "};",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Escribe `perfil.nivel = 2;` y `const nombreJugador = perfil.nombre;`.",
-          "La pieza que completa la línea es: };"
+        hints: [
+          'En la línea 2 escribe: pago = pago + 10;',
+          'En la línea 3 escribe: console.log(pago);',
+          'Solución:\nlet pago = 50;\npago = pago + 10;\nconsole.log(pago);',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"};\".",
-        "xp": 15
+        feedbackCorrect: '¡Bravo! Escribiste y ejecutaste tu primer programa real en JavaScript.',
+        feedbackWrong: 'Asegúrate de sumar 10 a pago y mostrarlo con console.log(pago); para obtener 60.',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 2: Plantillas de texto (`${}`)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'js-u1-l2',
+    courseId: 'javascript',
+    unitId: 'js-u1',
+    order: 2,
+    title: 'Armar mensajes claros (Plantillas)',
+    subtitle: 'Inserta variables dentro de un texto usando comillas invertidas y ${}.',
+    gancho:
+      'Tu cliente compra S/ 18. Quieres mostrarle "Hola Rosa, tu total es S/ 18" en una sola frase.',
+    paraQue:
+      'Esto sirve para mezclar texto y variables en un mensaje limpio sin sumar cadenas con +.',
+    conceptAnalogy:
+      'Una plantilla de texto es un recibo con espacios vacíos. Cada hueco ${variable} se rellena solo con su valor.',
+    dondeDejaDeParecerse:
+      'No funciona con comillas normales (" "). Debes usar comillas invertidas (` `) y el signo $ antes de las llaves.',
+    analogiaAlternativa:
+      'Es igual a un mensaje de WhatsApp con plantilla: cambias el nombre guardado y el saludo se actualiza solo.',
+    contextoLocal: 'Recibos de bodega y mensajes de entrega en soles.',
+    ejemploComentado: {
+      title: 'Recibo rápido con plantilla en JavaScript',
+      language: 'javascript',
+      lines: [
+        { code: 'const cliente = "Rosa";', explanation: 'Guarda el texto "Rosa" en cliente.' },
+        { code: 'const total = 18;', explanation: 'Guarda el número 18 en total.' },
+        { code: 'console.log(`Hola ${cliente}, total S/ ${total}`);', explanation: 'Rellena los dos huecos y muestra el recibo.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé "Rosa" en la caja fija cliente.',
+        variables: { cliente: '"Rosa"' },
       },
       {
-        "id": "js-u1-l5-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const perfil = { nombre: \"Ana\", nivel: 1 };\nperfil.nivel = 2;\nconst nombreJugador = perfil.nombre;\nconsole.log(nombreJugador, \"Nivel:\", perfil.nivel);",
-        "options": [
-          "Cambia `perfil.nivel` para que valga `2` (sube de nivel al personaje).",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
-        ],
-        "correctOutput": "Cambia `perfil.nivel` para que valga `2` (sube de nivel al personaje).",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Cambia `perfil.nivel` para que valga `2` (sube de nivel al personaje)."
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        lineIndex: 1,
+        explanation: 'Guardé 18 en la caja fija total.',
+        variables: { cliente: '"Rosa"', total: 18 },
       },
       {
-        "id": "js-u1-l5-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "perfil.nivel = 2;",
-          "const perfil = { nombre: \"Ana\", nivel: 1 };"
-        ],
-        "correctOrder": [
-          "const perfil = { nombre: \"Ana\", nivel: 1 };",
-          "perfil.nivel = 2;"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const perfil = { nombre: \"Ana\", nivel: 1 };",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const perfil = { nombre: \"Ana\", nivel: 1 };\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "js-u1-l6",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 6,
-    "title": "Recorrer listas con for...of",
-    "subtitle": "Cuando tienes una lista de números, `for (const n of lista)` te permite recorrerlos uno por uno de forma súper clara.",
-    "conceptAnalogy": "`for (const valor of lista)` pasa por cada elemento de la lista automáticamente, sin preocuparte por índices.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
+        lineIndex: 2,
+        explanation: 'Las comillas invertidas rellenaron ${cliente} y ${total}.',
+        variables: { cliente: '"Rosa"', total: 18 },
+        output: 'Hola Rosa, total S/ 18',
+      },
+    ],
+    erroresComunes: [
+      'Usar comillas dobles " " en vez de comillas invertidas ` `.',
+      'Olvidar el signo $ delante de las llaves {total}.',
+    ],
+    terminosGlosario: [
       {
-        "id": "js-u1-l6-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Recorrer listas con for...of\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "Empieza tu acumulador `let total = 0;` antes del bucle.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: Empieza tu acumulador `let total = 0;` antes del bucle."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: Empieza tu acumulador `let total = 0;` antes del bucle.",
-        "xp": 10
+        term: 'String',
+        simpleDefinition: 'Dato de texto rodeado de comillas.',
+        example: '"Rosa" es un string.',
       },
       {
-        "id": "js-u1-l6-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "Completa el bucle `for (const p of precios)` para sumar todos los valores en `total` (debe dar `60`).",
-        "codeTemplate": "const precios = [15, 25, ___",
-        "options": [
-          "20];",
-          "var_error",
-          "0"
+        term: 'Plantilla de texto',
+        simpleDefinition: 'Texto entre comillas invertidas (` `) que inserta variables con ${variable}.',
+        example: '`Total: S/ ${total}`',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'Las plantillas usan comillas invertidas (` `).',
+        'Cada variable se inserta con ${nombre}.',
+        'Con comillas normales no se rellenan los huecos.',
+      ],
+      nextLessonTeaser: 'Sigue: combinar dos condiciones con && (y) y || (o).',
+    },
+    estimatedMinutes: 4,
+    xpReward: 30,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'js-u1-l2-e1',
+        type: 'multiple_choice',
+        prompt: '¿Qué símbolo va antes de las llaves para insertar una variable en una plantilla de JavaScript?',
+        options: [
+          { id: 'a', label: '$ (como ${total})', explanation: 'Correcto: en JavaScript siempre va $ antes de {variable}.' },
+          { id: 'b', label: 'f (como f"{total}")', explanation: 'Eso es de Python; JavaScript usa ` ` y ${}.' },
+          { id: 'c', label: '# (como #{total})', explanation: 'JavaScript usa el signo de dólar $.' },
         ],
-        "answer": "20];",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Dentro del bucle escribe `total = total + p;`.",
-          "La pieza que completa la línea es: 20];"
+        correctOptionId: 'a',
+        hints: [
+          'Es el signo de moneda dólar.',
+          'Se escribe pegado a la llave abierta.',
+          'La respuesta es $ (como ${total}).',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"20];\".",
-        "xp": 15
+        feedbackCorrect: '¡Exacto! `${variable}` es la marca de las plantillas en JavaScript.',
+        feedbackWrong: 'En JavaScript las plantillas usan comillas invertidas y `${variable}` con $.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l6-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const precios = [15, 25, 20];\nlet total = 0;\nfor (const p of precios) {\n  total = total + p;\n}\nconsole.log(\"Total:\", total);",
-        "options": [
-          "Completa el bucle `for (const p of precios)` para sumar todos los valores en `total` (debe dar `60`).",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'js-u1-l2-e2',
+        type: 'tap_fill',
+        language: 'javascript',
+        prompt: 'Completa el hueco para insertar la variable `pan`:',
+        codeTemplate: 'console.log(`Compré ___ panes`);',
+        options: ['${pan}', '{pan}', 'pan'],
+        answer: '${pan}',
+        hints: [
+          'Necesitas el signo $ y las llaves.',
+          'Dentro de las llaves va el nombre pan.',
+          'Toca ${pan}.',
         ],
-        "correctOutput": "Completa el bucle `for (const p of precios)` para sumar todos los valores en `total` (debe dar `60`).",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Completa el bucle `for (const p of precios)` para sumar todos los valores en `to"
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Perfecto! JavaScript reemplazará ${pan} por su número.',
+        feedbackWrong: 'Recuerda incluir $ y llaves: ${pan}.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l6-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "let total = 0;",
-          "const precios = [15, 25, 20];"
+        id: 'js-u1-l2-e3',
+        type: 'predict_output',
+        language: 'javascript',
+        prompt: '¿Qué mostrará este código en la consola?',
+        code: 'const vuelto = 6;\nconsole.log(`Tu vuelto es S/ ${vuelto}`);',
+        options: ['Tu vuelto es S/ 6', 'Tu vuelto es S/ ${vuelto}', '6'],
+        correctOutput: 'Tu vuelto es S/ 6',
+        hints: [
+          'Tiene comillas invertidas y ${vuelto}.',
+          'Reemplaza ${vuelto} por 6.',
+          'Muestra Tu vuelto es S/ 6.',
         ],
-        "correctOrder": [
-          "const precios = [15, 25, 20];",
-          "let total = 0;"
-        ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const precios = [15, 25, 20];",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const precios = [15, 25, 20];\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "js-u1-l7",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 7,
-    "title": "Funciones flecha (=>)",
-    "subtitle": "En JavaScript moderno hay una forma corta y elegante de escribir funciones usando una flecha `=>`.",
-    "conceptAnalogy": "En lugar de escribir `function doble(n) { return n * 2; }`, puedes escribir simplemente `const doble = (n) => n * 2;`. ¡Hace exactamente lo mismo en una línea!",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": false,
-    "exercises": [
-      {
-        "id": "js-u1-l7-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Funciones flecha (=>)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "Si es una sola operación, ni siquiera necesitas escribir llaves `{}` ni `return`.",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: Si es una sola operación, ni siquiera necesitas escribir llaves `{}` ni `return`"
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: Si es una sola operación, ni siquiera necesitas escribir llaves `{}` ni `return`.",
-        "xp": 10
+        feedbackCorrect: '¡Clavado! El hueco se llenó solo con 6.',
+        feedbackWrong: 'Como usa comillas invertidas y ${vuelto}, reemplaza el hueco por 6.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l7-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "Completa la función flecha `doble` para que devuelva `n * 2`.",
-        "codeTemplate": "const doble = (n) => n * ___",
-        "options": [
-          "2;",
-          "var_error",
-          "0"
+        id: 'js-u1-l2-e4',
+        type: 'find_bug',
+        language: 'javascript',
+        prompt: 'Luis quiso mostrar "Pago: 20", pero salió literalmente "Pago: ${monto}". Toca la línea con el error:',
+        lines: ['const monto = 20;', 'console.log("Pago: ${monto}");'],
+        bugLineIndex: 1,
+        fixedLine: 'console.log(`Pago: ${monto}`);',
+        hints: [
+          'Mira el tipo de comillas en la línea 2.',
+          'Usó comillas dobles " " en vez de invertidas ` `.',
+          'Toca la línea 2.',
         ],
-        "answer": "2;",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Escribe: `const doble = (n) => n * 2;`",
-          "La pieza que completa la línea es: 2;"
-        ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"2;\".",
-        "xp": 15
+        feedbackCorrect: '¡Buen ojo! Solo las comillas invertidas (` `) activan ${monto}.',
+        feedbackWrong: 'En la línea 2 faltan las comillas invertidas (` `) en lugar de comillas dobles.',
+        xp: 15,
       },
       {
-        "id": "js-u1-l7-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const doble = (n) => n * 2;\nconsole.log(\"Doble de 7:\", doble(7));",
-        "options": [
-          "Completa la función flecha `doble` para que devuelva `n * 2`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'js-u1-l2-e5',
+        type: 'reorder',
+        language: 'javascript',
+        prompt: 'Ordena las líneas para saludar a Ana:',
+        items: ['console.log(`Hola ${nombre}`);', 'const nombre = "Ana";'],
+        correctOrder: ['const nombre = "Ana";', 'console.log(`Hola ${nombre}`);'],
+        hints: [
+          'Primero debes crear la caja nombre.',
+          'Luego la usas dentro de console.log.',
+          'Orden: const nombre = "Ana"; y luego console.log.',
         ],
-        "correctOutput": "Completa la función flecha `doble` para que devuelva `n * 2`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Completa la función flecha `doble` para que devuelva `n * 2`."
-        ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Muy bien! Siempre crea la variable antes de insertarla.',
+        feedbackWrong: 'Primero crea nombre con const y luego muéstralo en la plantilla.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l7-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "console.log(\"Doble de 7:\", doble(7));",
-          "const doble = (n) => n * 2;"
+        id: 'js-u1-l2-e6',
+        type: 'match_pairs',
+        prompt: 'Relaciona cada parte de `` `Total: ${precio}` ``:',
+        pairs: [
+          { id: 'p1', left: '` ... `', right: 'Comillas invertidas de la plantilla' },
+          { id: 'p2', left: '${precio}', right: 'Hueco que se rellena con el valor' },
+          { id: 'p3', left: 'Total:', right: 'Texto fijo que no cambia' },
         ],
-        "correctOrder": [
-          "const doble = (n) => n * 2;",
-          "console.log(\"Doble de 7:\", doble(7));"
+        hints: [
+          'Las comillas invertidas envuelven toda la plantilla.',
+          '${precio} es el espacio variable.',
+          'Une los tres pares.',
         ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const doble = (n) => n * 2;",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
-        ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const doble = (n) => n * 2;\".",
-        "xp": 15
-      }
-    ]
-  },
-  {
-    "id": "js-u1-l8",
-    "courseId": "javascript",
-    "unitId": "js-u1",
-    "order": 8,
-    "title": "Proyecto Final: Filtrar listas (.filter)",
-    "subtitle": "¡Proyecto final de JavaScript! Combina listas y funciones flecha usando `.filter(...)` para quedarte solo con los números grandes de una lis",
-    "conceptAnalogy": "`.filter(...)` funciona como un colador de cocina: revisa cada número de la lista y deja pasar solo los que cumplen tu condición.",
-    "estimatedMinutes": 4,
-    "xpReward": 25,
-    "isMiniProject": true,
-    "exercises": [
-      {
-        "id": "js-u1-l8-e1",
-        "type": "multiple_choice",
-        "prompt": "Idea clave de \"Proyecto Final: Filtrar listas (.filter)\": ¿cuál de estas afirmaciones es correcta?",
-        "options": [
-          {
-            "id": "a",
-            "label": "`n => n >= 10` significa: \"deja pasar cada número que sea mayor o igual a 10\".",
-            "explanation": "Correcto: resume la idea principal de esta lección."
-          },
-          {
-            "id": "b",
-            "label": "El orden y la escritura exacta no importan al programar.",
-            "explanation": "La computadora necesita instrucciones claras y bien escritas."
-          },
-          {
-            "id": "c",
-            "label": "Solo funciona si copias todo en mayúsculas.",
-            "explanation": "Las mayúsculas no son obligatorias en todos los casos."
-          }
-        ],
-        "correctOptionId": "a",
-        "hints": [
-          "Recuerda el resumen que acabas de leer.",
-          "Busca la regla concreta que explica esta lección.",
-          "La respuesta correcta es: `n => n >= 10` significa: \"deja pasar cada número que sea mayor o igual a 10\"."
-        ],
-        "feedbackCorrect": "¡Muy bien! Ya tienes clara la idea principal antes de practicar.",
-        "feedbackWrong": "Vuelve a leer la idea clave: `n => n >= 10` significa: \"deja pasar cada número que sea mayor o igual a 10\".",
-        "xp": 10
+        feedbackCorrect: '¡Excelente! Dominas las plantillas de texto.',
+        feedbackWrong: 'Repasa: ` ` abre la plantilla, ${precio} inserta el valor, Total: es texto fijo.',
+        xp: 15,
       },
       {
-        "id": "js-u1-l8-e2",
-        "type": "tap_fill",
-        "language": "javascript",
-        "prompt": "Completa `mayores` usando `numeros.filter(...)` para quedarte solo con los números `>= 10`.",
-        "codeTemplate": "const numeros = [4, 12, 8, 25, ___",
-        "options": [
-          "10];",
-          "var_error",
-          "0"
+        id: 'js-u1-l2-e7',
+        type: 'multiple_choice',
+        prompt: '¿Puedes hacer una suma dentro de `${...}`, como `${10 + 5}`?',
+        options: [
+          { id: 'a', label: 'Sí, calcula 15 y lo inserta en el texto', explanation: 'Correcto: JavaScript resuelve la cuenta dentro de ${ }.' },
+          { id: 'b', label: 'No, solo acepta una palabra', explanation: 'Sí acepta cuentas sencillas como precio * 2.' },
+          { id: 'c', label: 'Borra el texto', explanation: 'Nunca borra el texto.' },
         ],
-        "answer": "10];",
-        "hints": [
-          "Fíjate en la última pieza que falta en la línea.",
-          "Escribe: `const mayores = numeros.filter(n => n >= 10);`",
-          "La pieza que completa la línea es: 10];"
+        correctOptionId: 'a',
+        hints: [
+          'JavaScript evalúa lo que pones dentro de ${ }.',
+          '10 + 5 da 15.',
+          'Elige la primera opción.',
         ],
-        "feedbackCorrect": "¡Excelente! Completaste la estructura con precisión.",
-        "feedbackWrong": "Revisa la sintaxis: la pieza que encaja en el hueco es \"10];\".",
-        "xp": 15
+        feedbackCorrect: '¡Qué práctico! Puedes calcular totales directo dentro del mensaje.',
+        feedbackWrong: 'Dentro de ${ } JavaScript calcula 10 + 5 y coloca 15 en el texto.',
+        xp: 10,
       },
       {
-        "id": "js-u1-l8-e3",
-        "type": "predict_output",
-        "language": "javascript",
-        "prompt": "Observa este ejemplo resuelto. ¿Qué logra este bloque de código?",
-        "code": "const numeros = [4, 12, 8, 25, 10];\nconst mayores = numeros.filter(n => n >= 10);\nconsole.log(\"Mayores o iguales a 10:\", mayores);",
-        "options": [
-          "Completa `mayores` usando `numeros.filter(...)` para quedarte solo con los números `>= 10`.",
-          "Borra todos los datos guardados en la computadora",
-          "No produce ningún resultado ni cambio"
+        id: 'js-u1-l2-e8',
+        type: 'type_code',
+        language: 'javascript',
+        prompt: 'Usa una plantilla para mostrar `Bodega: Don Pepe` usando la variable `nombre`.',
+        starterCode: 'const nombre = "Don Pepe";\n',
+        solutionCode: 'const nombre = "Don Pepe";\nconsole.log(`Bodega: ${nombre}`);',
+        tests: [
+          { id: 't1', description: 'Muestra Bodega: Don Pepe', expectedStdout: 'Bodega: Don Pepe' },
         ],
-        "correctOutput": "Completa `mayores` usando `numeros.filter(...)` para quedarte solo con los números `>= 10`.",
-        "hints": [
-          "Lee el código línea por línea con calma.",
-          "Piensa en el objetivo principal de esta lección.",
-          "Este código cumple: Completa `mayores` usando `numeros.filter(...)` para quedarte solo con los númer"
+        hints: [
+          'Usa console.log(`Bodega: ${nombre}`);',
+          'Recuerda usar comillas invertidas ` ` y ${nombre}.',
+          'Solución: console.log(`Bodega: ${nombre}`);',
         ],
-        "feedbackCorrect": "¡Exacto! Leer código y entender qué hace es la mitad de programar.",
-        "feedbackWrong": "Vuelve a leer el ejemplo: está diseñado justo para cumplir el objetivo de esta lección.",
-        "xp": 15
+        feedbackCorrect: '¡Genial! Tu plantilla imprimió el aviso exacto.',
+        feedbackWrong: 'Escribe console.log(`Bodega: ${nombre}`); con comillas invertidas.',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 3: Combinar condiciones (&& y ||)
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'js-u1-l3',
+    courseId: 'javascript',
+    unitId: 'js-u1',
+    order: 3,
+    title: 'Combinar condiciones (&& y ||)',
+    subtitle: 'Revisa dos reglas a la vez usando Y (&&) o O (||).',
+    gancho:
+      'Para llevar descuento en la bodega necesitas gastar S/ 30 Y ser cliente frecuente. Dos reglas juntas.',
+    paraQue:
+      'Esto sirve para que tu programa revise varias condiciones en un solo if.',
+    conceptAnalogy:
+      '&& ("y") es una puerta con dos candados: ambos deben abrirse. || ("o") es una puerta con dos llaves: basta una.',
+    dondeDejaDeParecerse:
+      'En español dices "y" / "o". En JavaScript debes escribir el símbolo doble: && y ||.',
+    analogiaAlternativa:
+      'Piensa en pagar un delivery: aceptas efectivo O Yape (||, basta uno). Para entrar a tu banco pides clave Y código (&&, ambos).',
+    contextoLocal: 'Descuentos de bodega y medios de pago (efectivo o Yape).',
+    ejemploComentado: {
+      title: 'Revisar dos condiciones para un descuento',
+      language: 'javascript',
+      lines: [
+        { code: 'const compra = 35;', explanation: 'Guarda 35 soles en compra.' },
+        { code: 'const frecuente = true;', explanation: 'Guarda true (sí es cliente frecuente).' },
+        { code: 'if (compra >= 30 && frecuente) {', explanation: '¿Cumple ambas reglas? Sí.' },
+        { code: '  console.log("Tienes descuento");', explanation: 'Muestra Tienes descuento.' },
+        { code: '}', explanation: 'Cierra el bloque del if.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 35 en compra.',
+        variables: { compra: 35 },
       },
       {
-        "id": "js-u1-l8-e4",
-        "type": "reorder",
-        "language": "javascript",
-        "prompt": "Ordena los pasos para aplicar lo aprendido en esta lección:",
-        "items": [
-          "const mayores = numeros.filter(n => n >= 10);",
-          "const numeros = [4, 12, 8, 25, 10];"
+        lineIndex: 1,
+        explanation: 'Guardé true en frecuente.',
+        variables: { compra: 35, frecuente: true },
+      },
+      {
+        lineIndex: 2,
+        explanation: '35 >= 30 es true Y frecuente es true. Ambos candados abrieron.',
+        variables: { compra: 35, frecuente: true },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Entré al if y mostré Tienes descuento.',
+        variables: { compra: 35, frecuente: true },
+        output: 'Tienes descuento',
+      },
+    ],
+    erroresComunes: [
+      'Confundir && (exige ambas) con || (basta una).',
+      'Olvidar los paréntesis alrededor de la condición en if (...).',
+    ],
+    terminosGlosario: [
+      {
+        term: 'Condicional',
+        simpleDefinition: 'Bloque if que corre solo cuando la condición da true.',
+        example: 'if (compra >= 30) { ... }',
+      },
+      {
+        term: 'Operador',
+        simpleDefinition: 'Símbolo que compara o combina valores, como >=, && y ||.',
+        example: 'compra >= 30 && frecuente',
+      },
+      {
+        term: 'Booleano',
+        simpleDefinition: 'Dato que solo puede ser true (sí) o false (no).',
+        example: 'const frecuente = true;',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        '&& significa Y: exige que ambas condiciones sean true.',
+        '|| significa O: basta que una condición sea true.',
+        'En JavaScript la condición del if va entre paréntesis ( ).',
+      ],
+      nextLessonTeaser: 'Sigue: guardar listas de compras y agregar productos con .push().',
+    },
+    estimatedMinutes: 4,
+    xpReward: 30,
+    isMiniProject: false,
+    exercises: [
+      {
+        id: 'js-u1-l3-e1',
+        type: 'multiple_choice',
+        prompt: 'El bodeguero acepta efectivo O Yape (basta con tener uno). ¿Qué operador representa "O"?',
+        options: [
+          { id: 'a', label: '||', explanation: 'Correcto: || significa O (basta que una condición sea cierta).' },
+          { id: 'b', label: '&&', explanation: '&& exigiría tener efectivo y Yape al mismo tiempo.' },
+          { id: 'c', label: '==', explanation: '== compara igualdad.' },
         ],
-        "correctOrder": [
-          "const numeros = [4, 12, 8, 25, 10];",
-          "const mayores = numeros.filter(n => n >= 10);"
+        correctOptionId: 'a',
+        hints: [
+          'Basta una sola llave para abrir la puerta.',
+          'Son dos barras verticales.',
+          'Elige ||.',
         ],
-        "hints": [
-          "Piensa qué debe ejecutarse o escribirse primero.",
-          "Empieza con: const numeros = [4, 12, 8, 25, 10];",
-          "Coloca primero la declaración inicial y luego el paso siguiente."
+        feedbackCorrect: '¡Exacto! Con || basta que se cumpla una sola opción.',
+        feedbackWrong: 'Para "O" (basta una condición) usamos las dos barras verticales ||.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l3-e2',
+        type: 'tap_fill',
+        language: 'javascript',
+        prompt: 'Exige que tenga dinero Y la tienda esté abierta:',
+        codeTemplate: 'if (dinero >= 10 ___ abierta) {',
+        options: ['&&', '||', '='],
+        answer: '&&',
+        hints: [
+          'Deben cumplirse los dos requisitos.',
+          'Son dos símbolos &.',
+          'Toca &&.',
         ],
-        "feedbackCorrect": "¡Listo! Completaste la práctica guiada de esta lección.",
-        "feedbackWrong": "Revisa el orden: primero va \"const numeros = [4, 12, 8, 25, 10];\".",
-        "xp": 15
-      }
-    ]
-  }
+        feedbackCorrect: '¡Muy bien! && exige que ambos candados estén abiertos.',
+        feedbackWrong: 'Para exigir ambas condiciones a la vez usamos &&.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l3-e3',
+        type: 'predict_output',
+        language: 'javascript',
+        prompt: '¿Qué mostrará la consola?',
+        code: 'const efectivo = false;\nconst yape = true;\nif (efectivo || yape) {\n  console.log("Puede pagar");\n}',
+        options: ['Puede pagar', 'No muestra nada', 'Error'],
+        correctOutput: 'Puede pagar',
+        hints: [
+          'Usa || (O): basta que uno sea true.',
+          'yape es true.',
+          'Muestra Puede pagar.',
+        ],
+        feedbackCorrect: '¡Exacto! Como yape es true, el || se cumple.',
+        feedbackWrong: 'Con || basta que yape sea true para entrar y mostrar Puede pagar.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l3-e4',
+        type: 'predict_output',
+        language: 'javascript',
+        prompt: 'Ahora cambiamos || por &&. ¿Qué ocurre?',
+        code: 'const efectivo = false;\nconst yape = true;\nif (efectivo && yape) {\n  console.log("Listo");\n} else {\n  console.log("Falta uno");\n}',
+        options: ['Falta uno', 'Listo', 'Error'],
+        correctOutput: 'Falta uno',
+        hints: [
+          '&& exige que ambos sean true.',
+          'efectivo es false, así que no abre el primer candado.',
+          'Entra al else y muestra Falta uno.',
+        ],
+        feedbackCorrect: '¡Clavado! Con && basta que uno falle para ir al else.',
+        feedbackWrong: 'Como efectivo es false, efectivo && yape da false y corre el else: Falta uno.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l3-e5',
+        type: 'find_bug',
+        language: 'javascript',
+        prompt: 'Se escribió una sola & en vez de &&. Toca la línea con el error:',
+        lines: ['const edad = 20;', 'if (edad >= 18 & true) {', '  console.log("Pasa");', '}'],
+        bugLineIndex: 1,
+        fixedLine: 'if (edad >= 18 && true) {',
+        hints: [
+          'En JavaScript el operador Y siempre lleva dos símbolos.',
+          'Mira la línea 2.',
+          'Toca la línea 2: falta la segunda &.',
+        ],
+        feedbackCorrect: '¡Bien visto! Siempre son dos: && y ||.',
+        feedbackWrong: 'En la línea 2 hay una sola &; el operador lógico Y se escribe doble (&&).',
+        xp: 15,
+      },
+      {
+        id: 'js-u1-l3-e6',
+        type: 'match_pairs',
+        prompt: 'Conecta cada operador con su puerta:',
+        pairs: [
+          { id: 'p1', left: '&&', right: 'Dos candados: ambos deben ser true' },
+          { id: 'p2', left: '||', right: 'Dos llaves: basta que uno sea true' },
+          { id: 'p3', left: '>=', right: 'Pregunta si es mayor o igual' },
+        ],
+        hints: [
+          '&& = Y, || = O.',
+          '>= compara cantidades.',
+          'Une los tres pares.',
+        ],
+        feedbackCorrect: '¡Dominado! Ya combinas reglas como un programador.',
+        feedbackWrong: 'Recuerda: && exige ambos, || pide al menos uno y >= compara.',
+        xp: 15,
+      },
+      {
+        id: 'js-u1-l3-e7',
+        type: 'reorder',
+        language: 'javascript',
+        prompt: 'Ordena las piezas para formar la condición `if (soles >= 5 && hambre)` :',
+        items: ['&& hambre)', 'if (soles >= 5'],
+        correctOrder: ['if (soles >= 5', '&& hambre)'],
+        hints: [
+          'Empieza con if (soles >= 5.',
+          'Cierra con && hambre).',
+          'Une ambas mitades en orden.',
+        ],
+        feedbackCorrect: '¡Excelente! Ya lees condiciones compuestas sin dudar.',
+        feedbackWrong: 'Primero abre if (soles >= 5 y luego agrega && hambre).',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l3-e8',
+        type: 'type_code',
+        language: 'javascript',
+        prompt: 'Si `compra >= 20 && socio` es cierto, muestra `Descuento` con `console.log`.',
+        starterCode: 'const compra = 25;\nconst socio = true;\n',
+        solutionCode: 'const compra = 25;\nconst socio = true;\nif (compra >= 20 && socio) {\n  console.log("Descuento");\n}',
+        tests: [
+          { id: 't1', description: 'Muestra Descuento', expectedStdout: 'Descuento' },
+        ],
+        hints: [
+          'Escribe: if (compra >= 20 && socio) {',
+          'Adentro escribe: console.log("Descuento"); y cierra }',
+          'Solución:\nif (compra >= 20 && socio) {\n  console.log("Descuento");\n}',
+        ],
+        feedbackCorrect: '¡Perfecto! Tu condición doble funcionó al primer intento.',
+        feedbackWrong: 'Revisa el if (compra >= 20 && socio) { console.log("Descuento"); }.',
+        xp: 15,
+      },
+    ],
+  }),
+
+  // =========================================================================
+  // LECCIÓN 4 (MINI PROYECTO): Listas y .push()
+  // =========================================================================
+  LessonSchema.parse({
+    id: 'js-u1-l4',
+    courseId: 'javascript',
+    unitId: 'js-u1',
+    order: 4,
+    title: 'Mini proyecto: Lista de pedidos (.push)',
+    subtitle: 'Guarda varios productos en una lista y agrega nuevos al final con .push().',
+    gancho:
+      'Tienes tu lista de compras con pan y leche. Recuerdas que faltan huevos y los agregas al final.',
+    paraQue:
+      'Esto sirve para guardar colecciones ordenadas y añadir datos nuevos mientras corre el programa.',
+    conceptAnalogy:
+      'Una lista es un edificio con pisos desde 0. .push() coloca un producto nuevo en el último piso.',
+    dondeDejaDeParecerse:
+      'Aunque declares la lista con const, sí puedes agregar elementos adentro con .push() porque sigues usando la misma lista.',
+    analogiaAlternativa:
+      'Es tu canasta de la bodega: siempre es la misma canasta, pero puedes meterle un producto más al final.',
+    contextoLocal: 'Lista de compras de la bodega en JavaScript.',
+    ejemploComentado: {
+      title: 'Agregar un producto a tu lista de compras',
+      language: 'javascript',
+      lines: [
+        { code: 'const compras = ["pan", "leche"];', explanation: 'Crea una lista con 2 productos.' },
+        { code: 'compras.push("huevos");', explanation: 'Agrega "huevos" al final de la lista.' },
+        { code: 'console.log(compras.length);', explanation: 'Muestra 3, porque ahora hay 3 productos.' },
+      ],
+    },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Creé la lista compras con pan y leche.',
+        variables: { compras: '["pan", "leche"]' },
+      },
+      {
+        lineIndex: 1,
+        explanation: '.push("huevos") agregó huevos al final de la lista.',
+        variables: { compras: '["pan", "leche", "huevos"]' },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'compras.length contó los productos y mostró 3.',
+        variables: { compras: '["pan", "leche", "huevos"]' },
+        output: '3',
+      },
+    ],
+    erroresComunes: [
+      'Creer que el primer elemento es compras[1] en vez de compras[0].',
+      'Olvidar los paréntesis al llamar .push("huevos").',
+    ],
+    terminosGlosario: [
+      {
+        term: 'Lista',
+        simpleDefinition: 'Varios valores ordenados entre corchetes [ ] y separados por comas.',
+        example: 'const compras = ["pan", "leche"];',
+      },
+    ],
+    resumen: {
+      learnedPoints: [
+        'Las listas guardan datos ordenados entre [ ] desde el índice 0.',
+        '.push(dato) agrega un elemento al final.',
+        '.length te dice cuántos elementos hay.',
+      ],
+      nextLessonTeaser: 'Sigue: Unidad 2, con objetos, bucles y funciones modernas.',
+    },
+    estimatedMinutes: 5,
+    xpReward: 40,
+    isMiniProject: true,
+    exercises: [
+      {
+        id: 'js-u1-l4-e1',
+        type: 'multiple_choice',
+        prompt: '¿Qué hace `compras.push("arroz")`?',
+        options: [
+          { id: 'a', label: 'Agrega "arroz" al final de la lista compras', explanation: 'Correcto: push siempre empuja el nuevo dato al final.' },
+          { id: 'b', label: 'Borra "arroz" de la lista', explanation: 'push agrega, no borra.' },
+          { id: 'c', label: 'Imprime la lista en pantalla', explanation: 'Para imprimir usamos console.log.' },
+        ],
+        correctOptionId: 'a',
+        hints: [
+          'Push en inglés significa empujar adentro.',
+          'Mete un nuevo producto al final de la canasta.',
+          'Elige la primera opción.',
+        ],
+        feedbackCorrect: '¡Exacto! .push() siempre añade al final.',
+        feedbackWrong: '.push("arroz") agrega "arroz" al final de la lista.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l4-e2',
+        type: 'tap_fill',
+        language: 'javascript',
+        prompt: 'Agrega `"queso"` al final de `pedido`:',
+        codeTemplate: 'pedido.___("queso");',
+        options: ['push', 'length', 'const'],
+        answer: 'push',
+        hints: [
+          'Usa el verbo para agregar al final.',
+          'Son 4 letras: p-u-s-h.',
+          'Toca push.',
+        ],
+        feedbackCorrect: '¡Muy bien! "queso" entró al final de pedido.',
+        feedbackWrong: 'El método para agregar al final de una lista es push.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l4-e3',
+        type: 'predict_output',
+        language: 'javascript',
+        prompt: '¿Qué número imprime `bolsa.length`?',
+        code: 'const bolsa = ["pan", "leche"];\nbolsa.push("fruta");\nconsole.log(bolsa.length);',
+        options: ['3', '2', 'fruta'],
+        correctOutput: '3',
+        hints: [
+          'Empezó con 2 productos.',
+          'Con .push("fruta") ahora tiene 3.',
+          'Muestra 3.',
+        ],
+        feedbackCorrect: '¡Clavado! .length cuenta el total actual: 3.',
+        feedbackWrong: 'Tenía 2 y agregaste 1 con .push, así que bolsa.length vale 3.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l4-e4',
+        type: 'predict_output',
+        language: 'javascript',
+        prompt: '¿Qué producto está en `bolsa[0]`?',
+        code: 'const bolsa = ["pan", "leche"];\nconsole.log(bolsa[0]);',
+        options: ['pan', 'leche', '0'],
+        correctOutput: 'pan',
+        hints: [
+          'Recuerda el edificio: la planta baja es 0.',
+          'El primer producto de la lista es pan.',
+          'Muestra pan.',
+        ],
+        feedbackCorrect: '¡Exacto! El índice 0 siempre es el primer elemento.',
+        feedbackWrong: 'En JavaScript las posiciones arrancan en 0, así que bolsa[0] es pan.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l4-e5',
+        type: 'find_bug',
+        language: 'javascript',
+        prompt: 'Falta un par de paréntesis al agregar "sal". Toca la línea con el error:',
+        lines: ['const lista = ["pan"];', 'lista.push "sal";', 'console.log(lista.length);'],
+        bugLineIndex: 1,
+        fixedLine: 'lista.push("sal");',
+        hints: [
+          '.push es una acción que recibe el dato entre paréntesis.',
+          'Mira la línea 2.',
+          'Toca la línea 2: debe ser lista.push("sal");.',
+        ],
+        feedbackCorrect: '¡Buen ojo! .push() siempre lleva paréntesis alrededor del nuevo dato.',
+        feedbackWrong: 'En la línea 2 faltan los paréntesis: lista.push("sal");.',
+        xp: 15,
+      },
+      {
+        id: 'js-u1-l4-e6',
+        type: 'reorder',
+        language: 'javascript',
+        prompt: 'Ordena los pasos para crear la lista, agregar "jugo" y mostrar cuántos hay:',
+        items: ['console.log(menu.length);', 'const menu = ["sopa"];', 'menu.push("jugo");'],
+        correctOrder: ['const menu = ["sopa"];', 'menu.push("jugo");', 'console.log(menu.length);'],
+        hints: [
+          'Primero crea menu.',
+          'Luego agrega jugo y al final muestra length.',
+          'Orden: const menu, menu.push, console.log.',
+        ],
+        feedbackCorrect: '¡Flujo limpio! Ya manejas listas en JavaScript.',
+        feedbackWrong: 'Primero crea la lista, luego haz .push("jugo") y al final muestra .length.',
+        xp: 10,
+      },
+      {
+        id: 'js-u1-l4-e7',
+        type: 'match_pairs',
+        prompt: 'Conecta cada expresión con lo que hace:',
+        pairs: [
+          { id: 'p1', left: 'lista[0]', right: 'Lee el primer elemento' },
+          { id: 'p2', left: 'lista.push("pan")', right: 'Agrega al final' },
+          { id: 'p3', left: 'lista.length', right: 'Cuenta cuántos hay' },
+        ],
+        hints: [
+          '0 = primero, push = agregar, length = cantidad.',
+          'Une los tres pares.',
+          'Revisa cada par con calma.',
+        ],
+        feedbackCorrect: '¡Excelente! Tienes dominada la Unidad 1 de JavaScript.',
+        feedbackWrong: 'Recuerda: [0] lee el primero, .push agrega al final y .length cuenta.',
+        xp: 15,
+      },
+      {
+        id: 'js-u1-l4-e8',
+        type: 'type_code',
+        language: 'javascript',
+        prompt: 'Mini proyecto: agrega `"huevos"` a `compras` con `.push()` y muestra `compras.length` (debe salir `3`).',
+        starterCode: 'const compras = ["pan", "leche"];\n',
+        solutionCode: 'const compras = ["pan", "leche"];\ncompras.push("huevos");\nconsole.log(compras.length);',
+        tests: [
+          { id: 't1', description: 'Muestra 3 en consola', expectedStdout: '3' },
+        ],
+        hints: [
+          'Línea 2: compras.push("huevos");',
+          'Línea 3: console.log(compras.length);',
+          'Solución:\ncompras.push("huevos");\nconsole.log(compras.length);',
+        ],
+        feedbackCorrect: '¡Unidad 1 de JavaScript completada! Tu lista de pedidos funciona.',
+        feedbackWrong: 'Agrega compras.push("huevos"); y luego console.log(compras.length);.',
+        xp: 20,
+      },
+    ],
+  }),
 ];

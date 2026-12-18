@@ -11,7 +11,7 @@ export const COURSE_CONFIG: CourseConfig = {
   "icon": "zap",
   "regionId": "dunas",
   "order": 5,
-  "status": "en_mejora",
+  "status": "disponible",
   "prerequisites": [
     "fundamentos"
   ],
