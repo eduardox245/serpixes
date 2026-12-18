@@ -1109,7 +1109,7 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
     gancho:
       'Llega un cliente a la bodega con un billete de S/ 50 y compra víveres por S/ 32. Vamos a programar el cálculo exacto del vuelto.',
     conceptAnalogy:
-      'Es como juntar las piezas de un reloj sencillo: variables para guardar los soles, un operador para calcular y `print()` para mostrar el ticket.',
+      'En la caja de la bodega siempre haces lo mismo: anotas los precios en variables, restas para saber el vuelto y muestras el monto con `print()`.',
     analogiaAlternativa:
       'Piensa en armar tu propia caja registradora de bolsillo: solo necesita saber cuánto costó, con cuánto pagaron y cuánto devolver.',
     contextoLocal: 'Atención en caja de bodega en soles (S/).',
@@ -1148,12 +1148,12 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
         options: [
           {
             id: 'a',
-            label: '1. Guardar los datos -> 2. Hacer la cuenta -> 3. Mostrar el resultado.',
+            label: 'Guardar los datos → Hacer la cuenta → Mostrar el resultado.',
             explanation: 'Exacto: entrada, proceso y salida.',
           },
           {
             id: 'b',
-            label: '1. Mostrar el resultado -> 2. Guardar los datos -> 3. Hacer la cuenta.',
+            label: 'Mostrar el resultado → Guardar los datos → Hacer la cuenta.',
             explanation: 'No puedes mostrar un resultado antes de haberlo calculado.',
           },
           {

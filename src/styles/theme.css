@@ -15,17 +15,23 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces (Light — never pure white canvas) */
-  --bg-canvas: #EAF0FF;
+  /* Surfaces (Light — crisp contrast, never washed-out) */
+  --bg-canvas: #E3ECFF;
   --bg-surface: #F8FAFF;
-  --bg-surface-muted: #DCE5FC;
+  --bg-surface-muted: #D5E0FC;
   --bg-surface-elevated: #FFFFFF;
   --bg-code: #12152A;
   --bg-overlay: rgba(24, 33, 74, 0.56);
 
+  /* Disabled & Progress Track (solid, legible, never faded orange) */
+  --bg-disabled: #CDD6F0;
+  --text-disabled: #55618F;
+  --border-disabled: #B4C2E8;
+  --progress-track: #C3D0F5;
+
   /* Borders */
-  --border-subtle: #CBD6F5;
-  --border-strong: #A6B8EC;
+  --border-subtle: #BFCDF4;
+  --border-strong: #96ABE6;
 
   /* Text */
   --text-primary: #18214A;
@@ -149,9 +155,15 @@
   --bg-code: #0D1022;
   --bg-overlay: rgba(8, 10, 22, 0.78);
 
+  /* Disabled & Progress Track */
+  --bg-disabled: #282E54;
+  --text-disabled: #838DB8;
+  --border-disabled: #384073;
+  --progress-track: #29305C;
+
   /* Borders */
-  --border-subtle: #2E3466;
-  --border-strong: #414987;
+  --border-subtle: #31386D;
+  --border-strong: #485296;
 
   /* Text */
   --text-primary: #F1F3FF;

@@ -62,7 +62,7 @@ export function Button({
       }}
       className={[
         'inline-flex items-center justify-center gap-2 tracking-wide transition-all duration-[var(--duration-fast)] ease-[var(--ease-out)] cursor-pointer select-none',
-        'disabled:opacity-45 disabled:cursor-not-allowed disabled:translate-y-0 disabled:active:border-b-4',
+        'disabled:bg-[var(--bg-disabled)] disabled:text-[var(--text-disabled)] disabled:border-[var(--border-disabled)] disabled:border-b-[var(--border-disabled)] disabled:cursor-not-allowed disabled:translate-y-0 disabled:active:border-b-4',
         variantClasses[variant],
         sizeClasses[size],
         fullWidth ? 'w-full' : '',

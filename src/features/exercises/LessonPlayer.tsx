@@ -36,6 +36,8 @@ import { LessonSummary, type LessonSummaryStats } from './LessonSummary';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { downloadReportsJsonFile, useReportStore } from '@/core/store/useReportStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
+import { UnitSceneIllustration } from '@/features/learning-path/UnitSceneIllustration';
+import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
 import { Button } from '@/shared/components/Button';
 import { HeartsIndicator } from '@/shared/components/HeartsIndicator';
 import { Mascot } from '@/shared/components/Mascot';
@@ -50,6 +52,13 @@ interface LessonPlayerProps {
   lesson: Lesson;
   isPracticeMode?: boolean;
   onExit: () => void;
+}
+
+function getUnitTheme(unitId: string): { accent: string; depth: string } {
+  if (unitId === 'fund-u2') return { accent: '#2672F0', depth: '#174EB0' };
+  if (unitId === 'py-u1') return { accent: '#129A67', depth: '#0A6E48' };
+  if (unitId === 'py-u2') return { accent: '#E86F0C', depth: '#A84B00' };
+  return { accent: '#6A4FE8', depth: '#4930B8' };
 }
 
 function getInitialBlankCount(exercise: Exercise): number {
@@ -78,7 +87,12 @@ export function LessonPlayer({
   const [isRunningCode, setIsRunningCode] = useState(false);
   const [runnerStatusMsg, setRunnerStatusMsg] = useState<string | null>(null);
   const [useAltAnalogy, setUseAltAnalogy] = useState(false);
-  const [showCommentedExample, setShowCommentedExample] = useState(true);
+  const [showTheoryModal, setShowTheoryModal] = useState(false);
+  const hasSeparateTheory =
+    !initialPracticeMode && Boolean(lesson.gancho && lesson.ejemploComentado);
+  const [theoryStep, setTheoryStep] = useState<0 | 1 | 'done'>(
+    hasSeparateTheory ? 0 : 'done'
+  );
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportText, setReportText] = useState('');
   const [idlePeekHint, setIdlePeekHint] = useState(false);
@@ -418,26 +432,71 @@ export function LessonPlayer({
     return <LessonSummary stats={summaryStats} onFinish={onExit} />;
   }
 
+  const unitTheme = getUnitTheme(lesson.unitId);
   const progressPct =
-    ((currentIndex + (status === 'correct' ? 1 : 0)) / lesson.exercises.length) * 100;
+    theoryStep === 0
+      ? 4
+      : theoryStep === 1
+      ? 8
+      : ((currentIndex + (status === 'correct' ? 1 : 0)) / lesson.exercises.length) * 100;
+
   const activeAnalogyText =
-    exercise.analogy ??
-    (currentIndex === 0
-      ? useAltAnalogy && lesson.analogiaAlternativa
-        ? lesson.analogiaAlternativa
-        : lesson.conceptAnalogy
-      : undefined);
+    useAltAnalogy && lesson.analogiaAlternativa
+      ? lesson.analogiaAlternativa
+      : lesson.conceptAnalogy;
+
+  const byteMood =
+    status === 'correct'
+      ? combo >= 3
+        ? 'acierto_combo'
+        : 'acierto'
+      : status === 'wrong'
+      ? hadMistakeOnCurrent
+        ? 'error_repetido'
+        : usesHearts
+        ? 'pierde_corazon'
+        : 'error'
+      : idlePeekHint
+      ? 'asomarse_pista'
+      : hintLevel > 0
+      ? 'cartel_pista'
+      : exercise.type === 'find_bug' || exercise.type === 'predict_output'
+      ? 'leyendo_lupa'
+      : exercise.type === 'tap_fill' || exercise.type === 'reorder'
+      ? 'senalando'
+      : 'neutral';
+
+  const stageBubbleText =
+    status === 'correct'
+      ? combo >= 3
+        ? `¡Racha x${combo}! Estás imparable.`
+        : '¡Excelente! Lo resolviste súper claro.'
+      : status === 'wrong'
+      ? hadMistakeOnCurrent
+        ? 'Tranquilo, vamos despacio. Usa una pista.'
+        : '¡Casi! Revisa el detalle e intenta otra vez.'
+      : idlePeekHint
+      ? '¿Te ayudo? Toca el botón de pista abajo.'
+      : exercise.analogy ?? activeAnalogyText;
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Top Bar: Close + Progress + Hearts / Practice Badge (solid, no glassmorphism) */}
-      <header className="sticky top-0 z-20 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-2xl mx-auto px-4 h-16 flex items-center gap-3">
+    <div
+      className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+      style={
+        {
+          '--unit-accent': unitTheme.accent,
+          '--unit-accent-depth': unitTheme.depth,
+        } as React.CSSProperties
+      }
+    >
+      {/* Top Bar: Close + Thick High-Contrast Progress Bar + Hearts */}
+      <header className="sticky top-0 z-20 bg-[var(--bg-surface-elevated)] border-b-2 border-[var(--border-subtle)]">
+        <div className="max-w-[1100px] mx-auto px-4 h-16 flex items-center gap-3.5">
           <button
             type="button"
             onClick={() => setShowExitConfirm(true)}
             aria-label="Salir de la lección"
-            className="p-2 rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] cursor-pointer"
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -447,16 +506,15 @@ export function LessonPlayer({
               value={progressPct}
               label={`Ejercicio ${currentIndex + 1} de ${lesson.exercises.length}`}
               colorVar={
-                status === 'correct'
-                  ? 'var(--semantic-success)'
-                  : 'var(--brand-secondary)'
+                status === 'correct' ? 'var(--semantic-success)' : unitTheme.accent
               }
+              heightClass="h-4"
             />
           </div>
 
           {practiceMode ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--semantic-success-soft)] text-[var(--semantic-success)] text-xs font-extrabold shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--semantic-success-soft)] text-[var(--semantic-success)] text-xs font-extrabold shrink-0">
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Sin vidas</span>
             </span>
           ) : (
@@ -470,158 +528,263 @@ export function LessonPlayer({
         </div>
       </header>
 
-      {/* Main Exercise Area */}
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 pt-5 pb-44">
-        <AnimatePresence mode="wait">
-        <motion.div
-          key={`${exercise.id}-${shakeKey}`}
-          initial={{ opacity: 0, x: 18 }}
-          animate={
-            shakeKey > 0 && status === 'wrong'
-              ? { opacity: 1, x: [0, -10, 10, -7, 7, -3, 3, 0] }
-              : { opacity: 1, x: 0 }
-          }
-          exit={{ opacity: 0, x: -18 }}
-          transition={{ duration: shakeKey > 0 && status === 'wrong' ? 0.38 : 0.2 }}
-          className="space-y-5"
-        >
-          {/* Meta row: step counter + report button + in-lesson combo pill */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-              Ejercicio {currentIndex + 1} de {lesson.exercises.length}
-            </span>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.tap();
-                  setShowReportModal(true);
-                }}
-                aria-label="Reportar problema en este ejercicio"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors cursor-pointer min-h-[36px]"
+      {/* SEPARATED THEORY INTRO (Cards 0 & 1 before Exercise 1) */}
+      {theoryStep !== 'done' ? (
+        <main className="flex-1 max-w-[1100px] w-full mx-auto px-4 py-6 pb-32 flex items-center justify-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Stage Left / Top */}
+            <div
+              className="lg:col-span-5 relative overflow-hidden rounded-[24px] p-6 text-white shadow-[var(--shadow-md)] flex flex-col items-center gap-4 text-center"
+              style={{ backgroundColor: unitTheme.accent }}
+            >
+              <svg
+                className="absolute inset-0 w-full h-full pointer-events-none opacity-15"
+                viewBox="0 0 320 320"
+                fill="none"
+                aria-hidden="true"
               >
-                <Flag className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reportar</span>
-              </button>
+                <circle cx="48" cy="54" r="42" fill="#FFFFFF" />
+                <circle cx="282" cy="264" r="56" fill="#FFFFFF" />
+                <text x="235" y="68" fill="#FFFFFF" fontSize="34" fontWeight="800" fontFamily="monospace">{'{ }'}</text>
+              </svg>
+              <div className="relative z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-black/20 text-xs font-extrabold uppercase tracking-wider">
+                <span>{theoryStep === 0 ? 'Idea clave · 1 de 2' : 'Ejemplo guiado · 2 de 2'}</span>
+              </div>
+              <div className="relative z-10 flex items-center justify-center gap-3">
+                <Mascot
+                  mood={theoryStep === 0 ? 'saludo' : 'leyendo_lupa'}
+                  size={180}
+                  followCursor
+                />
+                <div className="hidden sm:block">
+                  <UnitSceneIllustration unitId={lesson.unitId} size={74} />
+                </div>
+              </div>
+              {theoryStep === 0 && lesson.analogiaAlternativa && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.tap();
+                    setUseAltAnalogy((v) => !v);
+                  }}
+                  className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold cursor-pointer transition-colors"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {useAltAnalogy ? 'Volver a la primera analogía' : 'Explícamelo de otra forma'}
+                  </span>
+                </button>
+              )}
+            </div>
 
-              <AnimatePresence>
-                {combo >= 2 && (
-                  <motion.span
-                    key={combo}
-                    initial={{ scale: 0.7, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.7, opacity: 0 }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--accent-streak-soft)] text-[var(--accent-streak)] text-xs font-extrabold"
-                  >
-                    <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                    <span>Racha x{combo}</span>
-                  </motion.span>
+            {/* Theory Content Card Right / Bottom */}
+            <div className="lg:col-span-7 max-w-[560px] mx-auto w-full space-y-5">
+              {theoryStep === 0 ? (
+                <div className="space-y-4">
+                  <p className="text-xs font-extrabold uppercase tracking-wider" style={{ color: unitTheme.accent }}>
+                    {lesson.title}
+                  </p>
+                  {lesson.gancho && (
+                    <h1 className="text-xl sm:text-2xl font-extrabold leading-snug">
+                      <InlineCodeText text={lesson.gancho} />
+                    </h1>
+                  )}
+                  <div className="p-5 rounded-[20px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] shadow-[var(--shadow-sm)] text-base font-bold leading-relaxed">
+                    <InlineCodeText text={activeAnalogyText} />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-xs font-extrabold uppercase tracking-wider" style={{ color: unitTheme.accent }}>
+                    Ejemplo paso a paso
+                  </p>
+                  <h1 className="text-xl sm:text-2xl font-extrabold leading-snug">
+                    {lesson.ejemploComentado?.title}
+                  </h1>
+                  <div className="rounded-[20px] bg-[var(--bg-code)] text-[var(--text-code)] p-5 space-y-3 border-2 border-[var(--border-subtle)] shadow-[var(--shadow-md)]">
+                    {lesson.ejemploComentado?.lines.map((line, i) => (
+                      <div key={i} className="space-y-0.5">
+                        <code className="block font-mono text-sm sm:text-base font-bold text-[#3DDC97]">
+                          {line.code}
+                        </code>
+                        <p className="text-xs sm:text-sm text-slate-300">
+                          <InlineCodeText text={line.explanation} />
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                {theoryStep === 1 && (
+                  <Button variant="secondary" size="lg" onClick={() => setTheoryStep(0)}>
+                    Atrás
+                  </Button>
                 )}
-              </AnimatePresence>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  onClick={() => {
+                    soundEngine.tap();
+                    setTheoryStep(theoryStep === 0 ? 1 : 'done');
+                  }}
+                >
+                  {theoryStep === 0 ? 'Ver ejemplo' : '¡Empezar ejercicios!'}
+                </Button>
+              </div>
             </div>
           </div>
+        </main>
+      ) : (
+      /* MAIN EXERCISE SCREEN: Mobile Stage-on-Top | Desktop Centered 2-Column (40% Stage / 60% Exercise) */
+      <main className="flex-1 max-w-[1100px] w-full mx-auto px-4 pt-4 pb-44 lg:py-8 lg:flex lg:items-center">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          {/* LEFT / TOP: Vibrant Unit-Colored Stage with Protagonist Byte */}
+          {bytePresence !== 'summary_only' && (
+            <section
+              aria-label="Escenario de Byte"
+              className="lg:col-span-5 relative overflow-hidden rounded-[22px] p-4 sm:p-5 lg:p-6 text-white shadow-[var(--shadow-md)] flex flex-row lg:flex-col items-center justify-between lg:justify-center gap-3 lg:gap-4 min-h-[168px] lg:min-h-[440px]"
+              style={{ backgroundColor: unitTheme.accent }}
+            >
+              {/* Subtle geometric shapes in background */}
+              <svg
+                className="absolute inset-0 w-full h-full pointer-events-none opacity-15"
+                viewBox="0 0 360 360"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="46" cy="52" r="46" fill="#FFFFFF" />
+                <circle cx="318" cy="306" r="64" fill="#FFFFFF" />
+                <rect x="260" y="34" width="60" height="12" rx="6" fill="#FFFFFF" />
+                <text x="24" y="328" fill="#FFFFFF" fontSize="38" fontWeight="800" fontFamily="monospace">
+                  {'{ }'}
+                </text>
+              </svg>
 
-          {/* Everyday Hook + Analogy Callout + "Explícamelo de otra forma" */}
-          {activeAnalogyText && (
-            <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--bg-surface-elevated)] border-2 border-[var(--brand-secondary)]/25 border-l-4 border-l-[var(--brand-secondary)] shadow-[var(--shadow-sm)] space-y-2.5">
-              {currentIndex === 0 && lesson.gancho && (
-                <p className="text-xs font-extrabold text-[var(--brand-secondary)] leading-snug">
-                  <InlineCodeText text={lesson.gancho} />
-                </p>
-              )}
-              <div className="flex items-start gap-3">
-                {bytePresence !== 'summary_only' && (
-                  <Mascot
-                    mood={
-                      status === 'correct'
-                        ? combo >= 3
-                          ? 'acierto_combo'
-                          : 'acierto'
-                        : status === 'wrong'
-                        ? hadMistakeOnCurrent
-                          ? 'error_repetido'
-                          : 'error'
-                        : idlePeekHint
-                        ? 'asomarse_pista'
-                        : hintLevel > 0
-                        ? 'cartel_pista'
-                        : exercise.type === 'find_bug' || exercise.type === 'predict_output'
-                        ? 'leyendo_lupa'
-                        : exercise.type === 'tap_fill' || exercise.type === 'reorder'
-                        ? 'senalando'
-                        : 'neutral'
-                    }
-                    size={bytePresence === 'discreet' ? 42 : 56}
-                    followCursor
-                  />
+              {/* Top scene pill + illustration */}
+              <div className="hidden lg:flex relative z-10 w-full items-center justify-between">
+                <span className="px-3 py-1 rounded-full bg-black/20 text-[11px] font-extrabold uppercase tracking-wider">
+                  {lesson.title}
+                </span>
+                <UnitSceneIllustration unitId={lesson.unitId} size={56} />
+              </div>
+
+              {/* Protagonist Byte: 144px mobile, 240px desktop */}
+              <div className="relative z-10 shrink-0 flex items-center justify-center">
+                <div className="lg:hidden">
+                  <Mascot mood={byteMood} size={140} followCursor />
+                </div>
+                <div className="hidden lg:block">
+                  <Mascot mood={byteMood} size={240} followCursor />
+                </div>
+              </div>
+
+              {/* Byte Speech Bubble (max 2 lines + "Explícamelo de otra forma") */}
+              <div className="relative z-10 flex-1 lg:w-full space-y-2">
+                <ByteSpeechBubble
+                  text={stageBubbleText}
+                  className="text-left lg:text-center line-clamp-3"
+                />
+                {lesson.analogiaAlternativa && status === 'idle' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.tap();
+                      setUseAltAnalogy((v) => !v);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-black/20 hover:bg-black/30 text-white text-[11px] font-extrabold cursor-pointer transition-colors"
+                  >
+                    <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                    <span>
+                      {useAltAnalogy ? 'Primera explicación' : 'Explícamelo de otra forma'}
+                    </span>
+                  </button>
                 )}
-                <div className="flex-1 space-y-2">
-                  <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] leading-relaxed">
-                    <InlineCodeText text={activeAnalogyText} />
-                  </p>
-                  {currentIndex === 0 && lesson.analogiaAlternativa && (
+              </div>
+            </section>
+          )}
+
+          {/* RIGHT / BOTTOM: Focused Uncluttered Exercise Area (max-w-560px centered) */}
+          <div
+            className={
+              bytePresence === 'summary_only'
+                ? 'lg:col-span-12 max-w-[600px] mx-auto w-full'
+                : 'lg:col-span-7 max-w-[560px] mx-auto w-full'
+            }
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${exercise.id}-${shakeKey}`}
+                initial={{ opacity: 0, x: 18 }}
+                animate={
+                  shakeKey > 0 && status === 'wrong'
+                    ? { opacity: 1, x: [0, -10, 10, -7, 7, -3, 3, 0] }
+                    : { opacity: 1, x: 0 }
+                }
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ duration: shakeKey > 0 && status === 'wrong' ? 0.36 : 0.2 }}
+                className="space-y-5"
+              >
+                {/* Compact Meta Row: Counter + Reopen Theory + Report + Combo */}
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span
+                    className="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider text-white"
+                    style={{ backgroundColor: unitTheme.accent }}
+                  >
+                    Ejercicio {currentIndex + 1} de {lesson.exercises.length}
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    {lesson.ejemploComentado && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.tap();
+                          setShowTheoryModal(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] cursor-pointer min-h-[36px]"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Teoría</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => {
                         soundEngine.tap();
-                        setUseAltAnalogy((v) => !v);
+                        setShowReportModal(true);
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--brand-primary)] hover:underline cursor-pointer min-h-[44px]"
+                      aria-label="Reportar problema en este ejercicio"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors cursor-pointer min-h-[36px]"
                     >
-                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>
-                        {useAltAnalogy
-                          ? 'Volver a la primera explicación'
-                          : 'Explícamelo de otra forma'}
-                      </span>
+                      <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Reportar</span>
                     </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
 
-          {/* Commented Line-by-Line Worked Example (shown on first exercise or toggleable) */}
-          {currentIndex === 0 && lesson.ejemploComentado && (
-            <div className="rounded-[18px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)]">
-              <button
-                type="button"
-                onClick={() => setShowCommentedExample((v) => !v)}
-                className="w-full px-4 py-2.5 bg-[var(--bg-surface-muted)] flex items-center justify-between text-xs font-extrabold text-[var(--text-primary)] cursor-pointer min-h-[44px]"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[var(--brand-primary)]" aria-hidden="true" />
-                  <span>Ejemplo explicado: {lesson.ejemploComentado.title}</span>
-                </span>
-                <span className="text-[var(--text-muted)]">
-                  {showCommentedExample ? 'Ocultar' : 'Ver'}
-                </span>
-              </button>
-              {showCommentedExample && (
-                <div className="p-3.5 space-y-2 bg-[var(--bg-code)] text-[var(--text-code)]">
-                  {lesson.ejemploComentado.lines.map((line, i) => (
-                    <div
-                      key={i}
-                      className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-xs sm:text-sm"
-                    >
-                      <code className="font-mono font-bold text-sky-300 shrink-0">
-                        {line.code}
-                      </code>
-                      <span className="text-slate-300">
-                        <InlineCodeText text={line.explanation} />
-                      </span>
-                    </div>
-                  ))}
+                    <AnimatePresence>
+                      {combo >= 2 && (
+                        <motion.span
+                          key={combo}
+                          initial={{ scale: 0.7, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.7, opacity: 0 }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--accent-streak)] text-[var(--accent-streak-text)] text-xs font-extrabold"
+                        >
+                          <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                          <span>Racha x{combo}</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
-              )}
-            </div>
-          )}
 
-          {/* Prompt with highlighted inline code */}
-          <h1 className="text-lg sm:text-xl font-extrabold leading-snug tracking-tight">
-            <InlineCodeText text={exercise.prompt} />
-          </h1>
+                {/* Big Clear Question Heading */}
+                <h1 className="text-xl sm:text-2xl font-extrabold leading-snug tracking-tight">
+                  <InlineCodeText text={exercise.prompt} />
+                </h1>
 
           {/* Exercise Type Renderer */}
           {exercise.type === 'tap_fill' && (
@@ -785,9 +948,13 @@ export function LessonPlayer({
           )}
         </motion.div>
         </AnimatePresence>
+          </div>
+        </div>
       </main>
+      )}
 
-      {/* Fixed Bottom Action / Animated Feedback Sheet */}
+      {/* Fixed Bottom Action / Saturated Feedback Sheet */}
+      {theoryStep === 'done' && (
       <div className="fixed bottom-0 inset-x-0 z-30">
         <AnimatePresence mode="wait">
           {status === 'idle' ? (
@@ -797,27 +964,33 @@ export function LessonPlayer({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 20, opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-4 py-3.5"
+              className="bg-[var(--bg-surface-elevated)] border-t-2 border-[var(--border-subtle)] px-4 py-3.5"
             >
-              <div className="max-w-2xl mx-auto">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  disabled={!canCheck || isRunningCode}
-                  onClick={() => {
-                    void handleCheck();
-                  }}
+              <div className="max-w-[1100px] mx-auto flex justify-end">
+                <motion.div
+                  className="w-full lg:max-w-[560px]"
+                  animate={canCheck ? { scale: [1, 1.02, 1] } : undefined}
+                  transition={{ duration: 0.25 }}
                 >
-                  {isRunningCode ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-                      <span>{runnerStatusMsg ?? 'Preparando entorno...'}</span>
-                    </>
-                  ) : (
-                    'Comprobar'
-                  )}
-                </Button>
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    disabled={!canCheck || isRunningCode}
+                    onClick={() => {
+                      void handleCheck();
+                    }}
+                  >
+                    {isRunningCode ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                        <span>{runnerStatusMsg ?? 'Preparando entorno...'}</span>
+                      </>
+                    ) : (
+                      'Comprobar'
+                    )}
+                  </Button>
+                </motion.div>
               </div>
             </motion.div>
           ) : (
@@ -826,51 +999,39 @@ export function LessonPlayer({
               initial={{ y: 90, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 90, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               role="status"
               aria-live="assertive"
               className={[
-                'border-t-2 px-4 py-4 shadow-[var(--shadow-lg)]',
+                'border-t-4 px-4 py-4 shadow-[var(--shadow-lg)]',
                 status === 'correct'
-                  ? 'bg-[var(--semantic-success-soft)] border-[var(--semantic-success)]'
-                  : 'bg-[var(--semantic-danger-soft)] border-[var(--semantic-danger)]',
+                  ? 'bg-[var(--semantic-success)] border-[var(--semantic-success-depth)] text-white'
+                  : 'bg-[var(--semantic-danger)] border-[var(--semantic-danger-depth)] text-white',
               ].join(' ')}
             >
-              <div className="max-w-2xl mx-auto space-y-3.5">
-                <div className="flex items-start gap-3">
+              <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
                   <Mascot
                     mood={
                       status === 'correct'
                         ? combo >= 3
-                          ? 'acierto_grande'
+                          ? 'acierto_combo'
                           : 'acierto'
                         : usesHearts
                         ? 'pierde_corazon'
                         : 'error'
                     }
-                    size={46}
+                    size={56}
+                    interactive={false}
                   />
-                  {status === 'correct' ? (
-                    <CheckCircle2
-                      className="w-5 h-5 text-[var(--semantic-success)] shrink-0 mt-1"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <XCircle
-                      className="w-5 h-5 text-[var(--semantic-danger)] shrink-0 mt-1"
-                      aria-hidden="true"
-                    />
-                  )}
                   <div className="space-y-0.5 flex-1">
                     <div className="flex items-center gap-2">
-                      <p
-                        className={[
-                          'text-base font-extrabold',
-                          status === 'correct'
-                            ? 'text-[var(--semantic-success)]'
-                            : 'text-[var(--semantic-danger)]',
-                        ].join(' ')}
-                      >
+                      {status === 'correct' ? (
+                        <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <XCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      )}
+                      <p className="text-lg font-extrabold">
                         {status === 'correct' ? '¡Correcto!' : 'Casi lo tienes'}
                       </p>
                       {status === 'correct' && (
@@ -878,36 +1039,41 @@ export function LessonPlayer({
                           initial={{ y: 8, opacity: 0, scale: 0.8 }}
                           animate={{ y: 0, opacity: 1, scale: 1 }}
                           transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                          className="px-2 py-0.5 rounded-full bg-[var(--accent-xp-soft)] text-[var(--accent-xp)] text-xs font-extrabold"
+                          className="px-2.5 py-0.5 rounded-full bg-white/25 text-white text-xs font-extrabold"
                         >
                           +{exercise.xp} XP
                         </motion.span>
                       )}
                     </div>
-                    <p className="text-sm font-bold text-[var(--text-primary)] leading-snug">
+                    <p className="text-sm sm:text-base font-bold text-white/95 leading-snug">
                       <InlineCodeText text={validation?.message ?? ''} />
                     </p>
                   </div>
                 </div>
 
                 {status === 'correct' ? (
-                  <Button variant="success" size="lg" fullWidth onClick={handleAdvance}>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="sm:min-w-[200px]"
+                    onClick={handleAdvance}
+                  >
                     {currentIndex >= lesson.exercises.length - 1
                       ? 'Ver resumen'
                       : 'Continuar'}
                   </Button>
                 ) : (
-                  <div className="flex gap-3">
+                  <div className="flex gap-2.5 sm:min-w-[280px]">
                     <Button
-                      variant="secondary"
+                      variant="ghost"
                       size="lg"
-                      className="flex-1"
+                      className="flex-1 text-white hover:bg-white/15"
                       onClick={handleAdvance}
                     >
                       Saltar
                     </Button>
                     <Button
-                      variant="danger"
+                      variant="secondary"
                       size="lg"
                       className="flex-[1.5]"
                       onClick={handleTryAgain}
@@ -922,6 +1088,37 @@ export function LessonPlayer({
           )}
         </AnimatePresence>
       </div>
+      )}
+
+      {/* Reopen Theory & Example Modal during exercises */}
+      <Modal
+        open={showTheoryModal}
+        onClose={() => setShowTheoryModal(false)}
+        title={`Teoría · ${lesson.title}`}
+      >
+        <div className="space-y-4">
+          {lesson.gancho && (
+            <p className="text-sm font-extrabold text-[var(--brand-secondary)]">
+              <InlineCodeText text={lesson.gancho} />
+            </p>
+          )}
+          <p className="text-sm font-bold leading-relaxed">
+            <InlineCodeText text={activeAnalogyText} />
+          </p>
+          {lesson.ejemploComentado && (
+            <div className="rounded-[16px] bg-[var(--bg-code)] text-[var(--text-code)] p-4 space-y-2">
+              {lesson.ejemploComentado.lines.map((line, i) => (
+                <div key={i} className="text-xs sm:text-sm">
+                  <code className="font-mono font-bold text-[#3DDC97] block">{line.code}</code>
+                  <span className="text-slate-300">
+                    <InlineCodeText text={line.explanation} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </Modal>
 
       {/* Report Problem Modal */}
       <Modal

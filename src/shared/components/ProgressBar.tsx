@@ -12,14 +12,14 @@ export function ProgressBar({
   value,
   label = 'Progreso',
   colorVar = 'var(--brand-secondary)',
-  heightClass = 'h-3.5',
+  heightClass = 'h-4',
   showShine = true,
 }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
 
   return (
     <div
-      className={`w-full overflow-hidden rounded-full bg-[var(--bg-surface-muted)] ${heightClass}`}
+      className={`w-full overflow-hidden rounded-full bg-[var(--progress-track)] border border-black/5 ${heightClass}`}
       role="progressbar"
       aria-label={label}
       aria-valuenow={clamped}
@@ -30,11 +30,11 @@ export function ProgressBar({
         className="relative h-full rounded-full overflow-hidden"
         initial={false}
         animate={{ width: `${clamped}%` }}
-        transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+        transition={{ type: 'spring', stiffness: 280, damping: 26 }}
         style={{ backgroundColor: colorVar }}
       >
-        {showShine && clamped > 6 && (
-          <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/30" />
+        {showShine && clamped > 4 && (
+          <div className="absolute inset-x-2 top-[3px] h-[4px] rounded-full bg-white/35" />
         )}
       </motion.div>
     </div>
