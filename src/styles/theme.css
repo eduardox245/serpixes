@@ -1,100 +1,93 @@
 @import "tailwindcss";
 
 /*
- * Serpixes Design System Tokens — Paleta "3A" (Azul, Violeta y Naranja)
- * Single Source of Truth — Light & Dark modes, WCAG AA verified.
- *
- * Fixed color roles:
- *  - Blue   (--brand-primary)   : Selection & current active lesson
- *  - Violet (--brand-secondary) : Units & progress
- *  - Orange (--action-primary)  : Primary CTA button (one per screen)
- *  - Yellow (--accent-streak / --accent-gems) : Streak & gems
- *  - Red    (--semantic-danger / --accent-hearts) : Hearts & errors
- *  - Green  (--semantic-success): Correct answers & mastery
+ * Serpixes Design System Tokens — Paleta "Byte Viva" (Verde Menta, Crema, Naranja Bufanda y Violeta Cresta)
+ * Estilo táctil tipo app de aprendizaje de primer nivel, claro y oscuro igual de cuidados (WCAG AA).
  */
 :root {
   color-scheme: light;
 
-  /* Surfaces (Light — crisp contrast, never washed-out) */
-  --bg-canvas: #E3ECFF;
-  --bg-surface: #F8FAFF;
-  --bg-surface-muted: #D5E0FC;
+  /* Surfaces (Light — airy mint-cream canvas, crisp tactile white cards) */
+  --bg-canvas: #F3FBF7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #E5F5EE;
   --bg-surface-elevated: #FFFFFF;
-  --bg-code: #12152A;
-  --bg-overlay: rgba(24, 33, 74, 0.56);
+  --bg-cream: #FFF8EB;
+  --bg-code: #102022;
+  --bg-overlay: rgba(13, 25, 27, 0.58);
 
-  /* Disabled & Progress Track (solid, legible, never faded orange) */
-  --bg-disabled: #CDD6F0;
-  --text-disabled: #55618F;
-  --border-disabled: #B4C2E8;
-  --progress-track: #C3D0F5;
+  /* Disabled & Progress Track */
+  --bg-disabled: #D7E7E0;
+  --text-disabled: #648278;
+  --border-disabled: #BDD4CA;
+  --progress-track: #D3ECE1;
 
-  /* Borders */
-  --border-subtle: #BFCDF4;
-  --border-strong: #96ABE6;
+  /* Borders (crisp, tactile, never generic gray) */
+  --border-subtle: #CBE6DB;
+  --border-strong: #9ACDB9;
 
-  /* Text */
-  --text-primary: #18214A;
-  --text-secondary: #626C9C;
-  --text-muted: #586394;
+  /* Text (deep forest charcoal for razor-sharp contrast) */
+  --text-primary: #122B24;
+  --text-secondary: #3E6358;
+  --text-muted: #5A7D72;
   --text-inverse: #FFFFFF;
-  --text-code: #F1F3FF;
+  --text-code: #EEFCF7;
 
-  /* Primary Blue — Selection & Active Lesson */
-  --brand-primary: #2672F0;
-  --brand-primary-hover: #1D62D6;
-  --brand-primary-depth: #184CA8;
-  --brand-primary-soft: #DCE8FF;
+  /* Primary Byte Mint — Active selection, main brand & progress */
+  --brand-primary: #19B57D;
+  --brand-primary-hover: #149F6D;
+  --brand-primary-depth: #0E7D55;
+  --brand-primary-soft: #D7F8EB;
   --brand-primary-text: #FFFFFF;
 
-  /* Secondary Violet — Units & Progress */
-  --brand-secondary: #6A4FE8;
-  --brand-secondary-hover: #5B3FD9;
-  --brand-secondary-depth: #4A31B5;
-  --brand-secondary-soft: #EAE4FF;
+  /* Secondary Byte Crest Violet — Units, code highlights & Pro */
+  --brand-secondary: #7C63FF;
+  --brand-secondary-hover: #694EF2;
+  --brand-secondary-depth: #5036C7;
+  --brand-secondary-soft: #EFEAFF;
   --brand-secondary-text: #FFFFFF;
 
-  /* Primary Action Orange — Main CTA (one per screen) */
-  --action-primary: #F27A0E;
-  --action-primary-hover: #E06D08;
-  --action-primary-depth: #B85500;
-  --action-primary-soft: #FFEAD5;
-  --action-primary-text: #2A1500;
+  /* Primary Action Byte Scarf Orange — Main CTA */
+  --action-primary: #FF8A24;
+  --action-primary-hover: #F07A12;
+  --action-primary-depth: #C75A00;
+  --action-primary-soft: #FFF0DF;
+  --action-primary-text: #2B1400;
 
-  /* Streak, XP & Gems (Yellow) */
-  --accent-streak: #F2A600;
+  /* Streak, XP & Gems (Warm Sun Gold) */
+  --accent-streak: #F5A800;
   --accent-streak-depth: #C48200;
-  --accent-streak-soft: #FFF2CC;
+  --accent-streak-soft: #FFF4D1;
   --accent-streak-text: #2A1B00;
 
-  --accent-xp: #C48200;
-  --accent-xp-soft: #FFF2CC;
+  --accent-xp: #D68A00;
+  --accent-xp-soft: #FFF4D1;
 
-  --accent-gems: #F2A600;
-  --accent-gems-soft: #FFF2CC;
+  --accent-gems: #F5A800;
+  --accent-gems-soft: #FFF4D1;
 
-  /* Hearts & Errors (Red) */
-  --accent-hearts: #E8434F;
-  --semantic-danger: #D93B4A;
-  --semantic-danger-depth: #A62633;
-  --semantic-danger-soft: #FFE3E6;
+  /* Hearts & Errors (Vibrant Coral) */
+  --accent-hearts: #F04458;
+  --semantic-danger: #E5394D;
+  --semantic-danger-depth: #B32234;
+  --semantic-danger-soft: #FFE4E8;
   --semantic-danger-text: #FFFFFF;
 
-  /* Success (Green) */
-  --semantic-success: #15935F;
-  --semantic-success-depth: #0D6B44;
-  --semantic-success-soft: #D7F5E7;
+  /* Success (Byte Mint Emerald) */
+  --semantic-success: #16B376;
+  --semantic-success-depth: #0D8254;
+  --semantic-success-soft: #D6F9EA;
   --semantic-success-text: #FFFFFF;
 
   /* Warning */
-  --semantic-warning: #C48200;
-  --semantic-warning-soft: #FFF2CC;
+  --semantic-warning: #C98600;
+  --semantic-warning-soft: #FFF3CC;
 
-  /* Unit Accent Palette (varied per unit) */
-  --unit-1: #6A4FE8;
-  --unit-2: #2672F0;
-  --unit-3: #15935F;
-  --unit-4: #D9640A;
+  /* Unit Accent Palette */
+  --unit-1: #19B57D;
+  --unit-2: #7C63FF;
+  --unit-3: #FF8A24;
+  --unit-4: #1F8FE5;
 
   /* Typography (100% local woff2 via @fontsource-variable) */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -118,119 +111,104 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
-  --space-12: 3rem;
 
-  /* Radii (14px to 20px standard) */
-  --radius-sm: 0.875rem; /* 14px */
-  --radius-md: 1rem;     /* 16px */
-  --radius-lg: 1.25rem;  /* 20px */
-  --radius-xl: 1.25rem;  /* 20px */
+  /* Generous tactile radii */
+  --radius-sm: 14px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* Subtle hierarchy shadows (no neon glow) */
-  --shadow-sm: 0 2px 0 rgba(24, 33, 74, 0.06);
-  --shadow-md: 0 6px 16px rgba(24, 33, 74, 0.08);
-  --shadow-lg: 0 14px 32px rgba(24, 33, 74, 0.14);
+  /* Crisp hierarchy shadows */
+  --shadow-sm: 0 3px 0 rgba(18, 43, 36, 0.08);
+  --shadow-md: 0 8px 22px rgba(18, 43, 36, 0.09);
+  --shadow-lg: 0 16px 38px rgba(18, 43, 36, 0.14);
 
   /* Motion */
-  --duration-fast: 130ms;
-  --duration-normal: 220ms;
-  --duration-slow: 360ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* Layout */
-  --sidebar-width: 15.5rem;
-  --bottom-nav-height: 4.75rem;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
 }
 
+/* Dark Mode — Deep Forest Slate with glowing Byte Mint, Orange Scarf & Violet Crest */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces (Dark — deep indigo-plum, NOT inverted light) */
-  --bg-canvas: #12152A;
-  --bg-surface: #1D2140;
-  --bg-surface-muted: #171A34;
-  --bg-surface-elevated: #262B52;
-  --bg-code: #0D1022;
-  --bg-overlay: rgba(8, 10, 22, 0.78);
+  --bg-canvas: #0D191B;
+  --bg-surface: #152528;
+  --bg-surface-muted: #1B3034;
+  --bg-surface-elevated: #1D3337;
+  --bg-cream: #242A23;
+  --bg-code: #091214;
+  --bg-overlay: rgba(5, 11, 13, 0.76);
 
-  /* Disabled & Progress Track */
-  --bg-disabled: #282E54;
-  --text-disabled: #838DB8;
-  --border-disabled: #384073;
-  --progress-track: #29305C;
+  --bg-disabled: #22383C;
+  --text-disabled: #769B92;
+  --border-disabled: #2E4B50;
+  --progress-track: #233C40;
 
-  /* Borders */
-  --border-subtle: #31386D;
-  --border-strong: #485296;
+  --border-subtle: #264247;
+  --border-strong: #365C63;
 
-  /* Text */
-  --text-primary: #F1F3FF;
-  --text-secondary: #98A0C8;
-  --text-muted: #98A0C8;
-  --text-inverse: #0A0F26;
-  --text-code: #F1F3FF;
+  --text-primary: #EEFCF7;
+  --text-secondary: #9BC2B8;
+  --text-muted: #7CA59A;
+  --text-inverse: #071F17;
+  --text-code: #EEFCF7;
 
-  /* Primary Blue — Selection & Active Lesson */
-  --brand-primary: #3D8BFF;
-  --brand-primary-hover: #5298FF;
-  --brand-primary-depth: #1E5CC2;
-  --brand-primary-soft: #1B2D59;
-  --brand-primary-text: #0A0F26;
+  --brand-primary: #3DDC97;
+  --brand-primary-hover: #53E4A6;
+  --brand-primary-depth: #1DA66B;
+  --brand-primary-soft: #14362C;
+  --brand-primary-text: #062419;
 
-  /* Secondary Violet — Units & Progress */
-  --brand-secondary: #7C63FF;
-  --brand-secondary-hover: #8E78FF;
-  --brand-secondary-depth: #533CC4;
-  --brand-secondary-soft: #282356;
+  --brand-secondary: #8F78FF;
+  --brand-secondary-hover: #A18EFF;
+  --brand-secondary-depth: #5E43D6;
+  --brand-secondary-soft: #26204A;
   --brand-secondary-text: #FFFFFF;
 
-  /* Primary Action Orange — Main CTA (one per screen) */
   --action-primary: #FF8A24;
-  --action-primary-hover: #FF9B42;
-  --action-primary-depth: #C25E06;
-  --action-primary-soft: #3D2618;
-  --action-primary-text: #2A1500;
+  --action-primary-hover: #FF9A42;
+  --action-primary-depth: #C75A00;
+  --action-primary-soft: #3D2614;
+  --action-primary-text: #2B1400;
 
-  /* Streak, XP & Gems (Yellow) */
   --accent-streak: #FFC93C;
-  --accent-streak-depth: #C79612;
-  --accent-streak-soft: #38301B;
+  --accent-streak-depth: #C9940A;
+  --accent-streak-soft: #382F16;
   --accent-streak-text: #2A1B00;
 
   --accent-xp: #FFC93C;
-  --accent-xp-soft: #38301B;
+  --accent-xp-soft: #382F16;
 
   --accent-gems: #FFC93C;
-  --accent-gems-soft: #38301B;
+  --accent-gems-soft: #382F16;
 
-  /* Hearts & Errors (Red) */
   --accent-hearts: #FF5A6E;
   --semantic-danger: #FF5A6E;
-  --semantic-danger-depth: #C42B3E;
-  --semantic-danger-soft: #3B1E2E;
-  --semantic-danger-text: #2A0810;
+  --semantic-danger-depth: #C22D40;
+  --semantic-danger-soft: #3C1E26;
+  --semantic-danger-text: #FFFFFF;
 
-  /* Success (Green) */
-  --semantic-success: #34D399;
-  --semantic-success-depth: #159A6B;
-  --semantic-success-soft: #173634;
+  --semantic-success: #3DDC97;
+  --semantic-success-depth: #1DA66B;
+  --semantic-success-soft: #14362C;
   --semantic-success-text: #062419;
 
-  /* Warning */
   --semantic-warning: #FFC93C;
-  --semantic-warning-soft: #38301B;
+  --semantic-warning-soft: #382F16;
 
-  /* Unit Accent Palette */
-  --unit-1: #7C63FF;
-  --unit-2: #3D8BFF;
-  --unit-3: #34D399;
-  --unit-4: #FF8A24;
+  --unit-1: #3DDC97;
+  --unit-2: #8F78FF;
+  --unit-3: #FF8A24;
+  --unit-4: #38A8FF;
 
-  --shadow-sm: 0 2px 0 rgba(5, 7, 18, 0.35);
-  --shadow-md: 0 8px 20px rgba(5, 7, 18, 0.42);
-  --shadow-lg: 0 16px 36px rgba(5, 7, 18, 0.56);
+  --shadow-sm: 0 3px 0 rgba(4, 10, 11, 0.45);
+  --shadow-md: 0 10px 24px rgba(4, 10, 11, 0.5);
+  --shadow-lg: 0 18px 40px rgba(4, 10, 11, 0.62);
 }
 
 @layer base {
@@ -267,7 +245,7 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
   code, pre {
@@ -293,7 +271,6 @@
     -webkit-user-select: text;
   }
 
-  /* Slim custom scrollbars matching Palette 3A */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong) transparent;
@@ -316,7 +293,7 @@
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: var(--brand-secondary);
+    background-color: var(--brand-primary);
   }
 }
 

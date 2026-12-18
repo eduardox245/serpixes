@@ -46,10 +46,10 @@ interface AppShellProps {
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof BookOpen; activeColor: string; activeDepth: string }[] = [
-  { id: 'learn', label: 'Aprender', icon: BookOpen, activeColor: '#6A4FE8', activeDepth: '#4930B8' },
-  { id: 'practice', label: 'Práctica', icon: Dumbbell, activeColor: '#2672F0', activeDepth: '#174EB0' },
-  { id: 'achievements', label: 'Logros', icon: Award, activeColor: '#F27A0E', activeDepth: '#B85500' },
-  { id: 'profile', label: 'Perfil', icon: User, activeColor: '#129A67', activeDepth: '#0A6E48' },
+  { id: 'learn', label: 'Aprender', icon: BookOpen, activeColor: '#19B57D', activeDepth: '#0E7D55' },
+  { id: 'practice', label: 'Práctica', icon: Dumbbell, activeColor: '#7C63FF', activeDepth: '#5036C7' },
+  { id: 'achievements', label: 'Logros', icon: Award, activeColor: '#FF8A24', activeDepth: '#C75A00' },
+  { id: 'profile', label: 'Perfil', icon: User, activeColor: '#1F8FE5', activeDepth: '#1363A6' },
 ];
 
 const SHORTCUTS_LIST = [
@@ -177,7 +177,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
     >
       {/* Custom Integrated Frameless Title Bar (Electron Desktop only) */}
       {isDesktopApp && (
-        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[#1A1E3D] text-[#F1F3FF] border-b border-[#2D3366] flex items-center justify-between px-3">
+        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[#0F2622] text-[#EEFCF7] border-b border-[#1E423B] flex items-center justify-between px-3">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src="./icons/app-icon-small.svg"
@@ -228,11 +228,11 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         Saltar al contenido principal
       </a>
 
-      {/* Deep Indigo Brand Desktop Sidebar (same rich identity in Light & Dark) */}
+      {/* Deep Byte Forest-Emerald Desktop Sidebar */}
       <aside
         aria-label="Navegación principal"
         className={[
-          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 bg-[#1A1E3D] text-[#F1F3FF] border-r-2 border-[#2D3366] px-3.5 py-5 z-20 transition-[width] duration-200',
+          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 bg-[#0F2622] text-[#EEFCF7] border-r-2 border-[#1E423B] px-3.5 py-5 z-20 transition-[width] duration-200',
           isDesktopApp ? 'lg:top-9' : 'lg:top-0',
           sidebarWidthClass,
         ].join(' ')}
@@ -253,8 +253,8 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 <p className="font-display font-extrabold text-xl tracking-tight text-white truncate">
                   {BRAND.appName}
                 </p>
-                <p className="text-[11px] font-bold text-[#98A0C8] truncate">
-                  Paso a paso
+                <p className="text-[11px] font-bold text-[#7EC7B1] truncate">
+                  Con Byte paso a paso
                 </p>
               </div>
             )}
@@ -298,8 +298,8 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                   'relative flex items-center gap-3 px-3.5 py-3 min-h-[50px] rounded-[14px] text-[15px] font-extrabold transition-all cursor-pointer text-left',
                   sidebarCollapsed ? 'justify-center px-2' : '',
                   isActive
-                    ? 'text-white border-b-4 shadow-[0_4px_12px_rgba(0,0,0,0.22)]'
-                    : 'text-[#B8C0E6] hover:bg-white/10 hover:text-white',
+                    ? 'text-white border-b-[5px] shadow-[0_4px_14px_rgba(0,0,0,0.28)]'
+                    : 'text-[#A6D6C7] hover:bg-white/10 hover:text-white',
                 ].join(' ')}
               >
                 <Icon
@@ -317,27 +317,27 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
           })}
         </nav>
 
-        {/* Bottom Byte companion (104px) + colored stat pills */}
-        <div className="pt-4 border-t border-[#2D3366] space-y-3">
+        {/* Bottom Byte companion (116px) + colored stat pills */}
+        <div className="pt-4 border-t border-[#1E423B] space-y-3">
           {!sidebarCollapsed && (
             <>
               <div className="grid grid-cols-3 gap-1.5">
                 <div
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-[10px] bg-[#FF8A24]/20 border border-[#FF8A24]/40 text-[#FFC93C] text-xs font-extrabold"
+                  className="flex items-center justify-center gap-1 py-1.5 rounded-[12px] bg-[#FF8A24]/20 border border-[#FF8A24]/45 text-[#FFC93C] text-xs font-extrabold"
                   title="Racha actual"
                 >
                   <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                   <span>{streakDays}</span>
                 </div>
                 <div
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-[10px] bg-[#3D8BFF]/20 border border-[#3D8BFF]/40 text-[#7CB2FF] text-xs font-extrabold"
+                  className="flex items-center justify-center gap-1 py-1.5 rounded-[12px] bg-[#3DDC97]/15 border border-[#3DDC97]/40 text-[#3DDC97] text-xs font-extrabold"
                   title="Gemas"
                 >
                   <Gem className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{gems}</span>
                 </div>
                 <div
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-[10px] bg-[#FF5A6E]/20 border border-[#FF5A6E]/40 text-[#FF8594] text-xs font-extrabold"
+                  className="flex items-center justify-center gap-1 py-1.5 rounded-[12px] bg-[#FF5A6E]/20 border border-[#FF5A6E]/45 text-[#FF8594] text-xs font-extrabold"
                   title="Vidas"
                 >
                   <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -346,10 +346,11 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
               </div>
 
               {bytePresence !== 'summary_only' && (
-                <div className="flex flex-col items-center py-1 rounded-[16px] bg-[#242952] border border-[#343B73]">
+                <div className="flex flex-col items-center py-1.5 rounded-[18px] bg-[#163630] border-2 border-[#23544B]">
                   <Mascot
-                    mood={sidebarIdleSleep ? 'dormido' : 'neutral'}
-                    size={98}
+                    mood={sidebarIdleSleep ? 'dormido' : 'saludo'}
+                    size={112}
+                    followCursor
                   />
                 </div>
               )}

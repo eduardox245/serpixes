@@ -76,7 +76,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
     void syncNativeStatusBar(resolved);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', resolved === 'dark' ? '#12152A' : '#E3ECFF');
+      meta.setAttribute('content', resolved === 'dark' ? '#0D191B' : '#F3FBF7');
     }
   }, [theme]);
 

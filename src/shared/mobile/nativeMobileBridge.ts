@@ -12,7 +12,7 @@ export async function syncNativeStatusBar(resolvedTheme: 'light' | 'dark'): Prom
     });
     if (Capacitor.getPlatform() === 'android') {
       await StatusBar.setBackgroundColor({
-        color: resolvedTheme === 'dark' ? '#12152A' : '#E3ECFF',
+        color: resolvedTheme === 'dark' ? '#0D191B' : '#F3FBF7',
       });
     }
   } catch {
