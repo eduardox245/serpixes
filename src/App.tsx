@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
+import { useSyncStore } from '@/core/store/useSyncStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
 import { AccountMergeModal } from '@/features/auth/AccountMergeModal';
@@ -56,9 +57,11 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
     void hideNativeSplash();
     const unsubKeyboard = registerNativeKeyboardListeners();
     const unsubAuth = useAuthStore.getState().initAuthListener();
+    const unsubSync = useSyncStore.getState().startSyncEngine();
     return () => {
       unsubKeyboard();
       unsubAuth();
+      unsubSync();
     };
   }, []);
 

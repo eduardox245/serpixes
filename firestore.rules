@@ -1,0 +1,123 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasOnly(['displayName', 'email', 'photoURL', 'goal', 'experienceLevel', 'updatedAt'])
+        && data.displayName is string && data.displayName.size() <= 80
+        && (data.email == null || (data.email is string && data.email.size() <= 160))
+        && (data.photoURL == null || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.goal is string && data.goal.size() <= 40
+        && data.experienceLevel is string && data.experienceLevel.size() <= 40
+        && data.updatedAt is int && data.updatedAt > 0;
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasOnly([
+          'activeCourseId',
+          'xp',
+          'dailyXp',
+          'dailyXpDate',
+          'streakDays',
+          'streakFreezes',
+          'lastActiveDate',
+          'activeDaysHistory',
+          'frozenDaysHistory',
+          'gems',
+          'completedLessons',
+          'claimedChests',
+          'unlockedAchievements',
+          'reviewQueue',
+          'reviewsCompletedCount',
+          'updatedAt'
+        ])
+        && data.activeCourseId is string && data.activeCourseId.size() <= 60
+        && data.xp is int && data.xp >= 0 && data.xp <= 10000000
+        && data.dailyXp is int && data.dailyXp >= 0 && data.dailyXp <= 100000
+        && data.dailyXpDate is string && data.dailyXpDate.size() <= 12
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000
+        && data.streakFreezes is int && data.streakFreezes >= 0 && data.streakFreezes <= 20
+        && (data.lastActiveDate == null || (data.lastActiveDate is string && data.lastActiveDate.size() <= 12))
+        && data.activeDaysHistory is list && data.activeDaysHistory.size() <= 1500
+        && data.frozenDaysHistory is list && data.frozenDaysHistory.size() <= 500
+        && data.gems is int && data.gems >= 0 && data.gems <= 1000000
+        && data.completedLessons is map && data.completedLessons.size() <= 600
+        && data.claimedChests is list && data.claimedChests.size() <= 300
+        && data.unlockedAchievements is list && data.unlockedAchievements.size() <= 200
+        && data.reviewQueue is map && data.reviewQueue.size() <= 600
+        && data.reviewsCompletedCount is int && data.reviewsCompletedCount >= 0
+        && data.updatedAt is int && data.updatedAt > 0;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasOnly([
+          'theme',
+          'soundEnabled',
+          'soundVolume',
+          'byteSoundEnabled',
+          'bytePresence',
+          'musicEnabled',
+          'hapticsEnabled',
+          'heartsEnabled',
+          'reducedMotion',
+          'dailyGoalXp',
+          'reminderEnabled',
+          'reminderHour',
+          'reminderMinute',
+          'ownedAccessories',
+          'equippedAccessories',
+          'updatedAt'
+        ])
+        && data.theme in ['light', 'dark', 'system']
+        && data.soundEnabled is bool
+        && data.soundVolume is number && data.soundVolume >= 0 && data.soundVolume <= 1
+        && data.byteSoundEnabled is bool
+        && data.bytePresence in ['full', 'discreet', 'summary_only']
+        && data.musicEnabled is bool
+        && data.hapticsEnabled is bool
+        && data.heartsEnabled is bool
+        && data.reducedMotion is bool
+        && data.dailyGoalXp is int && data.dailyGoalXp >= 10 && data.dailyGoalXp <= 300
+        && data.reminderEnabled is bool
+        && data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23
+        && data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59
+        && data.ownedAccessories is list && data.ownedAccessories.size() <= 50
+        && data.equippedAccessories is list && data.equippedAccessories.size() <= 20
+        && data.updatedAt is int && data.updatedAt > 0;
+    }
+
+    match /users/{uid}/profile/{docId} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && docId == 'main' && isValidProfile(request.resource.data);
+      allow delete: if isOwner(uid) && docId == 'main';
+    }
+
+    match /users/{uid}/progress/{docId} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && docId == 'main' && isValidProgress(request.resource.data);
+      allow delete: if isOwner(uid) && docId == 'main';
+    }
+
+    match /users/{uid}/settings/{docId} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && docId == 'main' && isValidSettings(request.resource.data);
+      allow delete: if isOwner(uid) && docId == 'main';
+    }
+
+    // Plan Pro / entitlements: el cliente SOLO puede leer; escribe únicamente el servidor o RevenueCat.
+    match /users/{uid}/entitlements/{docId} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // Denegar cualquier otro documento por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

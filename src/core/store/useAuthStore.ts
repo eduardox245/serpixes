@@ -7,6 +7,7 @@ import {
   type ProgressSnapshotSummary,
 } from '@/core/auth';
 import { useProgressStore } from './useProgressStore';
+import { fetchCloudBundle } from '@/core/sync/firestoreSyncService';
 
 export interface PendingAccountMerge {
   user: AuthUser;
@@ -70,9 +71,26 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
       const localSummary = getCurrentLocalSummary();
       const prevLinked = get().linkedUid;
 
+      let cloudSummary = cloudSummaryOverride;
+      if (cloudSummary === null) {
+        try {
+          const bundle = await fetchCloudBundle(user.uid);
+          if (bundle?.progress) {
+            cloudSummary = {
+              xp: bundle.progress.xp,
+              streakDays: bundle.progress.streakDays,
+              completedLessonsCount: Object.keys(bundle.progress.completedLessons).length,
+              gems: bundle.progress.gems,
+            };
+          }
+        } catch {
+          // Offline or Firestore not enabled yet — proceed gracefully
+        }
+      }
+
       const needsMergePrompt =
         prevLinked !== user.uid &&
-        (hasMeaningfulLocalProgress(localSummary) || cloudSummaryOverride !== null);
+        (hasMeaningfulLocalProgress(localSummary) || cloudSummary !== null);
 
       set({
         user,
@@ -82,7 +100,7 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
           ? {
               user,
               localSummary,
-              cloudSummary: cloudSummaryOverride,
+              cloudSummary,
             }
           : null,
         linkedUid: needsMergePrompt ? prevLinked : user.uid,
@@ -104,12 +122,12 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   resolvePendingMerge(choice) {
     const pending = get().pendingMerge;
     if (!pending) return;
-    // In Etapa 1 we record the user's choice and link the local progress to the Google uid;
-    // Etapa 2 (Firestore sync) will execute the actual cloud write/merge based on this choice.
-    void choice;
     set({
       linkedUid: pending.user.uid,
       pendingMerge: null,
+    });
+    void import('./useSyncStore').then(({ useSyncStore }) => {
+      void useSyncStore.getState().syncWithCloud(choice);
     });
   },
 

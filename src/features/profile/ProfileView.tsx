@@ -48,6 +48,7 @@ import { Modal } from '@/shared/components/Modal';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { scheduleDailyReminder } from '@/shared/notifications/localNotifications';
 import { SaveProgressScreen } from '@/features/auth/SaveProgressScreen';
+import { SyncStatusBadge } from '@/features/sync/SyncStatusBadge';
 import { StreakCalendar } from './StreakCalendar';
 
 const GOAL_PRESETS = [20, 50, 100, 150];
@@ -256,9 +257,8 @@ export function ProfileView() {
                     {authUser.email}
                   </p>
                 )}
-                <div className="flex items-center gap-1.5 mt-1 text-xs font-bold text-[var(--semantic-success)]">
-                  <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Cuenta de Google conectada</span>
+                <div className="mt-1.5">
+                  <SyncStatusBadge interactive />
                 </div>
               </div>
             </div>
