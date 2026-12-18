@@ -28,8 +28,9 @@ import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Mascot } from '@/shared/components/Mascot';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
+import { getWorldRegionConfig } from './worldRegions';
 
-interface ElNidoRegionPathProps {
+interface WorldRegionPathProps {
   unit: Unit;
   allCourseLessons: Lesson[];
   activeLessonIndex: number;
@@ -42,7 +43,7 @@ interface ElNidoRegionPathProps {
 
 const VIEW_W = 640;
 const HERO_H = 290;
-const STEP_Y = 176; // >= 160px vertical spacing for clean labels, stars & trail curves
+const STEP_Y = 176; // >= 160px vertical spacing so labels, stars & curves never collide
 
 /** Organic alternating left/right zigzag so EVERY lesson has open space on the opposite side for its label */
 const ZIGZAG_X = [195, 435, 205, 440, 195, 435, 210, 430];
@@ -53,21 +54,27 @@ function getLessonTopicIcon(lesson: Lesson, index: number) {
   if (lesson.isMiniProject) return ShoppingBag;
   const t = lesson.title.toLowerCase();
   if (t.includes('paso a paso') || t.includes('algoritmo')) return Footprints;
-  if (t.includes('print') || t.includes('mensaje') || t.includes('saludo')) return MessageSquare;
+  if (t.includes('print') || t.includes('mensaje') || t.includes('f-string') || t.includes('saludo')) {
+    return MessageSquare;
+  }
   if (t.includes('variable') || t.includes('guardar') || t.includes('caja')) return Box;
   if (t.includes('tipo') || t.includes('texto') || t.includes('número') || t.includes('etiqueta')) {
     return Tag;
   }
-  if (t.includes('cuenta') || t.includes('calcul') || t.includes('vuelto')) return Calculator;
+  if (t.includes('cuenta') || t.includes('presupuesto') || t.includes('calcul') || t.includes('vuelto')) {
+    return Calculator;
+  }
   if (t.includes('compar') || t.includes('if') || t.includes('elif') || t.includes('decisi')) {
     return GitBranch;
   }
   if (t.includes('for') || t.includes('while') || t.includes('bucle') || t.includes('repetir')) {
     return Repeat;
   }
-  if (t.includes('lista')) return List;
-  if (t.includes('función') || t.includes('funcion') || t.includes('def')) return Sliders;
-  if (t.includes('proyecto') || t.includes('ticket')) return Rocket;
+  if (t.includes('lista') || t.includes('compra')) return List;
+  if (t.includes('función') || t.includes('funcion') || t.includes('def') || t.includes('return')) {
+    return Sliders;
+  }
+  if (t.includes('proyecto') || t.includes('recibo') || t.includes('ticket')) return Rocket;
   return FALLBACK_ICONS[index % FALLBACK_ICONS.length];
 }
 
@@ -87,7 +94,6 @@ interface SampledPoint {
   index: number;
 }
 
-/** Sample points along a cubic Bezier to place organic stepping stones or wooden bridge planks */
 function sampleCubicBezier(
   x0: number,
   y0: number,
@@ -119,7 +125,6 @@ function sampleCubicBezier(
   return pts;
 }
 
-/** Deterministic fireflies / sunlit pollen motes across the clearing */
 const AMBIENT_MOTES = [
   { x: 12, y: 18, size: 6, dur: 4.8, delay: 0.2 },
   { x: 84, y: 24, size: 5, dur: 5.4, delay: 1.1 },
@@ -131,7 +136,9 @@ const AMBIENT_MOTES = [
   { x: 74, y: 84, size: 6, dur: 4.9, delay: 2.0 },
 ];
 
-export function ElNidoRegionPath({
+const VILLA_COBBLE_COLORS = ['#FF8A24', '#3DDC97', '#7C63FF', '#FFC93C', '#3D8BFF'];
+
+export function WorldRegionPath({
   unit,
   allCourseLessons,
   activeLessonIndex,
@@ -140,7 +147,7 @@ export function ElNidoRegionPath({
   streakDays,
   onSelectLesson,
   onClaimChest,
-}: ElNidoRegionPathProps) {
+}: WorldRegionPathProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const theme = useSettingsStore((s) => s.theme);
   const bytePresence = useSettingsStore((s) => s.bytePresence);
@@ -148,7 +155,6 @@ export function ElNidoRegionPath({
   const systemReduced = useReducedMotion();
   const [tabHidden, setTabHidden] = useState(false);
 
-  // Pause ambient animations when tab is hidden for battery & 60fps hygiene
   useEffect(() => {
     const onVis = () => setTabHidden(document.hidden);
     document.addEventListener('visibilitychange', onVis);
@@ -171,16 +177,11 @@ export function ElNidoRegionPath({
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-color-scheme: dark)').matches);
 
-  const isBridgeUnit = unit.id === 'fund-u2';
-  const accentDepth = isBridgeUnit ? '#174EB0' : '#4930B8';
-
-  const heroImageSrc = isBridgeUnit
-    ? isDark
-      ? '/scenes/el-nido/arroyo-night.webp'
-      : '/scenes/el-nido/arroyo-day.webp'
-    : isDark
-    ? '/scenes/el-nido/nido-night.webp'
-    : '/scenes/el-nido/nido-day.webp';
+  const region = getWorldRegionConfig(unit.id, unit.courseId);
+  const heroImageSrc = isDark ? region.nightImage : region.dayImage;
+  const groundGradient = isDark ? region.nightGround : region.dayGround;
+  const heroBlendColor = isDark ? region.nightBlend : region.dayBlend;
+  const moteColor = isDark ? region.moteNightColor : region.moteDayColor;
 
   const unitCompletedCount = unit.lessons.filter((l) => Boolean(completedLessons[l.id])).length;
   const unitAllDone = unit.lessons.length > 0 && unitCompletedCount === unit.lessons.length;
@@ -193,7 +194,6 @@ export function ElNidoRegionPath({
   const endChestId = `chest-${unit.id}`;
   const endChestClaimed = claimedChests.includes(endChestId);
 
-  // Ordered waypoints strictly ON the organic forest path
   const waypoints = useMemo<TrailWaypoint[]>(() => {
     const list: TrailWaypoint[] = [];
     unit.lessons.forEach((lesson, idx) => {
@@ -225,12 +225,10 @@ export function ElNidoRegionPath({
 
   const totalHeight = waypoints[waypoints.length - 1].y + 185;
 
-  // Build cubic Bezier segments + sampled stones/planks
   const { pathSegments, trailDetails } = useMemo(() => {
     const segs: { d: string; completed: boolean }[] = [];
     const details: SampledPoint[] = [];
 
-    // Entrance segment from clearing hero into first waypoint
     const first = waypoints[0];
     const entryMidY = (HERO_H - 18 + first.y) / 2;
     const entryDone = unitCompletedCount > 0;
@@ -254,6 +252,9 @@ export function ElNidoRegionPath({
       )
     );
 
+    const stepDensity =
+      region.trailKind === 'plank_bridge' || region.trailKind === 'harbor_boardwalk' ? 9 : 7;
+
     waypoints.slice(0, -1).forEach((pt, i) => {
       const next = waypoints[i + 1];
       const midY = (pt.y + next.y) / 2;
@@ -275,7 +276,7 @@ export function ElNidoRegionPath({
           midY,
           next.x,
           next.y,
-          isBridgeUnit ? 9 : 7,
+          stepDensity,
           completed,
           (i + 1) * 10
         )
@@ -283,24 +284,7 @@ export function ElNidoRegionPath({
     });
 
     return { pathSegments: segs, trailDetails: details };
-  }, [waypoints, completedLessons, midChestUnlocked, unitCompletedCount, isBridgeUnit]);
-
-  // Rich multi-stop woodland ground gradients (NEVER flat single-color green!)
-  const groundGradient = isDark
-    ? isBridgeUnit
-      ? 'linear-gradient(180deg, #162336 0%, #141E33 45%, #12182B 100%)'
-      : 'linear-gradient(180deg, #1A2832 0%, #162133 45%, #141B2E 100%)'
-    : isBridgeUnit
-    ? 'linear-gradient(180deg, #C0DFB9 0%, #B4D7C8 48%, #A3CBBF 100%)'
-    : 'linear-gradient(180deg, #C7DFAC 0%, #B4D39D 48%, #9EC48F 100%)';
-
-  const heroBlendColor = isDark
-    ? isBridgeUnit
-      ? '#162336'
-      : '#1A2832'
-    : isBridgeUnit
-    ? '#C0DFB9'
-    : '#C7DFAC';
+  }, [waypoints, completedLessons, midChestUnlocked, unitCompletedCount, region.trailKind]);
 
   return (
     <div
@@ -308,7 +292,7 @@ export function ElNidoRegionPath({
       className="relative w-full overflow-hidden select-none"
       style={{ height: totalHeight, background: groundGradient }}
     >
-      {/* LAYER 1: Illustrated Hero Backdrop (WebP < 150 KB, Day/Night) with Parallax & Seamless Ground Blend */}
+      {/* LAYER 1: Illustrated Hero Backdrop (WebP < 185 KB, Day/Night) with Parallax & Seamless Blend */}
       <motion.div
         className="absolute inset-x-0 top-0 pointer-events-none overflow-hidden"
         style={{ height: HERO_H + 34, y: heroParallaxY }}
@@ -320,20 +304,18 @@ export function ElNidoRegionPath({
           loading="lazy"
           className="w-full h-full object-cover object-center"
         />
-        {/* Seamless organic blend into woodland floor */}
         <div
           className="absolute inset-x-0 bottom-0 h-24"
           style={{
             background: `linear-gradient(180deg, transparent 0%, ${heroBlendColor}D8 65%, ${heroBlendColor} 100%)`,
           }}
         />
-        {/* Region story badge tucked gracefully in top-left corner */}
         <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-black/45 text-white text-[11px] font-extrabold tracking-wide backdrop-blur-[2px] border border-white/15">
-          {isBridgeUnit ? 'Región 1 · El Puente del Arroyo' : 'Región 1 · El Claro del Nido'}
+          {region.regionBadge}
         </div>
       </motion.div>
 
-      {/* LAYER 2: Mid-ground Forest Canopy Shadows & Sunlight/Moonlight Rays (Parallax) */}
+      {/* LAYER 2: Mid-ground Atmosphere Shafts & Ground Variation (Parallax) */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{ y: canopyParallaxY }}
@@ -346,21 +328,23 @@ export function ElNidoRegionPath({
         >
           <defs>
             <linearGradient id={`ray-${unit.id}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={isDark ? '#8EA6FF' : '#FFF6CC'} stopOpacity={isDark ? '0.10' : '0.24'} />
+              <stop
+                offset="0%"
+                stopColor={isDark ? '#8EA6FF' : '#FFF6CC'}
+                stopOpacity={isDark ? '0.10' : '0.24'}
+              />
               <stop offset="100%" stopColor={isDark ? '#8EA6FF' : '#FFF6CC'} stopOpacity="0" />
             </linearGradient>
           </defs>
-          {/* Soft diagonal forest light shafts */}
           <polygon points="0,280 220,280 390,900 130,900" fill={`url(#ray-${unit.id})`} />
           <polygon points="360,520 560,520 640,1250 430,1250" fill={`url(#ray-${unit.id})`} />
-          {/* Organic mossy clearing dappled ground patches */}
-          <ellipse cx="110" cy="540" rx="120" ry="65" fill={isDark ? '#213442' : '#DDF0C2'} opacity="0.45" />
-          <ellipse cx="540" cy="860" rx="130" ry="75" fill={isDark ? '#1D2F40' : '#D6EBC0'} opacity="0.42" />
-          <ellipse cx="120" cy="1180" rx="115" ry="60" fill={isDark ? '#213442' : '#DDF0C2'} opacity="0.4" />
+          <ellipse cx="110" cy="540" rx="120" ry="65" fill="#FFFFFF" opacity={isDark ? '0.04' : '0.18'} />
+          <ellipse cx="540" cy="860" rx="130" ry="75" fill="#FFFFFF" opacity={isDark ? '0.04' : '0.16'} />
+          <ellipse cx="120" cy="1180" rx="115" ry="60" fill="#FFFFFF" opacity={isDark ? '0.04' : '0.16'} />
         </svg>
       </motion.div>
 
-      {/* LAYER 3: Organic World-Integrated Trail (Mossy Stones for U1 / Woodland Stream & Planks for U2) */}
+      {/* LAYER 3: Organic Region-Specific Trail */}
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none"
         viewBox={`0 0 ${VIEW_W} ${totalHeight}`}
@@ -374,15 +358,14 @@ export function ElNidoRegionPath({
           </linearGradient>
         </defs>
 
-        {isBridgeUnit ? (
+        {(region.trailKind === 'plank_bridge' || region.trailKind === 'harbor_boardwalk') && (
           <>
-            {/* Winding woodland stream bed beneath the plank footbridge */}
             {pathSegments.map((seg, i) => (
               <path
-                key={`stream-bank-${i}`}
+                key={`water-bank-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#102438' : '#7BA89C'}
+                stroke={isDark ? '#102438' : '#6FA4B0'}
                 strokeWidth="74"
                 strokeLinecap="round"
                 opacity="0.55"
@@ -390,16 +373,15 @@ export function ElNidoRegionPath({
             ))}
             {pathSegments.map((seg, i) => (
               <path
-                key={`stream-water-${i}`}
+                key={`water-fill-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#1D3E63' : '#6CB4E8'}
+                stroke={isDark ? '#1D3E63' : '#63B3EB'}
                 strokeWidth="56"
                 strokeLinecap="round"
                 opacity="0.72"
               />
             ))}
-            {/* Bridge rope rails */}
             {pathSegments.map((seg, i) => (
               <path
                 key={`bridge-shadow-${i}`}
@@ -411,7 +393,6 @@ export function ElNidoRegionPath({
                 strokeLinecap="round"
               />
             ))}
-            {/* Luminous Byte wake on completed bridge sections */}
             {pathSegments.map((seg, i) =>
               seg.completed ? (
                 <path
@@ -425,7 +406,6 @@ export function ElNidoRegionPath({
                 />
               ) : null
             )}
-            {/* Individual wooden bridge planks sampled along curve */}
             {trailDetails.map((pt) => (
               <g
                 key={`plank-${pt.index}`}
@@ -447,9 +427,85 @@ export function ElNidoRegionPath({
               </g>
             ))}
           </>
-        ) : (
+        )}
+
+        {region.trailKind === 'temple_flagstones' && (
           <>
-            {/* Compacted woodland earth bed + soft ground shadow */}
+            {pathSegments.map((seg, i) => (
+              <path
+                key={`flag-shadow-${i}`}
+                d={seg.d}
+                fill="none"
+                stroke={isDark ? '#0B161C' : '#6A8762'}
+                strokeWidth="54"
+                strokeLinecap="round"
+                opacity="0.58"
+              />
+            ))}
+            {pathSegments.map((seg, i) => (
+              <path
+                key={`flag-bed-${i}`}
+                d={seg.d}
+                fill="none"
+                stroke={isDark ? '#213438' : '#C2B893'}
+                strokeWidth="44"
+                strokeLinecap="round"
+                opacity="0.86"
+              />
+            ))}
+            {pathSegments.map((seg, i) =>
+              seg.completed ? (
+                <path
+                  key={`flag-glow-${i}`}
+                  d={seg.d}
+                  fill="none"
+                  stroke={`url(#byteGlow-${unit.id})`}
+                  strokeWidth="38"
+                  strokeLinecap="round"
+                  opacity="0.34"
+                />
+              ) : null
+            )}
+            {trailDetails.map((pt) => (
+              <g
+                key={`slab-${pt.index}`}
+                transform={`translate(${pt.x}, ${pt.y}) rotate(${pt.angleDeg})`}
+              >
+                <rect
+                  x="-11"
+                  y="-16"
+                  width="22"
+                  height="32"
+                  rx="5"
+                  fill={
+                    pt.completed
+                      ? isDark
+                        ? '#3C5958'
+                        : '#E6DCB3'
+                      : isDark
+                      ? '#2A3D40'
+                      : '#C9C09C'
+                  }
+                  stroke={isDark ? '#101F24' : '#57523A'}
+                  strokeWidth="2.5"
+                />
+                <path
+                  d="M-4 -6H4M-3 0H3M-4 6H4"
+                  stroke={pt.completed ? '#3DDC97' : '#7B8A68'}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  opacity={pt.completed ? 0.85 : 0.45}
+                />
+              </g>
+            ))}
+          </>
+        )}
+
+        {(region.trailKind === 'moss_stones' ||
+          region.trailKind === 'sand_tracks' ||
+          region.trailKind === 'color_cobbles' ||
+          region.trailKind === 'crystal_walkway') && (
+          <>
             {pathSegments.map((seg, i) => (
               <path
                 key={`earth-shadow-${i}`}
@@ -458,7 +514,7 @@ export function ElNidoRegionPath({
                 stroke={isDark ? '#0D1322' : '#7D9E6C'}
                 strokeWidth="52"
                 strokeLinecap="round"
-                opacity="0.55"
+                opacity="0.52"
               />
             ))}
             {pathSegments.map((seg, i) => (
@@ -466,13 +522,20 @@ export function ElNidoRegionPath({
                 key={`earth-bed-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#273046' : '#B5B89A'}
+                stroke={
+                  region.trailKind === 'sand_tracks'
+                    ? isDark
+                      ? '#3C2E52'
+                      : '#DFB668'
+                    : isDark
+                    ? '#273046'
+                    : '#B5B89A'
+                }
                 strokeWidth="42"
                 strokeLinecap="round"
                 opacity="0.82"
               />
             ))}
-            {/* Luminous Byte trail glow on completed segments (muted on pending!) */}
             {pathSegments.map((seg, i) =>
               seg.completed ? (
                 <path
@@ -486,23 +549,23 @@ export function ElNidoRegionPath({
                 />
               ) : null
             )}
-            {/* Individual rounded mossy cobblestones along the Bézier trail */}
             {trailDetails.map((pt) => {
               const rx = 11 + (pt.index % 3) * 2;
               const ry = 14 + ((pt.index + 1) % 3) * 2;
+              const accentColor =
+                region.trailKind === 'color_cobbles'
+                  ? VILLA_COBBLE_COLORS[pt.index % VILLA_COBBLE_COLORS.length]
+                  : region.trailKind === 'crystal_walkway'
+                  ? '#3D8BFF'
+                  : pt.completed
+                  ? '#3DDC97'
+                  : '#73A96A';
               return (
                 <g
                   key={`stone-${pt.index}`}
                   transform={`translate(${pt.x}, ${pt.y}) rotate(${pt.angleDeg})`}
                 >
-                  <ellipse
-                    cx="0"
-                    cy="2"
-                    rx={rx}
-                    ry={ry}
-                    fill="#12152A"
-                    fillOpacity="0.22"
-                  />
+                  <ellipse cx="0" cy="2" rx={rx} ry={ry} fill="#12152A" fillOpacity="0.22" />
                   <ellipse
                     cx="0"
                     cy="0"
@@ -520,14 +583,13 @@ export function ElNidoRegionPath({
                     stroke={isDark ? '#18213B' : '#586954'}
                     strokeWidth="2.5"
                   />
-                  {/* Soft moss accent or luminous Byte rim on completed stones */}
                   <ellipse
                     cx="-2"
                     cy="-4"
                     rx={rx * 0.48}
                     ry={ry * 0.35}
-                    fill={pt.completed ? '#3DDC97' : '#73A96A'}
-                    opacity={pt.completed ? 0.65 : 0.45}
+                    fill={accentColor}
+                    opacity={pt.completed ? 0.68 : 0.42}
                   />
                 </g>
               );
@@ -536,40 +598,78 @@ export function ElNidoRegionPath({
         )}
       </svg>
 
-      {/* LAYER 4: Grounded Foreground Woodland Foliage Framing the Margins (Parallax, Never Floating!) */}
+      {/* LAYER 4: Grounded Foreground Margins Foliage/Stones (Parallax, Never Floating!) */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{ y: fgParallaxY }}
         aria-hidden="true"
       >
-        {/* Left margin fern cluster & mossy boulder */}
         <motion.svg
           animate={reduceMotion ? undefined : { rotate: [-1.5, 1.5, -1.5] }}
-          transition={reduceMotion ? undefined : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+          transition={
+            reduceMotion ? undefined : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }
+          }
           style={{ transformOrigin: 'left bottom' }}
           className="hidden sm:block absolute -left-3 top-[520px] w-[86px] h-[96px]"
           viewBox="0 0 86 96"
         >
-          <path d="M4 90C18 60 36 42 66 28C48 52 32 72 22 92Z" fill={isDark ? '#1C4B42' : '#43965E'} stroke="#163329" strokeWidth="3" />
-          <path d="M2 88C14 52 24 26 42 10C34 40 24 68 14 90Z" fill={isDark ? '#276656' : '#5AB572'} stroke="#163329" strokeWidth="3" />
-          <ellipse cx="22" cy="84" rx="22" ry="11" fill={isDark ? '#35415C' : '#9AA894'} stroke="#1B2A38" strokeWidth="3" />
+          <path
+            d="M4 90C18 60 36 42 66 28C48 52 32 72 22 92Z"
+            fill={isDark ? '#1C4B42' : '#43965E'}
+            stroke="#163329"
+            strokeWidth="3"
+          />
+          <path
+            d="M2 88C14 52 24 26 42 10C34 40 24 68 14 90Z"
+            fill={isDark ? '#276656' : '#5AB572'}
+            stroke="#163329"
+            strokeWidth="3"
+          />
+          <ellipse
+            cx="22"
+            cy="84"
+            rx="22"
+            ry="11"
+            fill={isDark ? '#35415C' : '#9AA894'}
+            stroke="#1B2A38"
+            strokeWidth="3"
+          />
         </motion.svg>
 
-        {/* Right margin fern & mossy stone */}
         <motion.svg
           animate={reduceMotion ? undefined : { rotate: [1.5, -1.5, 1.5] }}
-          transition={reduceMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+          transition={
+            reduceMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: 'easeInOut' }
+          }
           style={{ transformOrigin: 'right bottom' }}
           className="hidden sm:block absolute -right-3 top-[860px] w-[88px] h-[96px]"
           viewBox="0 0 88 96"
         >
-          <path d="M84 90C68 60 50 40 20 26C38 52 54 72 64 92Z" fill={isDark ? '#1C4B42' : '#43965E'} stroke="#163329" strokeWidth="3" />
-          <path d="M86 88C72 52 62 24 44 10C52 40 62 68 72 90Z" fill={isDark ? '#276656' : '#5AB572'} stroke="#163329" strokeWidth="3" />
-          <ellipse cx="66" cy="84" rx="22" ry="11" fill={isDark ? '#35415C' : '#9AA894'} stroke="#1B2A38" strokeWidth="3" />
+          <path
+            d="M84 90C68 60 50 40 20 26C38 52 54 72 64 92Z"
+            fill={isDark ? '#1C4B42' : '#43965E'}
+            stroke="#163329"
+            strokeWidth="3"
+          />
+          <path
+            d="M86 88C72 52 62 24 44 10C52 40 62 68 72 90Z"
+            fill={isDark ? '#276656' : '#5AB572'}
+            stroke="#163329"
+            strokeWidth="3"
+          />
+          <ellipse
+            cx="66"
+            cy="84"
+            rx="22"
+            ry="11"
+            fill={isDark ? '#35415C' : '#9AA894'}
+            stroke="#1B2A38"
+            strokeWidth="3"
+          />
         </motion.svg>
       </motion.div>
 
-      {/* LAYER 5: Ambient Fireflies (Night) / Sunlit Woodland Motes (Day) — Paused in background & reducedMotion */}
+      {/* LAYER 5: Ambient Fireflies / Spores / Light Motes — Paused in background & reducedMotion */}
       {!reduceMotion && (
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           {AMBIENT_MOTES.map((mote, i) => (
@@ -593,17 +693,15 @@ export function ElNidoRegionPath({
                 top: `${mote.y}%`,
                 width: mote.size,
                 height: mote.size,
-                backgroundColor: isDark ? '#FFC93C' : '#FFF7C2',
-                boxShadow: isDark
-                  ? '0 0 12px 3px rgba(255, 201, 60, 0.65)'
-                  : '0 0 8px 2px rgba(255, 246, 180, 0.55)',
+                backgroundColor: moteColor,
+                boxShadow: `0 0 ${isDark ? '12px 3px' : '8px 2px'} ${moteColor}99`,
               }}
             />
           ))}
         </div>
       )}
 
-      {/* LAYER 6: Interactive Waypoints (Nodes, Side-Aligned Labels Never Covering Trail, Chests & Byte) */}
+      {/* LAYER 6: Interactive Waypoints (Side-Aligned Labels Never Covering Trail, Chests & Byte) */}
       {waypoints.map((wp, wpIdx) => {
         const leftPct = `${(wp.x / VIEW_W) * 100}%`;
 
@@ -613,11 +711,7 @@ export function ElNidoRegionPath({
           const unlocked = isEnd ? unitAllDone : midChestUnlocked;
           const claimed = isEnd ? endChestClaimed : midChestClaimed;
           const gems = isEnd ? unit.chestRewardGems : 15;
-          const label = isEnd
-            ? isBridgeUnit
-              ? 'Cofre del Santuario del Bosque'
-              : 'Cofre del Claro del Nido'
-            : `Cofre escondido · Unidad ${unit.order}`;
+          const label = isEnd ? region.chestTitle : `Cofre escondido · Unidad ${unit.order}`;
           const chestOnLeft = wp.x < 300;
 
           return (
@@ -655,9 +749,7 @@ export function ElNidoRegionPath({
                     style={{ backgroundColor: unit.accentHex }}
                   >
                     <Flag className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>
-                      {isBridgeUnit ? 'Santuario del Bosque' : 'Hito del Claro'}
-                    </span>
+                    <span>{region.landmarkTitle}</span>
                   </div>
                 </div>
               ) : (
@@ -691,7 +783,6 @@ export function ElNidoRegionPath({
             className="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center"
             style={{ left: leftPct, top: wp.y }}
           >
-            {/* Floating orange "¡Empezar!" balloon above current node */}
             {isCurrent && (
               <motion.div
                 animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
@@ -704,7 +795,6 @@ export function ElNidoRegionPath({
               </motion.div>
             )}
 
-            {/* Tactile Node Medallion (86-94px) with Progress/Mastery Ring */}
             <div className="relative flex items-center justify-center">
               {isCurrent && !reduceMotion && (
                 <motion.span
@@ -750,12 +840,12 @@ export function ElNidoRegionPath({
                   isMastered
                     ? {
                         backgroundColor: unit.accentHex,
-                        boxShadow: `0 7px 0 ${accentDepth}`,
+                        boxShadow: `0 7px 0 ${region.accentDepth}`,
                       }
                     : isCompleted
                     ? {
                         backgroundColor: unit.accentHex,
-                        boxShadow: `0 6px 0 ${accentDepth}`,
+                        boxShadow: `0 6px 0 ${region.accentDepth}`,
                       }
                     : undefined
                 }
@@ -779,7 +869,6 @@ export function ElNidoRegionPath({
                       <TopicIcon className="w-9 h-9" aria-hidden="true" />
                     )}
 
-                    {/* Mastery golden crown + sparkle badge (keeps own lesson icon visible!) */}
                     {isMastered && (
                       <>
                         <span className="absolute -top-2 -right-1 w-8 h-8 rounded-full bg-[#FFC93C] text-[#2A1B00] border-2 border-white flex items-center justify-center shadow-sm">
@@ -792,7 +881,6 @@ export function ElNidoRegionPath({
                       </>
                     )}
 
-                    {/* Completed green check badge */}
                     {isCompleted && !isMastered && (
                       <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-[var(--semantic-success)] text-white border-2 border-white flex items-center justify-center shadow-xs">
                         <Check className="w-4 h-4 stroke-[3]" aria-hidden="true" />
@@ -805,7 +893,6 @@ export function ElNidoRegionPath({
               </motion.button>
             </div>
 
-            {/* Side-Aligned Label + Stars (ALWAYS on the opposite side of the curve so it NEVER covers the trail!) */}
             {isCurrent && bytePresence !== 'summary_only' ? (
               <div
                 className={[
@@ -882,9 +969,7 @@ export function ElNidoRegionPath({
         }}
       >
         <span className="px-3.5 py-1 rounded-full bg-[var(--bg-surface-elevated)]/92 border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--text-primary)] text-center truncate max-w-full shadow-xs">
-          {isBridgeUnit
-            ? 'Siguiente región · La Selva del Templo (Python)'
-            : 'Siguiente tramo · El Puente del Arroyo (Unidad 2)'}
+          {region.nextRegionLabel}
         </span>
       </div>
     </div>

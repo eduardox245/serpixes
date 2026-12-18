@@ -55,28 +55,35 @@ export function UnitSceneIllustration({
   }
 
   if (unitId === 'py-u1') {
-    // Delivery box + receipt
+    // La Selva del Templo: mossy stone pillar with glowing mint rune & jungle fern
     return (
       <svg viewBox="0 0 80 80" width={size} height={size} fill="none" aria-hidden="true">
-        <rect x="12" y="28" width="40" height="38" rx="8" fill="#FF8A24" stroke="#18214A" strokeWidth="3.2" />
-        <path d="M12 40H52" stroke="#8F4200" strokeWidth="3" />
-        <rect x="27" y="28" width="10" height="16" rx="2" fill="#FFC93C" stroke="#8F4200" strokeWidth="2.4" />
-        {/* Floating receipt paper */}
-        <rect x="42" y="14" width="26" height="34" rx="6" fill="#FFFFFF" stroke="#18214A" strokeWidth="3" />
-        <path d="M48 24H62M48 31H60M48 38H56" stroke="#6A4FE8" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="40" cy="40" r="34" fill="#15935F" fillOpacity="0.2" />
+        {/* Jungle leaves */}
+        <path d="M10 60C14 40 24 28 34 32C28 46 22 56 16 64Z" fill="#2CA36E" stroke="#123829" strokeWidth="2.8" strokeLinejoin="round" />
+        <path d="M70 60C66 40 56 28 46 32C52 46 58 56 64 64Z" fill="#2CA36E" stroke="#123829" strokeWidth="2.8" strokeLinejoin="round" />
+        {/* Mossy stone pillar */}
+        <rect x="26" y="16" width="28" height="48" rx="6" fill="#D9CFA8" stroke="#18214A" strokeWidth="3.2" />
+        <rect x="22" y="12" width="36" height="10" rx="4" fill="#E6DCB8" stroke="#18214A" strokeWidth="3" />
+        {/* Glowing mint rune */}
+        <path d="M40 29V49M34 35L40 41L46 35" stroke="#3DDC97" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   }
 
-  // py-u2 & default: Chat bubbles + budget coins
+  // py-u2 & default: El Templo de la Serpiente Sabia (stepped pyramid + mint portal)
   return (
     <svg viewBox="0 0 80 80" width={size} height={size} fill="none" aria-hidden="true">
-      <rect x="10" y="14" width="44" height="28" rx="11" fill="#34D399" stroke="#146E4A" strokeWidth="3.2" />
-      <path d="M20 26H42M20 33H34" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
-      <rect x="26" y="38" width="44" height="28" rx="11" fill="#FFFFFF" stroke="#18214A" strokeWidth="3.2" />
-      <path d="M36 49H56M36 56H48" stroke="#7C63FF" strokeWidth="3.2" strokeLinecap="round" />
-      <circle cx="62" cy="22" r="9" fill="#FFC93C" stroke="#8F4200" strokeWidth="2.6" />
-      <text x="57" y="26" fill="#2A1500" fontSize="9.5" fontWeight="800" fontFamily="sans-serif">S/</text>
+      <circle cx="40" cy="40" r="34" fill="#FF8A24" fillOpacity="0.18" />
+      {/* Stepped temple tiers */}
+      <rect x="10" y="52" width="60" height="14" rx="4" fill="#D9B87A" stroke="#2B1D14" strokeWidth="3" />
+      <rect x="18" y="38" width="44" height="14" rx="4" fill="#E5C78E" stroke="#2B1D14" strokeWidth="3" />
+      <rect x="26" y="24" width="28" height="14" rx="4" fill="#F0D8A8" stroke="#2B1D14" strokeWidth="3" />
+      {/* Glowing mint temple archway */}
+      <path d="M33 66V48C33 44 36 41 40 41C44 41 47 44 47 48V66H33Z" fill="#3DDC97" stroke="#123829" strokeWidth="2.8" />
+      {/* Warm torch embers */}
+      <circle cx="22" cy="48" r="4" fill="#FFC93C" />
+      <circle cx="58" cy="48" r="4" fill="#FFC93C" />
     </svg>
   );
 }

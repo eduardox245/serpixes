@@ -16,9 +16,8 @@ import { COURSES, getCourseById } from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
-import { ElNidoRegionPath } from './ElNidoRegionPath';
-import { SceneUnitPath } from './SceneUnitPath';
-import { getSceneConfig, SceneHeaderArt } from './sceneArtwork';
+import { WorldRegionPath } from './WorldRegionPath';
+import { getWorldRegionConfig } from './worldRegions';
 import { UnitSceneIllustration } from './UnitSceneIllustration';
 import { getTodayXp, useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
@@ -303,29 +302,40 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
       <PlacementTestModal open={showPlacement} onClose={() => setShowPlacement(false)} />
 
-      {/* 4. Option C Illustrated Scene Units Path */}
+      {/* 4. El Mundo de Byte — 6 Illustrated Regions Path */}
       {course.units.length === 0 ? (
         (() => {
-          const previewScene = getSceneConfig('', course.id);
-          const previewPalette = isDark ? previewScene.dark : previewScene.light;
+          const previewRegion = getWorldRegionConfig('', course.id);
+          const previewImg = isDark ? previewRegion.nightImage : previewRegion.dayImage;
+          const previewGround = isDark ? previewRegion.nightGround : previewRegion.dayGround;
+          const previewBlend = isDark ? previewRegion.nightBlend : previewRegion.dayBlend;
           return (
             <section
               className="rounded-[26px] border-2 border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)]"
-              style={{ backgroundColor: previewPalette.groundFill }}
+              style={{ background: previewGround }}
             >
-              <div
-                className="relative h-[220px] w-full overflow-hidden"
-                style={{
-                  background: `linear-gradient(180deg, ${previewPalette.skyTop} 0%, ${previewPalette.skyBottom} 100%)`,
-                }}
-              >
-                <SceneHeaderArt themeId={previewScene.themeId} isDark={isDark} />
+              <div className="relative h-[250px] sm:h-[290px] w-full overflow-hidden">
+                <img
+                  src={previewImg}
+                  alt=""
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div
+                  className="absolute inset-x-0 bottom-0 h-20"
+                  style={{
+                    background: `linear-gradient(180deg, transparent 0%, ${previewBlend}D8 65%, ${previewBlend} 100%)`,
+                  }}
+                />
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-black/50 text-white text-[11px] font-extrabold tracking-wide backdrop-blur-[2px] border border-white/15">
+                  {previewRegion.regionBadge}
+                </div>
               </div>
               <div className="p-6 sm:p-8 text-center space-y-4">
                 <Mascot mood="pensando" size={116} className="mx-auto" />
                 <h2 className="text-xl sm:text-2xl font-extrabold">{course.title}</h2>
                 <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-md mx-auto">
-                  {course.description} Muy pronto podrás recorrer esta ruta paso a paso con Byte.
+                  {course.description} Muy pronto podrás recorrer <strong>{previewRegion.regionBadge.split('·')[1]?.trim()}</strong> paso a paso con Byte hasta <strong>{previewRegion.landmarkTitle}</strong>.
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                   <Button variant="primary" onClick={() => setActiveCourse('fundamentos')}>
@@ -409,30 +419,17 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                   </div>
                 </div>
 
-                {/* Region 1 (Fundamentos — El Claro del Nido & El Puente del Arroyo) */}
-                {unit.courseId === 'fundamentos' ? (
-                  <ElNidoRegionPath
-                    unit={unit}
-                    allCourseLessons={allLessons}
-                    activeLessonIndex={activeLessonIndex}
-                    completedLessons={completedLessons}
-                    claimedChests={claimedChests}
-                    streakDays={streakDays}
-                    onSelectLesson={setSelectedLesson}
-                    onClaimChest={handleClaimChest}
-                  />
-                ) : (
-                  <SceneUnitPath
-                    unit={unit}
-                    allCourseLessons={allLessons}
-                    activeLessonIndex={activeLessonIndex}
-                    completedLessons={completedLessons}
-                    claimedChests={claimedChests}
-                    streakDays={streakDays}
-                    onSelectLesson={setSelectedLesson}
-                    onClaimChest={handleClaimChest}
-                  />
-                )}
+                {/* El Mundo de Byte — 6-layer Illustrated Region Path */}
+                <WorldRegionPath
+                  unit={unit}
+                  allCourseLessons={allLessons}
+                  activeLessonIndex={activeLessonIndex}
+                  completedLessons={completedLessons}
+                  claimedChests={claimedChests}
+                  streakDays={streakDays}
+                  onSelectLesson={setSelectedLesson}
+                  onClaimChest={handleClaimChest}
+                />
               </section>
             );
           })}
