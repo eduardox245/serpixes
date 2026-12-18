@@ -32,48 +32,73 @@ interface CourseTabsProps {
   onSelectCourse: (courseId: string) => void;
 }
 
+type LayoutMode = 'full' | 'compact' | 'scroll';
+
 export function CourseTabs({
   courses,
   activeCourseId,
   completedLessons,
   onSelectCourse,
 }: CourseTabsProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>('compact');
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const updateOverflow = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    setCanScrollLeft(el.scrollLeft > 6);
-    setCanScrollRight(maxScroll - el.scrollLeft > 6);
+  const measureLayout = useCallback(() => {
+    const wrapper = wrapperRef.current;
+    if (wrapper) {
+      const w = wrapper.clientWidth;
+      if (w >= 790) setLayoutMode('full');
+      else if (w >= 430) setLayoutMode('compact');
+      else setLayoutMode('scroll');
+    }
+
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+    if (maxScroll <= 4) {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+    } else {
+      setCanScrollLeft(scroller.scrollLeft > 4);
+      setCanScrollRight(maxScroll - scroller.scrollLeft > 4);
+    }
   }, []);
 
   useEffect(() => {
-    updateOverflow();
-    const el = scrollerRef.current;
-    if (!el) return;
+    measureLayout();
+    const scroller = scrollerRef.current;
+    const wrapper = wrapperRef.current;
+    if (!scroller || !wrapper) return;
 
-    const onScroll = () => updateOverflow();
-    el.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', updateOverflow);
+    const onScroll = () => measureLayout();
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measureLayout);
 
     let observer: ResizeObserver | undefined;
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(updateOverflow);
-      observer.observe(el);
+      observer = new ResizeObserver(measureLayout);
+      observer.observe(wrapper);
+      observer.observe(scroller);
     }
 
     return () => {
-      el.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', updateOverflow);
+      scroller.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measureLayout);
       observer?.disconnect();
     };
-  }, [updateOverflow]);
+  }, [measureLayout]);
 
-  // Smoothly center active tab into full view whenever course changes
+  // Re-measure overflow right after layoutMode changes
+  useEffect(() => {
+    const id = window.requestAnimationFrame(measureLayout);
+    return () => window.cancelAnimationFrame(id);
+  }, [layoutMode, measureLayout]);
+
+  // Keep active tab completely visible & centered when switching courses
   useEffect(() => {
     const activeBtn = tabRefs.current[activeCourseId];
     if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
@@ -83,14 +108,15 @@ export function CourseTabs({
         block: 'nearest',
       });
     }
-    const timer = window.setTimeout(updateOverflow, 260);
+    const timer = window.setTimeout(measureLayout, 260);
     return () => window.clearTimeout(timer);
-  }, [activeCourseId, updateOverflow]);
+  }, [activeCourseId, measureLayout]);
 
   const scrollByStep = (dir: -1 | 1) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * 180, behavior: 'smooth' });
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const step = Math.max(140, Math.round(scroller.clientWidth * 0.72));
+    scroller.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
@@ -109,153 +135,178 @@ export function CourseTabs({
     }
   };
 
+  const isScrollMode = layoutMode === 'scroll';
+  const showArrows = canScrollLeft || canScrollRight;
+
   return (
-    <section aria-label="Selector de curso y lenguaje" className="relative">
-      {/* Subtle left fade + arrow button ONLY when hidden tabs exist on the left */}
+    <section
+      ref={wrapperRef}
+      aria-label="Selector de curso y lenguaje"
+      className="flex items-center gap-1.5 w-full"
+    >
+      {/* ZONE 1: Reserved Left Arrow (OUTSIDE scroll area — NEVER overlaps any tab!) */}
       {canScrollLeft && (
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pr-6 bg-gradient-to-r from-[var(--bg-canvas)] via-[var(--bg-canvas)]/85 to-transparent">
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Ver cursos anteriores"
-            onClick={() => scrollByStep(-1)}
-            className="pointer-events-auto w-8 h-8 min-h-[32px] rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] shadow-sm flex items-center justify-center hover:scale-105 cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label="Ver cursos anteriores"
+          onClick={() => {
+            soundEngine.tap();
+            scrollByStep(-1);
+          }}
+          className="shrink-0 w-10 h-11 min-h-[44px] rounded-[14px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] border-b-[var(--border-strong)] text-[var(--text-primary)] shadow-xs flex items-center justify-center hover:-translate-y-0.5 active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--action-primary)]"
+        >
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+        </button>
       )}
 
-      {/* Subtle right fade + arrow button ONLY when hidden tabs exist on the right */}
-      {canScrollRight && (
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center pl-6 bg-gradient-to-l from-[var(--bg-canvas)] via-[var(--bg-canvas)]/85 to-transparent">
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Ver más cursos"
-            onClick={() => scrollByStep(1)}
-            className="pointer-events-auto w-8 h-8 min-h-[32px] rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] shadow-sm flex items-center justify-center hover:scale-105 cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      {/* ZONE 2: Dedicated Tabs Viewport (with soft edge fades ONLY when scrolling) */}
+      <div className="relative flex-1 min-w-0">
+        {canScrollLeft && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-5 z-10 bg-gradient-to-r from-[var(--bg-canvas)] to-transparent"
+          />
+        )}
+        {canScrollRight && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-5 z-10 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent"
+          />
+        )}
 
-      {/* Accessible tablist:
-          - Mobile (< md): smooth snap scroll without scrollbar + edge fades
-          - Medium/Desktop (md..2xl): compact inactive tabs (icon + ring) + expanded active tab so all 6 fit with ZERO clipping
-          - Wide (2xl+): all 6 tabs full width in one balanced row */}
-      <div
-        ref={scrollerRef}
-        role="tablist"
-        aria-label="Cursos disponibles"
-        className="no-scrollbar flex items-center gap-2 overflow-x-auto md:overflow-visible snap-x snap-mandatory py-1 px-0.5"
-      >
-        {courses.map((item, idx) => {
-          const isSelected = item.id === activeCourseId;
-          const style = COURSE_STYLE[item.id] ?? COURSE_STYLE.fundamentos;
-          const Icon = style.icon;
-          const totalInCourse = item.units.reduce((acc, u) => acc + u.lessons.length, 0);
-          const doneInCourse = item.units.reduce(
-            (acc, u) => acc + u.lessons.filter((l) => Boolean(completedLessons[l.id])).length,
-            0
-          );
-          const pct = totalInCourse > 0 ? Math.round((doneInCourse / totalInCourse) * 100) : 0;
-          const r = 8.5;
-          const c = 2 * Math.PI * r;
-          const dashOffset = c * (1 - pct / 100);
+        <div
+          ref={scrollerRef}
+          role="tablist"
+          aria-label="Cursos disponibles"
+          className={[
+            'no-scrollbar flex items-center gap-2 py-1',
+            isScrollMode || showArrows
+              ? 'overflow-x-auto snap-x snap-mandatory scroll-px-1'
+              : 'overflow-visible justify-between',
+          ].join(' ')}
+        >
+          {courses.map((item, idx) => {
+            const isSelected = item.id === activeCourseId;
+            const style = COURSE_STYLE[item.id] ?? COURSE_STYLE.fundamentos;
+            const Icon = style.icon;
+            const totalInCourse = item.units.reduce((acc, u) => acc + u.lessons.length, 0);
+            const doneInCourse = item.units.reduce(
+              (acc, u) => acc + u.lessons.filter((l) => Boolean(completedLessons[l.id])).length,
+              0
+            );
+            const pct = totalInCourse > 0 ? Math.round((doneInCourse / totalInCourse) * 100) : 0;
+            const r = 8.5;
+            const c = 2 * Math.PI * r;
+            const dashOffset = c * (1 - pct / 100);
 
-          return (
-            <button
-              key={item.id}
-              ref={(el) => {
-                tabRefs.current[item.id] = el;
-              }}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              aria-label={`${item.shortTitle}${totalInCourse > 0 ? `, ${pct}% completado` : ''}`}
-              title={`${item.shortTitle}${totalInCourse > 0 ? ` (${pct}%)` : ''}`}
-              tabIndex={isSelected ? 0 : -1}
-              onKeyDown={(e) => handleKeyDown(e, idx)}
-              onClick={() => {
-                soundEngine.tap();
-                onSelectCourse(item.id);
-              }}
-              style={
-                isSelected
-                  ? {
-                      backgroundColor: style.color,
-                      borderColor: style.color,
-                      borderBottomColor: style.depth,
-                    }
-                  : undefined
-              }
-              className={[
-                'group relative shrink-0 snap-center inline-flex items-center justify-center gap-2 min-h-[48px] rounded-[16px] text-sm font-extrabold border-2 border-b-4 transition-all cursor-pointer active:translate-y-[2px] active:border-b-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--action-primary)] focus-visible:ring-offset-2',
-                isSelected
-                  ? 'px-3.5 sm:px-4 text-white shadow-[var(--shadow-md)] md:flex-1 2xl:flex-1'
-                  : 'px-3.5 md:px-2.5 2xl:px-3.5 bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] border-b-[var(--border-strong)] hover:-translate-y-0.5 2xl:flex-1',
-              ].join(' ')}
-            >
-              <Icon
-                className="w-4 h-4 shrink-0"
-                style={{ color: isSelected ? '#FFFFFF' : style.color }}
-                aria-hidden="true"
-              />
+            const showText = isSelected || layoutMode === 'full' || layoutMode === 'scroll';
 
-              {/* Full label on mobile (< md), on active tab at all widths, and on wide screens (2xl+) */}
-              <span
+            return (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  tabRefs.current[item.id] = el;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-label={`${item.shortTitle}${totalInCourse > 0 ? `, ${pct}% completado` : ''}`}
+                title={`${item.shortTitle}${totalInCourse > 0 ? ` (${pct}%)` : ''}`}
+                tabIndex={isSelected ? 0 : -1}
+                onKeyDown={(e) => handleKeyDown(e, idx)}
+                onClick={() => {
+                  soundEngine.tap();
+                  onSelectCourse(item.id);
+                }}
+                style={
+                  isSelected
+                    ? {
+                        backgroundColor: style.color,
+                        borderColor: style.color,
+                        borderBottomColor: style.depth,
+                      }
+                    : undefined
+                }
                 className={[
-                  'whitespace-nowrap',
-                  isSelected ? 'inline' : 'inline md:hidden 2xl:inline',
+                  'group relative shrink-0 snap-start inline-flex items-center justify-center gap-2 min-h-[48px] rounded-[16px] text-sm font-extrabold border-2 border-b-4 transition-all cursor-pointer active:translate-y-[2px] active:border-b-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--action-primary)] focus-visible:ring-offset-2',
+                  layoutMode === 'full' ? 'flex-1 px-3' : '',
+                  layoutMode === 'compact'
+                    ? isSelected
+                      ? 'flex-1 px-4'
+                      : 'px-3'
+                    : '',
+                  layoutMode === 'scroll' ? 'px-3.5' : '',
+                  isSelected
+                    ? 'text-white shadow-[var(--shadow-md)]'
+                    : 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] border-b-[var(--border-strong)] hover:-translate-y-0.5',
                 ].join(' ')}
               >
-                {item.shortTitle}
-              </span>
-
-              {/* Crisp hover tooltip on medium widths when inactive tab is icon-only */}
-              {!isSelected && (
-                <span
+                <Icon
+                  className="w-4 h-4 shrink-0"
+                  style={{ color: isSelected ? '#FFFFFF' : style.color }}
                   aria-hidden="true"
-                  className="pointer-events-none hidden md:block 2xl:hidden absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-[8px] bg-[#18214A] text-white text-[11px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow-md z-30"
-                >
-                  {item.shortTitle}
-                </span>
-              )}
+                />
 
-              {totalInCourse > 0 && (
-                <span
-                  className="relative inline-flex items-center justify-center w-5 h-5 shrink-0"
-                  aria-hidden="true"
-                >
-                  <svg className="w-5 h-5 -rotate-90" viewBox="0 0 22 22">
-                    <circle
-                      cx="11"
-                      cy="11"
-                      r={r}
-                      fill="none"
-                      stroke={isSelected ? 'rgba(255,255,255,0.28)' : 'var(--progress-track)'}
-                      strokeWidth="2.8"
-                    />
-                    <circle
-                      cx="11"
-                      cy="11"
-                      r={r}
-                      fill="none"
-                      stroke={isSelected ? '#FFFFFF' : style.color}
-                      strokeWidth="2.8"
-                      strokeLinecap="round"
-                      strokeDasharray={c}
-                      strokeDashoffset={dashOffset}
-                    />
-                  </svg>
-                </span>
-              )}
-            </button>
-          );
-        })}
+                {showText && <span className="whitespace-nowrap">{item.shortTitle}</span>}
+
+                {/* Floating label tooltip when inactive tab is compacted to icon-only */}
+                {!showText && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-[8px] bg-[#18214A] text-white text-[11px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow-md z-30"
+                  >
+                    {item.shortTitle}
+                  </span>
+                )}
+
+                {totalInCourse > 0 && (
+                  <span
+                    className="relative inline-flex items-center justify-center w-5 h-5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <svg className="w-5 h-5 -rotate-90" viewBox="0 0 22 22">
+                      <circle
+                        cx="11"
+                        cy="11"
+                        r={r}
+                        fill="none"
+                        stroke={isSelected ? 'rgba(255,255,255,0.28)' : 'var(--progress-track)'}
+                        strokeWidth="2.8"
+                      />
+                      <circle
+                        cx="11"
+                        cy="11"
+                        r={r}
+                        fill="none"
+                        stroke={isSelected ? '#FFFFFF' : style.color}
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeDasharray={c}
+                        strokeDashoffset={dashOffset}
+                      />
+                    </svg>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {/* ZONE 3: Reserved Right Arrow (OUTSIDE scroll area — NEVER overlaps any tab!) */}
+      {canScrollRight && (
+        <button
+          type="button"
+          aria-label="Ver más cursos"
+          onClick={() => {
+            soundEngine.tap();
+            scrollByStep(1);
+          }}
+          className="shrink-0 w-10 h-11 min-h-[44px] rounded-[14px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] border-b-[var(--border-strong)] text-[var(--text-primary)] shadow-xs flex items-center justify-center hover:-translate-y-0.5 active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--action-primary)]"
+        >
+          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+        </button>
+      )}
     </section>
   );
 }
