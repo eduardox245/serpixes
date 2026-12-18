@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Award,
   Bell,
+  Cloud,
+  CloudOff,
   Crown,
   Download,
   Flag,
@@ -16,11 +18,13 @@ import {
   Sun,
   Trash2,
   Upload,
+  User,
   Volume2,
   VolumeX,
   Zap,
 } from 'lucide-react';
 import { entitlements } from '@/core/entitlements';
+import { useAuthStore } from '@/core/store/useAuthStore';
 import {
   exportProgressJson,
   importProgressJson,
@@ -43,6 +47,7 @@ import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { scheduleDailyReminder } from '@/shared/notifications/localNotifications';
+import { SaveProgressScreen } from '@/features/auth/SaveProgressScreen';
 import { StreakCalendar } from './StreakCalendar';
 
 const GOAL_PRESETS = [20, 50, 100, 150];
@@ -97,9 +102,13 @@ export function ProfileView() {
   const setReminder = useSettingsStore((s) => s.setReminder);
 
   const pushToast = useToastStore((s) => s.push);
+  const authUser = useAuthStore((s) => s.user);
+  const authSignOut = useAuthStore((s) => s.signOut);
   const savedReportsCount = useReportStore((s) => s.reports.length);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [showWipeModal, setShowWipeModal] = useState(false);
+  const [showGoogleModal, setShowGoogleModal] = useState(false);
+  const [showSignOutGoogleModal, setShowSignOutGoogleModal] = useState(false);
   const [nextHeartSec, setNextHeartSec] = useState<number | null>(null);
 
   useEffect(() => {
@@ -206,6 +215,145 @@ export function ProfileView() {
           <span>Cambiar perfil</span>
         </Button>
       </header>
+
+      {/* Tarjeta de Cuenta de Google (marco ilustrado + insignia de plan + sincronización) */}
+      <Card
+        variant="elevated"
+        className="p-4 sm:p-5 border-2 border-[var(--brand-primary)]/30 bg-[var(--bg-surface-elevated)]"
+      >
+        {authUser ? (
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="relative shrink-0">
+                <div className="w-14 h-14 rounded-2xl p-0.5 bg-gradient-to-br from-[var(--brand-primary)] via-[var(--brand-secondary)] to-[var(--action-primary)]">
+                  {authUser.photoURL ? (
+                    <img
+                      src={authUser.photoURL}
+                      alt={authUser.displayName ?? 'Foto de perfil'}
+                      className="w-full h-full rounded-[14px] object-cover bg-[var(--bg-surface)]"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="w-full h-full rounded-[14px] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--brand-primary)]">
+                      <User className="w-6 h-6" aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
+                <span
+                  className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[var(--brand-secondary)] text-white border-2 border-[var(--bg-surface-elevated)]"
+                  title="Plan actual"
+                >
+                  {planState.plan !== 'free' ? 'Pro' : 'Free'}
+                </span>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-base font-extrabold text-[var(--text-primary)] truncate">
+                  {authUser.displayName || activeProfile?.name || 'Tu cuenta'}
+                </p>
+                {authUser.email && (
+                  <p className="text-xs text-[var(--text-secondary)] truncate">
+                    {authUser.email}
+                  </p>
+                )}
+                <div className="flex items-center gap-1.5 mt-1 text-xs font-bold text-[var(--semantic-success)]">
+                  <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Cuenta de Google conectada</span>
+                </div>
+              </div>
+            </div>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowSignOutGoogleModal(true)}
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>Cerrar sesión</span>
+            </Button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] flex items-center justify-center shrink-0">
+                <CloudOff className="w-6 h-6" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-extrabold text-[var(--text-primary)]">
+                    Guarda tu progreso en la nube
+                  </p>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">
+                    Solo local · Free
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Conecta tu cuenta de Google cuando quieras para no perder tus rachas al cambiar de dispositivo.
+                </p>
+              </div>
+            </div>
+
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setShowGoogleModal(true)}
+            >
+              <Cloud className="w-4 h-4" aria-hidden="true" />
+              <span>Conectar Google</span>
+            </Button>
+          </div>
+        )}
+      </Card>
+
+      {/* Modal para conectar cuenta de Google desde Perfil */}
+      <Modal
+        open={showGoogleModal}
+        onClose={() => setShowGoogleModal(false)}
+        title="Cuenta de Google"
+      >
+        <SaveProgressScreen
+          compact
+          secondaryLabel="Ahora no"
+          onSkip={() => setShowGoogleModal(false)}
+          onSuccess={() => setShowGoogleModal(false)}
+        />
+      </Modal>
+
+      {/* Confirmación de cierre de sesión de Google (conserva progreso local) */}
+      <Modal
+        open={showSignOutGoogleModal}
+        onClose={() => setShowSignOutGoogleModal(false)}
+        title="¿Cerrar sesión de Google?"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--text-secondary)]">
+            Tu progreso local en este dispositivo se conservará intacto y podrás seguir estudiando sin cuenta.
+          </p>
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowSignOutGoogleModal(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={async () => {
+                await authSignOut();
+                setShowSignOutGoogleModal(false);
+                pushToast(
+                  'Sesión de Google cerrada. Tu progreso local sigue guardado aquí.',
+                  'info'
+                );
+              }}
+            >
+              Sí, cerrar sesión
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Key Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

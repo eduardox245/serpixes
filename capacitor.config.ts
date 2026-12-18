@@ -30,6 +30,10 @@ const config: CapacitorConfig = {
       smallIcon: 'ic_stat_byte',
       iconColor: '#3DDC97',
     },
+    FirebaseAuthentication: {
+      skipNativeAuth: false,
+      providers: ['google.com'],
+    },
   },
 };
 

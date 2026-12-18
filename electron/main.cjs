@@ -1,6 +1,8 @@
-const { app, BrowserWindow, Menu, ipcMain, protocol, net } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, protocol, net, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
+const crypto = require('crypto');
 const { pathToFileURL } = require('url');
 
 const PROTOCOL_SCHEME = 'serpixes';
@@ -225,6 +227,144 @@ app.whenReady().then(() => {
 
   ipcMain.handle('storage:readLegacy', () => readLegacyElectronSave());
   ipcMain.handle('storage:getUserDataPath', () => app.getPath('userData'));
+
+  // OAuth 2.0 + PKCE (S256) loopback flow on 127.0.0.1 for Windows desktop
+  ipcMain.handle('auth:googlePkce', async (_event, opts) => {
+    const clientId = String(opts?.clientId || '').trim();
+    if (!clientId) {
+      return {
+        ok: false,
+        errorCode: 'config',
+        errorMessage: 'Falta configurar VITE_GOOGLE_DESKTOP_CLIENT_ID en .env.',
+      };
+    }
+
+    const codeVerifier = crypto.randomBytes(32).toString('base64url');
+    const codeChallenge = crypto
+      .createHash('sha256')
+      .update(codeVerifier)
+      .digest('base64url');
+    const state = crypto.randomBytes(16).toString('base64url');
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (result) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        try {
+          server.close();
+        } catch {
+          // ignore
+        }
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.focus();
+        }
+        resolve(result);
+      };
+
+      const server = http.createServer(async (req, res) => {
+        try {
+          const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+          if (reqUrl.pathname !== '/callback') {
+            res.writeHead(404);
+            res.end();
+            return;
+          }
+
+          const returnedState = reqUrl.searchParams.get('state');
+          const code = reqUrl.searchParams.get('code');
+          const oauthError = reqUrl.searchParams.get('error');
+
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(
+            '<!doctype html><html lang="es"><body style="font-family:system-ui,sans-serif;background:#12152A;color:#F1F3FF;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;"><div><h2>¡Listo! Ya puedes volver a Serpixes</h2><p style="color:#98A0C8;">Puedes cerrar esta pestaña del navegador.</p></div></body></html>'
+          );
+
+          if (oauthError === 'access_denied') {
+            finish({ ok: false, errorCode: 'cancelled' });
+            return;
+          }
+
+          if (!code || returnedState !== state) {
+            finish({
+              ok: false,
+              errorCode: 'exchange_failed',
+              errorMessage: 'Respuesta de Google inválida o estado no coincidente.',
+            });
+            return;
+          }
+
+          const addr = server.address();
+          const redirectUri = `http://127.0.0.1:${addr.port}/callback`;
+          const bodyParams = new URLSearchParams({
+            client_id: clientId,
+            code,
+            code_verifier: codeVerifier,
+            grant_type: 'authorization_code',
+            redirect_uri: redirectUri,
+          });
+          // Optional local env only if Google Desktop OAuth client enforces client_secret
+          if (process.env.GOOGLE_DESKTOP_CLIENT_SECRET) {
+            bodyParams.set('client_secret', process.env.GOOGLE_DESKTOP_CLIENT_SECRET);
+          }
+
+          const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: bodyParams.toString(),
+          });
+          const tokenJson = await tokenResp.json();
+
+          if (!tokenResp.ok || !tokenJson.id_token) {
+            finish({
+              ok: false,
+              errorCode: 'exchange_failed',
+              errorMessage:
+                tokenJson.error_description ||
+                'No se pudo intercambiar el código de Google por el token de sesión.',
+            });
+            return;
+          }
+
+          finish({
+            ok: true,
+            idToken: tokenJson.id_token,
+            accessToken: tokenJson.access_token,
+          });
+        } catch (err) {
+          finish({
+            ok: false,
+            errorCode: 'exchange_failed',
+            errorMessage: err instanceof Error ? err.message : 'Error de red en OAuth.',
+          });
+        }
+      });
+
+      const timeoutId = setTimeout(() => {
+        finish({
+          ok: false,
+          errorCode: 'timeout',
+          errorMessage: 'Se agotó el tiempo de espera para iniciar sesión en el navegador.',
+        });
+      }, 180000);
+
+      server.listen(0, '127.0.0.1', () => {
+        const addr = server.address();
+        const redirectUri = `http://127.0.0.1:${addr.port}/callback`;
+        const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+        authUrl.searchParams.set('client_id', clientId);
+        authUrl.searchParams.set('redirect_uri', redirectUri);
+        authUrl.searchParams.set('response_type', 'code');
+        authUrl.searchParams.set('scope', 'openid email profile');
+        authUrl.searchParams.set('code_challenge', codeChallenge);
+        authUrl.searchParams.set('code_challenge_method', 'S256');
+        authUrl.searchParams.set('state', state);
+        authUrl.searchParams.set('prompt', 'select_account');
+        void shell.openExternal(authUrl.toString());
+      });
+    });
+  });
 
   createWindow();
 

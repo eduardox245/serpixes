@@ -26,6 +26,7 @@ import { ProgressBar } from '@/shared/components/ProgressBar';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
+import { SaveProgressScreen } from '@/features/auth/SaveProgressScreen';
 
 interface OnboardingFlowProps {
   onCancel?: () => void;
@@ -97,7 +98,7 @@ const DAILY_GOALS = [
 ];
 
 export function OnboardingFlow({ onCancel, onComplete }: OnboardingFlowProps) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [name, setName] = useState('');
   const [goal, setGoal] = useState<LearningGoal | null>(null);
   const [level, setLevel] = useState<ExperienceLevel | null>(null);
@@ -114,13 +115,7 @@ export function OnboardingFlow({ onCancel, onComplete }: OnboardingFlowProps) {
     (step === 3 && level !== null) ||
     step === 4;
 
-  const handleNext = () => {
-    if (!canContinue) return;
-    if (step < 4) {
-      setStep((s) => (s + 1) as 1 | 2 | 3 | 4);
-      return;
-    }
-
+  const finalizeOnboarding = () => {
     const selectedLevel = LEVELS.find((l) => l.id === level);
     const created = createProfile({
       name: name.trim(),
@@ -137,9 +132,16 @@ export function OnboardingFlow({ onCancel, onComplete }: OnboardingFlowProps) {
     onComplete?.();
   };
 
+  const handleNext = () => {
+    if (!canContinue) return;
+    if (step < 5) {
+      setStep((s) => (s + 1) as 1 | 2 | 3 | 4 | 5);
+    }
+  };
+
   const handleBack = () => {
     if (step > 1) {
-      setStep((s) => (s - 1) as 1 | 2 | 3 | 4);
+      setStep((s) => (s - 1) as 1 | 2 | 3 | 4 | 5);
     } else {
       onCancel?.();
     }
@@ -158,10 +160,10 @@ export function OnboardingFlow({ onCancel, onComplete }: OnboardingFlowProps) {
           <ArrowLeft className="w-5 h-5" aria-hidden="true" />
         </button>
         <div className="flex-1">
-          <ProgressBar value={(step / 4) * 100} label={`Paso ${step} de 4`} />
+          <ProgressBar value={(step / 5) * 100} label={`Paso ${step} de 5`} />
         </div>
         <span className="text-xs font-extrabold text-[var(--text-muted)] min-w-[36px] text-right">
-          {step}/4
+          {step}/5
         </span>
       </header>
 
@@ -377,22 +379,32 @@ export function OnboardingFlow({ onCancel, onComplete }: OnboardingFlowProps) {
                 </div>
               </div>
             )}
+
+            {step === 5 && (
+              <SaveProgressScreen
+                secondaryLabel="Más tarde"
+                onSkip={finalizeOnboarding}
+                onSuccess={finalizeOnboarding}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
 
-        {/* Sticky Footer CTA */}
-        <div className="pt-6 pb-4">
-          <Button
-            variant={step === 4 ? 'success' : 'primary'}
-            size="lg"
-            fullWidth
-            disabled={!canContinue}
-            onClick={handleNext}
-          >
-            <span>{step === 4 ? 'Crear mi plan y comenzar' : 'Continuar'}</span>
-            <ArrowRight className="w-5 h-5" aria-hidden="true" />
-          </Button>
-        </div>
+        {/* Sticky Footer CTA (oculto en paso 5 que trae sus propios botones) */}
+        {step < 5 && (
+          <div className="pt-6 pb-4">
+            <Button
+              variant={step === 4 ? 'success' : 'primary'}
+              size="lg"
+              fullWidth
+              disabled={!canContinue}
+              onClick={handleNext}
+            >
+              <span>{step === 4 ? 'Crear mi plan y comenzar' : 'Continuar'}</span>
+              <ArrowRight className="w-5 h-5" aria-hidden="true" />
+            </Button>
+          </div>
+        )}
       </main>
     </div>
   );

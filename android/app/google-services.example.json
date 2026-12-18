@@ -1,0 +1,25 @@
+{
+  "_comentario": "Plantilla de marcador. Descarga tu archivo real desde Firebase Console y guárdalo como android/app/google-services.json (está en .gitignore, nunca se sube a Git).",
+  "project_info": {
+    "project_number": "REEMPLAZAR",
+    "project_id": "serpixes-app",
+    "storage_bucket": "serpixes-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:REEMPLAZAR:android:REEMPLAZAR",
+        "android_client_info": {
+          "package_name": "com.serpixes.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "REEMPLAZAR"
+        }
+      ]
+    }
+  ],
+  "configuration_version": "1"
+}

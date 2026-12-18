@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
+import { useAuthStore } from '@/core/store/useAuthStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
+import { AccountMergeModal } from '@/features/auth/AccountMergeModal';
 import { ByteLabView } from '@/features/byte-lab/ByteLabView';
 import { LessonPlayer } from '@/features/exercises/LessonPlayer';
 import type { Lesson } from '@/features/exercises/schema';
@@ -52,7 +54,12 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   useEffect(() => {
     void migrateLegacyProgressIfNeeded();
     void hideNativeSplash();
-    return registerNativeKeyboardListeners();
+    const unsubKeyboard = registerNativeKeyboardListeners();
+    const unsubAuth = useAuthStore.getState().initAuthListener();
+    return () => {
+      unsubKeyboard();
+      unsubAuth();
+    };
   }, []);
 
   useEffect(() => {
@@ -139,6 +146,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   return (
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
       <ToastViewport />
+      <AccountMergeModal />
 
       <AnimatePresence>
         {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}

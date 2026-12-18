@@ -38,6 +38,10 @@ describe('App Phase 1 Core Flows', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /Intensa/i }));
     fireEvent.click(screen.getByRole('button', { name: /Crear mi plan y comenzar/i }));
 
+    // Step 5: Optional Google Save Progress ("Más tarde" keeps offline-first mode)
+    expect(await screen.findByText('Guarda tu progreso')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Más tarde/i }));
+
     // 3. Inside App: Learning Path
     expect(await screen.findByText('Pensar en pasos y guardar datos')).toBeInTheDocument();
     expect(screen.getByText('0 / 100 XP')).toBeInTheDocument();
