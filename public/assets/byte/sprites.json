@@ -1,0 +1,1905 @@
+{
+  "version": 1,
+  "character": "Byte",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "defaultFps": 24,
+  "animations": {
+    "idle": {
+      "name": "idle",
+      "fps": 24,
+      "loop": true,
+      "frameCount": 36,
+      "durationMs": 1500,
+      "sheet": "assets/byte/sheets/idle.png",
+      "sheetWidth": 9216,
+      "sheetHeight": 256,
+      "sheetBytes": 91695,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/idle/idle_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/idle/idle_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/idle/idle_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/idle/idle_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/idle/idle_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/idle/idle_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/idle/idle_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/idle/idle_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/idle/idle_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/idle/idle_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/idle/idle_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/idle/idle_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/idle/idle_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/idle/idle_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/idle/idle_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/idle/idle_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/idle/idle_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/idle/idle_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/idle/idle_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/idle/idle_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 20,
+          "file": "assets/byte/frames/idle/idle_20.png",
+          "x": 5120,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 21,
+          "file": "assets/byte/frames/idle/idle_21.png",
+          "x": 5376,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 22,
+          "file": "assets/byte/frames/idle/idle_22.png",
+          "x": 5632,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 23,
+          "file": "assets/byte/frames/idle/idle_23.png",
+          "x": 5888,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 24,
+          "file": "assets/byte/frames/idle/idle_24.png",
+          "x": 6144,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 25,
+          "file": "assets/byte/frames/idle/idle_25.png",
+          "x": 6400,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 26,
+          "file": "assets/byte/frames/idle/idle_26.png",
+          "x": 6656,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 27,
+          "file": "assets/byte/frames/idle/idle_27.png",
+          "x": 6912,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 28,
+          "file": "assets/byte/frames/idle/idle_28.png",
+          "x": 7168,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 29,
+          "file": "assets/byte/frames/idle/idle_29.png",
+          "x": 7424,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 30,
+          "file": "assets/byte/frames/idle/idle_30.png",
+          "x": 7680,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 31,
+          "file": "assets/byte/frames/idle/idle_31.png",
+          "x": 7936,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 32,
+          "file": "assets/byte/frames/idle/idle_32.png",
+          "x": 8192,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 33,
+          "file": "assets/byte/frames/idle/idle_33.png",
+          "x": 8448,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 34,
+          "file": "assets/byte/frames/idle/idle_34.png",
+          "x": 8704,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 35,
+          "file": "assets/byte/frames/idle/idle_35.png",
+          "x": 8960,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    },
+    "happy": {
+      "name": "happy",
+      "fps": 24,
+      "loop": true,
+      "frameCount": 24,
+      "durationMs": 1000,
+      "sheet": "assets/byte/sheets/happy.png",
+      "sheetWidth": 6144,
+      "sheetHeight": 256,
+      "sheetBytes": 80486,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/happy/happy_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/happy/happy_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/happy/happy_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/happy/happy_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/happy/happy_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/happy/happy_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/happy/happy_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/happy/happy_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/happy/happy_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/happy/happy_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/happy/happy_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/happy/happy_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/happy/happy_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/happy/happy_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/happy/happy_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/happy/happy_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/happy/happy_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/happy/happy_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/happy/happy_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/happy/happy_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 20,
+          "file": "assets/byte/frames/happy/happy_20.png",
+          "x": 5120,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 21,
+          "file": "assets/byte/frames/happy/happy_21.png",
+          "x": 5376,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 22,
+          "file": "assets/byte/frames/happy/happy_22.png",
+          "x": 5632,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 23,
+          "file": "assets/byte/frames/happy/happy_23.png",
+          "x": 5888,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    },
+    "celebrate": {
+      "name": "celebrate",
+      "fps": 24,
+      "loop": true,
+      "frameCount": 32,
+      "durationMs": 1333,
+      "sheet": "assets/byte/sheets/celebrate.png",
+      "sheetWidth": 8192,
+      "sheetHeight": 256,
+      "sheetBytes": 128556,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/celebrate/celebrate_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/celebrate/celebrate_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/celebrate/celebrate_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/celebrate/celebrate_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/celebrate/celebrate_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/celebrate/celebrate_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/celebrate/celebrate_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/celebrate/celebrate_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/celebrate/celebrate_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/celebrate/celebrate_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/celebrate/celebrate_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/celebrate/celebrate_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/celebrate/celebrate_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/celebrate/celebrate_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/celebrate/celebrate_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/celebrate/celebrate_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/celebrate/celebrate_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/celebrate/celebrate_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/celebrate/celebrate_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/celebrate/celebrate_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 20,
+          "file": "assets/byte/frames/celebrate/celebrate_20.png",
+          "x": 5120,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 21,
+          "file": "assets/byte/frames/celebrate/celebrate_21.png",
+          "x": 5376,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 22,
+          "file": "assets/byte/frames/celebrate/celebrate_22.png",
+          "x": 5632,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 23,
+          "file": "assets/byte/frames/celebrate/celebrate_23.png",
+          "x": 5888,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 24,
+          "file": "assets/byte/frames/celebrate/celebrate_24.png",
+          "x": 6144,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 25,
+          "file": "assets/byte/frames/celebrate/celebrate_25.png",
+          "x": 6400,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 26,
+          "file": "assets/byte/frames/celebrate/celebrate_26.png",
+          "x": 6656,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 27,
+          "file": "assets/byte/frames/celebrate/celebrate_27.png",
+          "x": 6912,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 28,
+          "file": "assets/byte/frames/celebrate/celebrate_28.png",
+          "x": 7168,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 29,
+          "file": "assets/byte/frames/celebrate/celebrate_29.png",
+          "x": 7424,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 30,
+          "file": "assets/byte/frames/celebrate/celebrate_30.png",
+          "x": 7680,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 31,
+          "file": "assets/byte/frames/celebrate/celebrate_31.png",
+          "x": 7936,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    },
+    "sad": {
+      "name": "sad",
+      "fps": 24,
+      "loop": true,
+      "frameCount": 24,
+      "durationMs": 1000,
+      "sheet": "assets/byte/sheets/sad.png",
+      "sheetWidth": 6144,
+      "sheetHeight": 256,
+      "sheetBytes": 59608,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/sad/sad_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/sad/sad_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/sad/sad_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/sad/sad_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/sad/sad_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/sad/sad_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/sad/sad_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/sad/sad_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/sad/sad_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/sad/sad_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/sad/sad_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/sad/sad_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/sad/sad_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/sad/sad_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/sad/sad_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/sad/sad_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/sad/sad_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/sad/sad_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/sad/sad_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/sad/sad_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 20,
+          "file": "assets/byte/frames/sad/sad_20.png",
+          "x": 5120,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 21,
+          "file": "assets/byte/frames/sad/sad_21.png",
+          "x": 5376,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 22,
+          "file": "assets/byte/frames/sad/sad_22.png",
+          "x": 5632,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 23,
+          "file": "assets/byte/frames/sad/sad_23.png",
+          "x": 5888,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    },
+    "thinking": {
+      "name": "thinking",
+      "fps": 24,
+      "loop": true,
+      "frameCount": 28,
+      "durationMs": 1167,
+      "sheet": "assets/byte/sheets/thinking.png",
+      "sheetWidth": 7168,
+      "sheetHeight": 256,
+      "sheetBytes": 71591,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/thinking/thinking_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/thinking/thinking_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/thinking/thinking_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/thinking/thinking_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/thinking/thinking_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/thinking/thinking_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/thinking/thinking_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/thinking/thinking_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/thinking/thinking_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/thinking/thinking_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/thinking/thinking_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/thinking/thinking_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/thinking/thinking_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/thinking/thinking_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/thinking/thinking_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/thinking/thinking_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/thinking/thinking_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/thinking/thinking_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/thinking/thinking_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/thinking/thinking_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 20,
+          "file": "assets/byte/frames/thinking/thinking_20.png",
+          "x": 5120,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 21,
+          "file": "assets/byte/frames/thinking/thinking_21.png",
+          "x": 5376,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 22,
+          "file": "assets/byte/frames/thinking/thinking_22.png",
+          "x": 5632,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 23,
+          "file": "assets/byte/frames/thinking/thinking_23.png",
+          "x": 5888,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 24,
+          "file": "assets/byte/frames/thinking/thinking_24.png",
+          "x": 6144,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 25,
+          "file": "assets/byte/frames/thinking/thinking_25.png",
+          "x": 6400,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 26,
+          "file": "assets/byte/frames/thinking/thinking_26.png",
+          "x": 6656,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 27,
+          "file": "assets/byte/frames/thinking/thinking_27.png",
+          "x": 6912,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    },
+    "sleep": {
+      "name": "sleep",
+      "fps": 24,
+      "loop": true,
+      "frameCount": 32,
+      "durationMs": 1333,
+      "sheet": "assets/byte/sheets/sleep.png",
+      "sheetWidth": 8192,
+      "sheetHeight": 256,
+      "sheetBytes": 69368,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/sleep/sleep_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/sleep/sleep_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/sleep/sleep_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/sleep/sleep_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/sleep/sleep_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/sleep/sleep_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/sleep/sleep_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/sleep/sleep_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/sleep/sleep_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/sleep/sleep_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/sleep/sleep_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/sleep/sleep_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/sleep/sleep_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/sleep/sleep_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/sleep/sleep_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/sleep/sleep_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/sleep/sleep_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/sleep/sleep_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/sleep/sleep_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/sleep/sleep_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 20,
+          "file": "assets/byte/frames/sleep/sleep_20.png",
+          "x": 5120,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 21,
+          "file": "assets/byte/frames/sleep/sleep_21.png",
+          "x": 5376,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 22,
+          "file": "assets/byte/frames/sleep/sleep_22.png",
+          "x": 5632,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 23,
+          "file": "assets/byte/frames/sleep/sleep_23.png",
+          "x": 5888,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 24,
+          "file": "assets/byte/frames/sleep/sleep_24.png",
+          "x": 6144,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 25,
+          "file": "assets/byte/frames/sleep/sleep_25.png",
+          "x": 6400,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 26,
+          "file": "assets/byte/frames/sleep/sleep_26.png",
+          "x": 6656,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 27,
+          "file": "assets/byte/frames/sleep/sleep_27.png",
+          "x": 6912,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 28,
+          "file": "assets/byte/frames/sleep/sleep_28.png",
+          "x": 7168,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 29,
+          "file": "assets/byte/frames/sleep/sleep_29.png",
+          "x": 7424,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 30,
+          "file": "assets/byte/frames/sleep/sleep_30.png",
+          "x": 7680,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 31,
+          "file": "assets/byte/frames/sleep/sleep_31.png",
+          "x": 7936,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    },
+    "surprised": {
+      "name": "surprised",
+      "fps": 24,
+      "loop": false,
+      "frameCount": 20,
+      "durationMs": 833,
+      "sheet": "assets/byte/sheets/surprised.png",
+      "sheetWidth": 5120,
+      "sheetHeight": 256,
+      "sheetBytes": 67847,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/surprised/surprised_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/surprised/surprised_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/surprised/surprised_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/surprised/surprised_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/surprised/surprised_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/surprised/surprised_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/surprised/surprised_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/surprised/surprised_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/surprised/surprised_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/surprised/surprised_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/surprised/surprised_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/surprised/surprised_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/surprised/surprised_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/surprised/surprised_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/surprised/surprised_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/surprised/surprised_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/surprised/surprised_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/surprised/surprised_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/surprised/surprised_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/surprised/surprised_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    },
+    "greeting": {
+      "name": "greeting",
+      "fps": 24,
+      "loop": true,
+      "frameCount": 28,
+      "durationMs": 1167,
+      "sheet": "assets/byte/sheets/greeting.png",
+      "sheetWidth": 7168,
+      "sheetHeight": 256,
+      "sheetBytes": 67123,
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/byte/frames/greeting/greeting_00.png",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 1,
+          "file": "assets/byte/frames/greeting/greeting_01.png",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 2,
+          "file": "assets/byte/frames/greeting/greeting_02.png",
+          "x": 512,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 3,
+          "file": "assets/byte/frames/greeting/greeting_03.png",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 4,
+          "file": "assets/byte/frames/greeting/greeting_04.png",
+          "x": 1024,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 5,
+          "file": "assets/byte/frames/greeting/greeting_05.png",
+          "x": 1280,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 6,
+          "file": "assets/byte/frames/greeting/greeting_06.png",
+          "x": 1536,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 7,
+          "file": "assets/byte/frames/greeting/greeting_07.png",
+          "x": 1792,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 8,
+          "file": "assets/byte/frames/greeting/greeting_08.png",
+          "x": 2048,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 9,
+          "file": "assets/byte/frames/greeting/greeting_09.png",
+          "x": 2304,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 10,
+          "file": "assets/byte/frames/greeting/greeting_10.png",
+          "x": 2560,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 11,
+          "file": "assets/byte/frames/greeting/greeting_11.png",
+          "x": 2816,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 12,
+          "file": "assets/byte/frames/greeting/greeting_12.png",
+          "x": 3072,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 13,
+          "file": "assets/byte/frames/greeting/greeting_13.png",
+          "x": 3328,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 14,
+          "file": "assets/byte/frames/greeting/greeting_14.png",
+          "x": 3584,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 15,
+          "file": "assets/byte/frames/greeting/greeting_15.png",
+          "x": 3840,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 16,
+          "file": "assets/byte/frames/greeting/greeting_16.png",
+          "x": 4096,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 17,
+          "file": "assets/byte/frames/greeting/greeting_17.png",
+          "x": 4352,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 18,
+          "file": "assets/byte/frames/greeting/greeting_18.png",
+          "x": 4608,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 19,
+          "file": "assets/byte/frames/greeting/greeting_19.png",
+          "x": 4864,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 20,
+          "file": "assets/byte/frames/greeting/greeting_20.png",
+          "x": 5120,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 21,
+          "file": "assets/byte/frames/greeting/greeting_21.png",
+          "x": 5376,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 22,
+          "file": "assets/byte/frames/greeting/greeting_22.png",
+          "x": 5632,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 23,
+          "file": "assets/byte/frames/greeting/greeting_23.png",
+          "x": 5888,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 24,
+          "file": "assets/byte/frames/greeting/greeting_24.png",
+          "x": 6144,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 25,
+          "file": "assets/byte/frames/greeting/greeting_25.png",
+          "x": 6400,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 26,
+          "file": "assets/byte/frames/greeting/greeting_26.png",
+          "x": 6656,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        {
+          "index": 27,
+          "file": "assets/byte/frames/greeting/greeting_27.png",
+          "x": 6912,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        }
+      ]
+    }
+  }
+}

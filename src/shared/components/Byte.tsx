@@ -4,7 +4,11 @@ import { useByteStore } from '@/core/store/useByteStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { byteAudio } from '@/shared/byte/byteAudio';
 import { ByteRigCanvas } from '@/shared/byte/ByteRigCanvas';
-import { ByteStudioSprite } from '@/shared/byte/ByteStudioSprite';
+import { ByteSpritePlayer } from '@/shared/byte/ByteSpritePlayer';
+import {
+  mapPoseToSpriteAnimation,
+  type ByteSpriteAnimationName,
+} from '@/shared/byte/byteSpriteManifest';
 import type {
   AttentionPoint,
   ByteAccessory,
@@ -35,6 +39,10 @@ export interface ByteProps {
   followCursor?: boolean;
   /** Interactive tap, double-tap, long-press, and drag-stretch. Defaults to true. */
   interactive?: boolean;
+  /** Direct 2D Sprite Sheet animation override (idle, happy, celebrate, sad, thinking, sleep, surprised, greeting). */
+  spriteAnimation?: ByteSpriteAnimationName;
+  /** Override loop behavior on the sprite player. */
+  loop?: boolean;
   /** Play Byte's short synthesized vocalization when pose changes. */
   playSoundOnChange?: boolean;
   timeScale?: number;
@@ -67,6 +75,8 @@ export function Byte({
   attentionTarget = null,
   followCursor = false,
   interactive = true,
+  spriteAnimation,
+  loop,
   playSoundOnChange = false,
   timeScale = 1,
   paused = false,
@@ -85,6 +95,7 @@ export function Byte({
   >(null);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
   const [osReducedMotion, setOsReducedMotion] = useState(false);
+  const [isUserInactive, setIsUserInactive] = useState(false);
 
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const holdTimerRef = useRef<number | null>(null);
@@ -133,6 +144,29 @@ export function Byte({
     return () => window.removeEventListener('pointermove', handleMove);
   }, [followCursor, reducedMotion]);
 
+  // Auto-sleep after 45 seconds of inactivity when Byte is idle
+  useEffect(() => {
+    if (typeof window === 'undefined' || import.meta.env.MODE === 'test') return;
+    let idleTimer: number | null = null;
+
+    const resetInactivity = () => {
+      setIsUserInactive(false);
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        setIsUserInactive(true);
+      }, 45_000);
+    };
+
+    resetInactivity();
+    window.addEventListener('pointerdown', resetInactivity, { passive: true });
+    window.addEventListener('keydown', resetInactivity, { passive: true });
+    return () => {
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      window.removeEventListener('pointerdown', resetInactivity);
+      window.removeEventListener('keydown', resetInactivity);
+    };
+  }, []);
+
   // Auto-recover transient tap / double-tap reactions
   useEffect(() => {
     if (interactionPose !== 'tocado' && interactionPose !== 'doble_toque') return;
@@ -142,6 +176,11 @@ export function Byte({
 
   const effectivePose: ByteBodyPose =
     interactionPose ?? bodyPose ?? resolvePose(state);
+  const resolvedSpriteAnimation: ByteSpriteAnimationName =
+    spriteAnimation ??
+    (isUserInactive && effectivePose === 'neutral'
+      ? 'sleep'
+      : mapPoseToSpriteAnimation(effectivePose));
 
   // Optional synthesized vocalization on pose changes
   const prevPoseRef = useRef<ByteBodyPose>(effectivePose);
@@ -237,7 +276,7 @@ export function Byte({
       ].join(' ')}
       style={{ width: size, height: size }}
     >
-      {onFps || paused || timeScale !== 1 ? (
+      {onFps ? (
         <ByteRigCanvas
           bodyPose={effectivePose}
           faceExpression={faceExpression}
@@ -255,21 +294,14 @@ export function Byte({
           onIdleChange={onIdleChange}
         />
       ) : (
-        <>
-          <ByteStudioSprite
-            pose={effectivePose}
-            size={size}
-            accessories={effectiveAccessories}
-            attentionTarget={attentionTarget ?? pointerAttention}
-            reducedMotion={reducedMotion}
-          />
-          <canvas
-            aria-hidden="true"
-            width={1}
-            height={1}
-            className="absolute inset-0 w-full h-full opacity-0"
-          />
-        </>
+        <ByteSpritePlayer
+          animation={resolvedSpriteAnimation}
+          size={size}
+          speed={timeScale}
+          loop={loop}
+          paused={paused}
+          reducedMotion={reducedMotion}
+        />
       )}
 
       <span className="sr-only" aria-hidden="true">

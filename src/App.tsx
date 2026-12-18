@@ -17,6 +17,7 @@ import { OnboardingFlow } from '@/features/onboarding/OnboardingFlow';
 import { ProfileView } from '@/features/profile/ProfileView';
 import { ReviewView } from '@/features/review/ReviewView';
 import { ambientMusic } from '@/shared/audio/ambientMusic';
+import { preloadByteSpriteSheets } from '@/shared/byte/byteSpriteManifest';
 import { ByteStageOverlay } from '@/shared/byte/ByteStageOverlay';
 import { SplashScreen } from '@/shared/components/SplashScreen';
 import { ToastViewport } from '@/shared/components/Toast';
@@ -54,6 +55,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   const lastBackPressRef = useRef<number>(0);
 
   useEffect(() => {
+    preloadByteSpriteSheets();
     void migrateLegacyProgressIfNeeded();
     void hideNativeSplash();
     const unsubKeyboard = registerNativeKeyboardListeners();
