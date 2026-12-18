@@ -3,19 +3,14 @@ import {
   ChevronRight,
   Clock,
   Compass,
-  Database,
-  Globe,
-  Layout,
   Snowflake,
-  Sparkles,
-  Terminal,
   X,
-  Zap,
 } from 'lucide-react';
 import { COURSES, getCourseById } from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
+import { CourseTabs } from './CourseTabs';
 import { WorldRegionPath } from './WorldRegionPath';
 import { getWorldRegionConfig } from './worldRegions';
 import { UnitSceneIllustration } from './UnitSceneIllustration';
@@ -29,18 +24,6 @@ import { XPBadge } from '@/shared/components/XPBadge';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
-
-const COURSE_STYLE: Record<
-  string,
-  { color: string; depth: string; icon: typeof Sparkles }
-> = {
-  fundamentos: { color: '#6A4FE8', depth: '#4930B8', icon: Sparkles },
-  python: { color: '#129A67', depth: '#0A6E48', icon: Terminal },
-  javascript: { color: '#D98A00', depth: '#9E6200', icon: Zap },
-  'html-css': { color: '#E86F0C', depth: '#A84B00', icon: Layout },
-  sql: { color: '#2672F0', depth: '#174EB0', icon: Database },
-  'apis-rest': { color: '#4B5BF0', depth: '#2F3DB5', icon: Globe },
-};
 
 function darkenHex(hex: string): string {
   if (hex === '#6A4FE8') return '#4930B8';
@@ -125,89 +108,13 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
   return (
     <div className="space-y-6">
-      {/* 1. Vibrant Course Switcher Tabs with per-course color, icon & mini progress ring */}
-      <section aria-label="Selector de curso y lenguaje">
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-2 -mx-1 px-1">
-          {COURSES.map((item) => {
-            const isSelected = item.id === course.id;
-            const style = COURSE_STYLE[item.id] ?? COURSE_STYLE.fundamentos;
-            const Icon = style.icon;
-            const totalInCourse = item.units.reduce((acc, u) => acc + u.lessons.length, 0);
-            const doneInCourse = item.units.reduce(
-              (acc, u) => acc + u.lessons.filter((l) => Boolean(completedLessons[l.id])).length,
-              0
-            );
-            const pct = totalInCourse > 0 ? Math.round((doneInCourse / totalInCourse) * 100) : 0;
-            const r = 9;
-            const c = 2 * Math.PI * r;
-            const dashOffset = c * (1 - pct / 100);
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  soundEngine.tap();
-                  setActiveCourse(item.id);
-                }}
-                aria-pressed={isSelected}
-                style={
-                  isSelected
-                    ? {
-                        backgroundColor: style.color,
-                        borderColor: style.color,
-                        borderBottomColor: style.depth,
-                      }
-                    : undefined
-                }
-                className={[
-                  'shrink-0 inline-flex items-center gap-2.5 px-4 py-2.5 min-h-[48px] rounded-[16px] text-sm font-extrabold border-2 border-b-4 transition-all cursor-pointer active:translate-y-[2px] active:border-b-2',
-                  isSelected
-                    ? 'text-white shadow-[var(--shadow-md)]'
-                    : 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] border-b-[var(--border-strong)] hover:-translate-y-0.5',
-                ].join(' ')}
-              >
-                <Icon
-                  className="w-4 h-4 shrink-0"
-                  style={{ color: isSelected ? '#FFFFFF' : style.color }}
-                  aria-hidden="true"
-                />
-                <span>{item.shortTitle}</span>
-
-                {totalInCourse > 0 && (
-                  <span
-                    className="relative inline-flex items-center justify-center w-6 h-6 shrink-0"
-                    title={`${pct}% completado`}
-                  >
-                    <svg className="w-6 h-6 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r={r}
-                        fill="none"
-                        stroke={isSelected ? 'rgba(255,255,255,0.28)' : 'var(--progress-track)'}
-                        strokeWidth="3"
-                      />
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r={r}
-                        fill="none"
-                        stroke={isSelected ? '#FFFFFF' : style.color}
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeDasharray={c}
-                        strokeDashoffset={dashOffset}
-                      />
-                    </svg>
-                    <span className="sr-only">{pct}%</span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {/* 1. Responsive Course Tabs (zero clipping, zero scrollbar, full tablist keyboard nav) */}
+      <CourseTabs
+        courses={COURSES}
+        activeCourseId={course.id}
+        completedLessons={completedLessons}
+        onSelectCourse={setActiveCourse}
+      />
 
       {/* 2. Daily Goal Strip with Orange Progress Ring (compact on desktop, prominent on mobile) */}
       <div className="xl:hidden rounded-[20px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] p-4 shadow-[var(--shadow-sm)] flex items-center gap-4">
@@ -308,30 +215,31 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
           const previewRegion = getWorldRegionConfig('', course.id);
           const previewImg = isDark ? previewRegion.nightImage : previewRegion.dayImage;
           const previewGround = isDark ? previewRegion.nightGround : previewRegion.dayGround;
-          const previewBlend = isDark ? previewRegion.nightBlend : previewRegion.dayBlend;
           return (
             <section
               className="rounded-[26px] border-2 border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)]"
               style={{ background: previewGround }}
             >
-              <div className="relative h-[250px] sm:h-[290px] w-full overflow-hidden">
+              <div
+                className="relative h-[260px] sm:h-[300px] w-full overflow-hidden"
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(to bottom, black 0%, black 58%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(to bottom, black 0%, black 58%, transparent 100%)',
+                }}
+              >
                 <img
                   src={previewImg}
                   alt=""
                   loading="lazy"
                   className="w-full h-full object-cover object-center"
                 />
-                <div
-                  className="absolute inset-x-0 bottom-0 h-20"
-                  style={{
-                    background: `linear-gradient(180deg, transparent 0%, ${previewBlend}D8 65%, ${previewBlend} 100%)`,
-                  }}
-                />
-                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-black/50 text-white text-[11px] font-extrabold tracking-wide backdrop-blur-[2px] border border-white/15">
+              </div>
+              <div className="relative -mt-12 px-6 pb-8 text-center space-y-4">
+                <div className="inline-flex px-3 py-1 rounded-full bg-black/50 text-white text-[11px] font-extrabold tracking-wide backdrop-blur-[2px] border border-white/15">
                   {previewRegion.regionBadge}
                 </div>
-              </div>
-              <div className="p-6 sm:p-8 text-center space-y-4">
                 <Mascot mood="pensando" size={116} className="mx-auto" />
                 <h2 className="text-xl sm:text-2xl font-extrabold">{course.title}</h2>
                 <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-md mx-auto">

@@ -16,7 +16,9 @@ export interface WorldRegionConfig {
   trailKind: WorldTrailKind;
   dayImage: string;
   nightImage: string;
+  /** Exact sampled bottom-edge color of dayImage -> smooth vertical progression */
   dayGround: string;
+  /** Exact sampled bottom-edge color of nightImage -> smooth vertical progression */
   nightGround: string;
   dayBlend: string;
   nightBlend: string;
@@ -35,10 +37,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
       trailKind: 'moss_stones',
       dayImage: '/scenes/el-nido/nido-day.webp',
       nightImage: '/scenes/el-nido/nido-night.webp',
-      dayGround: 'linear-gradient(180deg, #C7DFAC 0%, #B4D39D 48%, #9EC48F 100%)',
-      nightGround: 'linear-gradient(180deg, #1A2832 0%, #162133 45%, #141B2E 100%)',
-      dayBlend: '#C7DFAC',
-      nightBlend: '#1A2832',
+      dayGround: 'linear-gradient(180deg, #778A3E 0%, #6A7E3A 45%, #5B7036 100%)',
+      nightGround: 'linear-gradient(180deg, #3E5139 0%, #2D3E31 45%, #202E2B 100%)',
+      dayBlend: '#778A3E',
+      nightBlend: '#3E5139',
       moteDayColor: '#FFF7C2',
       moteNightColor: '#FFC93C',
     };
@@ -54,10 +56,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
       trailKind: 'plank_bridge',
       dayImage: '/scenes/el-nido/arroyo-day.webp',
       nightImage: '/scenes/el-nido/arroyo-night.webp',
-      dayGround: 'linear-gradient(180deg, #C0DFB9 0%, #B4D7C8 48%, #A3CBBF 100%)',
-      nightGround: 'linear-gradient(180deg, #162336 0%, #141E33 45%, #12182B 100%)',
-      dayBlend: '#C0DFB9',
-      nightBlend: '#162336',
+      dayGround: 'linear-gradient(180deg, #7D694C 0%, #6E6A4A 48%, #5D6446 100%)',
+      nightGround: 'linear-gradient(180deg, #45443C 0%, #313536 48%, #22272F 100%)',
+      dayBlend: '#7D694C',
+      nightBlend: '#45443C',
       moteDayColor: '#FFF7C2',
       moteNightColor: '#FFC93C',
     };
@@ -73,10 +75,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
       trailKind: 'temple_flagstones',
       dayImage: '/scenes/selva/selva-day.webp',
       nightImage: '/scenes/selva/selva-night.webp',
-      dayGround: 'linear-gradient(180deg, #B5D9A8 0%, #9CC995 50%, #86B884 100%)',
-      nightGround: 'linear-gradient(180deg, #122629 0%, #102026 50%, #0D1A22 100%)',
-      dayBlend: '#B5D9A8',
-      nightBlend: '#122629',
+      dayGround: 'linear-gradient(180deg, #5D6653 0%, #505C49 50%, #435040 100%)',
+      nightGround: 'linear-gradient(180deg, #464D3E 0%, #303B34 50%, #202B2A 100%)',
+      dayBlend: '#5D6653',
+      nightBlend: '#464D3E',
       moteDayColor: '#E5FFCC',
       moteNightColor: '#3DDC97',
     };
@@ -92,10 +94,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
       trailKind: 'temple_flagstones',
       dayImage: '/scenes/selva/templo-day.webp',
       nightImage: '/scenes/selva/templo-night.webp',
-      dayGround: 'linear-gradient(180deg, #D9CE9E 0%, #C7BA87 50%, #B4A876 100%)',
-      nightGround: 'linear-gradient(180deg, #19252B 0%, #141E28 50%, #111824 100%)',
-      dayBlend: '#D9CE9E',
-      nightBlend: '#19252B',
+      dayGround: 'linear-gradient(180deg, #9B7857 0%, #8A6A4C 50%, #775B43 100%)',
+      nightGround: 'linear-gradient(180deg, #38403C 0%, #283133 50%, #1C242A 100%)',
+      dayBlend: '#9B7857',
+      nightBlend: '#38403C',
       moteDayColor: '#FFE8A3',
       moteNightColor: '#FF8A24',
     };
@@ -111,10 +113,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
       trailKind: 'sand_tracks',
       dayImage: '/scenes/dunas/dunas-day.webp',
       nightImage: '/scenes/dunas/dunas-night.webp',
-      dayGround: 'linear-gradient(180deg, #F0D28E 0%, #E5BE6E 50%, #D9AB56 100%)',
-      nightGround: 'linear-gradient(180deg, #281E3B 0%, #201833 50%, #19132B 100%)',
-      dayBlend: '#F0D28E',
-      nightBlend: '#281E3B',
+      dayGround: 'linear-gradient(180deg, #E9B575 0%, #DAA261 50%, #C99151 100%)',
+      nightGround: 'linear-gradient(180deg, #594793 0%, #433475 50%, #2F2459 100%)',
+      dayBlend: '#E9B575',
+      nightBlend: '#594793',
       moteDayColor: '#FFF5C2',
       moteNightColor: '#FFC93C',
     };
@@ -130,10 +132,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
       trailKind: 'color_cobbles',
       dayImage: '/scenes/villa/villa-day.webp',
       nightImage: '/scenes/villa/villa-night.webp',
-      dayGround: 'linear-gradient(180deg, #EED5C4 0%, #E2C3B2 50%, #D6B3A2 100%)',
-      nightGround: 'linear-gradient(180deg, #271B36 0%, #20162E 50%, #191226 100%)',
-      dayBlend: '#EED5C4',
-      nightBlend: '#271B36',
+      dayGround: 'linear-gradient(180deg, #C7AF91 0%, #B79D80 50%, #A68C70 100%)',
+      nightGround: 'linear-gradient(180deg, #8B705E 0%, #68524A 50%, #4C3B3D 100%)',
+      dayBlend: '#C7AF91',
+      nightBlend: '#8B705E',
       moteDayColor: '#FFF4D6',
       moteNightColor: '#FFC93C',
     };
@@ -149,10 +151,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
       trailKind: 'crystal_walkway',
       dayImage: '/scenes/bovedas/bovedas-day.webp',
       nightImage: '/scenes/bovedas/bovedas-night.webp',
-      dayGround: 'linear-gradient(180deg, #C7DAF2 0%, #B4CCE8 50%, #9FBCE0 100%)',
-      nightGround: 'linear-gradient(180deg, #131C36 0%, #10172E 50%, #0D1326 100%)',
-      dayBlend: '#C7DAF2',
-      nightBlend: '#131C36',
+      dayGround: 'linear-gradient(180deg, #98816B 0%, #85715F 50%, #736254 100%)',
+      nightGround: 'linear-gradient(180deg, #2A3B7B 0%, #1F2D60 50%, #162047 100%)',
+      dayBlend: '#98816B',
+      nightBlend: '#2A3B7B',
       moteDayColor: '#E0F2FF',
       moteNightColor: '#3DDC97',
     };
@@ -167,10 +169,10 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
     trailKind: 'harbor_boardwalk',
     dayImage: '/scenes/puertos/puertos-day.webp',
     nightImage: '/scenes/puertos/puertos-night.webp',
-    dayGround: 'linear-gradient(180deg, #B8D9F2 0%, #9EC9EB 50%, #86B9E3 100%)',
-    nightGround: 'linear-gradient(180deg, #151E3B 0%, #121A33 50%, #0F162B 100%)',
-    dayBlend: '#B8D9F2',
-    nightBlend: '#151E3B',
+    dayGround: 'linear-gradient(180deg, #A37553 0%, #8C664C 50%, #765845 100%)',
+    nightGround: 'linear-gradient(180deg, #5B483F 0%, #423637 50%, #2D2630 100%)',
+    dayBlend: '#A37553',
+    nightBlend: '#5B483F',
     moteDayColor: '#FFFFFF',
     moteNightColor: '#FF8A24',
   };

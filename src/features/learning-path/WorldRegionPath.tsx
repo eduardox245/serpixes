@@ -42,11 +42,11 @@ interface WorldRegionPathProps {
 }
 
 const VIEW_W = 640;
-const HERO_H = 290;
-const STEP_Y = 176; // >= 160px vertical spacing so labels, stars & curves never collide
+const HERO_H = 305;
+const STEP_Y = 178; // >= 160px vertical spacing so labels, stars & curves never collide
 
-/** Organic alternating left/right zigzag so EVERY lesson has open space on the opposite side for its label */
-const ZIGZAG_X = [195, 435, 205, 440, 195, 435, 210, 430];
+/** Organic alternating left/right zigzag so EVERY lesson has wide open space on the opposite side for its label */
+const ZIGZAG_X = [190, 440, 200, 445, 190, 440, 205, 435];
 
 const FALLBACK_ICONS = [Footprints, MessageSquare, Box, Tag, Calculator, ShoppingBag, Code2, Sparkles];
 
@@ -126,14 +126,14 @@ function sampleCubicBezier(
 }
 
 const AMBIENT_MOTES = [
-  { x: 12, y: 18, size: 6, dur: 4.8, delay: 0.2 },
-  { x: 84, y: 24, size: 5, dur: 5.4, delay: 1.1 },
-  { x: 22, y: 38, size: 7, dur: 6.0, delay: 0.6 },
-  { x: 78, y: 46, size: 5, dur: 4.5, delay: 1.7 },
-  { x: 14, y: 58, size: 6, dur: 5.8, delay: 0.4 },
-  { x: 88, y: 66, size: 7, dur: 5.1, delay: 1.3 },
-  { x: 26, y: 76, size: 5, dur: 6.2, delay: 0.9 },
-  { x: 74, y: 84, size: 6, dur: 4.9, delay: 2.0 },
+  { x: 10, y: 16, size: 6, dur: 4.8, delay: 0.2 },
+  { x: 86, y: 24, size: 5, dur: 5.4, delay: 1.1 },
+  { x: 18, y: 36, size: 7, dur: 6.0, delay: 0.6 },
+  { x: 82, y: 46, size: 5, dur: 4.5, delay: 1.7 },
+  { x: 12, y: 58, size: 6, dur: 5.8, delay: 0.4 },
+  { x: 88, y: 68, size: 7, dur: 5.1, delay: 1.3 },
+  { x: 20, y: 78, size: 5, dur: 6.2, delay: 0.9 },
+  { x: 78, y: 88, size: 6, dur: 4.9, delay: 2.0 },
 ];
 
 const VILLA_COBBLE_COLORS = ['#FF8A24', '#3DDC97', '#7C63FF', '#FFC93C', '#3D8BFF'];
@@ -167,8 +167,8 @@ export function WorldRegionPath({
     target: containerRef,
     offset: ['start end', 'end start'],
   });
-  const heroParallaxY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [-12, 16]);
-  const canopyParallaxY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [14, -18]);
+  const heroParallaxY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [-10, 14]);
+  const midParallaxY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [12, -16]);
   const fgParallaxY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [20, -24]);
 
   const isDark =
@@ -180,7 +180,6 @@ export function WorldRegionPath({
   const region = getWorldRegionConfig(unit.id, unit.courseId);
   const heroImageSrc = isDark ? region.nightImage : region.dayImage;
   const groundGradient = isDark ? region.nightGround : region.dayGround;
-  const heroBlendColor = isDark ? region.nightBlend : region.dayBlend;
   const moteColor = isDark ? region.moteNightColor : region.moteDayColor;
 
   const unitCompletedCount = unit.lessons.filter((l) => Boolean(completedLessons[l.id])).length;
@@ -201,7 +200,7 @@ export function WorldRegionPath({
       list.push({
         kind: 'lesson',
         x: ZIGZAG_X[wpIdx % ZIGZAG_X.length],
-        y: HERO_H + 62 + wpIdx * STEP_Y,
+        y: HERO_H + 54 + wpIdx * STEP_Y,
         lesson,
         lessonIdx: idx,
       });
@@ -210,7 +209,7 @@ export function WorldRegionPath({
         list.push({
           kind: 'mid_chest',
           x: ZIGZAG_X[chestWpIdx % ZIGZAG_X.length],
-          y: HERO_H + 62 + chestWpIdx * STEP_Y,
+          y: HERO_H + 54 + chestWpIdx * STEP_Y,
         });
       }
     });
@@ -218,28 +217,29 @@ export function WorldRegionPath({
     list.push({
       kind: 'end_chest',
       x: 320,
-      y: HERO_H + 62 + endWpIdx * STEP_Y,
+      y: HERO_H + 54 + endWpIdx * STEP_Y,
     });
     return list;
   }, [unit.lessons, midPointIdx]);
 
-  const totalHeight = waypoints[waypoints.length - 1].y + 185;
+  const totalHeight = waypoints[waypoints.length - 1].y + 190;
 
   const { pathSegments, trailDetails } = useMemo(() => {
     const segs: { d: string; completed: boolean }[] = [];
     const details: SampledPoint[] = [];
 
     const first = waypoints[0];
-    const entryMidY = (HERO_H - 18 + first.y) / 2;
+    const entryStartY = HERO_H - 36;
+    const entryMidY = (entryStartY + first.y) / 2;
     const entryDone = unitCompletedCount > 0;
     segs.push({
-      d: `M 320 ${HERO_H - 18} C 320 ${entryMidY}, ${first.x} ${entryMidY}, ${first.x} ${first.y}`,
+      d: `M 320 ${entryStartY} C 320 ${entryMidY}, ${first.x} ${entryMidY}, ${first.x} ${first.y}`,
       completed: entryDone,
     });
     details.push(
       ...sampleCubicBezier(
         320,
-        HERO_H - 18,
+        entryStartY,
         320,
         entryMidY,
         first.x,
@@ -286,16 +286,100 @@ export function WorldRegionPath({
     return { pathSegments: segs, trailDetails: details };
   }, [waypoints, completedLessons, midChestUnlocked, unitCompletedCount, region.trailKind]);
 
+  const patternId = `groundTex-${unit.id}-${isDark ? 'd' : 'l'}`;
+  const dappleGradId = `dapple-${unit.id}-${isDark ? 'd' : 'l'}`;
+
   return (
     <div
       ref={containerRef}
       className="relative w-full overflow-hidden select-none"
       style={{ height: totalHeight, background: groundGradient }}
     >
-      {/* LAYER 1: Illustrated Hero Backdrop (WebP < 185 KB, Day/Night) with Parallax & Seamless Blend */}
+      {/* LAYER 0: Seamless Vertically-Repeating Illustrated Ground Texture (Grass, Moss, Flowers, Pebbles & Dappled Shade) */}
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern
+            id={patternId}
+            width="220"
+            height="220"
+            patternUnits="userSpaceOnUse"
+          >
+            {/* Soft organic shade patches for subtle tone variation */}
+            <ellipse
+              cx="52"
+              cy="46"
+              rx="42"
+              ry="24"
+              fill={isDark ? '#0B1410' : '#4C5E26'}
+              opacity={isDark ? '0.16' : '0.12'}
+            />
+            <ellipse
+              cx="168"
+              cy="152"
+              rx="48"
+              ry="26"
+              fill={isDark ? '#FFFFFF' : '#DDE89E'}
+              opacity={isDark ? '0.04' : '0.13'}
+            />
+            <ellipse
+              cx="46"
+              cy="178"
+              rx="34"
+              ry="18"
+              fill={isDark ? '#0B1410' : '#4C5E26'}
+              opacity={isDark ? '0.14' : '0.10'}
+            />
+
+            {/* Illustrated grass tufts */}
+            <g
+              stroke={isDark ? '#213626' : '#485E24'}
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+              opacity={isDark ? '0.55' : '0.42'}
+            >
+              <path d="M28 84Q26 76 22 72M28 84Q29 75 31 70M28 84Q32 77 36 74" />
+              <path d="M138 38Q136 31 132 27M138 38Q139 30 142 25M138 38Q143 32 146 29" />
+              <path d="M188 118Q185 110 181 106M188 118Q189 109 192 104" />
+              <path d="M84 196Q82 188 78 184M84 196Q85 187 88 182M84 196Q89 189 92 186" />
+            </g>
+
+            {/* Tiny grounded woodland pebbles */}
+            <ellipse cx="102" cy="112" rx="7" ry="4.5" fill={isDark ? '#2D3847' : '#8D967A'} opacity="0.55" />
+            <ellipse cx="114" cy="116" rx="4.5" ry="3" fill={isDark ? '#3A4657' : '#A4AC8F'} opacity="0.5" />
+            <ellipse cx="176" cy="48" rx="6" ry="3.8" fill={isDark ? '#2D3847' : '#8D967A'} opacity="0.48" />
+
+            {/* Tiny clover / fallen leaves */}
+            <circle cx="58" cy="134" r="3.5" fill={isDark ? '#2C4A36' : '#8CA64B'} opacity="0.55" />
+            <circle cx="64" cy="137" r="3" fill={isDark ? '#34573E' : '#9EB856'} opacity="0.5" />
+
+            {/* Delicate tiny wildflowers (subtle in day, soft bioluminescent tint in night) */}
+            <circle cx="152" cy="86" r="2.6" fill={isDark ? '#FFC93C' : '#FFF4C2'} opacity={isDark ? '0.45' : '0.72'} />
+            <circle cx="42" cy="36" r="2.2" fill={isDark ? '#7C63FF' : '#EDE4FF'} opacity={isDark ? '0.45' : '0.68'} />
+            <circle cx="196" cy="184" r="2.4" fill={isDark ? '#3DDC97' : '#FFE89E'} opacity={isDark ? '0.45' : '0.7'} />
+          </pattern>
+
+          <radialGradient id={dappleGradId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={isDark ? '#9BB4FF' : '#FFF7C4'} stopOpacity={isDark ? '0.10' : '0.18'} />
+            <stop offset="100%" stopColor={isDark ? '#9BB4FF' : '#FFF7C4'} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+      </svg>
+
+      {/* LAYER 1: Illustrated Hero Backdrop with Soft Bottom Alpha Mask (ZERO Straight Horizontal Cut!) */}
       <motion.div
         className="absolute inset-x-0 top-0 pointer-events-none overflow-hidden"
-        style={{ height: HERO_H + 34, y: heroParallaxY }}
+        style={{
+          height: HERO_H + 56,
+          y: heroParallaxY,
+          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 56%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, black 0%, black 56%, transparent 100%)',
+        }}
         aria-hidden="true"
       >
         <img
@@ -304,47 +388,31 @@ export function WorldRegionPath({
           loading="lazy"
           className="w-full h-full object-cover object-center"
         />
-        <div
-          className="absolute inset-x-0 bottom-0 h-24"
-          style={{
-            background: `linear-gradient(180deg, transparent 0%, ${heroBlendColor}D8 65%, ${heroBlendColor} 100%)`,
-          }}
-        />
-        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-black/45 text-white text-[11px] font-extrabold tracking-wide backdrop-blur-[2px] border border-white/15">
-          {region.regionBadge}
-        </div>
       </motion.div>
 
-      {/* LAYER 2: Mid-ground Atmosphere Shafts & Ground Variation (Parallax) */}
+      {/* Region story badge (outside mask so it stays crisp) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-4 z-10 px-3 py-1 rounded-full bg-black/48 text-white text-[11px] font-extrabold tracking-wide backdrop-blur-[2px] border border-white/15"
+      >
+        {region.regionBadge}
+      </div>
+
+      {/* LAYER 2: Ultra-Soft Diffused Dappled Canopy Light Pools (NO Hard Diagonal Polygons!) */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
-        style={{ y: canopyParallaxY }}
+        style={{ y: midParallaxY }}
         aria-hidden="true"
       >
-        <svg
-          className="w-full h-full"
-          viewBox={`0 0 ${VIEW_W} ${totalHeight}`}
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id={`ray-${unit.id}`} x1="0" y1="0" x2="1" y2="1">
-              <stop
-                offset="0%"
-                stopColor={isDark ? '#8EA6FF' : '#FFF6CC'}
-                stopOpacity={isDark ? '0.10' : '0.24'}
-              />
-              <stop offset="100%" stopColor={isDark ? '#8EA6FF' : '#FFF6CC'} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <polygon points="0,280 220,280 390,900 130,900" fill={`url(#ray-${unit.id})`} />
-          <polygon points="360,520 560,520 640,1250 430,1250" fill={`url(#ray-${unit.id})`} />
-          <ellipse cx="110" cy="540" rx="120" ry="65" fill="#FFFFFF" opacity={isDark ? '0.04' : '0.18'} />
-          <ellipse cx="540" cy="860" rx="130" ry="75" fill="#FFFFFF" opacity={isDark ? '0.04' : '0.16'} />
-          <ellipse cx="120" cy="1180" rx="115" ry="60" fill="#FFFFFF" opacity={isDark ? '0.04' : '0.16'} />
+        <svg className="w-full h-full" viewBox={`0 0 ${VIEW_W} ${totalHeight}`} preserveAspectRatio="none">
+          <ellipse cx="170" cy="480" rx="190" ry="130" fill={`url(#${dappleGradId})`} />
+          <ellipse cx="470" cy="820" rx="200" ry="140" fill={`url(#${dappleGradId})`} />
+          <ellipse cx="210" cy="1180" rx="185" ry="125" fill={`url(#${dappleGradId})`} />
+          <ellipse cx="440" cy="1500" rx="190" ry="130" fill={`url(#${dappleGradId})`} />
         </svg>
       </motion.div>
 
-      {/* LAYER 3: Organic Region-Specific Trail */}
+      {/* LAYER 3: Organic Region-Specific Trail (Mossy Stones / Plank Bridge / Temple Flagstones / etc.) */}
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none"
         viewBox={`0 0 ${VIEW_W} ${totalHeight}`}
@@ -365,10 +433,10 @@ export function WorldRegionPath({
                 key={`water-bank-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#102438' : '#6FA4B0'}
+                stroke={isDark ? '#182A3A' : '#587A6E'}
                 strokeWidth="74"
                 strokeLinecap="round"
-                opacity="0.55"
+                opacity="0.52"
               />
             ))}
             {pathSegments.map((seg, i) => (
@@ -376,7 +444,7 @@ export function WorldRegionPath({
                 key={`water-fill-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#1D3E63' : '#63B3EB'}
+                stroke={isDark ? '#204569' : '#5AA9E0'}
                 strokeWidth="56"
                 strokeLinecap="round"
                 opacity="0.72"
@@ -402,7 +470,7 @@ export function WorldRegionPath({
                   stroke={`url(#byteGlow-${unit.id})`}
                   strokeWidth="46"
                   strokeLinecap="round"
-                  opacity="0.32"
+                  opacity="0.34"
                 />
               ) : null
             )}
@@ -436,10 +504,10 @@ export function WorldRegionPath({
                 key={`flag-shadow-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#0B161C' : '#6A8762'}
+                stroke={isDark ? '#141D1B' : '#3E4837'}
                 strokeWidth="54"
                 strokeLinecap="round"
-                opacity="0.58"
+                opacity="0.52"
               />
             ))}
             {pathSegments.map((seg, i) => (
@@ -447,7 +515,7 @@ export function WorldRegionPath({
                 key={`flag-bed-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#213438' : '#C2B893'}
+                stroke={isDark ? '#273532' : '#B5AA88'}
                 strokeWidth="44"
                 strokeLinecap="round"
                 opacity="0.86"
@@ -462,7 +530,7 @@ export function WorldRegionPath({
                   stroke={`url(#byteGlow-${unit.id})`}
                   strokeWidth="38"
                   strokeLinecap="round"
-                  opacity="0.34"
+                  opacity="0.36"
                 />
               ) : null
             )}
@@ -480,13 +548,13 @@ export function WorldRegionPath({
                   fill={
                     pt.completed
                       ? isDark
-                        ? '#3C5958'
+                        ? '#3E5C57'
                         : '#E6DCB3'
                       : isDark
-                      ? '#2A3D40'
+                      ? '#2C3D3D'
                       : '#C9C09C'
                   }
-                  stroke={isDark ? '#101F24' : '#57523A'}
+                  stroke={isDark ? '#121E20' : '#57523A'}
                   strokeWidth="2.5"
                 />
                 <path
@@ -494,7 +562,7 @@ export function WorldRegionPath({
                   stroke={pt.completed ? '#3DDC97' : '#7B8A68'}
                   strokeWidth="2"
                   strokeLinecap="round"
-                  opacity={pt.completed ? 0.85 : 0.45}
+                  opacity={pt.completed ? 0.88 : 0.45}
                 />
               </g>
             ))}
@@ -511,10 +579,10 @@ export function WorldRegionPath({
                 key={`earth-shadow-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isDark ? '#0D1322' : '#7D9E6C'}
+                stroke={isDark ? '#18241C' : '#4C5C28'}
                 strokeWidth="52"
                 strokeLinecap="round"
-                opacity="0.52"
+                opacity="0.48"
               />
             ))}
             {pathSegments.map((seg, i) => (
@@ -528,8 +596,8 @@ export function WorldRegionPath({
                       ? '#3C2E52'
                       : '#DFB668'
                     : isDark
-                    ? '#273046'
-                    : '#B5B89A'
+                    ? '#2F3D34'
+                    : '#A69D7C'
                 }
                 strokeWidth="42"
                 strokeLinecap="round"
@@ -545,7 +613,7 @@ export function WorldRegionPath({
                   stroke={`url(#byteGlow-${unit.id})`}
                   strokeWidth="36"
                   strokeLinecap="round"
-                  opacity="0.34"
+                  opacity="0.38"
                 />
               ) : null
             )}
@@ -559,13 +627,13 @@ export function WorldRegionPath({
                   ? '#3D8BFF'
                   : pt.completed
                   ? '#3DDC97'
-                  : '#73A96A';
+                  : '#6C8F4B';
               return (
                 <g
                   key={`stone-${pt.index}`}
                   transform={`translate(${pt.x}, ${pt.y}) rotate(${pt.angleDeg})`}
                 >
-                  <ellipse cx="0" cy="2" rx={rx} ry={ry} fill="#12152A" fillOpacity="0.22" />
+                  <ellipse cx="0" cy="2" rx={rx} ry={ry} fill="#12152A" fillOpacity="0.24" />
                   <ellipse
                     cx="0"
                     cy="0"
@@ -574,13 +642,13 @@ export function WorldRegionPath({
                     fill={
                       pt.completed
                         ? isDark
-                          ? '#4D5C7A'
-                          : '#DCE2D5'
+                          ? '#55685F'
+                          : '#DFE3D3'
                         : isDark
-                        ? '#353E57'
-                        : '#C3C9BA'
+                        ? '#3B4843'
+                        : '#C4C8B4'
                     }
-                    stroke={isDark ? '#18213B' : '#586954'}
+                    stroke={isDark ? '#1A2422' : '#4E5B3F'}
                     strokeWidth="2.5"
                   />
                   <ellipse
@@ -589,7 +657,7 @@ export function WorldRegionPath({
                     rx={rx * 0.48}
                     ry={ry * 0.35}
                     fill={accentColor}
-                    opacity={pt.completed ? 0.68 : 0.42}
+                    opacity={pt.completed ? 0.72 : 0.45}
                   />
                 </g>
               );
@@ -598,78 +666,68 @@ export function WorldRegionPath({
         )}
       </svg>
 
-      {/* LAYER 4: Grounded Foreground Margins Foliage/Stones (Parallax, Never Floating!) */}
+      {/* LAYER 4: Grounded Woodland Flora, Bushes, Mushrooms & Mossy Rocks along the ENTIRE Trail */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{ y: fgParallaxY }}
         aria-hidden="true"
       >
+        {/* 1. Left upper-mid: Fern cluster + mossy boulder */}
         <motion.svg
           animate={reduceMotion ? undefined : { rotate: [-1.5, 1.5, -1.5] }}
-          transition={
-            reduceMotion ? undefined : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }
-          }
+          transition={reduceMotion ? undefined : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
           style={{ transformOrigin: 'left bottom' }}
-          className="hidden sm:block absolute -left-3 top-[520px] w-[86px] h-[96px]"
-          viewBox="0 0 86 96"
-        >
-          <path
-            d="M4 90C18 60 36 42 66 28C48 52 32 72 22 92Z"
-            fill={isDark ? '#1C4B42' : '#43965E'}
-            stroke="#163329"
-            strokeWidth="3"
-          />
-          <path
-            d="M2 88C14 52 24 26 42 10C34 40 24 68 14 90Z"
-            fill={isDark ? '#276656' : '#5AB572'}
-            stroke="#163329"
-            strokeWidth="3"
-          />
-          <ellipse
-            cx="22"
-            cy="84"
-            rx="22"
-            ry="11"
-            fill={isDark ? '#35415C' : '#9AA894'}
-            stroke="#1B2A38"
-            strokeWidth="3"
-          />
-        </motion.svg>
-
-        <motion.svg
-          animate={reduceMotion ? undefined : { rotate: [1.5, -1.5, 1.5] }}
-          transition={
-            reduceMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: 'easeInOut' }
-          }
-          style={{ transformOrigin: 'right bottom' }}
-          className="hidden sm:block absolute -right-3 top-[860px] w-[88px] h-[96px]"
+          className="hidden sm:block absolute -left-3 top-[410px] w-[88px] h-[96px]"
           viewBox="0 0 88 96"
         >
-          <path
-            d="M84 90C68 60 50 40 20 26C38 52 54 72 64 92Z"
-            fill={isDark ? '#1C4B42' : '#43965E'}
-            stroke="#163329"
-            strokeWidth="3"
-          />
-          <path
-            d="M86 88C72 52 62 24 44 10C52 40 62 68 72 90Z"
-            fill={isDark ? '#276656' : '#5AB572'}
-            stroke="#163329"
-            strokeWidth="3"
-          />
-          <ellipse
-            cx="66"
-            cy="84"
-            rx="22"
-            ry="11"
-            fill={isDark ? '#35415C' : '#9AA894'}
-            stroke="#1B2A38"
-            strokeWidth="3"
-          />
+          <path d="M4 90C18 60 36 42 66 28C48 52 32 72 22 92Z" fill={isDark ? '#244C3B' : '#4E7D34'} stroke="#1A2E1E" strokeWidth="3" />
+          <path d="M2 88C14 52 24 26 42 10C34 40 24 68 14 90Z" fill={isDark ? '#32664C' : '#65963E'} stroke="#1A2E1E" strokeWidth="3" />
+          <ellipse cx="24" cy="84" rx="22" ry="11" fill={isDark ? '#445258' : '#96A087'} stroke="#232E28" strokeWidth="3" />
+        </motion.svg>
+
+        {/* 2. Right mid: Woodland shrub + tiny red/glowing mushrooms */}
+        <svg
+          className="hidden sm:block absolute -right-2 top-[670px] w-[92px] h-[86px]"
+          viewBox="0 0 92 86"
+        >
+          <ellipse cx="64" cy="74" rx="30" ry="9" fill="#12152A" fillOpacity="0.22" />
+          <circle cx="68" cy="54" r="24" fill={isDark ? '#214235' : '#4C7A33'} stroke="#1A2E1E" strokeWidth="3" />
+          <circle cx="48" cy="60" r="17" fill={isDark ? '#2C5944' : '#62913E'} stroke="#1A2E1E" strokeWidth="3" />
+          {/* Two little woodland mushrooms */}
+          <rect x="26" y="61" width="6" height="12" rx="2" fill="#FFF3D6" stroke="#2B1D14" strokeWidth="2" />
+          <path d="M18 62C18 53 39 53 39 62Z" fill={isDark ? '#3DDC97' : '#E8534A'} stroke="#2B1D14" strokeWidth="2.4" />
+          <circle cx="26" cy="58" r="1.8" fill="#FFF3D6" />
+          <circle cx="32" cy="59" r="1.4" fill="#FFF3D6" />
+        </svg>
+
+        {/* 3. Left lower-mid: Mossy stones + wildflowers */}
+        <svg
+          className="hidden sm:block absolute left-2 top-[960px] w-[84px] h-[72px]"
+          viewBox="0 0 84 72"
+        >
+          <ellipse cx="36" cy="60" rx="30" ry="8" fill="#12152A" fillOpacity="0.22" />
+          <ellipse cx="30" cy="48" rx="22" ry="15" fill={isDark ? '#445059' : '#969E86'} stroke="#232E28" strokeWidth="3" />
+          <path d="M16 42Q30 32 44 40" stroke={isDark ? '#3DDC97' : '#7CA846'} strokeWidth="5" strokeLinecap="round" opacity="0.7" />
+          <ellipse cx="54" cy="54" rx="14" ry="10" fill={isDark ? '#38434D' : '#858E76'} stroke="#232E28" strokeWidth="2.8" />
+          <circle cx="58" cy="40" r="4" fill="#FFC93C" stroke="#5A3A00" strokeWidth="1.8" />
+          <circle cx="66" cy="46" r="3.5" fill="#FFF4D6" stroke="#5A3A00" strokeWidth="1.6" />
+        </svg>
+
+        {/* 4. Right lower: Swaying fern fronds + bush */}
+        <motion.svg
+          animate={reduceMotion ? undefined : { rotate: [1.5, -1.5, 1.5] }}
+          transition={reduceMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: 'right bottom' }}
+          className="hidden sm:block absolute -right-3 top-[1230px] w-[90px] h-[96px]"
+          viewBox="0 0 90 96"
+        >
+          <path d="M86 90C70 60 52 40 22 26C40 52 56 72 66 92Z" fill={isDark ? '#244C3B' : '#4E7D34'} stroke="#1A2E1E" strokeWidth="3" />
+          <path d="M88 88C74 52 64 24 46 10C54 40 64 68 74 90Z" fill={isDark ? '#32664C' : '#65963E'} stroke="#1A2E1E" strokeWidth="3" />
+          <ellipse cx="66" cy="84" rx="22" ry="11" fill={isDark ? '#445258' : '#96A087'} stroke="#232E28" strokeWidth="3" />
         </motion.svg>
       </motion.div>
 
-      {/* LAYER 5: Ambient Fireflies / Spores / Light Motes — Paused in background & reducedMotion */}
+      {/* LAYER 5: Ambient Fireflies (Night) / Butterflies & Sunlit Motes (Day) — Paused in background & reducedMotion */}
       {!reduceMotion && (
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           {AMBIENT_MOTES.map((mote, i) => (
@@ -678,7 +736,7 @@ export function WorldRegionPath({
               animate={{
                 y: [0, -18, 4, 0],
                 x: [0, i % 2 === 0 ? 10 : -10, 0],
-                opacity: isDark ? [0.25, 0.95, 0.35, 0.25] : [0.2, 0.65, 0.25, 0.2],
+                opacity: isDark ? [0.28, 0.95, 0.35, 0.28] : [0.22, 0.7, 0.25, 0.22],
                 scale: [0.85, 1.2, 0.9, 0.85],
               }}
               transition={{
@@ -698,10 +756,24 @@ export function WorldRegionPath({
               }}
             />
           ))}
+
+          {/* Gentle fluttering woodland butterfly in Day mode */}
+          {!isDark && (
+            <motion.svg
+              animate={{ x: [0, 34, 12, -20, 0], y: [0, -24, -10, -28, 0] }}
+              transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+              className="hidden sm:block absolute left-[14%] top-[46%] w-7 h-7 opacity-85"
+              viewBox="0 0 28 28"
+            >
+              <ellipse cx="10" cy="12" rx="6" ry="4.5" transform="rotate(-22 10 12)" fill="#FFC93C" stroke="#4D2E00" strokeWidth="1.6" />
+              <ellipse cx="18" cy="12" rx="6" ry="4.5" transform="rotate(22 18 12)" fill="#FF8A24" stroke="#4D2E00" strokeWidth="1.6" />
+              <ellipse cx="14" cy="14" rx="1.6" ry="5" fill="#2A1500" />
+            </motion.svg>
+          )}
         </div>
       )}
 
-      {/* LAYER 6: Interactive Waypoints (Side-Aligned Labels Never Covering Trail, Chests & Byte) */}
+      {/* LAYER 6: Interactive Waypoints (Side-Aligned Labels with Extra Breathing Margin from Trail, Chests & Byte) */}
       {waypoints.map((wp, wpIdx) => {
         const leftPct = `${(wp.x / VIEW_W) * 100}%`;
 
@@ -755,8 +827,8 @@ export function WorldRegionPath({
               ) : (
                 <span
                   className={[
-                    'absolute top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-[12px] bg-[var(--bg-surface-elevated)]/90 backdrop-blur-[2px] border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--text-primary)] whitespace-nowrap shadow-xs',
-                    chestOnLeft ? 'left-[92px]' : 'right-[92px]',
+                    'absolute top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-[12px] bg-[var(--bg-surface-elevated)]/92 backdrop-blur-[2px] border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--text-primary)] whitespace-nowrap shadow-xs',
+                    chestOnLeft ? 'left-[104px]' : 'right-[104px]',
                   ].join(' ')}
                 >
                   {claimed ? 'Cofre abierto' : `Cofre escondido · +${gems} gemas`}
@@ -858,7 +930,7 @@ export function WorldRegionPath({
                     ? 'text-white border-2 border-white/35'
                     : isCurrent
                     ? 'bg-[#2672F0] text-white border-4 border-white shadow-[0_7px_0_#174EB0]'
-                    : 'bg-[var(--bg-surface-elevated)]/90 text-[var(--text-muted)] border-2 border-[var(--border-strong)] shadow-[0_5px_0_var(--border-strong)] cursor-not-allowed',
+                    : 'bg-[var(--bg-surface-elevated)]/92 text-[var(--text-muted)] border-2 border-[var(--border-strong)] shadow-[0_5px_0_var(--border-strong)] cursor-not-allowed',
                 ].join(' ')}
               >
                 {isUnlocked ? (
@@ -893,30 +965,31 @@ export function WorldRegionPath({
               </motion.button>
             </div>
 
+            {/* Side-Aligned Label + Stars with clean breathing margin so it NEVER touches or covers the trail */}
             {isCurrent && bytePresence !== 'summary_only' ? (
               <div
                 className={[
-                  'absolute top-1/2 -translate-y-1/2 flex flex-col items-center gap-1',
+                  'absolute top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5',
                   nodeIsLeft
-                    ? 'left-[104px] sm:left-[116px]'
-                    : 'right-[104px] sm:right-[116px]',
+                    ? 'left-[114px] sm:left-[126px]'
+                    : 'right-[114px] sm:right-[126px]',
                 ].join(' ')}
               >
                 <div className="hidden sm:block">
                   <Mascot
                     mood={streakDays >= 3 ? 'racha_aumenta' : 'saludo'}
-                    size={140}
+                    size={136}
                     followCursor
                   />
                 </div>
                 <div className="sm:hidden">
                   <Mascot
                     mood={streakDays >= 3 ? 'racha_aumenta' : 'saludo'}
-                    size={98}
+                    size={94}
                     followCursor={false}
                   />
                 </div>
-                <span className="px-3 py-1 rounded-[12px] bg-[var(--bg-surface-elevated)]/90 backdrop-blur-[2px] border border-[var(--border-subtle)] text-xs sm:text-sm font-extrabold text-[var(--text-primary)] text-center leading-tight max-w-[165px] sm:max-w-[215px] shadow-xs">
+                <span className="px-3 py-1.5 rounded-[12px] bg-[var(--bg-surface-elevated)]/92 backdrop-blur-[3px] border border-[var(--border-subtle)] text-xs sm:text-sm font-extrabold text-[var(--text-primary)] text-center leading-tight max-w-[155px] sm:max-w-[210px] shadow-xs">
                   {lesson.title}
                 </span>
               </div>
@@ -925,17 +998,17 @@ export function WorldRegionPath({
                 className={[
                   'absolute top-1/2 -translate-y-1/2 flex flex-col gap-1',
                   nodeIsLeft
-                    ? 'left-[98px] sm:left-[108px] items-start text-left'
-                    : 'right-[98px] sm:right-[108px] items-end text-right',
+                    ? 'left-[110px] sm:left-[122px] items-start text-left'
+                    : 'right-[110px] sm:right-[122px] items-end text-right',
                 ].join(' ')}
               >
                 <span
                   className={[
-                    'px-3 py-1.5 rounded-[14px] backdrop-blur-[3px] border text-xs sm:text-sm font-extrabold leading-tight w-[150px] sm:w-[210px] shadow-xs',
+                    'px-3 py-1.5 rounded-[14px] backdrop-blur-[3px] border text-xs sm:text-sm font-extrabold leading-tight w-[144px] sm:w-[205px] shadow-xs',
                     isDark
-                      ? 'bg-[#1D243C]/85 border-white/15 text-[#F1F3FF]'
-                      : 'bg-[#FFFFFF]/88 border-[#18214A]/12 text-[#18214A]',
-                    !isUnlocked ? 'opacity-75' : '',
+                      ? 'bg-[#1D243C]/88 border-white/15 text-[#F1F3FF]'
+                      : 'bg-[#FFFFFF]/90 border-[#18214A]/14 text-[#18214A]',
+                    !isUnlocked ? 'opacity-80' : '',
                   ].join(' ')}
                 >
                   {lesson.title}
@@ -961,14 +1034,16 @@ export function WorldRegionPath({
         );
       })}
 
-      {/* Region / Unit Transition Signpost at Bottom */}
+      {/* Soft Gradient Region Transition Footer (No Hard Cut Line!) */}
       <div
-        className="absolute inset-x-0 bottom-0 h-14 flex items-center justify-center border-t border-white/15 px-4"
+        className="absolute inset-x-0 bottom-0 h-20 flex items-end justify-center pb-4 px-4"
         style={{
-          backgroundColor: isDark ? 'rgba(15, 22, 38, 0.72)' : 'rgba(255, 255, 255, 0.42)',
+          background: isDark
+            ? 'linear-gradient(180deg, transparent 0%, rgba(12, 18, 28, 0.72) 100%)'
+            : 'linear-gradient(180deg, transparent 0%, rgba(28, 38, 18, 0.34) 100%)',
         }}
       >
-        <span className="px-3.5 py-1 rounded-full bg-[var(--bg-surface-elevated)]/92 border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--text-primary)] text-center truncate max-w-full shadow-xs">
+        <span className="px-4 py-1.5 rounded-full bg-[var(--bg-surface-elevated)]/94 backdrop-blur-[2px] border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--text-primary)] text-center truncate max-w-full shadow-sm">
           {region.nextRegionLabel}
         </span>
       </div>
