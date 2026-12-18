@@ -71,6 +71,18 @@ const CLARITY_UPGRADED_LESSONS = new Set([
   'sql-u2-l2',
   'sql-u2-l3',
   'sql-u2-l4',
+  'git-u1-l1',
+  'git-u1-l2',
+  'git-u1-l3',
+  'git-u1-l4',
+  'git-u1-l5',
+  'git-u1-l6',
+  'git-u2-l1',
+  'git-u2-l2',
+  'git-u2-l3',
+  'git-u2-l4',
+  'git-u2-l5',
+  'git-u2-l6',
 ]);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {

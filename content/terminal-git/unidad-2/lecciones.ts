@@ -13,10 +13,14 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
     subtitle: 'Entiende para qué sirve Git y cómo activarlo en una carpeta.',
     gancho:
       '¿Alguna vez guardaste "receta.doc", "receta_final.doc" y "receta_final_ahora_si.doc" por miedo a perder cambios?',
+    paraQue:
+      'Esto sirve para activar un historial automático de versiones en cualquier carpeta importante.',
     conceptAnalogy:
-      'Git es un álbum de fotos automático para tu carpeta. Con git init activas el álbum una sola vez y Git guarda cada versión ordenada sin llenar tu computadora de copias repetidas.',
+      'Git es un álbum de fotos automático para tu carpeta. Con git init lo activas una sola vez. Así guardas versiones sin duplicar archivos.',
+    dondeDejaDeParecerse:
+      'Ojo: git init solo activa el álbum en esa carpeta. Todavía no guarda fotos hasta que uses git add y git commit.',
     analogiaAlternativa:
-      'Imagina un cuaderno con marcadores de página: si una página sale mal, regresas al marcador anterior en un segundo.',
+      'Imagina un cuaderno con marcadores de página. Si una hoja sale mal, regresas al marcador anterior en un segundo.',
     contextoLocal: 'Guardar versiones de la lista de precios de una bodega sin perder la anterior',
     ejemploComentado: {
       title: 'Activar Git en tu proyecto',
@@ -26,6 +30,18 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
         { code: 'git init', explanation: 'Crea una carpeta oculta .git que llevará el historial de versiones.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Entras a la carpeta precios-bodega para activar Git ahí adentro.',
+        output: 'Ubicación: /precios-bodega',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'git init crea la carpeta oculta .git con tu álbum de versiones.',
+        output: 'Repositorio Git inicializado en /precios-bodega/.git',
+      },
+    ],
     erroresComunes: [
       'Ejecutar git init fuera de la carpeta del proyecto (por ejemplo en todo tu disco).',
       'Borrar la carpeta oculta .git pensando que es basura: ahí vive todo tu historial.',
@@ -212,9 +228,13 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
     title: 'Mirar el estado actual: git status',
     subtitle: 'Pregunta a Git qué archivos cambiaron o faltan guardar antes de dar el siguiente paso.',
     gancho:
-      'Antes de cerrar la bodega de noche, das una mirada rápida al mostrador para ver qué quedó pendiente de anotar.',
+      'Antes de cerrar la bodega de noche, miras el mostrador para ver qué quedó pendiente de anotar.',
+    paraQue:
+      'Esto sirve para revisar qué archivos cambiaste hoy antes de guardar una versión.',
     conceptAnalogy:
-      'git status es tu tablero de resumen. Te dice en lenguaje claro qué archivos son nuevos, cuáles editaste y cuáles ya están listos para la foto.',
+      'git status es tu tablero de resumen. Te dice qué archivos son nuevos, cuáles editaste y cuáles están listos.',
+    dondeDejaDeParecerse:
+      'Ojo: git status solo mira e informa. Nunca cambia ni borra nada; puedes usarlo siempre sin miedo.',
     analogiaAlternativa:
       'Es como preguntarle a un ayudante ordenado: "¿Qué hojas tocamos hoy que todavía no archivamos?".',
     contextoLocal: 'Revisar qué archivos de precios o cuentas cambiaste hoy',
@@ -226,6 +246,18 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
         { code: 'git status', explanation: 'Git te avisa que "precios.txt" es nuevo y aún no está guardado.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Creas un archivo vacío llamado precios.txt en la carpeta.',
+        output: 'Archivo creado: precios.txt',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'git status detecta precios.txt y avisa que aún no tiene seguimiento.',
+        output: 'Archivos sin seguimiento: precios.txt',
+      },
+    ],
     erroresComunes: [
       'Tener miedo a ejecutar git status: igual que pwd, solo lee e informa, nunca rompe nada.',
       'No leer el mensaje de git status: casi siempre te sugiere el siguiente comando exacto.',
@@ -410,11 +442,15 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
     title: 'Guardar una foto: git add y git commit',
     subtitle: 'Aprende los dos pasos para guardar una versión segura con un mensaje claro.',
     gancho:
-      'Para tomar una foto familiar primero acomodas a todos frente a la cámara, y recién después presionas el botón.',
+      'Para tomar una foto familiar primero acomodas a todos frente a la cámara. Luego presionas el botón.',
+    paraQue:
+      'Esto sirve para guardar una versión segura de tus archivos con una nota clara de qué cambió.',
     conceptAnalogy:
-      'Guardar en Git tiene dos pasos simples: git add acomoda los archivos frente a la cámara (área de preparación), y git commit toma la foto definitiva con una nota que explica qué cambió.',
+      'Guardar en Git tiene dos pasos. git add acomoda los archivos frente a la cámara. git commit toma la foto con una nota.',
+    dondeDejaDeParecerse:
+      'Ojo: si ejecutas git commit sin hacer git add antes, Git no guarda nada porque nadie posó para la foto.',
     analogiaAlternativa:
-      'Es como empacar una caja de mudanza: git add mete los objetos elegidos en la caja, y git commit la cierra con cinta y le escribe la etiqueta afuera.',
+      'Es como empacar una caja de mudanza. git add mete los objetos elegidos. git commit la cierra y pega la etiqueta.',
     contextoLocal: 'Guardar una nueva lista de precios de la bodega con una nota clara',
     ejemploComentado: {
       title: 'Preparar y guardar tu primera versión',
@@ -427,6 +463,18 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
         },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'git add coloca precios.txt en el área de preparación.',
+        output: 'Preparado para commit: precios.txt',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'git commit guarda la foto permanente con tu mensaje entre comillas.',
+        output: '[main] Agrega precios del pan (1 archivo guardado)',
+      },
+    ],
     erroresComunes: [
       'Hacer git commit sin haber hecho git add antes (Git dirá que no hay nada preparado).',
       'Olvidar la opción -m o las comillas en el mensaje del commit.',
@@ -615,11 +663,15 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
     title: 'Abrir el álbum de versiones: git log',
     subtitle: 'Revisa tus commits pasados, quién los hizo y cuándo se guardaron.',
     gancho:
-      'Cuando abres el cuaderno de cuentas de la bodega, ves anotado día por día cada cambio de precio con su fecha.',
+      'Abres el cuaderno de cuentas de la bodega. Ves anotado día por día cada cambio de precio con su fecha.',
+    paraQue:
+      'Esto sirve para revisar el historial de cambios guardados, quién los hizo y cuándo.',
     conceptAnalogy:
-      'git log abre tu álbum de fotos guardadas de la más reciente a la más antigua. Cada foto tiene un código único, una fecha y el mensaje que escribiste.',
+      'git log abre tu álbum de fotos de la más reciente a la más antigua. Cada foto muestra fecha y mensaje.',
+    dondeDejaDeParecerse:
+      'Ojo: git status mira lo pendiente hoy. git log solo muestra las fotos que ya guardaste con commit.',
     analogiaAlternativa:
-      'Es como el estado de cuenta de tu tarjeta: un registro cronológico donde cada línea explica un movimiento pasado.',
+      'Es como el estado de cuenta de tu tarjeta. Cada línea registra un movimiento pasado en orden.',
     contextoLocal: 'Revisar el historial de cambios de un presupuesto familiar',
     ejemploComentado: {
       title: 'Ver tu historial completo o resumido',
@@ -629,6 +681,18 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
         { code: 'git log --oneline', explanation: 'Muestra cada commit en una sola línea compacta, muy fácil de leer.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'git log lista todos tus commits con fecha, autor y mensaje.',
+        output: 'a1b2c3d - Agrega precios del pan (Hoy)',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'git log --oneline compacta cada commit en una sola línea fácil de leer.',
+        output: 'a1b2c3d Agrega precios del pan',
+      },
+    ],
     erroresComunes: [
       'Confundir git status (lo pendiente hoy) con git log (el historial ya guardado).',
       'Escribir "-oneline" con un solo guion en vez de "--oneline" con doble guion.',
@@ -811,11 +875,15 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
     title: 'Probar sin miedo: ramas en Git',
     subtitle: 'Crea un borrador aparte con git switch -c para experimentar sin tocar lo que ya funciona.',
     gancho:
-      'Si quieres probar una receta nueva de arroz con pollo, la cocinas en una olla aparte sin arruinar el almuerzo principal.',
+      'Quieres probar una receta nueva de arroz con pollo. La cocinas en otra olla para no arruinar el almuerzo principal.',
+    paraQue:
+      'Esto sirve para probar cambios grandes sin riesgo de dañar la versión que ya funciona.',
     conceptAnalogy:
-      'Una rama (branch) es una línea de trabajo paralela. Tu rama principal (main) queda intacta y segura mientras pruebas ideas en una rama aparte.',
+      'Una rama es una línea de trabajo paralela. Tu rama main queda segura mientras experimentas en otra rama.',
+    dondeDejaDeParecerse:
+      'Ojo: revisa siempre en qué rama estás con git branch antes de guardar. Los nombres de rama no llevan espacios.',
     analogiaAlternativa:
-      'Es como fotocopiar un plano de la casa para dibujar una ampliación con lápiz: si te gusta la aplicas; si no, el plano original sigue limpio.',
+      'Es como fotocopiar un plano de tu casa para dibujar una mejora. Si no te convence, el original sigue limpio.',
     contextoLocal: 'Probar ofertas nuevas de fin de semana sin tocar la lista principal de precios',
     ejemploComentado: {
       title: 'Crear y cambiar a una rama de prueba',
@@ -826,6 +894,23 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
         { code: 'git switch main', explanation: 'Regresa a la rama principal "main" cuando quieras.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'git branch muestra tus ramas y marca la actual con *.',
+        output: '* main',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'git switch -c ofertas crea la rama ofertas y te mueve a ella.',
+        output: 'Cambiado a nueva rama: ofertas',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'git switch main te regresa a la rama principal segura.',
+        output: 'Cambiado a rama: main',
+      },
+    ],
     erroresComunes: [
       'Olvidar en qué rama estás parado antes de hacer commit (usa git branch o git status).',
       'Usar espacios en el nombre de la rama: mejor usar guiones como "ofertas-mayo".',
@@ -1010,11 +1095,15 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
     title: 'Mini proyecto: Tu primer flujo con Git',
     subtitle: 'Aplica todo el curso desde crear la carpeta hasta guardar versiones en una rama segura.',
     gancho:
-      'Vas a lanzar un recetario digital de la familia: necesitas crear la carpeta, iniciar Git, guardar la primera versión y probar una receta nueva en una rama aparte.',
+      'Vas a crear un recetario digital familiar. Armarás la carpeta, iniciarás Git, guardarás la base y abrirás una rama.',
+    paraQue:
+      'Esto sirve para dominar el flujo diario completo que usan los programadores para cuidar su trabajo.',
     conceptAnalogy:
-      'Un flujo completo en Git es como cocinar con orden: limpias la mesa (mkdir/init), anotas la receta base (add/commit), verificas el cuaderno (log) y pruebas un plato nuevo en otra olla (switch -c).',
+      'Trabajar con Git es como cocinar en orden. Preparas la mesa, anotas la receta base y pruebas mejoras aparte.',
+    dondeDejaDeParecerse:
+      'Ojo: recuerda el orden real. Primero creas el archivo, luego haces git add y recién después git commit.',
     analogiaAlternativa:
-      'Igual que llevar un negocio serio: abres el libro de registros, anotas cada venta con claridad y haces borradores aparte antes de cambiar la carta.',
+      'Es igual que llevar un negocio ordenado. Abres el libro de registros, anotas cada cambio y haces borradores aparte.',
     contextoLocal: 'Crear y versionar un recetario familiar desde la terminal',
     ejemploComentado: {
       title: 'Flujo completo Terminal + Git',
@@ -1028,6 +1117,28 @@ export const TERMINAL_GIT_UNIT2_LESSONS: Lesson[] = [
         { code: 'git switch -c postres', explanation: 'Abres una rama aparte para probar postres.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 1,
+        explanation: 'git init activa el historial dentro de la carpeta recetario.',
+        output: 'Repositorio listo en /recetario',
+      },
+      {
+        lineIndex: 3,
+        explanation: 'git add prepara ceviche.txt para guardarlo.',
+        output: 'Preparado: ceviche.txt',
+      },
+      {
+        lineIndex: 4,
+        explanation: 'git commit guarda tu primera versión en main.',
+        output: '[main] Agrega receta de ceviche',
+      },
+      {
+        lineIndex: 5,
+        explanation: 'git switch -c postres crea una rama segura para tus nuevas pruebas.',
+        output: 'Cambiado a nueva rama: postres',
+      },
+    ],
     erroresComunes: [
       'Olvidar git add antes de git commit.',
       'Hacer commits en main cuando querías probar en una rama aparte.',

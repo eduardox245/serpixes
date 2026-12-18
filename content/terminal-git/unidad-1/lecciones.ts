@@ -12,11 +12,15 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
     title: 'Tu brújula en la terminal: pwd',
     subtitle: 'Descubre qué es la terminal y cómo saber en qué carpeta estás parado.',
     gancho:
-      'Cuando entras a un mercado grande y te pierdes, lo primero que buscas es un cartel que diga "Usted está aquí".',
+      'Entras a un mercado grande y te pierdes. Lo primero que buscas es un cartel que diga "Usted está aquí".',
+    paraQue:
+      'Esto sirve para orientarte siempre en la terminal antes de crear o mover archivos.',
     conceptAnalogy:
-      'La terminal es un chat de texto con tu computadora. En lugar de hacer clic con el ratón, escribes órdenes cortas. El comando pwd es tu brújula: te muestra la dirección exacta de la carpeta donde estás parado.',
+      'La terminal es un chat de texto con tu computadora. Escribes órdenes cortas. El comando pwd es tu brújula y muestra tu carpeta actual.',
+    dondeDejaDeParecerse:
+      'Ojo: la terminal no entiende saludos ni frases largas. Solo entiende comandos cortos y exactos en minúscula.',
     analogiaAlternativa:
-      'Imagina llamar por teléfono a un asistente en tu casa y preguntarle: "¿En qué cuarto estás ahora?". Te responde "casa / cocina". Eso mismo hace pwd en tu computadora.',
+      'Imagina llamar a un asistente en tu casa y preguntarle: "¿En qué cuarto estás?". Te responde "casa / cocina". Eso hace pwd.',
     contextoLocal: 'Ubicarte dentro de las carpetas de la casa (cuentas, fotos, recetas)',
     ejemploComentado: {
       title: 'Preguntar dónde estás parado',
@@ -32,6 +36,18 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
         },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Escribes pwd y presionas Enter para pedir tu ubicación.',
+        output: 'Consultando carpeta actual...',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'La terminal responde con la ruta completa separada por barras.',
+        output: '/usuarios/carlos/documentos',
+      },
+    ],
     erroresComunes: [
       'Escribir PWD en mayúsculas: la terminal suele distinguir mayúsculas y minúsculas.',
       'Confundir la barra "/" con texto: la barra solo separa una carpeta de otra.',
@@ -225,10 +241,14 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
     subtitle: 'Muestra los archivos y subcarpetas que tienes delante sin abrir ventanas.',
     gancho:
       'Antes de cocinar, abres la alacena para ver qué ingredientes tienes a mano.',
+    paraQue:
+      'Esto sirve para ver rápido qué archivos y carpetas hay dentro de tu ubicación actual.',
     conceptAnalogy:
-      'El comando ls (de "list") abre la puerta de la carpeta donde estás parado y te enumera todo lo que hay adentro: archivos y otras carpetas.',
+      'El comando ls abre la puerta de tu carpeta actual. Te muestra todos los archivos y subcarpetas adentro.',
+    dondeDejaDeParecerse:
+      'Ojo: ls solo muestra los nombres. No abre ni modifica ningún archivo.',
     analogiaAlternativa:
-      'Es como encender la luz de un cuarto oscuro: no mueve ningún mueble, solo te deja ver qué hay adentro.',
+      'Es como encender la luz de un cuarto oscuro. No mueve ningún mueble, solo te deja ver qué hay.',
     contextoLocal: 'Revisar los recibos y carpetas guardados en la computadora familiar',
     ejemploComentado: {
       title: 'Listar el contenido de una carpeta',
@@ -241,6 +261,18 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
         },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'ls muestra los archivos y carpetas normales de esta ubicación.',
+        output: 'boletas.txt  recetas/',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'ls -a revela además los archivos ocultos que empiezan con punto.',
+        output: '.git  boletas.txt  recetas/',
+      },
+    ],
     erroresComunes: [
       'Escribir "ls-a" todo junto sin espacio entre el comando y la opción.',
       'Pensar que ls abre los archivos: solo muestra sus nombres en lista.',
@@ -427,11 +459,15 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
     title: 'Caminar entre carpetas: cd y cd ..',
     subtitle: 'Entra a una subcarpeta y vuelve atrás un paso cuando quieras.',
     gancho:
-      'En casa caminas de la sala a la cocina para buscar algo, y luego regresas a la sala por la misma puerta.',
+      'En casa caminas de la sala a la cocina para buscar algo. Luego regresas a la sala por la misma puerta.',
+    paraQue:
+      'Esto sirve para moverte de una carpeta a otra sin abrir ventanas del explorador.',
     conceptAnalogy:
-      'El comando cd ("change directory") te hace caminar a otra carpeta. Escribir cd fotos entra a "fotos", y escribir cd .. da un paso hacia atrás hacia la carpeta padre.',
+      'cd te hace caminar a otra carpeta. cd fotos entra a "fotos". cd .. da un paso hacia atrás.',
+    dondeDejaDeParecerse:
+      'Ojo: siempre deja un espacio entre cd y los dos puntos (cd ..). Si lo pegas, da error.',
     analogiaAlternativa:
-      'Piensa en el botón "Atrás" de tu celular: cd nombre entra a una carpeta, y cd .. es exactamente ese botón para subir un nivel.',
+      'Piensa en el botón "Atrás" de tu celular. cd entra a una carpeta y cd .. sube un nivel.',
     contextoLocal: 'Entrar y salir de carpetas de gastos, fotos y recetas',
     ejemploComentado: {
       title: 'Entrar a una carpeta y regresar',
@@ -441,6 +477,18 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
         { code: 'cd ..', explanation: 'Los dos puntos ".." significan "la carpeta de arriba". Regresas un nivel.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'cd cuentas te lleva adentro de la subcarpeta cuentas.',
+        output: 'Ubicación: /casa/cuentas',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'cd .. sube un nivel y regresas a la carpeta padre.',
+        output: 'Ubicación: /casa',
+      },
+    ],
     erroresComunes: [
       'Escribir "cd.." sin espacio entre cd y los dos puntos.',
       'Intentar entrar a una carpeta con un nombre mal escrito o que no existe ahí.',
@@ -619,11 +667,15 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
     title: 'Crear carpetas y archivos: mkdir y touch',
     subtitle: 'Arma tu propio archivero digital desde cero con dos comandos simples.',
     gancho:
-      'Al empezar el mes compras un fólder nuevo para las boletas de luz y metes adentro una hoja en blanco para apuntar gastos.',
+      'Empieza el mes y compras un fólder nuevo para las boletas de luz. Adentro metes una hoja en blanco.',
+    paraQue:
+      'Esto sirve para crear carpetas y archivos nuevos en un segundo sin hacer varios clics.',
     conceptAnalogy:
-      'mkdir ("make directory") fabrica una carpeta vacía nueva, como comprar un fólder. touch crea un archivo en blanco, como poner una hoja nueva adentro.',
+      'mkdir fabrica una carpeta vacía, como comprar un fólder. touch crea un archivo en blanco, como poner una hoja nueva.',
+    dondeDejaDeParecerse:
+      'Ojo: mkdir solo hace carpetas y touch solo hace archivos. Evita espacios en los nombres; usa guiones.',
     analogiaAlternativa:
-      'Piensa en una bodega: mkdir arma un estante nuevo y touch coloca una libreta vacía sobre ese estante.',
+      'Piensa en una bodega. mkdir arma un estante nuevo y touch coloca una libreta vacía encima.',
     contextoLocal: 'Crear carpetas para gastos del mes y hojas de lista de compras',
     ejemploComentado: {
       title: 'Crear una carpeta y un archivo adentro',
@@ -634,6 +686,23 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
         { code: 'touch compras.txt', explanation: 'Crea un archivo de texto vacío llamado "compras.txt".' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'mkdir mercado crea una carpeta vacía llamada mercado.',
+        output: 'Carpeta creada: mercado/',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'cd mercado entra dentro de la carpeta recién creada.',
+        output: 'Ubicación: /mercado',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'touch compras.txt crea el archivo vacío adentro.',
+        output: 'Archivo creado: compras.txt',
+      },
+    ],
     erroresComunes: [
       'Poner espacios en nombres de carpeta sin comillas (mejor usar guion: "lista-compras").',
       'Confundir mkdir (carpeta) con touch (archivo).',
@@ -813,10 +882,14 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
     subtitle: 'Saca copias de respaldo, ordena tus carpetas y cambia nombres sin miedo.',
     gancho:
       'Antes de prestar una receta familiar escrita a mano, le sacas una fotocopia por si se mancha.',
+    paraQue:
+      'Esto sirve para guardar copias de respaldo, ordenar archivos y cambiarles el nombre.',
     conceptAnalogy:
-      'cp ("copy") es la fotocopiadora: deja el original intacto y crea una copia. mv ("move") toma el archivo y lo lleva a otra carpeta o le cambia la etiqueta del nombre.',
+      'cp es la fotocopiadora: deja el original y crea una copia. mv mueve el archivo o le cambia el nombre.',
+    dondeDejaDeParecerse:
+      'Ojo: siempre escribe primero el origen y después el destino. Si los inviertes, puedes sobreescribir algo.',
     analogiaAlternativa:
-      'Con cp terminas con dos hojas iguales; con mv sigues teniendo una sola hoja, pero en otro fólder o con otro título.',
+      'Con cp terminas con dos hojas iguales. Con mv sigues teniendo una hoja, pero en otro lugar o con otro título.',
     contextoLocal: 'Hacer copias de respaldo de presupuestos y mover recibos a su mes',
     ejemploComentado: {
       title: 'Copiar un respaldo y renombrar un archivo',
@@ -827,6 +900,23 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
         { code: 'mv borrador.txt final.txt', explanation: 'Cambia el nombre de "borrador.txt" a "final.txt".' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'cp duplica presupuesto.txt y crea respaldo.txt sin tocar el original.',
+        output: 'presupuesto.txt  respaldo.txt',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'mv traslada recibo.txt adentro de la carpeta marzo/.',
+        output: 'marzo/recibo.txt',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'mv renombra borrador.txt a final.txt en el mismo lugar.',
+        output: 'final.txt',
+      },
+    ],
     erroresComunes: [
       'Invertir el orden: siempre va primero el archivo origen y después el destino.',
       'Confundir cp (deja dos archivos) con mv (mueve o renombra el único archivo).',
@@ -1003,11 +1093,15 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
     title: 'Mini proyecto: Cuentas de la casa',
     subtitle: 'Combina pwd, ls, cd, mkdir, touch, cp y mv para ordenar tus archivos reales.',
     gancho:
-      'Llega fin de mes y tienes boletas de luz, agua y bodega regadas en el escritorio. Vamos a ordenarlas en 2 minutos desde la terminal.',
+      'Llega fin de mes con boletas regadas en el escritorio. Vamos a ordenarlas en dos minutos desde la terminal.',
+    paraQue:
+      'Esto sirve para combinar varios comandos pequeños y resolver una tarea real de principio a fin.',
     conceptAnalogy:
-      'Organizar carpetas con comandos es como armar un archivero real: creas la caja principal, pones separadores por mes, metes las hojas y guardas una copia de respaldo.',
+      'Organizar carpetas con comandos es como armar un archivero real. Creas la caja, pones separadores y guardas un respaldo.',
+    dondeDejaDeParecerse:
+      'Ojo: no puedes entrar a una carpeta que aún no existe. Primero se crea con mkdir y luego se entra con cd.',
     analogiaAlternativa:
-      'Es igual que ordenar una alacena: primero miras qué hay, armas los envases con etiqueta y acomodas cada producto en su sitio.',
+      'Es igual que ordenar una alacena. Primero miras qué hay. Luego armas envases con etiqueta y acomodas cada producto.',
     contextoLocal: 'Ordenar las cuentas mensuales de luz, agua y compras de la bodega',
     ejemploComentado: {
       title: 'Flujo completo de organización',
@@ -1020,6 +1114,23 @@ export const TERMINAL_GIT_UNIT1_LESSONS: Lesson[] = [
         { code: 'cp mayo/luz.txt mayo/luz-copia.txt', explanation: 'Guarda un respaldo seguro.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Creas la carpeta principal cuentas-casa.',
+        output: 'Carpeta: cuentas-casa/',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Creas la subcarpeta mayo adentro de cuentas-casa.',
+        output: 'cuentas-casa/mayo/',
+      },
+      {
+        lineIndex: 4,
+        explanation: 'Creas la copia de respaldo luz-copia.txt.',
+        output: 'mayo/luz.txt  mayo/luz-copia.txt',
+      },
+    ],
     erroresComunes: [
       'Intentar entrar a una carpeta antes de crearla.',
       'Olvidar confirmar con pwd o ls dónde estás antes de mover archivos.',
