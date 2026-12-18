@@ -1,0 +1,81 @@
+# CONTEXTO DEL PROYECTO: SERPIXES
+
+> Este archivo es la memoria del proyecto. Léelo completo al empezar cualquier conversación. Si hay conflicto entre lo que dice aquí y lo que recuerdes, manda este archivo. Si algo que dice aquí no coincide con el código, avísame antes de cambiar nada.
+
+## 1. Qué es
+Serpixes es una app para aprender programación desde cero, estilo Duolingo y Codedex: lecciones cortas, interactivas y gamificadas, en español. Uso personal por ahora; más adelante se publicará en Google Play. NO es un juego 2D ni un RPG.
+
+- Nombre: Serpixes
+- Eslogan: Aprende a programar paso a paso
+- appId: com.serpixes.app (NO se puede cambiar después de publicar)
+- Versión: 1.0.0
+- Mascota: Byte, una serpiente joven y simpática
+- Usuario de referencia para pruebas: mi padre (adulto, sin base de programación)
+- Plataformas: Android (APK, luego AAB), Windows (instalador Setup.exe y portable), iOS (.ipa sin firmar para Sideloadly, compilado con GitHub Actions porque iOS exige macOS)
+
+## 2. Stack
+- React 18 + Vite + TypeScript, estructura por features
+- Móvil: Capacitor (Android e iOS). Escritorio: Electron + electron-builder (NSIS)
+- Estilos: Tailwind + tokens de diseño en un solo archivo de tema. Animaciones: Framer Motion, Lottie, canvas-confetti
+- Estado: Zustand. Persistencia: IndexedDB (no localStorage). Offline-first
+- Contenido validado con Zod. Pruebas con Vitest
+- Editor: CodeMirror 6 en móvil, Monaco solo en el modo Sandbox de escritorio (carga diferida)
+- Runners de código en Web Workers: JavaScript/TypeScript, Python con Pyodide (carga diferida, empaquetado local), SQL con sql.js, HTML/CSS con iframe sandbox. Los demás lenguajes se enseñan con ejercicios que no ejecutan código
+- Iconos: un solo set consistente. Prohibido usar emojis como iconos de interfaz
+
+## 3. Estado actual (actualizar al terminar cada tarea)
+- [x] Fases 0 a 6 hechas (limpieza del RPG, sistema de diseño, motor de ejercicios, camino de aprendizaje, runners, contenido base, mascota y pulido). Último commit conocido: b280671
+- [x] Identidad aplicada (nombre Serpixes). VERIFICAR que no queden restos de NEONBYTE, CodeRunner ni {{APP_NAME}}
+- [x] Instalador de Windows generado y probado por mí
+- [ ] Icono de la app: el instalado muestra el icono por defecto de Electron (átomo). Pendiente de corregir (en la Parte 2B del rediseño)
+- [ ] Verificar que el progreso se guarda y migra bien (IndexedDB en móvil, userData en Electron) y que existe exportar/importar progreso y perfiles múltiples
+- [ ] Optimizar tamaño y arranque del instalador de Windows (pesa mucho y tarda en abrir)
+- [ ] Fase 7: APK de Android y workflow de GitHub Actions para el .ipa sin firmar
+- [ ] Mejorar calidad de las lecciones (Prompt 1)
+- [ ] Rediseño completo con la nueva paleta, mascota, icono, animaciones y escritorio (Partes 2A, 2B y 2C)
+- [ ] Monetización VIP (todavía NO; solo la arquitectura `entitlements` preparada con todo desbloqueado)
+
+## 4. Pedagogía (reglas fijas)
+- Público: persona adulta que nunca ha programado. Cero jerga sin explicar
+- Una sola idea por lección. Analogía cotidiana ANTES del código
+- Ejemplos locales: soles y vueltos, una bodega, mototaxi, delivery, grupo de WhatsApp. Evitar foo/bar
+- Teoría en pantallas de máximo 50 palabras. Lecciones de 3 a 5 minutos, 8 a 10 ejercicios, al menos 3 tipos distintos
+- Primer ejercicio casi imposible de fallar. Distractores plausibles. Feedback que explica por qué falló y qué hacer
+- 3 niveles de pista. Repaso espaciado de errores. Mini proyecto al final de cada unidad
+- Tono cercano, claro, español neutro, sin infantilizar
+- Tipos de ejercicio: tap_fill, multiple_choice, reorder, predict_output, find_bug, type_code, match_pairs, mini_project
+
+## 5. Diseño: paleta aprobada "3A" (azul, violeta y naranja), juguetona y colorida, modo claro y oscuro igual de cuidados
+OSCURO: fondo #12152A, superficie #1D2140, superficie elevada #262B52, texto #F1F3FF, texto secundario #98A0C8, borde #2E3466, primario azul #3D8BFF (texto #0A0F26), secundario violeta #7C63FF, acción principal naranja #FF8A24 (texto #2A1500), racha y gemas #FFC93C, vidas #FF5A6E, acierto #34D399, error #FF5A6E.
+CLARO: fondo #EAF0FF (nunca blanco puro), superficie #F8FAFF, superficie elevada #FFFFFF, texto #18214A, texto secundario #626C9C, borde #CBD6F5, primario #2672F0 (texto blanco), secundario #6A4FE8, acción principal #F27A0E (texto #2A1500), racha y gemas #F2A600, vidas #E8434F, acierto #15935F, error #D93B4A.
+Funciones fijas: azul = selección y lección actual; violeta = unidades y progreso; naranja = el botón principal (uno por pantalla); amarillo = racha y gemas; rojo = vidas y errores; verde = aciertos.
+Evitar: azul marino con acento azul genérico, bordes azules brillantes con resplandor, tarjetas idénticas, interruptores azules iguales, gradientes decorativos, glassmorphism, emojis como iconos.
+Tipografía: Bricolage Grotesque (títulos), Figtree o DM Sans (cuerpo), JetBrains Mono (código), woff2 locales.
+Botones gruesos con borde inferior más oscuro que se hunde al presionar. Radios de 14 a 20 px. Mobile-first.
+Mascota Byte: verde menta #3DDC97, vientre crema #FFF3D6, bufanda naranja #FF8A24, cresta "{ }" violeta #7C63FF. NO debe parecerse a la serpiente del logo de Python ni al búho de Duolingo.
+
+## 6. Reglas que no deben romperse
+- Nada de rastros de IA en código, comentarios, textos, metadatos ni package.json (sin menciones a Gemini, Antigravity, ChatGPT, Claude, etc.). Nada de lorem ipsum ni plantillas por defecto
+- No copiar contenido, textos, diseños ni assets de Duolingo, Codedex u otras apps. Inspirarse en calidad y mecánicas, no en material
+- Accesibilidad: contraste AA, áreas táctiles de 48 px, respetar "reducir movimiento" y el tamaño de fuente del sistema
+- Offline-first: la app funciona sin internet y sin Python instalado
+- El progreso del usuario NO se borra al desinstalar en escritorio y se migra entre versiones
+- No agregar nada de monetización real todavía
+- Antes de un cambio grande, hacer commit. Al terminar una tarea, correr typecheck, test, test:content y build, y actualizar la sección 3 de este archivo
+- Si necesitas comprobar herramientas del sistema (JDK, Android SDK), usa comandos que terminen solos y con tiempo límite; si un comando pasa de 60 segundos, cancélalo y dime qué falta
+- Trabaja de forma autónoma; detente solo si necesitas una decisión mía o vas a borrar algo fuera de la carpeta del proyecto
+
+## 7. Datos de publicación (Google Play)
+- Cuenta de Play Console (pago único) y perfil de pagos
+- Cuentas personales creadas después del 13/11/2023: prueba cerrada con mínimo 12 testers durante 14 días seguidos antes de pedir producción (recomendado reclutar 15 o 16)
+- Apps nuevas y actualizaciones deben apuntar a Android 16 (API 36) o superior (desde el 31/08/2026)
+- Formato AAB, Play App Signing, keystore fuera del repositorio
+- Política de privacidad pública, formulario de seguridad de datos, clasificación de contenido, ficha con icono 512x512, gráfico de 1024x500 y capturas
+- VIP: suscripción con Google Play Billing (probable RevenueCat con su plugin de Capacitor). Se prueba con testers de licencia en una pista de pruebas. Plan: publicar primero gratis y activar el VIP en una actualización
+- Posibles beneficios VIP: vidas ilimitadas, sin anuncios, cursos avanzados, certificados, tutor Byte con IA, descarga completa sin conexión
+
+## 8. Ideas pendientes (después de lo anterior)
+Prueba de nivel inicial, glosario, "explícamelo de otra forma", retos de depuración, ejemplos locales, desafíos semanales, resumen semanal, accesorios para Byte, ligas entre amigos o familia, proyectos finales por curso, botón de reportar problema.
+
+## 9. Archivos de referencia
+- /docs/auditoria.md, /docs/diseno.md, /docs/decisiones.md, /docs/compilar.md, /docs/como-agregar-contenido.md (si existen)
