@@ -1,19 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="116" fill="#F8FAFC" />
-  <circle cx="256" cy="256" r="210" fill="#CCFBF1" fill-opacity="0.55" />
-  <g transform="translate(36 36) scale(3.666)">
-    <path d="M52 29C52 23 48 21 44 21C48 21 52 19 52 14" stroke="#4F46E5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M68 29C68 23 72 21 76 21C72 21 68 19 68 14" stroke="#4F46E5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-    <circle cx="60" cy="21" r="3.5" fill="#F97316" />
-    <rect x="22" y="30" width="76" height="56" rx="28" fill="#14B8A6" />
-    <circle cx="43" cy="54" r="11.5" fill="#FFFFFF" />
-    <circle cx="44" cy="54" r="6" fill="#0F172A" />
-    <circle cx="41.5" cy="51.5" r="2.4" fill="#FFFFFF" />
-    <circle cx="77" cy="54" r="11.5" fill="#FFFFFF" />
-    <circle cx="78" cy="54" r="6" fill="#0F172A" />
-    <circle cx="75.5" cy="51.5" r="2.4" fill="#FFFFFF" />
-    <path d="M50 68C54 73.5 66 73.5 70 68" stroke="#0F172A" stroke-width="4" stroke-linecap="round" />
-    <rect x="30" y="84" width="60" height="15" rx="7.5" fill="#F97316" />
-    <path d="M72 91L84 91L81 107C80.4 109.5 77 110.5 75 109L70 105L72 91Z" fill="#EA580C" />
+  <defs>
+    <radialGradient id="byteBgGrad" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#6A4FE8" />
+      <stop offset="100%" stop-color="#4B5BF0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Vibrant blue-violet background with subtle radial glow behind Byte -->
+  <rect width="512" height="512" fill="url(#byteBgGrad)" />
+  <circle cx="256" cy="248" r="196" fill="#7C63FF" fill-opacity="0.24" />
+
+  <!-- Orange scarf peeking at bottom -->
+  <g id="icon-scarf">
+    <path d="M128 388C164 364 348 364 384 388L404 452C350 478 162 478 108 452L128 388Z" fill="#FF8A24" stroke="#8F4200" stroke-width="14" stroke-linejoin="round" />
+    <path d="M160 406C210 392 302 392 352 406" stroke="#FFC93C" stroke-width="12" stroke-linecap="round" stroke-opacity="0.7" />
   </g>
+
+  <!-- Violet { } Crest -->
+  <g id="icon-crest">
+    <path d="M214 142C214 106 192 94 172 94C192 94 214 82 214 52" stroke="#2D1D7A" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M214 142C214 106 192 94 172 94C192 94 214 82 214 52" stroke="#7C63FF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M298 142C298 106 320 94 340 94C320 94 298 82 298 52" stroke="#2D1D7A" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M298 142C298 106 320 94 340 94C320 94 298 82 298 52" stroke="#7C63FF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="256" cy="94" r="18" fill="#FF8A24" stroke="#8F4200" stroke-width="8" />
+  </g>
+
+  <!-- Centered smiling Byte head (mint green, soft shading, single highlight, thick outline) -->
+  <g id="icon-head">
+    <rect x="86" y="138" width="340" height="252" rx="126" fill="#3DDC97" stroke="#146E4A" stroke-width="16" />
+    <!-- Soft lower shading -->
+    <path d="M124 316C162 362 350 362 388 316" stroke="#25B37A" stroke-width="24" stroke-linecap="round" opacity="0.65" />
+    <!-- Single clean highlight -->
+    <path d="M168 172C212 156 300 156 344 172" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.42" />
+  </g>
+
+  <!-- Cheek blush -->
+  <ellipse cx="142" cy="288" rx="28" ry="16" fill="#FF7A90" fill-opacity="0.48" />
+  <ellipse cx="370" cy="288" rx="28" ry="16" fill="#FF7A90" fill-opacity="0.48" />
+
+  <!-- Big expressive eyes with sparkle -->
+  <g id="icon-eyes">
+    <circle cx="186" cy="248" r="48" fill="#FFFFFF" stroke="#146E4A" stroke-width="11" />
+    <circle cx="190" cy="248" r="27" fill="#12152A" />
+    <circle cx="179" cy="236" r="10.5" fill="#FFFFFF" />
+    <circle cx="201" cy="259" r="4.5" fill="#FFFFFF" />
+
+    <circle cx="326" cy="248" r="48" fill="#FFFFFF" stroke="#146E4A" stroke-width="11" />
+    <circle cx="322" cy="248" r="27" fill="#12152A" />
+    <circle cx="311" cy="236" r="10.5" fill="#FFFFFF" />
+    <circle cx="333" cy="259" r="4.5" fill="#FFFFFF" />
+  </g>
+
+  <!-- Friendly eyebrows -->
+  <path d="M156 184C174 172 198 172 216 184" stroke="#146E4A" stroke-width="13" stroke-linecap="round" />
+  <path d="M296 184C314 172 338 172 356 184" stroke="#146E4A" stroke-width="13" stroke-linecap="round" />
+
+  <!-- Warm smile -->
+  <path d="M214 306C234 334 278 334 298 306" stroke="#12152A" stroke-width="16" stroke-linecap="round" />
 </svg>

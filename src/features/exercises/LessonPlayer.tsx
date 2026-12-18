@@ -750,8 +750,16 @@ export function LessonPlayer({
               <div className="max-w-2xl mx-auto space-y-3.5">
                 <div className="flex items-start gap-3">
                   <Mascot
-                    mood={status === 'correct' ? 'celebrating' : 'encouraging'}
-                    size={42}
+                    mood={
+                      status === 'correct'
+                        ? combo >= 3
+                          ? 'acierto_grande'
+                          : 'acierto'
+                        : usesHearts
+                        ? 'pierde_corazon'
+                        : 'error'
+                    }
+                    size={46}
                   />
                   {status === 'correct' ? (
                     <CheckCircle2
@@ -911,7 +919,7 @@ export function LessonPlayer({
         title="Te quedaste sin corazones"
       >
         <div className="space-y-4 text-center">
-          <Mascot mood="encouraging" size={64} className="mx-auto" />
+          <Mascot mood="pierde_corazon" size={72} className="mx-auto" />
           <p className="text-sm text-[var(--text-secondary)]">
             Equivocarse es parte de aprender. Puedes recargar tus corazones o continuar esta sesión en modo práctica sin perder vidas.
           </p>

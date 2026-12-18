@@ -1,13 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- High-contrast simplified Byte head for 16px and 32px Windows icons -->
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="3" />
-  <!-- Bold rounded teal snake head -->
-  <rect x="10" y="12" width="44" height="32" rx="16" fill="#14B8A6" />
-  <!-- Big crisp eyes -->
-  <circle cx="23" cy="26" r="7.5" fill="#FFFFFF" />
-  <circle cx="24" cy="26" r="4" fill="#0F172A" />
-  <circle cx="41" cy="26" r="7.5" fill="#FFFFFF" />
-  <circle cx="42" cy="26" r="4" fill="#0F172A" />
-  <!-- Signature coral scarf bar -->
-  <rect x="12" y="45" width="40" height="10" rx="5" fill="#F97316" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="byteBgSmall" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#6A4FE8" />
+      <stop offset="100%" stop-color="#4B5BF0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Simplified ultra-legible Byte head for 16, 24 and 32 px -->
+  <rect width="512" height="512" rx="96" fill="url(#byteBgSmall)" />
+
+  <!-- Bold orange scarf peek -->
+  <path d="M116 392C168 366 344 366 396 392L414 468H98L116 392Z" fill="#FF8A24" stroke="#8F4200" stroke-width="18" />
+
+  <!-- Simplified crest dot & braces -->
+  <circle cx="256" cy="84" r="30" fill="#FF8A24" stroke="#2D1D7A" stroke-width="14" />
+  <path d="M204 128C194 96 176 84 156 84" stroke="#7C63FF" stroke-width="26" stroke-linecap="round" />
+  <path d="M308 128C318 96 336 84 356 84" stroke="#7C63FF" stroke-width="26" stroke-linecap="round" />
+
+  <!-- Thick bold head -->
+  <rect x="64" y="128" width="384" height="274" rx="137" fill="#3DDC97" stroke="#146E4A" stroke-width="24" />
+
+  <!-- Oversized legible eyes -->
+  <circle cx="182" cy="250" r="56" fill="#FFFFFF" stroke="#146E4A" stroke-width="14" />
+  <circle cx="186" cy="250" r="31" fill="#12152A" />
+  <circle cx="174" cy="236" r="12" fill="#FFFFFF" />
+
+  <circle cx="330" cy="250" r="56" fill="#FFFFFF" stroke="#146E4A" stroke-width="14" />
+  <circle cx="326" cy="250" r="31" fill="#12152A" />
+  <circle cx="314" cy="236" r="12" fill="#FFFFFF" />
+
+  <!-- Bold smile -->
+  <path d="M206 318C230 350 282 350 306 318" stroke="#12152A" stroke-width="22" stroke-linecap="round" />
 </svg>

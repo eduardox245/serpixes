@@ -4,6 +4,7 @@ import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
+import { ByteLabView } from '@/features/byte-lab/ByteLabView';
 import { LessonPlayer } from '@/features/exercises/LessonPlayer';
 import type { Lesson } from '@/features/exercises/schema';
 import { LearningPathView } from '@/features/learning-path/LearningPathView';
@@ -22,6 +23,12 @@ interface AppProps {
 
 export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps = {}) {
   const [showSplash, setShowSplash] = useState(!skipSplash);
+  const [showByteLab, setShowByteLab] = useState(
+    () =>
+      import.meta.env.DEV &&
+      typeof window !== 'undefined' &&
+      (window.location.pathname === '/byte-lab' || window.location.hash === '#/byte-lab')
+  );
   const [activeTab, setActiveTab] = useState<NavTab>('learn');
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [activeSession, setActiveSession] = useState<{
@@ -50,6 +57,21 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   const handleStartLesson = (lesson: Lesson, isPracticeMode = false) => {
     setActiveSession({ lesson, isPracticeMode });
   };
+
+  if (showByteLab && import.meta.env.DEV) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <ByteLabView
+          onBack={() => {
+            setShowByteLab(false);
+            if (typeof window !== 'undefined') {
+              window.history.replaceState(null, '', '/');
+            }
+          }}
+        />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

@@ -135,13 +135,15 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
         <div className="flex items-center gap-4">
           <Mascot
             mood={
-              dailyGoalPct >= 100
-                ? 'celebrating'
+              dailyGoalPct >= 100 && streakDays >= 3
+                ? 'racha_fuego'
+                : dailyGoalPct >= 100
+                ? 'acierto_grande'
                 : streakAtRisk
-                ? 'sleeping'
-                : 'idle'
+                ? 'dormido'
+                : 'neutral'
             }
-            size={54}
+            size={56}
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2 mb-1.5">

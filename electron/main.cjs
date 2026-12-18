@@ -84,7 +84,7 @@ function createWindow() {
     height: 840,
     minWidth: 380,
     minHeight: 640,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#12152A',
     title: 'Serpixes',
     icon: getWindowIconPath(),
     webPreferences: {

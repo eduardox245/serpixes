@@ -26,7 +26,7 @@ export function LevelUpModal({ open, level, onClose }: LevelUpModalProps) {
           particleCount: 80,
           spread: 85,
           origin: { y: 0.55 },
-          colors: ['#2563EB', '#14B8A6', '#F97316', '#FACC15'],
+          colors: ['#3D8BFF', '#7C63FF', '#FF8A24', '#FFC93C', '#34D399'],
         });
       }
     } catch {
@@ -37,7 +37,7 @@ export function LevelUpModal({ open, level, onClose }: LevelUpModalProps) {
   return (
     <Modal open={open} onClose={onClose} title="¡Subiste de nivel!">
       <div className="text-center space-y-5 py-2">
-        <Mascot mood="celebrating" size={92} className="mx-auto" />
+        <Mascot mood="sube_nivel" size={96} className="mx-auto" />
 
         <motion.div
           initial={{ scale: 0.8 }}

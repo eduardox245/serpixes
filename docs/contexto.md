@@ -27,12 +27,12 @@ Serpixes es una app para aprender programación desde cero, estilo Duolingo y Co
 - [x] Fases 0 a 6 hechas (limpieza del RPG, sistema de diseño, motor de ejercicios, camino de aprendizaje, runners, contenido base, mascota y pulido). Último commit conocido: b280671
 - [x] Identidad aplicada (nombre Serpixes). VERIFICAR que no queden restos de NEONBYTE, CodeRunner ni {{APP_NAME}}
 - [x] Instalador de Windows generado y probado por mí
-- [ ] Icono de la app: el instalado muestra el icono por defecto de Electron (átomo). Pendiente de corregir (en la Parte 2B del rediseño)
+- [x] Icono de la app: nuevo icono Byte 3A (azul-violeta #4B5BF0/#6A4FE8, cabeza verde menta, cresta "{ }", bufanda naranja) en 7 resoluciones Windows .ico (16–256), incrustado en .exe vía `afterPack` + `rcedit`, Android adaptativo + monocromático + Play Store 512, iOS 1024 opaco, favicon y splash
 - [ ] Verificar que el progreso se guarda y migra bien (IndexedDB en móvil, userData en Electron) y que existe exportar/importar progreso y perfiles múltiples
 - [ ] Optimizar tamaño y arranque del instalador de Windows (pesa mucho y tarda en abrir)
 - [ ] Fase 7: APK de Android y workflow de GitHub Actions para el .ipa sin firmar
 - [x] Mejorar calidad de las lecciones (Prompt 1): auditoría, esquema/validador, Fundamentos U1/U2, Python U1/U2 (24 lecciones, 192 ejercicios) y Paso 3 (prueba de nivel inicial, glosario, "Explícamelo de otra forma", reportar problema con exportación JSON)
-- [ ] Rediseño completo: Parte 2A completada (paleta 3A claro/oscuro, tipografías Bricolage Grotesque + Figtree + JetBrains Mono locales, botones táctiles naranja, controles variados de ajustes, sin glassmorphism ni resplandores); pendientes Partes 2B (mascota/icono .exe) y 2C (animaciones y escritorio)
+- [ ] Rediseño completo: Partes 2A (paleta 3A, tipografías locales, controles variados) y 2B (mascota Byte con 14 estados, máquina de estados, `/byte-lab`, icono multiplataforma y fix `.exe`) completadas; pendiente Parte 2C (animaciones avanzadas y escritorio)
 - [ ] Monetización VIP (todavía NO; solo la arquitectura `entitlements` preparada con todo desbloqueado)
 
 ## 4. Pedagogía (reglas fijas)

@@ -61,7 +61,7 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
         className="w-full max-w-md space-y-6 text-center"
       >
         <div className="space-y-3">
-          <Mascot mood="celebrating" size={96} className="mx-auto" />
+          <Mascot mood="acierto_grande" size={96} followCursor className="mx-auto" />
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--semantic-success-soft)] text-[var(--semantic-success)] text-xs font-extrabold uppercase tracking-wider">
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>{stats.isPracticeMode ? 'Práctica completada' : 'Lección completada'}</span>
