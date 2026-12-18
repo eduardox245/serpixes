@@ -23,7 +23,7 @@ const rawCourses: Course[] = [
         title: 'Pensar en pasos y guardar datos',
         description:
           'Algoritmos, variables como cajas con etiqueta, tipos de datos, cuentas simples y tu primer ticket.',
-        accentHex: '#2563EB',
+        accentHex: '#6A4FE8',
         chestRewardGems: 30,
         lessons: FUNDAMENTOS_UNIT1_LESSONS,
       },
@@ -34,7 +34,7 @@ const rawCourses: Course[] = [
         title: 'Decisiones, bucles y funciones',
         description:
           'Comparaciones, caminos con if/else/elif, repeticiones con for/while y tu primera función.',
-        accentHex: '#0284C7',
+        accentHex: '#2672F0',
         chestRewardGems: 40,
         lessons: FUNDAMENTOS_UNIT2_LESSONS,
       },
@@ -58,7 +58,7 @@ const rawCourses: Course[] = [
         title: 'Primeros pasos en Python',
         description:
           'Domina print(), variables, f-strings, decisiones con if/else, listas y construye un recibo de bodega en soles.',
-        accentHex: '#0D9488',
+        accentHex: '#15935F',
         chestRewardGems: 35,
         lessons: PYTHON_UNIT1_LESSONS,
       },
@@ -69,7 +69,7 @@ const rawCourses: Course[] = [
         title: 'Bucles y funciones en Python',
         description:
           'Aprende elif, bucles for y while, funciones con def, parámetros, return y arma tu presupuesto en soles.',
-        accentHex: '#7C3AED',
+        accentHex: '#D9640A',
         chestRewardGems: 45,
         lessons: PYTHON_UNIT2_LESSONS,
       },

@@ -105,10 +105,10 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                 }}
                 aria-pressed={isSelected}
                 className={[
-                  'shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-extrabold border-2 transition-all cursor-pointer',
+                  'shrink-0 inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-[var(--radius-sm)] text-sm font-extrabold border-2 transition-all cursor-pointer',
                   isSelected
-                    ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)] shadow-[var(--shadow-sm)]'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]',
+                    ? 'bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)] border-b-4 border-b-[var(--brand-primary-depth)]'
+                    : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] border-b-4 border-b-[var(--border-strong)] hover:text-[var(--text-primary)]',
                 ].join(' ')}
               >
                 <span>{item.shortTitle}</span>
@@ -117,7 +117,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                     className={[
                       'text-[11px] px-1.5 py-0.5 rounded-full font-extrabold',
                       isSelected
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-black/15 text-[var(--brand-primary-text)]'
                         : 'bg-[var(--bg-surface-muted)] text-[var(--text-muted)]',
                     ].join(' ')}
                   >
@@ -131,7 +131,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
       </section>
 
       {/* Daily Goal + Streak Freeze Card */}
-      <Card className="p-4 sm:p-5">
+      <Card variant="elevated" className="p-4 sm:p-5">
         <div className="flex items-center gap-4">
           <Mascot
             mood={
@@ -167,7 +167,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
             <ProgressBar
               value={dailyGoalPct}
               label="Progreso de la meta diaria"
-              colorVar={dailyGoalPct >= 100 ? 'var(--semantic-success)' : 'var(--brand-primary)'}
+              colorVar={dailyGoalPct >= 100 ? 'var(--semantic-success)' : 'var(--brand-secondary)'}
             />
             <p className="text-xs text-[var(--text-muted)] mt-1.5">
               {dailyGoalPct >= 100
@@ -182,7 +182,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
       {/* Optional Initial Placement Test Banner */}
       {(course.id === 'fundamentos' || course.id === 'python') && (
-        <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <Card variant="tinted" className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Compass className="w-5 h-5 text-[var(--brand-primary)] shrink-0" aria-hidden="true" />
             <div>
@@ -343,11 +343,11 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                             className={[
                               'relative w-[76px] h-[76px] rounded-full flex items-center justify-center transition-all cursor-pointer',
                               isMastered
-                                ? 'bg-[#D97706] text-white shadow-[0_6px_0_#92400E] ring-4 ring-amber-400/30'
+                                ? 'bg-[var(--accent-streak)] text-[var(--accent-streak-text)] shadow-[0_6px_0_var(--accent-streak-depth)]'
                                 : isCompleted
-                                ? 'bg-[var(--semantic-success)] text-white shadow-[0_6px_0_var(--semantic-success-depth)]'
+                                ? 'bg-[var(--semantic-success)] text-[var(--semantic-success-text)] shadow-[0_6px_0_var(--semantic-success-depth)]'
                                 : isCurrent
-                                ? 'bg-[var(--brand-primary)] text-white shadow-[0_6px_0_var(--brand-primary-depth)] ring-4 ring-[var(--brand-primary)]/25'
+                                ? 'bg-[var(--brand-primary)] text-[var(--brand-primary-text)] shadow-[0_6px_0_var(--brand-primary-depth)]'
                                 : 'bg-[var(--bg-surface-muted)] text-[var(--text-muted)] border-2 border-[var(--border-subtle)] cursor-not-allowed',
                             ].join(' ')}
                           >

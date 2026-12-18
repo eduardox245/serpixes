@@ -11,7 +11,7 @@ interface ProgressBarProps {
 export function ProgressBar({
   value,
   label = 'Progreso',
-  colorVar = 'var(--brand-primary)',
+  colorVar = 'var(--brand-secondary)',
   heightClass = 'h-3.5',
   showShine = true,
 }: ProgressBarProps) {

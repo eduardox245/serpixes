@@ -40,7 +40,7 @@ export function Modal({
           aria-label={title ?? 'Ventana emergente'}
         >
           <motion.div
-            className="fixed inset-0 bg-[var(--bg-overlay)] backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[var(--bg-overlay)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -55,7 +55,7 @@ export function Modal({
             exit={{ y: 32, opacity: 0, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             className={[
-              'relative z-10 w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)]',
+              'relative z-10 w-full bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] shadow-[var(--shadow-lg)]',
               'rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] p-5 sm:p-6 max-h-[88dvh] overflow-y-auto',
               maxWidthClass,
             ].join(' ')}

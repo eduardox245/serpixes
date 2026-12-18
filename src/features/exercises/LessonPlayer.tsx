@@ -367,8 +367,8 @@ export function LessonPlayer({
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Top Bar: Close + Progress + Hearts / Practice Badge */}
-      <header className="sticky top-0 z-20 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
+      {/* Top Bar: Close + Progress + Hearts / Practice Badge (solid, no glassmorphism) */}
+      <header className="sticky top-0 z-20 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
         <div className="max-w-2xl mx-auto px-4 h-16 flex items-center gap-3">
           <button
             type="button"
@@ -386,7 +386,7 @@ export function LessonPlayer({
               colorVar={
                 status === 'correct'
                   ? 'var(--semantic-success)'
-                  : 'var(--brand-primary)'
+                  : 'var(--brand-secondary)'
               }
             />
           </div>
@@ -461,9 +461,9 @@ export function LessonPlayer({
 
           {/* Everyday Hook + Analogy Callout + "Explícamelo de otra forma" */}
           {activeAnalogyText && (
-            <div className="p-4 rounded-[20px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary)]/20 shadow-[var(--shadow-sm)] space-y-2.5">
+            <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--bg-surface-elevated)] border-2 border-[var(--brand-secondary)]/25 border-l-4 border-l-[var(--brand-secondary)] shadow-[var(--shadow-sm)] space-y-2.5">
               {currentIndex === 0 && lesson.gancho && (
-                <p className="text-xs font-extrabold text-[var(--brand-primary)] leading-snug">
+                <p className="text-xs font-extrabold text-[var(--brand-secondary)] leading-snug">
                   <InlineCodeText text={lesson.gancho} />
                 </p>
               )}

@@ -10,6 +10,7 @@ import {
   LogOut,
   Moon,
   Music,
+  ShieldCheck,
   Smartphone,
   Snowflake,
   Sun,
@@ -247,18 +248,52 @@ export function ProfileView() {
       </Card>
 
       {/* Preferences */}
-      <Card className="p-5 space-y-5">
-        <h2 className="text-base font-extrabold">Ajustes</h2>
+      <Card variant="elevated" className="p-5 space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-extrabold">Ajustes</h2>
+          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--brand-secondary-soft)] text-[var(--brand-secondary)]">
+            Personalización
+          </span>
+        </div>
 
-        <div className="space-y-2">
-          <p className="text-sm font-bold">Apariencia</p>
-          <div className="grid grid-cols-3 gap-2">
+        {/* 1. Theme visual swatch cards */}
+        <div className="space-y-2.5">
+          <p className="text-sm font-extrabold">Apariencia</p>
+          <div className="grid grid-cols-3 gap-2.5">
             {(
               [
-                { id: 'light', label: 'Claro', icon: Sun },
-                { id: 'dark', label: 'Oscuro', icon: Moon },
-                { id: 'system', label: 'Sistema', icon: Smartphone },
-              ] as { id: ThemeMode; label: string; icon: typeof Sun }[]
+                {
+                  id: 'light',
+                  label: 'Claro',
+                  icon: Sun,
+                  bg: '#EAF0FF',
+                  card: '#FFFFFF',
+                  accent: '#F27A0E',
+                },
+                {
+                  id: 'dark',
+                  label: 'Oscuro',
+                  icon: Moon,
+                  bg: '#12152A',
+                  card: '#1D2140',
+                  accent: '#FF8A24',
+                },
+                {
+                  id: 'system',
+                  label: 'Sistema',
+                  icon: Smartphone,
+                  bg: '#6A4FE8',
+                  card: '#F8FAFF',
+                  accent: '#3D8BFF',
+                },
+              ] as {
+                id: ThemeMode;
+                label: string;
+                icon: typeof Sun;
+                bg: string;
+                card: string;
+                accent: string;
+              }[]
             ).map((opt) => {
               const Icon = opt.icon;
               const active = theme === opt.id;
@@ -267,106 +302,299 @@ export function ProfileView() {
                   key={opt.id}
                   type="button"
                   onClick={() => setTheme(opt.id)}
+                  aria-pressed={active}
                   className={[
-                    'flex items-center justify-center gap-2 py-2.5 px-3 rounded-[var(--radius-md)] border text-xs font-extrabold cursor-pointer transition-colors',
+                    'flex flex-col items-center gap-2 p-3 rounded-[var(--radius-md)] border-2 text-xs font-extrabold cursor-pointer transition-all min-h-[48px]',
                     active
-                      ? 'bg-[var(--brand-primary-soft)] border-[var(--brand-primary)] text-[var(--brand-primary)]'
-                      : 'bg-[var(--bg-surface-muted)] border-transparent text-[var(--text-secondary)]',
+                      ? 'bg-[var(--brand-primary-soft)] border-[var(--brand-primary)] border-b-4 border-b-[var(--brand-primary-depth)] text-[var(--brand-primary)]'
+                      : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                   ].join(' ')}
                 >
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                  <span>{opt.label}</span>
+                  <span
+                    className="w-full h-7 rounded-[10px] border border-black/10 flex items-center justify-between px-2"
+                    style={{ backgroundColor: opt.bg }}
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="w-5 h-3 rounded-sm"
+                      style={{ backgroundColor: opt.card }}
+                    />
+                    <span
+                      className="w-3 h-3 rounded-full"
+                      style={{ backgroundColor: opt.accent }}
+                    />
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{opt.label}</span>
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="space-y-2">
-          <p className="text-sm font-bold">Meta diaria (XP)</p>
+        {/* 2. Daily goal tactile preset chips */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-extrabold">Meta diaria</p>
+            <span className="text-xs font-bold text-[var(--text-secondary)]">
+              {dailyGoalXp} XP al día
+            </span>
+          </div>
           <div className="grid grid-cols-4 gap-2">
-            {GOAL_PRESETS.map((goal) => (
-              <button
-                key={goal}
-                type="button"
-                onClick={() => {
-                  setDailyGoalXp(goal);
-                  pushToast(`Meta diaria actualizada a ${goal} XP.`, 'success');
-                }}
-                className={[
-                  'py-2.5 rounded-[var(--radius-md)] border text-xs font-extrabold cursor-pointer transition-colors',
-                  dailyGoalXp === goal
-                    ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
-                    : 'bg-[var(--bg-surface-muted)] border-transparent text-[var(--text-secondary)]',
-                ].join(' ')}
-              >
-                {goal} XP
-              </button>
-            ))}
+            {GOAL_PRESETS.map((goal) => {
+              const active = dailyGoalXp === goal;
+              return (
+                <button
+                  key={goal}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setDailyGoalXp(goal);
+                    pushToast(`Meta diaria actualizada a ${goal} XP.`, 'success');
+                  }}
+                  className={[
+                    'py-2.5 min-h-[48px] rounded-[var(--radius-sm)] border-2 text-xs font-extrabold cursor-pointer transition-all',
+                    active
+                      ? 'bg-[var(--brand-secondary)] text-[var(--brand-secondary-text)] border-[var(--brand-secondary)] border-b-4 border-b-[var(--brand-secondary-depth)]'
+                      : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ].join(' ')}
+                >
+                  {goal} XP
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="divide-y divide-[var(--border-subtle)]">
-          <ToggleRow
-            icon={soundEnabled ? Volume2 : VolumeX}
-            label="Efectos de sonido"
-            description="Tonos suaves al responder y completar lecciones."
-            checked={soundEnabled}
-            onChange={setSoundEnabled}
-          />
-          <ToggleRow
-            icon={Music}
-            label="Música ambiental suave"
-            description="Fondo instrumental relajante (opcional, desactivada por defecto)."
-            checked={musicEnabled}
-            onChange={setMusicEnabled}
-          />
-          <ToggleRow
-            icon={Smartphone}
-            label="Vibración háptica"
-            description="Respuesta táctil sutil en dispositivos móviles."
-            checked={hapticsEnabled}
-            onChange={setHapticsEnabled}
-          />
-          <ToggleRow
-            icon={Heart}
-            label="Sistema de vidas"
-            description={
-              hearts < maxHearts && nextHeartSec !== null
-                ? `${hearts}/${maxHearts} corazones · próximo en ${formatCountdown(nextHeartSec)}`
-                : 'Activa o desactiva el contador de corazones al estudiar.'
-            }
-            checked={heartsEnabled}
-            onChange={setHeartsEnabled}
-          />
-          <div className="py-3.5 space-y-3">
-            <ToggleRow
-              icon={Bell}
-              label="Recordatorio diario"
-              description="Recibe una notificación local para mantener tu racha."
-              checked={reminderEnabled}
-              onChange={(val) => {
-                void handleToggleReminder(val);
-              }}
-              noPadding
-            />
-            {reminderEnabled && (
-              <div className="pl-8 flex items-center gap-3">
-                <label htmlFor="reminder-time" className="text-xs font-bold text-[var(--text-secondary)]">
-                  Hora del recordatorio:
-                </label>
-                <input
-                  id="reminder-time"
-                  type="time"
-                  value={`${String(reminderHour).padStart(2, '0')}:${String(reminderMinute).padStart(2, '0')}`}
-                  onChange={(e) => {
-                    void handleReminderTimeChange(e.target.value);
-                  }}
-                  className="px-3 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs font-extrabold"
-                />
+        {/* 3. Audio & Haptics interactive tiles (varied semantic colors, no monotonous switch list) */}
+        <div className="space-y-2.5">
+          <p className="text-sm font-extrabold">Sonido y tacto</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={soundEnabled}
+              aria-label="Efectos de sonido"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className={[
+                'flex flex-col items-start justify-between gap-2 p-3.5 rounded-[var(--radius-md)] border-2 text-left cursor-pointer transition-all min-h-[84px]',
+                soundEnabled
+                  ? 'bg-[var(--brand-primary-soft)] border-[var(--brand-primary)] border-b-4 border-b-[var(--brand-primary-depth)]'
+                  : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)]',
+              ].join(' ')}
+            >
+              <div className="w-full flex items-center justify-between">
+                {soundEnabled ? (
+                  <Volume2 className="w-5 h-5 text-[var(--brand-primary)]" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="w-5 h-5 text-[var(--text-muted)]" aria-hidden="true" />
+                )}
+                <span
+                  className={[
+                    'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full',
+                    soundEnabled
+                      ? 'bg-[var(--brand-primary)] text-[var(--brand-primary-text)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-muted)]',
+                  ].join(' ')}
+                >
+                  {soundEnabled ? 'Activo' : 'Off'}
+                </span>
               </div>
+              <span className="text-xs font-extrabold text-[var(--text-primary)]">
+                Efectos de sonido
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={musicEnabled}
+              aria-label="Música ambiental suave"
+              onClick={() => setMusicEnabled(!musicEnabled)}
+              className={[
+                'flex flex-col items-start justify-between gap-2 p-3.5 rounded-[var(--radius-md)] border-2 text-left cursor-pointer transition-all min-h-[84px]',
+                musicEnabled
+                  ? 'bg-[var(--brand-secondary-soft)] border-[var(--brand-secondary)] border-b-4 border-b-[var(--brand-secondary-depth)]'
+                  : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)]',
+              ].join(' ')}
+            >
+              <div className="w-full flex items-center justify-between">
+                <Music
+                  className={`w-5 h-5 ${
+                    musicEnabled ? 'text-[var(--brand-secondary)]' : 'text-[var(--text-muted)]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span
+                  className={[
+                    'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full',
+                    musicEnabled
+                      ? 'bg-[var(--brand-secondary)] text-[var(--brand-secondary-text)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-muted)]',
+                  ].join(' ')}
+                >
+                  {musicEnabled ? 'Activa' : 'Off'}
+                </span>
+              </div>
+              <span className="text-xs font-extrabold text-[var(--text-primary)]">
+                Música ambiental
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hapticsEnabled}
+              aria-label="Vibración háptica"
+              onClick={() => setHapticsEnabled(!hapticsEnabled)}
+              className={[
+                'flex flex-col items-start justify-between gap-2 p-3.5 rounded-[var(--radius-md)] border-2 text-left cursor-pointer transition-all min-h-[84px]',
+                hapticsEnabled
+                  ? 'bg-[var(--semantic-success-soft)] border-[var(--semantic-success)] border-b-4 border-b-[var(--semantic-success-depth)]'
+                  : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)]',
+              ].join(' ')}
+            >
+              <div className="w-full flex items-center justify-between">
+                <Smartphone
+                  className={`w-5 h-5 ${
+                    hapticsEnabled ? 'text-[var(--semantic-success)]' : 'text-[var(--text-muted)]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span
+                  className={[
+                    'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full',
+                    hapticsEnabled
+                      ? 'bg-[var(--semantic-success)] text-[var(--semantic-success-text)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-muted)]',
+                  ].join(' ')}
+                >
+                  {hapticsEnabled ? 'Activa' : 'Off'}
+                </span>
+              </div>
+              <span className="text-xs font-extrabold text-[var(--text-primary)]">
+                Vibración táctil
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* 4. Study Mode (Hearts vs Relaxed segmented selector) */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-extrabold">Modo de estudio</p>
+            {heartsEnabled && hearts < maxHearts && nextHeartSec !== null && (
+              <span className="text-xs font-bold text-[var(--semantic-danger)]">
+                {hearts}/{maxHearts} · próximo en {formatCountdown(nextHeartSec)}
+              </span>
             )}
           </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              aria-pressed={heartsEnabled}
+              onClick={() => setHeartsEnabled(true)}
+              className={[
+                'flex items-center gap-2.5 p-3.5 rounded-[var(--radius-md)] border-2 text-left cursor-pointer transition-all min-h-[56px]',
+                heartsEnabled
+                  ? 'bg-[var(--semantic-danger-soft)] border-[var(--semantic-danger)] border-b-4 border-b-[var(--semantic-danger-depth)]'
+                  : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)]',
+              ].join(' ')}
+            >
+              <Heart
+                className={`w-5 h-5 shrink-0 ${
+                  heartsEnabled
+                    ? 'text-[var(--semantic-danger)] fill-current'
+                    : 'text-[var(--text-muted)]'
+                }`}
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-xs font-extrabold">Con 5 vidas</p>
+                <p className="text-[11px] text-[var(--text-secondary)]">Modo reto</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={!heartsEnabled}
+              onClick={() => setHeartsEnabled(false)}
+              className={[
+                'flex items-center gap-2.5 p-3.5 rounded-[var(--radius-md)] border-2 text-left cursor-pointer transition-all min-h-[56px]',
+                !heartsEnabled
+                  ? 'bg-[var(--semantic-success-soft)] border-[var(--semantic-success)] border-b-4 border-b-[var(--semantic-success-depth)]'
+                  : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)]',
+              ].join(' ')}
+            >
+              <ShieldCheck
+                className={`w-5 h-5 shrink-0 ${
+                  !heartsEnabled ? 'text-[var(--semantic-success)]' : 'text-[var(--text-muted)]'
+                }`}
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-xs font-extrabold">Sin límite</p>
+                <p className="text-[11px] text-[var(--text-secondary)]">A tu ritmo</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* 5. Daily Reminder Card */}
+        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Bell
+                className={`w-5 h-5 shrink-0 ${
+                  reminderEnabled ? 'text-[var(--accent-streak)]' : 'text-[var(--text-muted)]'
+                }`}
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-sm font-extrabold">Recordatorio diario</p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Aviso suave para mantener tu racha.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={reminderEnabled}
+              aria-label="Recordatorio diario"
+              onClick={() => {
+                void handleToggleReminder(!reminderEnabled);
+              }}
+              className={[
+                'px-3.5 py-2 min-h-[44px] rounded-[var(--radius-sm)] text-xs font-extrabold border-2 transition-all cursor-pointer',
+                reminderEnabled
+                  ? 'bg-[var(--accent-streak)] text-[var(--accent-streak-text)] border-[var(--accent-streak)] border-b-4 border-b-[var(--accent-streak-depth)]'
+                  : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+              ].join(' ')}
+            >
+              {reminderEnabled ? 'Activado' : 'Activar'}
+            </button>
+          </div>
+
+          {reminderEnabled && (
+            <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
+              <label htmlFor="reminder-time" className="text-xs font-bold text-[var(--text-secondary)]">
+                Hora del aviso:
+              </label>
+              <input
+                id="reminder-time"
+                type="time"
+                value={`${String(reminderHour).padStart(2, '0')}:${String(reminderMinute).padStart(2, '0')}`}
+                onChange={(e) => {
+                  void handleReminderTimeChange(e.target.value);
+                }}
+                className="px-3 py-1.5 min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold"
+              />
+            </div>
+          )}
         </div>
       </Card>
 
@@ -466,52 +694,6 @@ export function ProfileView() {
           </div>
         </div>
       </Modal>
-    </div>
-  );
-}
-
-function ToggleRow({
-  icon: Icon,
-  label,
-  description,
-  checked,
-  onChange,
-  noPadding = false,
-}: {
-  icon: typeof Volume2;
-  label: string;
-  description: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  noPadding?: boolean;
-}) {
-  return (
-    <div className={`${noPadding ? '' : 'py-3.5'} flex items-center justify-between gap-4`}>
-      <div className="flex items-start gap-3">
-        <Icon className="w-5 h-5 text-[var(--text-secondary)] mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="text-sm font-bold">{label}</p>
-          <p className="text-xs text-[var(--text-muted)]">{description}</p>
-        </div>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        onClick={() => onChange(!checked)}
-        className={[
-          'relative inline-flex h-7 w-12 min-h-[28px] shrink-0 items-center rounded-full transition-colors cursor-pointer',
-          checked ? 'bg-[var(--brand-primary)]' : 'bg-[var(--border-strong)]',
-        ].join(' ')}
-      >
-        <span
-          className={[
-            'inline-block h-5 w-5 rounded-full bg-white shadow transition-transform',
-            checked ? 'translate-x-6' : 'translate-x-1',
-          ].join(' ')}
-        />
-      </button>
     </div>
   );
 }

@@ -1,45 +1,47 @@
-# Sistema de Diseño — Fase 1
+# Sistema de Diseño — Serpixes (Paleta "3A")
 
-## 1. Propuestas de paleta propia (sin verde Duolingo)
+> Fuente única de verdad en código: `src/styles/theme.css`.
 
-### Opción 1 (aplicada por defecto): **Cobalto Editorial + Ámbar Coral**
-- **Personalidad**: Clara, confiable, moderna y energética. Se distancia del verde clásico de Duolingo y evita los gradientes morados genéricos.
-- **Primario**: Azul cobalto (`#2563EB` en claro / `#3B82F6` en oscuro) con borde inferior 3D más profundo (`#1D4ED8`). Transmite foco y claridad técnica sin sentirse frío.
-- **Acento de energía (racha / motivación)**: Ámbar coral (`#EA580C` en claro / `#FB923C` en oscuro).
-- **Confirmación (aciertos)**: Teal esmeralda (`#0D9488` en claro / `#14B8A6` en oscuro), claramente distinto del verde lima.
-- **Error / Vidas**: Carmesí (`#E11D48` en claro / `#FB7185` en oscuro).
-- **Superficies**: Papel frío muy limpio (`#F8FAFC` / `#FFFFFF`) en claro; azul pizarra profundo (`#0B1120` / `#111C33`) en oscuro.
-- **Contraste WCAG AA**:
-  - Texto principal `#0F172A` sobre `#FFFFFF`: **17.4:1** (AAA).
-  - Botón primario blanco sobre `#2563EB`: **5.17:1** (AA).
-  - Texto claro `#F8FAFC` sobre `#111C33` (modo oscuro): **15.8:1** (AAA).
+## 1. Principios visuales
+- **Juguetona, colorida y firme**: estética moderna con botones táctiles gruesos (`border-b-4` que se hunden al presionar), radios de `14 px` a `20 px`, y contraste claro entre fondo y tarjetas.
+- **Cero plantilla genérica**:
+  - Eliminado el fondo azul marino con acento azul en todo.
+  - Eliminados los resplandores azules (`ring-4` / `shadow` neón) en selección, nodos y huecos de código.
+  - Eliminado el glassmorphism (`backdrop-blur`) y los gradientes decorativos.
+  - Eliminada la monotonía de tarjetas idénticas e interruptores azules repetidos.
+- **Un solo set de iconos**: `lucide-react` en toda la app. Cero emojis como iconos de interfaz.
 
-### Opción 2 (alternativa disponible): **Terracota Estudio + Pizarra Oceánica**
-- **Personalidad**: Más cálida y artesanal, inspirada en cuadernos de diseño industrial.
-- **Primario**: Terracota vibrante (`#C2410C` en claro / `#F97316` en oscuro) con borde 3D `#9A3412`.
-- **Acento secundario**: Azul oceánico (`#0369A1` en claro / `#38BDF8` en oscuro).
-- **Confirmación**: Verde pino sereno (`#15803D` / `#22C55E`).
-- **Superficies**: Crema suave (`#FAF8F5` / `#FFFFFF`) en claro; carbón cálido (`#141210` / `#1E1B18`) en oscuro.
-- **Cómo cambiar**: Basta con sustituir las variables `--brand-*` y `--bg-*` en `src/styles/theme.css`.
+## 2. Paleta "3A" (Modo Claro y Modo Oscuro independientes)
 
-> **Decisión aplicada**: Se implementa la **Opción 1 (Cobalto Editorial + Ámbar Coral)** hasta que indiques si prefieres cambiar a la Opción 2.
+| Rol fijo | Claro | Oscuro | Uso |
+|---|---|---|---|
+| Fondo (`--bg-canvas`) | `#EAF0FF` | `#12152A` | Fondo base (nunca blanco puro en claro) |
+| Superficie (`--bg-surface`) | `#F8FAFF` | `#1D2140` | Tarjetas estándar, barras y navegación |
+| Superficie elevada (`--bg-surface-elevated`) | `#FFFFFF` | `#262B52` | Modales, tarjetas destacadas, botones secundarios |
+| Borde (`--border-subtle`) | `#CBD6F5` | `#2E3466` | Separadores suaves y contornos |
+| Texto principal (`--text-primary`) | `#18214A` | `#F1F3FF` | Títulos y lectura principal (contraste AA+) |
+| Texto secundario (`--text-secondary`) | `#626C9C` | `#98A0C8` | Subtítulos, descripciones y metadatos |
+| **Primario azul** (`--brand-primary`) | `#2672F0` (texto `#FFFFFF`) | `#3D8BFF` (texto `#0A0F26`) | Selección activa, pestañas y lección actual |
+| **Secundario violeta** (`--brand-secondary`) | `#6A4FE8` | `#7C63FF` | Unidades, barras de progreso y tarjetas de aprendizaje |
+| **Acción principal naranja** (`--action-primary`) | `#F27A0E` (texto `#2A1500`) | `#FF8A24` (texto `#2A1500`) | Botón CTA principal (uno por pantalla) |
+| **Amarillo** (`--accent-streak`, `--accent-gems`) | `#F2A600` | `#FFC93C` | Racha, gemas, XP y coronas de maestría |
+| **Rojo** (`--accent-hearts`, `--semantic-danger`) | `#E8434F` / `#D93B4A` | `#FF5A6E` | Vidas y feedback de error |
+| **Verde** (`--semantic-success`) | `#15935F` | `#34D399` | Aciertos, lecciones completadas y modo sin vidas |
 
----
+## 3. Tipografía local (`woff2`)
+Empaquetada localmente vía `@fontsource-variable` (100 % offline):
+- **Títulos (`--font-display`)**: `Bricolage Grotesque Variable`
+- **Cuerpo (`--font-sans`)**: `Figtree Variable`
+- **Código (`--font-mono`)**: `JetBrains Mono Variable`
 
-## 2. Tipografía local (100 % offline, sin CDN)
-
-- **Interfaz y títulos**: **`Nunito Variable`** (`@fontsource-variable/nunito`, licencia SIL OFL 1.1).
-  - Rasgos redondeados y amistosos que reducen la intimidación ante el código para principiantes absolutos, manteniendo excelente legibilidad en pantallas móviles de 360–430 px.
-- **Bloques y fragmentos de código**: **`JetBrains Mono Variable`** (`@fontsource-variable/jetbrains-mono`, licencia SIL OFL 1.1).
-  - Diferencia con claridad `0`/`O`, `1`/`l`/`I` y operadores (`!=`, `==`, `<=`).
-- **Empaquetado**: Ambas fuentes se importan localmente desde `src/main.tsx` y Vite las incluye en `dist/assets/`. No hay peticiones a Google Fonts ni CDNs externos.
-
----
-
-## 3. Escala de tokens (`src/styles/theme.css`)
-
-- **Espaciado**: escala base de 4 px (`--space-1: 0.25rem` hasta `--space-12: 3rem`).
-- **Radios**: `--radius-sm: 0.5rem`, `--radius-md: 0.875rem`, `--radius-lg: 1.25rem`, `--radius-xl: 1.5rem`, `--radius-full: 9999px`.
-- **Sombras**: elevación sutil (`--shadow-sm`, `--shadow-md`, `--shadow-lg`) + borde inferior táctil 3D en botones (`border-b-4`) que se comprime al pulsar.
-- **Movimiento**: `--duration-fast: 140ms`, `--duration-normal: 240ms`, `--duration-slow: 380ms`, `--ease-out` y `--ease-spring`. Todo respeta `@media (prefers-reduced-motion: reduce)`.
-- **Accesibilidad**: áreas táctiles mínimas de `48px` en controles interactivos, foco visible de alto contraste (`3px solid var(--brand-primary)`) y tamaños en `rem` compatibles con la escala de fuente del sistema.
+## 4. Variedad de componentes y controles
+- **Botones (`src/shared/components/Button.tsx`)**: variantes `primary` (naranja táctil), `secondary`, `violet`, `success`, `danger`, `ghost`; área táctil mínima de `48 px` (`md`/`lg`) y hundimiento físico al presionar.
+- **Tarjetas (`src/shared/components/Card.tsx`)**: 5 variantes (`default`, `elevated`, `featured` con acento violeta, `tinted`, `interactive`) para diferenciar jerarquías.
+- **Ajustes (`src/features/profile/ProfileView.tsx`)**:
+  - Apariencia con tarjetas de vista previa (muestras reales de claro, oscuro y sistema).
+  - Meta diaria con chips táctiles violeta.
+  - Sonido, música y vibración como mosaicos interactivos con colores semánticos distintos.
+  - Modo de estudio como selector segmentado (*Con 5 vidas* rojo vs *Sin límite* verde).
+  - Recordatorio diario en tarjeta dedicada con botón de estado amarillo y selector de hora.
+- **Camino de aprendizaje (`content/catalog.ts`, `LearningPathView.tsx`)**: cada unidad tiene color propio (`#6A4FE8`, `#2672F0`, `#15935F`, `#D9640A`) y nodos táctiles 3D sin halos neón.
+- **Accesibilidad**: foco visible en naranja (`:focus-visible`), contraste AA, áreas táctiles ≥ 44–48 px, y respeto total a `prefers-reduced-motion`.

@@ -123,7 +123,7 @@ export function TapFillExerciseView({
                     filled[idx]
                       ? blankFilledStyle
                       : activeBlankIdx === idx && status === 'idle'
-                      ? 'border-sky-400 bg-sky-500/15 text-sky-200 ring-4 ring-sky-400/30 shadow-[0_0_16px_rgba(56,189,248,0.28)]'
+                      ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)]/25 text-white'
                       : 'border-dashed border-slate-500 bg-slate-800/70 text-slate-400',
                   ].join(' ')}
                 >

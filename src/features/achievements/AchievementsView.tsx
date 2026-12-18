@@ -125,7 +125,14 @@ export function AchievementsView() {
           const pct = Math.min(100, (current / item.target) * 100);
 
           return (
-            <Card key={item.id} className="p-4 flex items-start gap-4">
+            <Card
+              key={item.id}
+              variant={unlocked ? 'elevated' : 'tinted'}
+              className={[
+                'p-4 flex items-start gap-4 transition-colors',
+                unlocked ? 'border-2 border-[var(--accent-streak)]/45' : 'opacity-85',
+              ].join(' ')}
+            >
               <AchievementBadge artwork={item.id} unlocked={unlocked} size={56} />
 
               <div className="flex-1 min-w-0 space-y-2">

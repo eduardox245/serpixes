@@ -76,13 +76,13 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         className="hidden lg:flex lg:flex-col lg:w-[var(--sidebar-width)] lg:fixed lg:inset-y-0 lg:left-0 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] px-4 py-6 z-20"
       >
         <div className="flex items-center gap-3 px-2 mb-8">
-          <Mascot mood="idle" size={40} />
+          <Mascot mood="idle" size={42} />
           <div className="min-w-0">
-            <p className="font-extrabold text-base tracking-tight truncate">
+            <p className="font-display font-extrabold text-lg tracking-tight truncate">
               {BRAND.appName}
             </p>
-            <p className="text-xs text-[var(--text-muted)] truncate">
-              Ruta de programación
+            <p className="text-xs font-semibold text-[var(--text-secondary)] truncate">
+              Paso a paso
             </p>
           </div>
         </div>
@@ -98,16 +98,22 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={[
-                  'flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] text-sm font-extrabold transition-colors cursor-pointer text-left',
+                  'relative flex items-center gap-3 px-3.5 py-3 min-h-[48px] rounded-[var(--radius-sm)] text-sm font-extrabold transition-colors cursor-pointer text-left',
                   isActive
-                    ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] border-2 border-[var(--brand-primary)]/30'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] border-2 border-transparent',
+                    ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]',
                 ].join(' ')}
               >
+                {isActive && (
+                  <span
+                    className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[var(--brand-primary)]"
+                    aria-hidden="true"
+                  />
+                )}
                 <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span className="flex-1">{item.label}</span>
                 {item.id === 'practice' && dueReviewCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[var(--accent-streak)] text-white">
+                  <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[var(--action-primary)] text-[var(--action-primary-text)]">
                     {dueReviewCount}
                   </span>
                 )}
@@ -136,11 +142,11 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         </div>
       </aside>
 
-      {/* Mobile / Tablet Top Status Bar */}
-      <header className="lg:hidden sticky top-0 z-20 bg-[var(--bg-surface)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)] px-4 h-14 flex items-center justify-between">
+      {/* Mobile / Tablet Top Status Bar (solid surface, zero glassmorphism) */}
+      <header className="lg:hidden sticky top-0 z-20 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <Mascot mood="idle" size={32} />
-          <span className="font-extrabold text-sm tracking-tight truncate">
+          <span className="font-display font-extrabold text-base tracking-tight truncate">
             {BRAND.appName}
           </span>
         </div>
@@ -194,10 +200,17 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
               ].join(' ')}
             >
-              <Icon className="w-5 h-5" aria-hidden="true" />
+              <span
+                className={[
+                  'inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-colors',
+                  isActive ? 'bg-[var(--brand-primary-soft)]' : '',
+                ].join(' ')}
+              >
+                <Icon className="w-5 h-5" aria-hidden="true" />
+              </span>
               <span className="text-[11px] font-extrabold leading-none">{item.label}</span>
               {item.id === 'practice' && dueReviewCount > 0 && (
-                <span className="absolute top-1 right-2 w-4 h-4 rounded-full bg-[var(--accent-streak)] text-white text-[10px] font-extrabold flex items-center justify-center">
+                <span className="absolute top-1 right-2 w-4 h-4 rounded-full bg-[var(--action-primary)] text-[var(--action-primary-text)] text-[10px] font-extrabold flex items-center justify-center">
                   {dueReviewCount}
                 </span>
               )}

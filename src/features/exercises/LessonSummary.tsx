@@ -44,7 +44,7 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
           particleCount: 65,
           spread: 70,
           origin: { y: 0.62 },
-          colors: ['#2563EB', '#0D9488', '#F97316', '#FACC15'],
+          colors: ['#3D8BFF', '#7C63FF', '#FF8A24', '#FFC93C', '#34D399'],
         });
       }
     } catch {
@@ -75,52 +75,52 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Card variant="elevated" className="p-4 space-y-1">
+          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--accent-xp-soft)] border-2 border-[var(--accent-streak)]/30 space-y-1">
             <div className="flex items-center justify-center gap-1.5 text-[var(--accent-xp)]">
               <Zap className="w-5 h-5 fill-current" aria-hidden="true" />
-              <span className="text-xl font-extrabold">
+              <span className="font-display text-xl font-extrabold">
                 +<AnimatedCounter value={stats.earnedXp} /> XP
               </span>
             </div>
-            <p className="text-xs font-bold text-[var(--text-muted)]">
+            <p className="text-xs font-bold text-[var(--text-secondary)]">
               {stats.comboBonusXp > 0
                 ? `Incluye +${stats.comboBonusXp} XP por combo`
                 : 'Experiencia ganada'}
             </p>
-          </Card>
+          </div>
 
-          <Card variant="elevated" className="p-4 space-y-1">
+          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--semantic-success-soft)] border-2 border-[var(--semantic-success)]/30 space-y-1">
             <div className="flex items-center justify-center gap-1.5 text-[var(--semantic-success)]">
               <Target className="w-5 h-5" aria-hidden="true" />
-              <span className="text-xl font-extrabold">{stats.accuracy}%</span>
+              <span className="font-display text-xl font-extrabold">{stats.accuracy}%</span>
             </div>
-            <p className="text-xs font-bold text-[var(--text-muted)]">Precisión</p>
-          </Card>
+            <p className="text-xs font-bold text-[var(--text-secondary)]">Precisión</p>
+          </div>
 
-          <Card variant="elevated" className="p-4 space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-[var(--brand-primary)]">
+          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--brand-secondary-soft)] border-2 border-[var(--brand-secondary)]/30 space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-[var(--brand-secondary)]">
               <Clock className="w-5 h-5" aria-hidden="true" />
-              <span className="text-xl font-extrabold">
+              <span className="font-display text-xl font-extrabold">
                 {formatTime(stats.elapsedSeconds)}
               </span>
             </div>
-            <p className="text-xs font-bold text-[var(--text-muted)]">Tiempo</p>
-          </Card>
+            <p className="text-xs font-bold text-[var(--text-secondary)]">Tiempo</p>
+          </div>
 
-          <Card variant="elevated" className="p-4 space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-[var(--accent-streak)]">
+          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--action-primary-soft)] border-2 border-[var(--action-primary)]/30 space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-[var(--action-primary)]">
               <Flame className="w-5 h-5 fill-current" aria-hidden="true" />
-              <span className="text-xl font-extrabold">
+              <span className="font-display text-xl font-extrabold">
                 {stats.streakDays} {stats.streakDays === 1 ? 'día' : 'días'}
               </span>
             </div>
-            <p className="text-xs font-bold text-[var(--text-muted)]">Racha actual</p>
-          </Card>
+            <p className="text-xs font-bold text-[var(--text-secondary)]">Racha actual</p>
+          </div>
         </div>
 
         {stats.learnedPoints && stats.learnedPoints.length > 0 && (
-          <Card className="p-4 text-left space-y-2.5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-primary)]">
+          <Card variant="featured" className="p-4 text-left space-y-2.5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-secondary)]">
               Lo que aprendiste hoy
             </p>
             <ul className="space-y-1.5">
