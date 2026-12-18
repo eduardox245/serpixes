@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useProfileStore } from '@/core/store/useProfileStore';
@@ -16,6 +16,13 @@ import { ReviewView } from '@/features/review/ReviewView';
 import { ambientMusic } from '@/shared/audio/ambientMusic';
 import { SplashScreen } from '@/shared/components/SplashScreen';
 import { ToastViewport } from '@/shared/components/Toast';
+import { useToastStore } from '@/shared/components/useToastStore';
+import {
+  hideNativeSplash,
+  registerAndroidBackHandler,
+  registerNativeKeyboardListeners,
+  syncNativeStatusBar,
+} from '@/shared/mobile/nativeMobileBridge';
 
 interface AppProps {
   skipSplash?: boolean;
@@ -39,10 +46,58 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
   const musicEnabled = useSettingsStore((s) => s.musicEnabled);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
+  const theme = useSettingsStore((s) => s.theme);
+  const lastBackPressRef = useRef<number>(0);
 
   useEffect(() => {
     void migrateLegacyProgressIfNeeded();
+    void hideNativeSplash();
+    return registerNativeKeyboardListeners();
   }, []);
+
+  useEffect(() => {
+    const resolved: 'light' | 'dark' =
+      theme === 'dark' ||
+      (theme === 'system' &&
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+        ? 'dark'
+        : 'light';
+    void syncNativeStatusBar(resolved);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', resolved === 'dark' ? '#12152A' : '#E3ECFF');
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    return registerAndroidBackHandler(() => {
+      const openDialog = document.querySelector('[role="dialog"]');
+      if (openDialog) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        return true;
+      }
+      if (activeSession) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        return true;
+      }
+      if (showOnboarding) {
+        setShowOnboarding(false);
+        return true;
+      }
+      if (activeTab !== 'learn') {
+        setActiveTab('learn');
+        return true;
+      }
+      const now = Date.now();
+      if (now - lastBackPressRef.current < 2000) {
+        return false;
+      }
+      lastBackPressRef.current = now;
+      useToastStore.getState().push('Toca atrás de nuevo para salir de Serpixes.', 'info');
+      return true;
+    });
+  }, [activeSession, showOnboarding, activeTab]);
 
   useEffect(() => {
     document.documentElement.setAttribute(

@@ -2,4 +2,10 @@ node_modules/
 dist/
 release/
 release-exe/
+release-mobile/
+public/pyodide/
+keystore.properties
+android/keystore.properties
+*.jks
+*.keystore
 *.log

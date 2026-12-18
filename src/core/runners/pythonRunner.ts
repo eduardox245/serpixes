@@ -177,10 +177,15 @@ export class PyodidePythonRunner implements CodeRunner {
         resolve(this.runFallback(request, started));
       };
 
+      const resolvedIndexURL =
+        typeof window !== 'undefined'
+          ? new URL(this.indexURL, window.location.href).href
+          : this.indexURL;
+
       activeWorker.postMessage({
         code: request.code,
         maxOutputChars,
-        indexURL: this.indexURL,
+        indexURL: resolvedIndexURL,
       });
     });
   }

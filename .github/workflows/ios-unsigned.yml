@@ -1,0 +1,120 @@
+name: Build iOS Unsigned IPA (Sideloadly)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios-unsigned:
+    name: Compilar Serpixes IPA sin firmar
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Seleccionar versión estable de Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | head -n 1)
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Instalar dependencias npm
+        run: npm ci
+
+      - name: Empaquetar Pyodide local y compilar web
+        run: |
+          node scripts/sync-pyodide.mjs
+          npm run build
+
+      - name: Sincronizar proyecto iOS (Capacitor + Swift Package Manager)
+        run: npx cap sync ios
+
+      - name: Resolver dependencias nativas (SwiftPM / Pods si aplica)
+        run: |
+          if [ -f "ios/App/Podfile" ]; then
+            cd ios/App && pod install --repo-update
+          else
+            xcodebuild -resolvePackageDependencies \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          fi
+
+      - name: Compilar App.app para iphoneos (Release sin firma)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empaquetar y verificar Serpixes IPA sin firmar
+        id: package
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          IPA_NAME="Serpixes-${VERSION}-unsigned.ipa"
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/App.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: No se encontró $APP_PATH"
+            exit 1
+          fi
+
+          rm -rf Payload "$IPA_NAME"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/App.app
+          zip -qr "$IPA_NAME" Payload
+
+          echo "=== Verificación del archivo IPA ==="
+          unzip -l "$IPA_NAME" | head -n 30
+
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Payload/App.app/Info.plist)
+          SHORT_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Payload/App.app/Info.plist)
+          SIZE_HR=$(du -h "$IPA_NAME" | awk '{print $1}')
+
+          echo "Bundle ID: $BUNDLE_ID"
+          echo "Versión: $SHORT_VER"
+          echo "Tamaño: $SIZE_HR"
+
+          if [ "$BUNDLE_ID" != "com.serpixes.app" ]; then
+            echo "ERROR: Bundle ID inesperado ($BUNDLE_ID)"
+            exit 1
+          fi
+
+          echo "ipa_name=$IPA_NAME" >> "$GITHUB_OUTPUT"
+          echo "size_hr=$SIZE_HR" >> "$GITHUB_OUTPUT"
+          echo "bundle_id=$BUNDLE_ID" >> "$GITHUB_OUTPUT"
+          echo "short_ver=$SHORT_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Subir artefacto IPA (30 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.ipa_name }}
+          path: ${{ steps.package.outputs.ipa_name }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Resumen del build
+        run: |
+          {
+            echo "## Serpixes iOS (IPA sin firmar)"
+            echo "- **Archivo:** \`${{ steps.package.outputs.ipa_name }}\`"
+            echo "- **Tamaño:** ${{ steps.package.outputs.size_hr }}"
+            echo "- **Bundle ID:** \`${{ steps.package.outputs.bundle_id }}\`"
+            echo "- **Versión:** \`${{ steps.package.outputs.short_ver }}\`"
+            echo "- **Instalación:** Descarga el artefacto y fírmalo con Sideloadly (7 días con Apple ID gratuito, 1 año con cuenta Developer)."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,7 @@
 {
   "name": "serpixes",
   "version": "1.0.0",
+  "versionCode": 1,
   "description": "Serpixes — Aprende a programar paso a paso",
   "author": "Serpixes",
   "main": "electron/main.cjs",
@@ -14,15 +15,23 @@
     "test:content": "vitest run content/verify-solutions.test.ts",
     "content:new": "node scripts/new-lesson.mjs",
     "test:watch": "vitest",
-    "cap:sync": "vite build && cap sync",
+    "cap:sync": "node scripts/sync-pyodide.mjs && vite build && cap sync",
+    "build:apk": "node scripts/build-android.mjs debug",
+    "build:apk:release": "node scripts/build-android.mjs release",
+    "build:aab": "node scripts/build-android.mjs aab",
     "build:win": "vite build && electron-builder --win",
     "package:win": "vite build && electron-builder --win"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/keyboard": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-html": "^6.4.12",
     "@codemirror/lang-javascript": "^6.2.5",
@@ -48,6 +57,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.2.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
@@ -60,6 +70,7 @@
     "electron-builder": "^25.1.8",
     "jsdom": "^31.3.0",
     "monaco-editor": "^0.52.2",
+    "pyodide": "^314.0.8",
     "rcedit": "^5.0.2",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
