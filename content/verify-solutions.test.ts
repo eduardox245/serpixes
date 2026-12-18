@@ -22,6 +22,18 @@ const CLARITY_UPGRADED_LESSONS = new Set([
   'fund-u2-l4',
   'fund-u2-l5',
   'fund-u2-l6',
+  'py-u1-l1',
+  'py-u1-l2',
+  'py-u1-l3',
+  'py-u1-l4',
+  'py-u1-l5',
+  'py-u1-l6',
+  'py-u2-l1',
+  'py-u2-l2',
+  'py-u2-l3',
+  'py-u2-l4',
+  'py-u2-l5',
+  'py-u2-l6',
 ]);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {

@@ -12,45 +12,71 @@ export const PYTHON_UNIT2_LESSONS: Lesson[] = [
     title: 'Varios caminos con elif',
     subtitle: 'Elige entre tres o más opciones en orden usando `if`, `elif` y `else`.',
     gancho:
-      'En una app de delivery no siempre hay solo dos tarifas: si compras mucho el envío es gratis; si compras regular cuesta S/ 3; si es poco, S/ 6.',
+      'El delivery tiene tres tarifas. Gratis desde S/ 40, S/ 3 desde S/ 20 o S/ 6 si es menos.',
+    paraQue:
+      'Esto sirve para evaluar tres o más caminos ordenados con if, elif y else.',
     conceptAnalogy:
-      '`elif` (abreviatura de "si no, si...") es como una escalera de preguntas: Python prueba la primera y, apenas encuentra una verdadera, entra ahí y salta las demás.',
+      'elif funciona como un semáforo. Verde avanza (if). Amarillo baja velocidad (elif). Rojo se detiene (else).',
+    dondeDejaDeParecerse:
+      'Python revisa en orden de arriba hacia abajo. Apenas un camino es verdadero, entra ahí y salta todos los demás.',
     analogiaAlternativa:
-      'Piensa en elegir cómo ir al mercado: si llueve fuerte tomas mototaxi; si no, si está lejos tomas bus; y si no, vas caminando.',
-    contextoLocal: 'Tarifas de delivery por monto de compra y promociones de bodega en soles.',
+      'Piensa en ir al mercado. Si llueve tomas mototaxi; si está lejos tomas bus; si no, caminas.',
+    contextoLocal: 'Tarifas de delivery por monto de compra en soles.',
     ejemploComentado: {
       title: 'Calcular el costo de envío según tu compra',
       language: 'python',
       lines: [
-        { code: 'compra = 25', explanation: 'Guardamos el total de la compra en soles.' },
-        { code: 'if compra >= 40:', explanation: 'Primera pregunta: ¿llega a S/ 40? Aquí es falso.' },
-        { code: '    print("Envío gratis")', explanation: 'Se salta porque 25 no es mayor o igual que 40.' },
-        { code: 'elif compra >= 20:', explanation: 'Segunda pregunta: ¿llega a S/ 20? ¡Sí, es verdadero!' },
-        { code: '    print("Envío S/ 3")', explanation: 'Imprime este mensaje y termina la decisión.' },
-        { code: 'else:', explanation: 'Plan final solo si ninguna pregunta anterior se cumplió.' },
-        { code: '    print("Envío S/ 6")', explanation: 'No se ejecuta porque ya entró al `elif`.' },
+        { code: 'compra = 25', explanation: 'Guarda 25 en la caja compra.' },
+        { code: 'if compra >= 40:', explanation: '¿Llega a 40? No (False).' },
+        { code: '    print("Envío gratis")', explanation: 'Se salta.' },
+        { code: 'elif compra >= 20:', explanation: '¿Llega a 20? Sí (True).' },
+        { code: '    print("Envío S/ 3")', explanation: 'Muestra Envío S/ 3 y termina.' },
+        { code: 'else:', explanation: 'Solo corre si ninguna anterior se cumplió.' },
+        { code: '    print("Envío S/ 6")', explanation: 'Se salta.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 25 en la caja compra.',
+        variables: { compra: 25 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Probé si 25 >= 40. Dio False, sigo bajando.',
+        variables: { compra: 25 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Probé elif 25 >= 20. ¡Dio True! Entro aquí.',
+        variables: { compra: 25 },
+      },
+      {
+        lineIndex: 4,
+        explanation: 'Mostré Envío S/ 3 y salté el else.',
+        variables: { compra: 25 },
+        output: 'Envío S/ 3',
+      },
+    ],
     erroresComunes: [
-      'Escribir `else if` en dos palabras (en Python siempre se escribe junto: `elif`).',
-      'Olvidar la condición o los dos puntos `:` al final de la línea `elif`.',
+      'Escribir else if en dos palabras en vez de elif.',
+      'Olvidar la condición o los dos puntos : en elif.',
     ],
     terminosGlosario: [
       {
         term: 'elif',
-        simpleDefinition:
-          'Palabra clave de Python que significa "si no se cumplió lo anterior, prueba esta otra condición".',
+        simpleDefinition: 'Palabra de Python que prueba otra condición si la anterior falló.',
         example: 'elif compra >= 20:',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Usa `elif` cuando necesites evaluar más de dos caminos posibles.',
-        'Python evalúa de arriba hacia abajo y ejecuta solo el primer bloque que se cumpla.',
-        'Recuerda: `elif` lleva condición y dos puntos `:`; `else:` nunca lleva condición.',
+        'Usa elif cuando hay más de dos caminos.',
+        'Python entra solo en el primer camino verdadero.',
+        'elif lleva condición y :; else: no lleva condición.',
       ],
       nextLessonTeaser:
-        'En la próxima lección recorrerás todos los productos de una lista automáticamente con un bucle `for`.',
+        'Sigue: recorrer todos los productos de una lista con for.',
     },
     estimatedMinutes: 4,
     xpReward: 35,
@@ -253,52 +279,74 @@ export const PYTHON_UNIT2_LESSONS: Lesson[] = [
     title: 'Recorrer una lista con for',
     subtitle: 'Visita automáticamente cada elemento de una lista sin repetir el mismo código.',
     gancho:
-      'Si tu lista de compras tiene 15 productos, no escribirías 15 veces `print(...)`. Con un bucle `for`, Python revisa cada producto uno por uno por ti.',
+      'Tu lista tiene 15 productos. En vez de escribir 15 veces print(), un bucle for los recorre solo.',
+    paraQue:
+      'Esto sirve para repetir una acción con cada dato de una lista sin copiar código.',
     conceptAnalogy:
-      'Un bucle `for` es como pasar por la caja de la bodega: el cajero toma un producto de la canasta, lo registra y pasa al siguiente hasta vaciar la lista.',
+      'Un bucle for es lavar platos de una pila. Haces lo mismo con cada plato hasta terminar la lista.',
+    dondeDejaDeParecerse:
+      'En cada vuelta la caja producto cambia sola al siguiente dato. Sin sangría, esa línea queda fuera del bucle.',
     analogiaAlternativa:
-      'Piensa en saludar a cada persona de un grupo de WhatsApp: haces la misma acción ("Hola...") con cada nombre de la lista, en orden.',
-    contextoLocal: 'Revisar productos de la canasta de compras y cobrar pasajes en orden.',
+      'Piensa en saludar a cada contacto de un grupo de WhatsApp: repites "Hola" con cada nombre en orden.',
+    contextoLocal: 'Revisar productos de la canasta de compras.',
     ejemploComentado: {
       title: 'Mostrar cada producto de la bolsa',
       language: 'python',
       lines: [
-        { code: 'compras = ["pan", "leche", "arroz"]', explanation: 'Lista con tres productos.' },
-        {
-          code: 'for producto in compras:',
-          explanation: 'Toma cada elemento de `compras`, uno por vez, y lo guarda en `producto`.',
-        },
-        {
-          code: '    print(f"Falta comprar: {producto}")',
-          explanation: 'Con sangría: se ejecuta una vez por cada producto de la lista.',
-        },
+        { code: 'compras = ["pan", "leche", "arroz"]', explanation: 'Crea la lista con 3 productos.' },
+        { code: 'for producto in compras:', explanation: 'Toma cada producto uno por uno en producto.' },
+        { code: '    print(f"Falta: {producto}")', explanation: 'Se repite 3 veces con sangría.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Creé la lista compras con 3 productos.',
+        variables: { compras: '["pan", "leche", "arroz"]' },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 1: producto vale "pan" y lo imprimo.',
+        variables: { producto: '"pan"' },
+        output: 'Falta: pan',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 2: producto cambia a "leche" y lo imprimo.',
+        variables: { producto: '"leche"' },
+        output: 'Falta: pan\nFalta: leche',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 3: producto cambia a "arroz" y termina.',
+        variables: { producto: '"arroz"' },
+        output: 'Falta: pan\nFalta: leche\nFalta: arroz',
+      },
+    ],
     erroresComunes: [
-      'Olvidar los dos puntos `:` al final de `for producto in compras:`.',
-      'Olvidar la sangría de 4 espacios en las líneas que van dentro del bucle.',
+      'Olvidar los dos puntos : al final de for producto in compras:.',
+      'Olvidar la sangría de 4 espacios dentro del bucle.',
     ],
     terminosGlosario: [
       {
         term: 'Bucle',
-        simpleDefinition:
-          'Instrucción que repite un bloque de código varias veces de forma automática.',
+        simpleDefinition: 'Instrucción que repite un bloque varias veces de forma automática.',
         example: 'for producto in compras: print(producto)',
       },
       {
         term: 'Iteración',
-        simpleDefinition: 'Cada una de las vueltas o pasos individuales que da un bucle.',
-        example: 'En una lista de 3 productos, el bucle hace 3 iteraciones.',
+        simpleDefinition: 'Cada vuelta individual que da un bucle.',
+        example: 'Con 3 productos el bucle hace 3 iteraciones.',
       },
     ],
     resumen: {
       learnedPoints: [
-        '`for elemento in lista:` recorre todos los datos de la lista de principio a fin.',
-        'El bloque repetido siempre va debajo con sangría de 4 espacios.',
-        'Si la lista crece a 100 productos, tu bucle `for` sigue teniendo solo 2 líneas.',
+        'for elemento in lista: recorre toda la lista.',
+        'Lo que se repite va con sangría de 4 espacios.',
+        'Sirve igual para 3 o para 100 productos.',
       ],
       nextLessonTeaser:
-        'En la siguiente lección aprenderás a repetir una acción mientras se cumpla una condición usando `while`.',
+        'Sigue: repetir mientras se cumpla una condición con while.',
     },
     estimatedMinutes: 4,
     xpReward: 35,
@@ -493,45 +541,70 @@ export const PYTHON_UNIT2_LESSONS: Lesson[] = [
     title: 'Repetir mientras se cumpla (while)',
     subtitle: 'Usa `while` para repetir pasos hasta alcanzar una meta, actualizando siempre el contador.',
     gancho:
-      'Imagina juntar monedas en una alcancía hasta llegar a S/ 10 para el menú: mientras todavía te falte dinero, sigues echando monedas.',
+      'Juntas monedas en una alcancía hasta llegar a S/ 10. Mientras falte dinero, sigues echando monedas.',
+    paraQue:
+      'Esto sirve para repetir pasos mientras una condición siga siendo cierta.',
     conceptAnalogy:
-      '`while` (que significa "mientras") es como un vigilante en la puerta: revisa la condición antes de cada vuelta y sigue repitiendo mientras sea verdadera.',
+      'while ("mientras") es llenar una jarra de agua. Mientras no llegue a la marca, sigues sirviendo.',
+    dondeDejaDeParecerse:
+      'Si olvidas actualizar la variable dentro del while, la condición nunca cambia y creas un bucle infinito.',
     analogiaAlternativa:
-      'Piensa en llenar una jarra con agua: mientras no llegue a la marca, sigues sirviendo. Apenas llega, cierras el caño para que no se rebalse.',
-    contextoLocal: 'Ahorrar soles en una alcancía y contar entregas pendientes de mototaxi.',
+      'Piensa en contar vueltas en una pista: mientras queden vueltas pendientes, sigues corriendo y restas una.',
+    contextoLocal: 'Ahorrar soles y contar entregas pendientes de mototaxi.',
     ejemploComentado: {
       title: 'Contar 3 entregas pendientes de delivery',
       language: 'python',
       lines: [
-        { code: 'pendientes = 3', explanation: 'Empezamos con 3 entregas por hacer.' },
-        { code: 'while pendientes > 0:', explanation: 'Mientras quede al menos 1 entrega, repite el bloque.' },
-        { code: '    print(f"Faltan {pendientes} entregas")', explanation: 'Muestra cuántas faltan.' },
-        {
-          code: '    pendientes = pendientes - 1',
-          explanation: 'Paso clave: resta 1 en cada vuelta para que el bucle termine al llegar a 0.',
-        },
+        { code: 'pendientes = 3', explanation: 'Empieza con 3 entregas en la caja pendientes.' },
+        { code: 'while pendientes > 0:', explanation: 'Repite mientras pendientes sea mayor que 0.' },
+        { code: '    print(f"Faltan {pendientes}")', explanation: 'Muestra cuántas faltan.' },
+        { code: '    pendientes = pendientes - 1', explanation: 'Resta 1 para acercarse a 0 y poder terminar.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 3 en la caja pendientes.',
+        variables: { pendientes: 3 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 1: 3 > 0 es True. Muestro Faltan 3 y resto 1.',
+        variables: { pendientes: 2 },
+        output: 'Faltan 3',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Vuelta 2: 2 > 0 es True. Muestro Faltan 2 y resto 1.',
+        variables: { pendientes: 1 },
+        output: 'Faltan 3\nFaltan 2',
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Vuelta 3: muestro Faltan 1, pendientes llega a 0 y el bucle termina.',
+        variables: { pendientes: 0 },
+        output: 'Faltan 3\nFaltan 2\nFaltan 1',
+      },
+    ],
     erroresComunes: [
-      'Olvidar cambiar la variable dentro del `while`, creando un bucle infinito que nunca termina.',
-      'Escribir una condición que nunca se cumple desde el inicio (el bucle da 0 vueltas).',
+      'Olvidar cambiar la variable dentro del while (bucle infinito).',
+      'Escribir una condición falsa desde el inicio (da 0 vueltas).',
     ],
     terminosGlosario: [
       {
         term: 'Bucle infinito',
-        simpleDefinition:
-          'Bucle `while` cuya condición nunca se vuelve falsa porque la variable de control no cambia.',
-        example: 'Si pendientes sigue siempre en 3, while pendientes > 0: nunca se detiene.',
+        simpleDefinition: 'Bucle while que nunca se detiene porque su variable nunca cambia.',
+        example: 'Si pendientes queda en 3, while pendientes > 0: no termina.',
       },
     ],
     resumen: {
       learnedPoints: [
-        '`while condicion:` repite su bloque mientras la condición siga siendo verdadera.',
-        'Siempre actualiza la variable dentro del `while` para evitar un bucle infinito.',
-        'Usa `for` cuando recorres una lista; usa `while` cuando repites hasta cumplir una meta.',
+        'while repite mientras la condición sea verdadera.',
+        'Actualiza siempre la variable para evitar un bucle infinito.',
+        'Usa for para listas y while para metas.',
       ],
       nextLessonTeaser:
-        'En la próxima lección aprenderás a empaquetar pasos repetidos en tus propias funciones con `def`.',
+        'Sigue: empaquetar pasos repetidos en funciones con def.',
     },
     estimatedMinutes: 4,
     xpReward: 35,
@@ -741,50 +814,59 @@ export const PYTHON_UNIT2_LESSONS: Lesson[] = [
     title: 'Crear tus propias funciones con def',
     subtitle: 'Guarda un grupo de pasos bajo un nombre corto para reutilizarlo cuando quieras.',
     gancho:
-      'Si tu bodega imprime siempre el mismo encabezado en cada recibo, no conviene copiar y pegar las mismas 3 líneas diez veces: lo guardas una vez en una función.',
+      'Tu bodega imprime siempre el mismo encabezado en cada recibo. En vez de copiarlo, lo guardas en una función.',
+    paraQue:
+      'Esto sirve para agrupar pasos bajo un nombre corto y reutilizarlos sin repetir código.',
     conceptAnalogy:
-      'Una función es como un botón de acceso rápido en un horno microondas: programas los pasos una sola vez con `def` y luego los activas con solo llamarla por su nombre.',
+      'Una función es una receta con nombre en tu cuaderno. La escribes una vez con def y luego solo dices su nombre.',
+    dondeDejaDeParecerse:
+      'Escribir def solo guarda la receta en memoria. No muestra nada hasta que la llamas con paréntesis ().',
     analogiaAlternativa:
-      'Piensa en una receta anotada en una tarjeta con título "Salsa criolla": cuando la necesitas, dices "prepara la salsa criolla" sin repetir cada paso.',
-    contextoLocal: 'Encabezado de recibos de bodega y saludos automáticos de atención.',
+      'Piensa en un botón rápido de microondas: programas los pasos una vez y los activas con un toque.',
+    contextoLocal: 'Encabezados de recibos en la bodega.',
     ejemploComentado: {
       title: 'Definir y llamar una función en Python',
       language: 'python',
       lines: [
-        {
-          code: 'def mostrar_encabezado():',
-          explanation: '`def` define una nueva función llamada `mostrar_encabezado`. Lleva `():`.',
-        },
-        {
-          code: '    print("=== BODEGA DON PEPE ===")',
-          explanation: 'Con sangría: todo lo que va adentro se guarda para cuando la llamemos.',
-        },
-        {
-          code: 'mostrar_encabezado()',
-          explanation: 'Aquí la llamamos (sin `def` ni `:`) para que se ejecute en pantalla.',
-        },
+        { code: 'def mostrar_encabezado():', explanation: 'Guarda la receta mostrar_encabezado con ():.' },
+        { code: '    print("=== BODEGA DON PEPE ===")', explanation: 'Paso guardado adentro con sangría.' },
+        { code: 'mostrar_encabezado()', explanation: 'Llama la función para ejecutarla en pantalla.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé la receta mostrar_encabezado. Aún no muestra nada.',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Llamé a mostrar_encabezado(). Ahora Python salta adentro.',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Ejecuté la línea de adentro y mostré el encabezado.',
+        output: '=== BODEGA DON PEPE ===',
+      },
+    ],
     erroresComunes: [
-      'Definir la función con `def` pero olvidar llamarla después (no imprime nada).',
-      'Olvidar los paréntesis `()` o los dos puntos `:` al final de `def nombre():`.',
+      'Definir la función con def pero olvidar llamarla después.',
+      'Olvidar los paréntesis () o los dos puntos : en def.',
     ],
     terminosGlosario: [
       {
         term: 'Función',
-        simpleDefinition:
-          'Bloque de código con nombre propio creado con `def` que puedes llamar cuantas veces quieras sin repetir código.',
+        simpleDefinition: 'Bloque de pasos guardado con un nombre (def) para reutilizarlo.',
         example: 'def saludar(): print("Hola")',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Creas una función con `def nombre():` y su código adentro con sangría.',
-        'Definir una función solo la guarda; para ejecutarla debes llamarla con `nombre()`.',
-        'Las funciones mantienen tu código limpio, corto y fácil de corregir en un solo lugar.',
+        'def nombre(): guarda una función con sangría adentro.',
+        'Solo se ejecuta cuando la llamas con nombre().',
+        'Evita copiar y pegar el mismo código.',
       ],
       nextLessonTeaser:
-        'En la próxima lección le pasarás datos a tus funciones (parámetros) y harás que devuelvan resultados con `return`.',
+        'Sigue: pasar datos a tus funciones y recibir resultados con return.',
     },
     estimatedMinutes: 4,
     xpReward: 35,
@@ -992,57 +1074,72 @@ export const PYTHON_UNIT2_LESSONS: Lesson[] = [
     title: 'Parámetros y return en funciones',
     subtitle: 'Dale datos de entrada a una función y recibe el resultado calculado con `return`.',
     gancho:
-      'Una calculadora de vuelto no sirve si siempre resta 20 menos 14. Necesita recibir cualquier pago y cualquier gasto, y devolverte el vuelto exacto.',
+      'Tu calculadora de vuelto debe servir para cualquier billete y cualquier gasto, no solo para 20 menos 14.',
+    paraQue:
+      'Esto sirve para pasar datos distintos a una función (parámetros) y recibir el resultado (return).',
     conceptAnalogy:
-      'Piensa en una licuadora: las frutas que metes arriba son los parámetros (entradas) y el jugo que sale en el vaso es el `return` (resultado).',
+      'Una función es una cocina. Los ingredientes son los parámetros y el plato servido al cliente es return.',
+    dondeDejaDeParecerse:
+      'print solo grita el plato en voz alta. En cambio, return te entrega el plato para guardarlo y usarlo después.',
     analogiaAlternativa:
-      'Es como pedirle el vuelto al bodeguero: le das tu billete y el monto de compra (parámetros), y él te devuelve las monedas (return).',
-    contextoLocal: 'Calcular vueltos, totales de pan y descuentos de bodega con cualquier monto.',
+      'Es pedir vuelto al bodeguero: le das tu billete y el gasto (parámetros), y él te devuelve las monedas (return).',
+    contextoLocal: 'Calcular vueltos de cualquier compra en la bodega.',
     ejemploComentado: {
       title: 'Función reutilizable para calcular el vuelto',
       language: 'python',
       lines: [
-        {
-          code: 'def calcular_vuelto(pago, gasto):',
-          explanation: '`pago` y `gasto` son los parámetros: los datos que recibe la función.',
-        },
-        {
-          code: '    return pago - gasto',
-          explanation: '`return` devuelve el resultado para poder guardarlo o imprimirlo.',
-        },
-        {
-          code: 'vuelto = calcular_vuelto(50, 32)',
-          explanation: 'Pasamos 50 y 32; la función devuelve 18 y lo guardamos en `vuelto`.',
-        },
+        { code: 'def calcular_vuelto(pago, gasto):', explanation: 'Recibe dos parámetros: pago y gasto.' },
+        { code: '    return pago - gasto', explanation: 'Devuelve el resultado de la resta.' },
+        { code: 'vuelto = calcular_vuelto(50, 32)', explanation: 'Pasa 50 y 32; guarda 18 en vuelto.' },
         { code: 'print(vuelto)', explanation: 'Muestra 18 en pantalla.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé la receta calcular_vuelto(pago, gasto).',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Llamé calcular_vuelto(50, 32). Entran pago=50 y gasto=32.',
+        variables: { pago: 50, gasto: 32 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'return calcula 50 - 32 y devuelve 18.',
+        variables: { pago: 50, gasto: 32, vuelto: 18 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Mostré el vuelto guardado (18) en la consola.',
+        variables: { vuelto: 18 },
+        output: '18',
+      },
+    ],
     erroresComunes: [
-      'Confundir `print()` con `return` (`print` solo muestra en pantalla; `return` entrega el dato para seguir usándolo).',
+      'Confundir print() (solo muestra) con return (entrega el resultado).',
       'Pasar menos datos de los parámetros que pide la función.',
     ],
     terminosGlosario: [
       {
         term: 'Parámetro',
-        simpleDefinition:
-          'Dato de entrada que va dentro de los paréntesis de una función para que trabaje con valores distintos cada vez.',
-        example: 'En def calcular_vuelto(pago, gasto):, pago y gasto son parámetros.',
+        simpleDefinition: 'Dato de entrada entre paréntesis que recibe una función.',
+        example: 'En def calcular_vuelto(pago, gasto): son pago y gasto.',
       },
       {
         term: 'Retorno',
-        simpleDefinition:
-          'Resultado que una función entrega de vuelta al programa mediante la palabra clave `return`.',
+        simpleDefinition: 'Resultado que una función entrega usando la palabra return.',
         example: 'return pago - gasto',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Los parámetros van entre paréntesis en `def nombre(dato1, dato2):`.',
-        '`return` devuelve el resultado calculado para guardarlo en una variable o imprimirlo.',
-        'Con parámetros y `return`, una sola función resuelve cientos de casos distintos.',
+        'Los parámetros van entre paréntesis en def.',
+        'return devuelve el resultado para guardarlo en una variable.',
+        'print muestra; return entrega el dato.',
       ],
       nextLessonTeaser:
-        'En la última lección harás un repaso general y construirás tu mini proyecto de presupuesto de compras.',
+        'Sigue: tu mini proyecto final de presupuesto semanal en soles.',
     },
     estimatedMinutes: 5,
     xpReward: 40,
@@ -1242,38 +1339,62 @@ export const PYTHON_UNIT2_LESSONS: Lesson[] = [
     title: 'Repaso y mini proyecto: Presupuesto de compras',
     subtitle: 'Combina `elif`, bucles, funciones y variables para controlar un presupuesto real en soles.',
     gancho:
-      'Antes de salir al mercado con S/ 50, puedes revisar tus compras, sumar el gasto y saber al instante cuánto te queda. Eso harás en tu proyecto final de Python.',
+      'Sales al mercado con S/ 50. Sumas tus gastos y calculas al instante cuánto saldo te queda.',
+    paraQue:
+      'Esto sirve para unir listas, bucles, decisiones y funciones en una calculadora útil de presupuesto.',
     conceptAnalogy:
-      'Un programa real une piezas pequeñas que ya dominas: listas para los productos, bucles para revisarlos, decisiones para avisar y funciones para no repetir cuentas.',
+      'Armar este proyecto es llevar tu libreta semanal en Excel: anotas presupuesto, sumas gastos y ves el saldo libre.',
+    dondeDejaDeParecerse:
+      'En papel puedes corregir una suma al vuelo. En código debes escribir exacto cada variable y la letra f en el print.',
     analogiaAlternativa:
-      'Es como armar un presupuesto familiar en una hoja limpia: anotas cuánto tienes, sumas lo que gastas y ves claramente cuánto te sobra.',
-    contextoLocal: 'Presupuesto del mercado semanal en soles con cálculo de saldo restante.',
+      'Piensa en ordenar tu billetera al volver del mercado: comparas con cuánto saliste y cuánto gastaste.',
+    contextoLocal: 'Presupuesto semanal del mercado en soles.',
     ejemploComentado: {
       title: 'Resumen de presupuesto semanal',
       language: 'python',
       lines: [
-        { code: 'presupuesto = 50', explanation: 'Dinero disponible en soles para el mercado.' },
-        { code: 'gasto = 18 + 14 + 9', explanation: 'Sumamos tres compras: arroz, pollo y verduras.' },
-        { code: 'saldo = presupuesto - gasto', explanation: 'Calculamos cuánto dinero queda libre.' },
-        {
-          code: 'print(f"Saldo restante: S/ {saldo}")',
-          explanation: 'Mostramos el resultado final de forma clara en pantalla.',
-        },
+        { code: 'presupuesto = 50', explanation: 'Guarda S/ 50 en presupuesto.' },
+        { code: 'gasto = 18 + 14 + 9', explanation: 'Suma tres compras y guarda 41 en gasto.' },
+        { code: 'saldo = presupuesto - gasto', explanation: 'Resta 50 - 41 y guarda 9 en saldo.' },
+        { code: 'print(f"Saldo restante: S/ {saldo}")', explanation: 'Muestra el saldo final claro.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 50 en la caja presupuesto.',
+        variables: { presupuesto: 50 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Sumé 18 + 14 + 9 y guardé 41 en gasto.',
+        variables: { presupuesto: 50, gasto: 41 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Resté 50 - 41 y guardé 9 en saldo.',
+        variables: { presupuesto: 50, gasto: 41, saldo: 9 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Armé el mensaje final con saldo = 9.',
+        variables: { presupuesto: 50, gasto: 41, saldo: 9 },
+        output: 'Saldo restante: S/ 9',
+      },
+    ],
     erroresComunes: [
-      'Olvidar la `f` en el `print` final o escribir mal el nombre de la variable `saldo`.',
-      'Sumar en vez de restar al calcular el saldo que queda.',
+      'Olvidar la f en el print final.',
+      'Sumar en vez de restar al calcular el saldo restante.',
     ],
     terminosGlosario: [],
     resumen: {
       learnedPoints: [
-        'Completaste la Unidad 2 de Python: `elif`, bucles `for` y `while`, y funciones con `def`, parámetros y `return`.',
-        'Ya puedes leer, depurar y escribir pequeños programas completos para tareas cotidianas.',
-        'Construiste tu calculadora de presupuesto semanal en soles desde cero.',
+        'Completaste todo el curso de Python desde Cero.',
+        'Dominas elif, bucles for/while, funciones, parámetros y return.',
+        'Construiste tu calculadora de presupuesto semanal en soles.',
       ],
       nextLessonTeaser:
-        '¡Dominaste Fundamentos y Python desde cero! Ya estás listo para explorar el modo Sandbox o nuevos cursos.',
+        '¡Excelente trabajo! Ya puedes explorar Terminal y Git o el modo Sandbox.',
     },
     estimatedMinutes: 5,
     xpReward: 60,

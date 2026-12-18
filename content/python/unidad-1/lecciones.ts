@@ -12,58 +12,65 @@ export const PYTHON_UNIT1_LESSONS: Lesson[] = [
     title: 'Tu primer mensaje con print()',
     subtitle: 'Haz que Python muestre textos claros en la consola usando paréntesis y comillas.',
     gancho:
-      'Cuando entras a una bodega y ves un cartel que dice "Hay pan caliente", ese aviso te informa al instante. En Python, `print()` es tu cartel en pantalla.',
+      'En la bodega un cartel dice "Hay pan caliente". En Python tú escribes ese cartel con print().',
+    paraQue:
+      'Esto sirve para que tu programa muestre avisos, precios o respuestas en la consola.',
     conceptAnalogy:
-      '`print()` funciona como el altavoz de tu programa: todo texto que pongas entre comillas dentro de los paréntesis aparece en la consola.',
+      'print() es un altavoz. Todo texto (string) entre comillas dentro de sus paréntesis aparece en la consola.',
+    dondeDejaDeParecerse:
+      'Al hablar no importan las comillas ni mayúsculas. En código, si escribes Print o olvidas una comilla, falla la sintaxis.',
     analogiaAlternativa:
-      'Imagina escribir un aviso en el grupo de WhatsApp familiar: las comillas son tu mensaje exacto y `print()` es el botón de enviar para que todos lo lean.',
-    contextoLocal: 'Carteles de bodega, avisos de pan caliente y mensajes en WhatsApp.',
+      'Piensa en enviar un mensaje en WhatsApp. Las comillas son tu texto y print() es el botón de enviar.',
+    contextoLocal: 'Carteles de bodega y avisos de pan caliente.',
     ejemploComentado: {
       title: 'Dos avisos en la pantalla de la bodega',
       language: 'python',
       lines: [
-        {
-          code: 'print("Hay pan caliente")',
-          explanation: 'Muestra el primer aviso en pantalla. Las comillas indican que es texto.',
-        },
-        {
-          code: 'print("Atendemos hasta las 9 pm")',
-          explanation: 'Cada print() escribe en una línea nueva, justo debajo de la anterior.',
-        },
+        { code: 'print("Hay pan caliente")', explanation: 'Muestra el primer aviso en la consola.' },
+        { code: 'print("Atendemos hasta las 9 pm")', explanation: 'Escribe el segundo aviso en la línea siguiente.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Python lee print y muestra Hay pan caliente.',
+        output: 'Hay pan caliente',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Ejecuta el segundo print y escribe el horario abajo.',
+        output: 'Hay pan caliente\nAtendemos hasta las 9 pm',
+      },
+    ],
     erroresComunes: [
-      'Olvidar las comillas alrededor del texto (Python cree que buscas una variable).',
-      'Olvidar cerrar el paréntesis al final o escribir Print con mayúscula.',
+      'Olvidar las comillas alrededor del texto.',
+      'Escribir Print con mayúscula o olvidar cerrar el paréntesis.',
     ],
     terminosGlosario: [
       {
         term: 'Consola',
-        simpleDefinition:
-          'Ventana o área de texto donde tu programa muestra mensajes y resultados al ejecutarse.',
-        example: 'Cuando corres print("Hola"), la consola muestra: Hola',
+        simpleDefinition: 'Pantalla donde tu programa muestra los mensajes que escribe print().',
+        example: 'print("Hola") muestra Hola en la consola.',
       },
       {
         term: 'Sintaxis',
-        simpleDefinition:
-          'Reglas de escritura de un lenguaje de programación, igual que la ortografía en español.',
-        example: 'En Python, print() siempre va en minúsculas y con paréntesis.',
+        simpleDefinition: 'Reglas de escritura del lenguaje, como la ortografía en español.',
+        example: 'print() siempre va en minúsculas y con paréntesis.',
       },
       {
         term: 'String',
-        simpleDefinition:
-          'Cualquier texto escrito entre comillas, como un nombre, una dirección o un mensaje.',
+        simpleDefinition: 'Texto rodeado de comillas, como un nombre o un mensaje.',
         example: '"Bodega Don Pepe" es un string.',
       },
     ],
     resumen: {
       learnedPoints: [
-        '`print()` muestra información en la consola, una línea por cada llamada.',
-        'Todo texto (string) debe ir rodeado de comillas dobles o simples.',
-        'La sintaxis importa: `print` siempre va en minúsculas y con paréntesis abiertos y cerrados.',
+        'print() muestra texto en la consola.',
+        'Todo texto (string) va entre comillas.',
+        'La sintaxis exige print en minúsculas y paréntesis cerrados.',
       ],
       nextLessonTeaser:
-        'En la próxima lección guardarás precios y nombres en variables para reutilizarlos sin volver a escribirlos.',
+        'Sigue: guardar precios y nombres en cajas con etiqueta (variables).',
     },
     estimatedMinutes: 4,
     xpReward: 30,
@@ -274,48 +281,73 @@ export const PYTHON_UNIT1_LESSONS: Lesson[] = [
     title: 'Guardar datos en variables',
     subtitle: 'Guarda precios, nombres y cantidades con una etiqueta clara para usarlos cuando quieras.',
     gancho:
-      'Si el precio del pan sube o cambia el costo del pasaje, no quieres corregir diez cuadernos: cambias un solo dato y todo se actualiza.',
+      'Sube el precio del pan en tu bodega. Cambias un solo dato y todas tus cuentas se actualizan.',
+    paraQue:
+      'Esto sirve para guardar precios y cantidades con nombre y reutilizarlos sin repetir.',
     conceptAnalogy:
-      'Una variable en Python es como un frasco de cocina con etiqueta: la etiqueta es el nombre (`precio_pan`) y adentro guardas el valor (`2`).',
+      'Una variable es una caja con etiqueta. La etiqueta es el nombre (pago) y adentro va el número (10).',
+    dondeDejaDeParecerse:
+      'Una caja real guarda varias cosas. Una variable guarda solo una: si guardas un valor nuevo, reemplaza al anterior.',
     analogiaAlternativa:
-      'Piensa en un contacto guardado en tu celular: en vez de memorizar el número cada vez, buscas el nombre "Bodega" y el teléfono ya sabe qué número es.',
-    contextoLocal: 'Precios en soles, vuelto de la bodega y pasaje de mototaxi.',
+      'Piensa en tus contactos del celular. Buscas el nombre "Bodega" en vez de recordar 9 dígitos.',
+    contextoLocal: 'Precios en soles y vuelto del pan en la bodega.',
     ejemploComentado: {
       title: 'Calcular el vuelto del pan en Python',
       language: 'python',
       lines: [
-        { code: 'pago = 10', explanation: 'Guardamos 10 soles en la variable llamada pago.' },
-        { code: 'gasto = 4', explanation: 'Guardamos 4 soles en la variable llamada gasto.' },
-        { code: 'vuelto = pago - gasto', explanation: 'Usamos el operador `-` para restar y guardar el vuelto.' },
-        { code: 'print(vuelto)', explanation: 'Muestra 6 en pantalla. Sin comillas, porque es una variable.' },
+        { code: 'pago = 10', explanation: 'Guarda 10 en la caja pago.' },
+        { code: 'gasto = 4', explanation: 'Guarda 4 en la caja gasto.' },
+        { code: 'vuelto = pago - gasto', explanation: 'Resta 10 - 4 y guarda 6 en vuelto.' },
+        { code: 'print(vuelto)', explanation: 'Abre la caja vuelto y muestra 6.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 10 en la caja pago.',
+        variables: { pago: 10 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Guardé 4 en la caja gasto.',
+        variables: { pago: 10, gasto: 4 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Resté 10 - 4 y guardé 6 en la caja vuelto.',
+        variables: { pago: 10, gasto: 4, vuelto: 6 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Abrí la caja vuelto y mostré 6 en la consola.',
+        variables: { pago: 10, gasto: 4, vuelto: 6 },
+        output: '6',
+      },
+    ],
     erroresComunes: [
-      'Poner comillas al nombre de una variable dentro de `print("vuelto")` y mostrar la palabra en vez del número.',
-      'Usar espacios en el nombre de una variable (en Python se usa guion bajo `_`, como `precio_pan`).',
+      'Poner comillas al nombre en print("vuelto") y mostrar la palabra en vez del número.',
+      'Usar espacios en el nombre: usa guion bajo como precio_pan.',
     ],
     terminosGlosario: [
       {
         term: 'Variable',
-        simpleDefinition:
-          'Nombre con etiqueta donde guardas un dato (número o texto) para usarlo y actualizarlo después.',
+        simpleDefinition: 'Caja con etiqueta donde guardas un dato para usarlo después.',
         example: 'pasaje = 3',
       },
       {
         term: 'Operador',
-        simpleDefinition:
-          'Símbolo que realiza una operación, como sumar (`+`), restar (`-`), multiplicar (`*`) o asignar (`=`).',
-        example: 'total = 5 + 3 usa los operadores = y +.',
+        simpleDefinition: 'Símbolo que opera dos datos: +, -, * o =.',
+        example: 'total = 5 + 3',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Creas una variable poniendo `nombre = valor` (el signo `=` significa "guarda aquí").',
-        'Los nombres de variables no llevan espacios; usa guion bajo como `precio_pan`.',
-        'Para imprimir el valor guardado, escribe `print(nombre)` sin comillas.',
+        'Creas una variable con nombre = valor.',
+        'Los nombres no llevan espacios; usa guion bajo.',
+        'Para mostrar su contenido, escribe print(nombre) sin comillas.',
       ],
       nextLessonTeaser:
-        'En la siguiente lección mezclarás tus variables dentro de frases bonitas usando f-strings.',
+        'Sigue: mezclar tus variables dentro de frases claras con f-strings.',
     },
     estimatedMinutes: 4,
     xpReward: 30,
@@ -524,44 +556,65 @@ export const PYTHON_UNIT1_LESSONS: Lesson[] = [
     title: 'Mensajes personalizados con f-strings',
     subtitle: 'Inserta tus variables dentro de una frase clara usando la letra `f` y llaves `{}`.',
     gancho:
-      'Cuando pides delivery, la app no te manda un número suelto como "18"; te dice "Hola Carlos, tu total es S/ 18". Eso se hace con un f-string.',
+      'El delivery no te manda un "18" suelto. Te dice: "Hola Rosa, tu total es S/ 18".',
+    paraQue:
+      'Esto sirve para insertar el valor de tus variables dentro de una frase clara.',
     conceptAnalogy:
-      'Un f-string es como un recibo impreso con espacios en blanco: pones una `f` antes de las comillas y cada `{variable}` se rellena sola con su valor.',
+      'Un f-string es un recibo con espacios en blanco. Pones f antes de las comillas y cada {variable} se rellena sola.',
+    dondeDejaDeParecerse:
+      'Si olvidas la letra f delante de las comillas, Python no reemplaza nada: imprime literalmente {cliente}.',
     analogiaAlternativa:
-      'Piensa en un saludo de cumpleaños con plantilla: "Feliz día, {nombre}". Solo cambias el nombre guardado y el mensaje se arma automático.',
-    contextoLocal: 'Recibos de bodega en soles y mensajes de confirmación de delivery.',
+      'Piensa en una tarjeta de saludo: "Feliz día, {nombre}". Cambias el nombre y la frase se arma sola.',
+    contextoLocal: 'Recibos en soles y avisos de delivery.',
     ejemploComentado: {
       title: 'Armar un aviso de delivery en Python',
       language: 'python',
       lines: [
-        { code: 'cliente = "Rosa"', explanation: 'Guardamos el nombre del cliente.' },
-        { code: 'total = 18', explanation: 'Guardamos el monto a pagar en soles.' },
+        { code: 'cliente = "Rosa"', explanation: 'Guarda "Rosa" en la caja cliente.' },
+        { code: 'total = 18', explanation: 'Guarda 18 en la caja total.' },
         {
           code: 'print(f"Hola {cliente}, tu total es S/ {total}")',
-          explanation: 'La `f` antes de las comillas reemplaza `{cliente}` por Rosa y `{total}` por 18.',
+          explanation: 'Reemplaza {cliente} por Rosa y {total} por 18.',
         },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé "Rosa" en la caja cliente.',
+        variables: { cliente: '"Rosa"' },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Guardé 18 en la caja total.',
+        variables: { cliente: '"Rosa"', total: 18 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'La f abrió las cajas cliente y total y armó el mensaje.',
+        variables: { cliente: '"Rosa"', total: 18 },
+        output: 'Hola Rosa, tu total es S/ 18',
+      },
+    ],
     erroresComunes: [
-      'Olvidar la letra `f` delante de las comillas (Python imprime literalmente `{nombre}` en pantalla).',
-      'Usar paréntesis `(nombre)` en vez de llaves `{nombre}` dentro del texto.',
+      'Olvidar la f antes de las comillas.',
+      'Usar paréntesis (nombre) en lugar de llaves {nombre}.',
     ],
     terminosGlosario: [
       {
         term: 'f-string',
-        simpleDefinition:
-          'Texto que lleva una `f` antes de las comillas para insertar variables dentro usando llaves `{}`.',
+        simpleDefinition: 'Texto con f delante que inserta variables dentro usando llaves {}.',
         example: 'f"Tu vuelto es S/ {vuelto}"',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Pon la letra `f` pegada antes de la primera comilla: `f"..."`.',
-        'Cada variable que quieras insertar va dentro de llaves: `{variable}`.',
-        'Si olvidas la `f`, Python mostrará las llaves literalmente en lugar del valor.',
+        'Pon f pegada antes de la comilla: f"...".',
+        'Cada variable va entre llaves: {variable}.',
+        'Sin la f, Python muestra las llaves literalmente.',
       ],
       nextLessonTeaser:
-        'En la siguiente lección enseñarás a Python a tomar decisiones según si alcanza o no el dinero.',
+        'Sigue: tomar decisiones en Python con if y else.',
     },
     estimatedMinutes: 4,
     xpReward: 30,
@@ -768,64 +821,74 @@ export const PYTHON_UNIT1_LESSONS: Lesson[] = [
     title: 'Decisiones en Python con if y else',
     subtitle: 'Usa `if`, `else`, dos puntos `:` y sangría para que tu programa elija un camino.',
     gancho:
-      'Cuando miras tu billetera antes de pedir un delivery: si te alcanza la plata, haces el pedido; si no, cocinas en casa. En Python decides así con `if` y `else`.',
+      'Miras tu billetera antes de pedir menú. Si te alcanza, pides. Si no, cocinas en casa.',
+    paraQue:
+      'Esto sirve para que Python elija qué código ejecutar según una pregunta de sí o no.',
     conceptAnalogy:
-      '`if` y `else` son un desvío con semáforo: si la condición es verdadera (`True`), sigues el primer camino; si es falsa (`False`), tomas el camino del `else`.',
+      'Un condicional if / else es un semáforo. Si la respuesta booleana es True, avanzas por if. Si es False, vas por else.',
+    dondeDejaDeParecerse:
+      'En Python solo corre un camino, nunca los dos. Además, if y else llevan dos puntos (:) y sangría adentro.',
     analogiaAlternativa:
-      'Piensa en la bodega: si llevas bolsa propia, guardas tus compras ahí; si no (`else`), pides una bolsa al bodeguero.',
-    contextoLocal: 'Revisar si alcanza el dinero para el menú, el pasaje o el delivery.',
+      'Piensa en la bodega: si llevas bolsa propia guardas ahí; si no (else), pides una bolsa.',
+    contextoLocal: 'Revisar si alcanza el dinero para el menú del día.',
     ejemploComentado: {
       title: 'Decidir si alcanza para el menú del día',
       language: 'python',
       lines: [
-        { code: 'dinero = 15', explanation: 'Guardamos cuánto tienes en la billetera.' },
-        {
-          code: 'if dinero >= 12:',
-          explanation: 'Pregunta si 15 es mayor o igual que 12. Siempre termina con dos puntos `:`.',
-        },
-        {
-          code: '    print("Alcanza para el menú")',
-          explanation: 'Los 4 espacios al inicio (sangría) indican que esta línea va dentro del `if`.',
-        },
-        { code: 'else:', explanation: 'Camino alternativo cuando la condición no se cumple. También lleva `:`. ' },
-        {
-          code: '    print("Falta un poco más")',
-          explanation: 'Solo se ejecuta si `dinero >= 12` fuera falso.',
-        },
+        { code: 'dinero = 15', explanation: 'Guarda 15 en la caja dinero.' },
+        { code: 'if dinero >= 12:', explanation: '¿15 es mayor o igual que 12? Sí (True).' },
+        { code: '    print("Alcanza para el menú")', explanation: 'Corre con sangría porque dio True.' },
+        { code: 'else:', explanation: 'Plan B cuando la pregunta da False.' },
+        { code: '    print("Falta un poco más")', explanation: 'Se salta porque ya entró al if.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 15 en la caja dinero.',
+        variables: { dinero: 15 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Comparé 15 >= 12. Como dio True, entro al if.',
+        variables: { dinero: 15 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Mostré Alcanza para el menú y salté el else.',
+        variables: { dinero: 15 },
+        output: 'Alcanza para el menú',
+      },
+    ],
     erroresComunes: [
-      'Olvidar los dos puntos `:` al final de `if` o de `else`.',
-      'Escribir el `print()` pegado al borde izquierdo sin sangría (los 4 espacios).',
+      'Olvidar los dos puntos : al final de if o else.',
+      'Olvidar la sangría (4 espacios) dentro del bloque.',
     ],
     terminosGlosario: [
       {
         term: 'Condicional',
-        simpleDefinition:
-          'Estructura (`if` / `else`) que permite ejecutar distintas instrucciones según si algo se cumple o no.',
-        example: 'if dinero >= 10: ... else: ...',
+        simpleDefinition: 'Instrucción (if / else) que elige un camino según si algo se cumple.',
+        example: 'if dinero >= 12: ... else: ...',
       },
       {
         term: 'Sangría',
-        simpleDefinition:
-          'Espacios al inicio de una línea (normalmente 4) que le indican a Python qué líneas pertenecen al `if` o al `else`.',
-        example: '    print("Sí alcanza") lleva 4 espacios delante.',
+        simpleDefinition: 'Espacios al inicio de la línea que marcan qué va dentro del bloque.',
+        example: '    print("Sí alcanza") lleva 4 espacios.',
       },
       {
         term: 'Booleano',
-        simpleDefinition:
-          'Valor que solo puede ser verdadero (`True`) o falso (`False`), como la respuesta a una pregunta de sí o no.',
-        example: '15 >= 12 da como resultado True.',
+        simpleDefinition: 'Valor que solo puede ser verdadero (True) o falso (False).',
+        example: '15 >= 12 da True.',
       },
     ],
     resumen: {
       learnedPoints: [
-        '`if` ejecuta su bloque solo cuando la condición es verdadera (`True`).',
-        '`else` ofrece el plan B cuando la condición es falsa (`False`).',
-        'En Python, `if` y `else` siempre terminan con `:` y las líneas de adentro llevan sangría.',
+        'if corre cuando la condición es True.',
+        'else es el plan B cuando es False.',
+        'Ambos terminan en : y llevan sangría adentro.',
       ],
       nextLessonTeaser:
-        'En la próxima lección aprenderás a guardar varios productos juntos dentro de una lista.',
+        'Sigue: guardar varios productos juntos en una lista.',
     },
     estimatedMinutes: 5,
     xpReward: 35,
@@ -1026,50 +1089,63 @@ export const PYTHON_UNIT1_LESSONS: Lesson[] = [
     title: 'Listas: guardar varios datos juntos',
     subtitle: 'Agrupa varios elementos en orden usando corchetes `[ ]` y comas.',
     gancho:
-      'Cuando vas al mercado no llevas cinco papelitos sueltos en el bolsillo: apuntas todo en una sola lista de compras. En Python eso es una lista.',
+      'Para ir al mercado no llevas cinco papeles sueltos. Apuntas todo junto en una sola lista de compras.',
+    paraQue:
+      'Esto sirve para guardar varios datos ordenados dentro de una sola variable.',
     conceptAnalogy:
-      'Una lista es como una caja organizadora con casilleros numerados: abres corchetes `[ ]`, separas cada elemento con coma y el primer casillero siempre es el `0`.',
+      'Una lista es un edificio con pisos numerados. Cada piso guarda un dato entre corchetes [ ].',
+    dondeDejaDeParecerse:
+      'En papel empiezas a numerar en 1. En Python siempre arrancas en 0 (planta baja): compras[0] es el primero.',
     analogiaAlternativa:
-      'Piensa en los asientos numerados de una fila: todos están en orden, cada uno guarda un dato y en Python la numeración arranca en 0 (planta baja).',
-    contextoLocal: 'Lista de compras de la bodega y paradas de mototaxi.',
+      'Piensa en una fila de casilleros con número. Separados por comas, el primer casillero siempre es el 0.',
+    contextoLocal: 'Lista de compras de la bodega.',
     ejemploComentado: {
       title: 'Lista de compras en la bodega',
       language: 'python',
       lines: [
-        {
-          code: 'compras = ["pan", "leche", "huevos"]',
-          explanation: 'Creamos una lista con corchetes `[ ]` y separamos cada texto con coma.',
-        },
-        {
-          code: 'print(compras[0])',
-          explanation: 'Muestra "pan", porque en Python la primera posición siempre es 0.',
-        },
-        {
-          code: 'print(compras[1])',
-          explanation: 'Muestra "leche", que está en la segunda posición (índice 1).',
-        },
+        { code: 'compras = ["pan", "leche", "huevos"]', explanation: 'Crea la lista compras con 3 productos.' },
+        { code: 'print(compras[0])', explanation: 'Muestra "pan" (posición 0, la primera).' },
+        { code: 'print(compras[1])', explanation: 'Muestra "leche" (posición 1, la segunda).' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé los 3 productos en la lista compras.',
+        variables: { compras: '["pan", "leche", "huevos"]' },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Leí el casillero 0 (primero) y mostré pan.',
+        variables: { 'compras[0]': '"pan"' },
+        output: 'pan',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Leí el casillero 1 (segundo) y mostré leche.',
+        variables: { 'compras[1]': '"leche"' },
+        output: 'pan\nleche',
+      },
+    ],
     erroresComunes: [
-      'Creer que el primer elemento está en la posición `1` en vez de `0`.',
-      'Olvidar la coma entre dos elementos de la lista o usar paréntesis en vez de corchetes.',
+      'Pedir compras[1] pensando que es el primer producto (el primero es compras[0]).',
+      'Olvidar la coma entre dos elementos.',
     ],
     terminosGlosario: [
       {
         term: 'Lista',
-        simpleDefinition:
-          'Colección ordenada de varios valores guardados en una sola variable, entre corchetes `[ ]` y separados por comas.',
+        simpleDefinition: 'Varios valores ordenados entre corchetes [ ] y separados por comas.',
         example: 'compras = ["pan", "leche", "arroz"]',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Una lista guarda varios datos en orden entre corchetes `[ ]`, separados por comas.',
-        'Para leer un elemento específico usas su posición entre corchetes: `compras[0]`.',
-        'En Python, las posiciones siempre empiezan a contarse desde `0`, no desde `1`.',
+        'Una lista guarda datos entre corchetes [ ] con comas.',
+        'Lees un dato con su número: compras[0].',
+        'Python siempre empieza a contar desde 0.',
       ],
       nextLessonTeaser:
-        'En la última lección de la unidad repasarás todo y construirás tu recibo de bodega en soles.',
+        'Sigue: tu mini proyecto de recibo de bodega en soles.',
     },
     estimatedMinutes: 4,
     xpReward: 35,
@@ -1263,38 +1339,62 @@ export const PYTHON_UNIT1_LESSONS: Lesson[] = [
     title: 'Repaso y mini proyecto: Recibo de bodega',
     subtitle: 'Integra `print()`, variables, f-strings, decisiones y listas en un recibo real en soles.',
     gancho:
-      'Llegó el momento de juntar todo lo aprendido: vas a repasar tus herramientas de Python y armar un recibo que calcula el total y el vuelto de una compra en soles.',
+      'Carlos compra por S/ 18 y paga con S/ 20. Armaremos su recibo con vuelto en soles.',
+    paraQue:
+      'Esto sirve para unir variables, cuentas y f-strings en un recibo real de bodega.',
     conceptAnalogy:
-      'Un programa completo es como atender la caja de una bodega: anotas los precios (variables), sumas el total, calculas el vuelto y entregas un recibo claro (f-string).',
+      'Atender la caja sigue un orden claro: guardas datos en cajas, calculas el vuelto e imprimes el recibo.',
+    dondeDejaDeParecerse:
+      'En papel puedes tachar un error. En código, cualquier nombre mal escrito detiene el recibo hasta corregirlo.',
     analogiaAlternativa:
-      'Es igual que preparar un almuerzo completo: ya practicaste cada paso por separado y ahora los juntas en orden para servir el plato.',
-    contextoLocal: 'Caja de bodega: recibo personalizado en soles con total y vuelto.',
+      'Es como armar un almuerzo completo: juntas los pasos que ya sabes en un solo plato.',
+    contextoLocal: 'Recibo personalizado en soles en la bodega.',
     ejemploComentado: {
       title: 'Estructura del recibo de bodega',
       language: 'python',
       lines: [
-        { code: 'cliente = "Carlos"', explanation: 'Nombre del comprador.' },
-        { code: 'total = 12 + 6', explanation: 'Sumamos los productos comprados.' },
-        { code: 'vuelto = 20 - total', explanation: 'Calculamos el vuelto de un billete de S/ 20.' },
-        {
-          code: 'print(f"{cliente}, tu vuelto es S/ {vuelto}")',
-          explanation: 'Mostramos el recibo limpio usando un f-string.',
-        },
+        { code: 'cliente = "Carlos"', explanation: 'Guarda "Carlos" en la caja cliente.' },
+        { code: 'total = 12 + 6', explanation: 'Suma 12 + 6 y guarda 18 en total.' },
+        { code: 'vuelto = 20 - total', explanation: 'Resta 20 - 18 y guarda 2 en vuelto.' },
+        { code: 'print(f"{cliente}, tu vuelto es S/ {vuelto}")', explanation: 'Muestra el recibo completo.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé "Carlos" en cliente.',
+        variables: { cliente: '"Carlos"' },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Sumé 12 + 6 y guardé 18 en total.',
+        variables: { cliente: '"Carlos"', total: 18 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Resté 20 - 18 y guardé 2 en vuelto.',
+        variables: { cliente: '"Carlos"', total: 18, vuelto: 2 },
+      },
+      {
+        lineIndex: 3,
+        explanation: 'Armé el f-string y mostré el recibo en pantalla.',
+        variables: { cliente: '"Carlos"', total: 18, vuelto: 2 },
+        output: 'Carlos, tu vuelto es S/ 2',
+      },
+    ],
     erroresComunes: [
-      'Olvidar la `f` en el `print` final del recibo.',
-      'Escribir un nombre de variable distinto al que definiste arriba (por ejemplo `vueltos` en vez de `vuelto`).',
+      'Olvidar la f en el print final.',
+      'Escribir un nombre distinto de variable al imprimir.',
     ],
     terminosGlosario: [],
     resumen: {
       learnedPoints: [
-        'Completaste la Unidad 1 de Python: `print()`, variables, `f-strings`, `if/else` y listas.',
-        'Ya puedes leer código sencillo, detectar errores de sintaxis y escribir mini programas útiles.',
-        'Construiste un recibo de bodega funcional en soles desde cero.',
+        'Completaste la Unidad 1 de Python.',
+        'Dominas print(), variables, f-strings, if/else y listas.',
+        'Creaste un recibo real de bodega en soles.',
       ],
       nextLessonTeaser:
-        'En la Unidad 2 de Python aprenderás a recorrer listas automáticamente con bucles y a crear tus propias funciones.',
+        'Sigue: Unidad 2, con bucles y tus propias funciones.',
     },
     estimatedMinutes: 5,
     xpReward: 50,
