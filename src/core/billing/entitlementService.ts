@@ -22,8 +22,11 @@ const VALID_STATUSES: ReadonlySet<BillingSubscriptionStatus> = new Set([
   'active',
   'trialing',
   'grace_period',
+  'canceled',
   'cancelled',
   'expired',
+  'refunded',
+  'revoked',
 ]);
 
 const VALID_PROVIDERS: ReadonlySet<BillingProviderId> = new Set([
@@ -86,6 +89,14 @@ export function normalizeEntitlementDoc(
   const updatedAt =
     typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : now;
 
+  const lastEventId = typeof raw.lastEventId === 'string' ? raw.lastEventId : null;
+  const lastEventAt =
+    typeof raw.lastEventAt === 'number' && Number.isFinite(raw.lastEventAt)
+      ? raw.lastEventAt
+      : null;
+  const externalSubscriptionId =
+    typeof raw.externalSubscriptionId === 'string' ? raw.externalSubscriptionId : null;
+
   return {
     plan,
     status,
@@ -94,6 +105,9 @@ export function normalizeEntitlementDoc(
     expiresAt,
     willRenew,
     updatedAt,
+    lastEventId,
+    lastEventAt,
+    externalSubscriptionId,
   };
 }
 

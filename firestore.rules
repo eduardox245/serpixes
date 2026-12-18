@@ -121,6 +121,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Colección privada de idempotencia y eventos de pago: totalmente inaccesible desde el cliente.
+    match /billing_events/{eventId} {
+      allow read, write: if false;
+    }
+
     // Denegar cualquier otro documento por defecto
     match /{document=**} {
       allow read, write: if false;

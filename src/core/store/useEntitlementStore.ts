@@ -70,7 +70,14 @@ export function isEntitlementProActive(
   isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true
 ): boolean {
   if (snap.plan !== 'pro') return false;
-  if (snap.status === 'expired' || snap.status === 'free') return false;
+  if (
+    snap.status === 'expired' ||
+    snap.status === 'free' ||
+    snap.status === 'refunded' ||
+    snap.status === 'revoked'
+  ) {
+    return false;
+  }
   if (snap.expiresAt !== null && now >= snap.expiresAt) return false;
 
   // Test mode stays active locally without server round-trip

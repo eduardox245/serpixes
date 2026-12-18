@@ -7,8 +7,11 @@ export type BillingSubscriptionStatus =
   | 'active'
   | 'trialing'
   | 'grace_period'
+  | 'canceled'
   | 'cancelled'
-  | 'expired';
+  | 'expired'
+  | 'refunded'
+  | 'revoked';
 
 export type BillingProviderId =
   | 'none'
@@ -33,6 +36,10 @@ export interface FirestoreEntitlementDoc {
   expiresAt: number | null;
   willRenew: boolean;
   updatedAt: number;
+  /** Technical server-only metadata for out-of-order protection & auditability. */
+  lastEventId?: string | null;
+  lastEventAt?: number | null;
+  externalSubscriptionId?: string | null;
 }
 
 export interface SubscriptionStateSnapshot {
