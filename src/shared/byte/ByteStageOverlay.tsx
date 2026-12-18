@@ -111,29 +111,49 @@ function ByteChoreographyActor({ event }: { event: ByteStageEvent }) {
   const label = getDefaultLabel(event);
   const bubbleTone = getBubbleTone(event.type);
 
-  // 1. COMBO FLYBY: Byte zooms across the entire screen in a joyful wave arc
+  // 1. COMBO FLYBY: Diagonal speedlines banner + Byte zooming across the entire viewport!
   if (event.type === 'combo_flyby') {
     return (
-      <motion.div
-        initial={{ x: '-22vw', y: '68vh', rotate: -14, scale: 0.85, opacity: 0 }}
-        animate={{
-          x: ['-22vw', '18vw', '52vw', '84vw', '118vw'],
-          y: ['68vh', '38vh', '48vh', '26vh', '40vh'],
-          rotate: [-14, 12, -8, 16, 8],
-          scale: [0.85, 1.12, 1.04, 1.14, 0.9],
-          opacity: [0, 1, 1, 1, 0],
-        }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 1.85, ease: 'easeInOut' }}
-        className="absolute top-0 left-0 flex flex-col items-center"
-      >
-        <span
-          className={`mb-1 px-4 py-1.5 rounded-full border-b-[3px] text-sm font-black uppercase tracking-wide shadow-lg whitespace-nowrap ${bubbleTone}`}
+      <div className="fixed inset-0 flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scaleY: 0.4 }}
+          animate={{ opacity: [0, 0.92, 0.92, 0], scaleY: [0.4, 1, 1, 0.4] }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.85, times: [0, 0.14, 0.82, 1] }}
+          className="absolute inset-x-[-10vw] h-32 -skew-y-3 bg-gradient-to-r from-[#22C58B] via-[#5BF0B2] to-[#22C58B] shadow-xl overflow-hidden"
         >
-          {label}
-        </span>
-        <Byte state={pose} size={150} interactive={false} />
-      </motion.div>
+          <motion.div
+            animate={{ x: ['-20%', '20%'] }}
+            transition={{ duration: 0.7, repeat: Infinity, ease: 'linear' }}
+            className="absolute inset-0 opacity-35"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(0deg, transparent 0px, transparent 14px, #FFFFFF 14px, #FFFFFF 22px)',
+            }}
+          />
+        </motion.div>
+
+        <motion.div
+          initial={{ x: '-36vw', y: 40, rotate: -14, scale: 0.8, opacity: 0 }}
+          animate={{
+            x: ['-36vw', '-4vw', '4vw', '46vw'],
+            y: [40, -18, -10, -28],
+            rotate: [-14, 8, -5, 16],
+            scale: [0.8, 1.18, 1.12, 0.9],
+            opacity: [0, 1, 1, 0],
+          }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.85, times: [0, 0.25, 0.72, 1], ease: 'easeInOut' }}
+          className="relative z-10 flex flex-col items-center"
+        >
+          <span
+            className={`mb-1 px-5 py-1.5 rounded-full border-b-[4px] text-base font-black uppercase tracking-wide shadow-xl whitespace-nowrap ${bubbleTone}`}
+          >
+            {label}
+          </span>
+          <Byte state={pose} size={172} interactive={false} />
+        </motion.div>
+      </div>
     );
   }
 

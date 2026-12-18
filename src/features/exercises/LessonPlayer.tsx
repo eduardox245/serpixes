@@ -40,8 +40,6 @@ import { useByteStageStore } from '@/core/store/useByteStageStore';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { downloadReportsJsonFile, useReportStore } from '@/core/store/useReportStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
-import { UnitSceneIllustration } from '@/features/learning-path/UnitSceneIllustration';
-import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
 import { Button } from '@/shared/components/Button';
 import { HeartsIndicator } from '@/shared/components/HeartsIndicator';
 import { Mascot } from '@/shared/components/Mascot';
@@ -549,57 +547,45 @@ export function LessonPlayer({
         </div>
       </header>
 
-      {/* SEPARATED THEORY INTRO (Cards 0 & 1 before Exercise 1) */}
+      {/* SEPARATED THEORY INTRO (Cards 0 & 1 before Exercise 1) — Clean centered layout */}
       {theoryStep !== 'done' ? (
-        <main className="flex-1 max-w-[1100px] w-full mx-auto px-4 py-6 pb-32 flex items-center justify-center">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            {/* Stage Left / Top */}
-            <div
-              className="lg:col-span-5 relative overflow-hidden rounded-[24px] p-6 text-white shadow-[var(--shadow-md)] flex flex-col items-center gap-4 text-center"
-              style={{ backgroundColor: unitTheme.accent }}
-            >
-              <svg
-                className="absolute inset-0 w-full h-full pointer-events-none opacity-15"
-                viewBox="0 0 320 320"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle cx="48" cy="54" r="42" fill="#FFFFFF" />
-                <circle cx="282" cy="264" r="56" fill="#FFFFFF" />
-                <text x="235" y="68" fill="#FFFFFF" fontSize="34" fontWeight="800" fontFamily="monospace">{'{ }'}</text>
-              </svg>
-              <div className="relative z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-black/20 text-xs font-extrabold uppercase tracking-wider">
-                <span>{theoryStep === 0 ? 'Idea clave · 1 de 2' : 'Ejemplo guiado · 2 de 2'}</span>
-              </div>
-              <div className="relative z-10 flex items-center justify-center gap-3">
-                <Mascot
-                  mood={theoryStep === 0 ? 'saludo' : 'leyendo_lupa'}
-                  size={180}
-                  followCursor
-                />
-                <div className="hidden sm:block">
-                  <UnitSceneIllustration unitId={lesson.unitId} size={74} />
-                </div>
-              </div>
-              {theoryStep === 0 && lesson.analogiaAlternativa && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.tap();
-                    setUseAltAnalogy((v) => !v);
-                  }}
-                  className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold cursor-pointer transition-colors"
+        <main className="flex-1 max-w-[660px] w-full mx-auto px-4 py-6 pb-32 flex flex-col justify-center">
+          <div className="w-full space-y-6">
+            <div className="flex items-center gap-4">
+              <Mascot
+                mood={theoryStep === 0 ? 'saludo' : 'leyendo_lupa'}
+                size={124}
+                followCursor
+              />
+              <div className="flex-1 space-y-2">
+                <span
+                  className="inline-block px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-white"
+                  style={{ backgroundColor: unitTheme.accent }}
                 >
-                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>
-                    {useAltAnalogy ? 'Volver a la primera analogía' : 'Explícamelo de otra forma'}
-                  </span>
-                </button>
-              )}
+                  {theoryStep === 0 ? 'Idea clave · 1 de 2' : 'Ejemplo guiado · 2 de 2'}
+                </span>
+                {theoryStep === 0 && lesson.analogiaAlternativa && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.tap();
+                        setUseAltAnalogy((v) => !v);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface-muted)] hover:bg-[var(--border-subtle)] text-[var(--text-secondary)] text-xs font-extrabold cursor-pointer transition-colors"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {useAltAnalogy ? 'Volver a la primera analogía' : 'Explícamelo de otra forma'}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Theory Content Card Right / Bottom */}
-            <div className="lg:col-span-7 max-w-[560px] mx-auto w-full space-y-5">
+            {/* Theory Content Card */}
+            <div className="w-full space-y-5">
               {theoryStep === 0 ? (
                 <div className="space-y-4">
                   <p className="text-xs font-extrabold uppercase tracking-wider" style={{ color: unitTheme.accent }}>
@@ -673,70 +659,44 @@ export function LessonPlayer({
           </div>
         </main>
       ) : (
-      /* MAIN EXERCISE SCREEN: Mobile Stage-on-Top | Desktop Centered 2-Column (40% Stage / 60% Exercise) */
-      <main className="flex-1 max-w-[1100px] w-full mx-auto px-4 pt-4 pb-44 lg:py-8 lg:flex lg:items-center">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
-          {/* LEFT / TOP: Vibrant Unit-Colored Stage with Protagonist Byte */}
+      /* MAIN EXERCISE SCREEN: Clean Centered Modern Layout — Byte free on canvas with speech bubble */
+      <main className="flex-1 max-w-[660px] w-full mx-auto px-4 pt-5 pb-44 lg:py-8 flex flex-col justify-center">
+        <div className="w-full space-y-6">
+          {/* Free-standing Animated Byte + Clean Speech Bubble (zero heavy colored box) */}
           {bytePresence !== 'summary_only' && (
             <section
               aria-label="Escenario de Byte"
-              className="lg:col-span-5 relative overflow-hidden rounded-[22px] p-4 sm:p-5 lg:p-6 text-white shadow-[var(--shadow-md)] flex flex-row lg:flex-col items-center justify-between lg:justify-center gap-3 lg:gap-4 min-h-[168px] lg:min-h-[440px]"
-              style={{ backgroundColor: unitTheme.accent }}
+              className="flex items-center gap-4 sm:gap-5"
             >
-              {/* Subtle geometric shapes in background */}
-              <svg
-                className="absolute inset-0 w-full h-full pointer-events-none opacity-15"
-                viewBox="0 0 360 360"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle cx="46" cy="52" r="46" fill="#FFFFFF" />
-                <circle cx="318" cy="306" r="64" fill="#FFFFFF" />
-                <rect x="260" y="34" width="60" height="12" rx="6" fill="#FFFFFF" />
-                <text x="24" y="328" fill="#FFFFFF" fontSize="38" fontWeight="800" fontFamily="monospace">
-                  {'{ }'}
-                </text>
-              </svg>
-
-              {/* Top scene pill + illustration */}
-              <div className="hidden lg:flex relative z-10 w-full items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-black/20 text-[11px] font-extrabold uppercase tracking-wider">
-                  {lesson.title}
-                </span>
-                <UnitSceneIllustration unitId={lesson.unitId} size={56} />
-              </div>
-
-              {/* Protagonist Byte: 144px mobile, 240px desktop — springs and recoils dynamically */}
               <motion.div
                 key={`stage-byte-${status}-${shakeKey}`}
                 animate={
                   status === 'correct'
-                    ? { y: [0, -24, 4, -10, 0], scale: [1, 1.12, 0.94, 1.04, 1], rotate: [0, -6, 6, 0] }
+                    ? { y: [0, -28, 4, -12, 0], scale: [1, 1.15, 0.92, 1.06, 1], rotate: [0, -8, 8, 0] }
                     : status === 'wrong'
-                    ? { x: [0, -14, 14, -10, 8, 0], y: [0, 8, 0], scale: [1, 0.9, 1.04, 1] }
+                    ? { x: [0, -16, 16, -12, 10, 0], y: [0, 8, 0], scale: [1, 0.88, 1.05, 1] }
                     : { y: [0, -5, 0] }
                 }
                 transition={
                   status === 'idle'
-                    ? { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
-                    : { duration: 0.62, ease: 'easeOut' }
+                    ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 0.65, ease: 'easeOut' }
                 }
-                className="relative z-10 shrink-0 flex items-center justify-center"
+                className="relative shrink-0 flex items-center justify-center"
               >
-                <div className="lg:hidden">
-                  <Mascot mood={byteMood} size={140} followCursor />
-                </div>
-                <div className="hidden lg:block">
-                  <Mascot mood={byteMood} size={240} followCursor />
-                </div>
+                <Mascot mood={byteMood} size={118} followCursor />
               </motion.div>
 
-              {/* Byte Speech Bubble (max 2 lines + "Explícamelo de otra forma") */}
-              <div className="relative z-10 flex-1 lg:w-full space-y-2">
-                <ByteSpeechBubble
-                  text={stageBubbleText}
-                  className="text-left lg:text-center line-clamp-3"
-                />
+              <div className="flex-1 space-y-2">
+                <div className="relative rounded-[18px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] px-4 py-3 shadow-[var(--shadow-sm)]">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-[var(--bg-surface-elevated)] border-l-2 border-b-2 border-[var(--border-subtle)]"
+                  />
+                  <p className="relative z-10 text-sm sm:text-[15px] font-bold text-[var(--text-primary)] leading-snug">
+                    {stageBubbleText}
+                  </p>
+                </div>
                 {lesson.analogiaAlternativa && status === 'idle' && (
                   <button
                     type="button"
@@ -744,7 +704,7 @@ export function LessonPlayer({
                       soundEngine.tap();
                       setUseAltAnalogy((v) => !v);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-black/20 hover:bg-black/30 text-white text-[11px] font-extrabold cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface-muted)] hover:bg-[var(--border-subtle)] text-[var(--text-secondary)] text-[11px] font-extrabold cursor-pointer transition-colors"
                   >
                     <RefreshCw className="w-3 h-3" aria-hidden="true" />
                     <span>
@@ -756,14 +716,8 @@ export function LessonPlayer({
             </section>
           )}
 
-          {/* RIGHT / BOTTOM: Focused Uncluttered Exercise Area (max-w-560px centered) */}
-          <div
-            className={
-              bytePresence === 'summary_only'
-                ? 'lg:col-span-12 max-w-[600px] mx-auto w-full'
-                : 'lg:col-span-7 max-w-[560px] mx-auto w-full'
-            }
-          >
+          {/* Focused Uncluttered Exercise Area */}
+          <div className="w-full">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${exercise.id}-${shakeKey}`}

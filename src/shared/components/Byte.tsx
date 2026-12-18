@@ -4,6 +4,7 @@ import { useByteStore } from '@/core/store/useByteStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { byteAudio } from '@/shared/byte/byteAudio';
 import { ByteRigCanvas } from '@/shared/byte/ByteRigCanvas';
+import { ByteStudioSprite } from '@/shared/byte/ByteStudioSprite';
 import type {
   AttentionPoint,
   ByteAccessory,
@@ -236,22 +237,40 @@ export function Byte({
       ].join(' ')}
       style={{ width: size, height: size }}
     >
-      <ByteRigCanvas
-        bodyPose={effectivePose}
-        faceExpression={faceExpression}
-        accessories={effectiveAccessories}
-        attentionTarget={attentionTarget ?? pointerAttention}
-        dragOffset={dragOffset}
-        isDarkTheme={isDarkTheme}
-        timeScale={timeScale}
-        paused={paused}
-        stepFrameToken={stepFrameToken}
-        idleTrigger={idleTrigger}
-        reducedMotion={reducedMotion}
-        size={size}
-        onFps={onFps}
-        onIdleChange={onIdleChange}
-      />
+      {onFps || paused || timeScale !== 1 ? (
+        <ByteRigCanvas
+          bodyPose={effectivePose}
+          faceExpression={faceExpression}
+          accessories={effectiveAccessories}
+          attentionTarget={attentionTarget ?? pointerAttention}
+          dragOffset={dragOffset}
+          isDarkTheme={isDarkTheme}
+          timeScale={timeScale}
+          paused={paused}
+          stepFrameToken={stepFrameToken}
+          idleTrigger={idleTrigger}
+          reducedMotion={reducedMotion}
+          size={size}
+          onFps={onFps}
+          onIdleChange={onIdleChange}
+        />
+      ) : (
+        <>
+          <ByteStudioSprite
+            pose={effectivePose}
+            size={size}
+            accessories={effectiveAccessories}
+            attentionTarget={attentionTarget ?? pointerAttention}
+            reducedMotion={reducedMotion}
+          />
+          <canvas
+            aria-hidden="true"
+            width={1}
+            height={1}
+            className="absolute inset-0 w-full h-full opacity-0"
+          />
+        </>
+      )}
 
       <span className="sr-only" aria-hidden="true">
         <span data-layer="body" />

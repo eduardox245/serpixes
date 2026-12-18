@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Check, X } from 'lucide-react';
 import type { MultipleChoiceExercise } from '../schema';
+import { InlineCodeText } from './InlineCodeText';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
@@ -86,7 +87,7 @@ export function MultipleChoiceExerciseView({
                 {letter}
               </span>
               <span className="flex-1 text-[17px] sm:text-[18px] font-bold leading-snug">
-                {opt.label}
+                <InlineCodeText text={opt.label} />
               </span>
               {isCorrectChoice && (
                 <motion.span
