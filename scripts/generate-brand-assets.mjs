@@ -37,6 +37,57 @@ function buildIcoFromPngs(pngEntries) {
   return Buffer.concat([header, ...dirEntries, ...pngEntries.map((e) => e.data)]);
 }
 
+/**
+ * Encodes an RGB raw buffer into an uncompressed 24-bit Windows BMP (required by NSIS).
+ */
+function encodeBmp24(rgbBuffer, width, height) {
+  const rowStride = Math.ceil((width * 3) / 4) * 4;
+  const pixelArraySize = rowStride * height;
+  const fileSize = 54 + pixelArraySize;
+  const buf = Buffer.alloc(fileSize);
+
+  // BITMAPFILEHEADER (14 bytes)
+  buf.write('BM', 0, 'ascii');
+  buf.writeUInt32LE(fileSize, 2);
+  buf.writeUInt32LE(54, 10);
+
+  // BITMAPINFOHEADER (40 bytes)
+  buf.writeUInt32LE(40, 14);
+  buf.writeInt32LE(width, 18);
+  buf.writeInt32LE(height, 22); // bottom-up
+  buf.writeUInt16LE(1, 26); // planes
+  buf.writeUInt16LE(24, 28); // bpp
+  buf.writeUInt32LE(0, 30); // BI_RGB
+  buf.writeUInt32LE(pixelArraySize, 34);
+
+  for (let y = 0; y < height; y++) {
+    const srcRow = (height - 1 - y) * width * 3;
+    const dstRow = 54 + y * rowStride;
+    for (let x = 0; x < width; x++) {
+      const r = rgbBuffer[srcRow + x * 3];
+      const g = rgbBuffer[srcRow + x * 3 + 1];
+      const b = rgbBuffer[srcRow + x * 3 + 2];
+      buf[dstRow + x * 3] = b;
+      buf[dstRow + x * 3 + 1] = g;
+      buf[dstRow + x * 3 + 2] = r;
+    }
+  }
+  return buf;
+}
+
+async function generateNsisBmp(width, height, bgHex, iconSvgPath, iconSize, destPath) {
+  const iconPng = await sharp(iconSvgPath).resize(iconSize, iconSize).png().toBuffer();
+  const rawRgb = await sharp({
+    create: { width, height, channels: 3, background: bgHex },
+  })
+    .composite([{ input: iconPng, gravity: 'centre' }])
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+
+  fs.writeFileSync(destPath, encodeBmp24(rawRgb, width, height));
+}
+
 async function generateSplash(bgHex, iconSvgPath, width, height, destPath) {
   const iconSize = Math.round(Math.min(width, height) * 0.28);
   const iconPng = await sharp(iconSvgPath).resize(iconSize, iconSize).png().toBuffer();
@@ -126,7 +177,11 @@ async function main() {
   await generateSplash('#12152A', mainIconSvg, 1080, 1920, path.join(splashDir, 'splash-dark-1080x1920.png'));
   await generateSplash('#12152A', mainIconSvg, 2732, 2732, path.join(splashDir, 'splash-2732x2732.png'));
 
-  console.log('Generated all Byte 3A brand assets (Windows 7-res .ico, Android adaptive+mono, iOS 1024 opaque, favicon, splash).');
+  // 5. Branded NSIS installer BMPs (164x314 sidebar, 150x57 header, 24-bit RGB)
+  await generateNsisBmp(164, 314, '#12152A', mainIconSvg, 112, path.join(buildDir, 'installerSidebar.bmp'));
+  await generateNsisBmp(150, 57, '#4B5BF0', smallIconSvg, 44, path.join(buildDir, 'installerHeader.bmp'));
+
+  console.log('Generated all Byte 3A brand assets (Windows 7-res .ico, NSIS BMPs, Android adaptive+mono, iOS 1024 opaque, favicon, splash).');
 }
 
 main().catch((err) => {

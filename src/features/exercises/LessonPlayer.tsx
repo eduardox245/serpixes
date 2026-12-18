@@ -351,6 +351,53 @@ export function LessonPlayer({
     });
   };
 
+  // Desktop keyboard shortcuts: 1-4 select option, Enter check/continue, Esc exit confirm
+  useEffect(() => {
+    if (summaryStats || showReportModal || showOutOfHearts) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable ||
+        Boolean(target?.closest('.cm-editor, .monaco-editor'));
+
+      if (e.key === 'Escape') {
+        if (showExitConfirm) {
+          setShowExitConfirm(false);
+        } else {
+          setShowExitConfirm(true);
+        }
+        return;
+      }
+      if (isEditable || showExitConfirm) return;
+
+      if (status === 'idle' && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (exercise.type === 'multiple_choice' && exercise.options[idx]) {
+          e.preventDefault();
+          setSelectedChoice(exercise.options[idx].id);
+        } else if (exercise.type === 'predict_output' && exercise.options[idx]) {
+          e.preventDefault();
+          setSelectedOutput(exercise.options[idx]);
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        if (status === 'idle' && canCheck && !isRunningCode) {
+          e.preventDefault();
+          void handleCheck();
+        } else if (status === 'correct') {
+          e.preventDefault();
+          handleAdvance();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   if (summaryStats) {
     return <LessonSummary stats={summaryStats} onFinish={onExit} />;
   }
@@ -772,17 +819,29 @@ export function LessonPlayer({
                       aria-hidden="true"
                     />
                   )}
-                  <div className="space-y-0.5">
-                    <p
-                      className={[
-                        'text-base font-extrabold',
-                        status === 'correct'
-                          ? 'text-[var(--semantic-success)]'
-                          : 'text-[var(--semantic-danger)]',
-                      ].join(' ')}
-                    >
-                      {status === 'correct' ? '¡Correcto!' : 'Casi lo tienes'}
-                    </p>
+                  <div className="space-y-0.5 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p
+                        className={[
+                          'text-base font-extrabold',
+                          status === 'correct'
+                            ? 'text-[var(--semantic-success)]'
+                            : 'text-[var(--semantic-danger)]',
+                        ].join(' ')}
+                      >
+                        {status === 'correct' ? '¡Correcto!' : 'Casi lo tienes'}
+                      </p>
+                      {status === 'correct' && (
+                        <motion.span
+                          initial={{ y: 8, opacity: 0, scale: 0.8 }}
+                          animate={{ y: 0, opacity: 1, scale: 1 }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                          className="px-2 py-0.5 rounded-full bg-[var(--accent-xp-soft)] text-[var(--accent-xp)] text-xs font-extrabold"
+                        >
+                          +{exercise.xp} XP
+                        </motion.span>
+                      )}
+                    </div>
                     <p className="text-sm font-bold text-[var(--text-primary)] leading-snug">
                       <InlineCodeText text={validation?.message ?? ''} />
                     </p>

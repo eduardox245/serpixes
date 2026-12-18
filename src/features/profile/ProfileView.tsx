@@ -71,12 +71,16 @@ export function ProfileView() {
   const setTheme = useSettingsStore((s) => s.setTheme);
   const soundEnabled = useSettingsStore((s) => s.soundEnabled);
   const setSoundEnabled = useSettingsStore((s) => s.setSoundEnabled);
+  const soundVolume = useSettingsStore((s) => s.soundVolume);
+  const setSoundVolume = useSettingsStore((s) => s.setSoundVolume);
   const musicEnabled = useSettingsStore((s) => s.musicEnabled);
   const setMusicEnabled = useSettingsStore((s) => s.setMusicEnabled);
   const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled);
   const setHapticsEnabled = useSettingsStore((s) => s.setHapticsEnabled);
   const heartsEnabled = useSettingsStore((s) => s.heartsEnabled);
   const setHeartsEnabled = useSettingsStore((s) => s.setHeartsEnabled);
+  const reducedMotion = useSettingsStore((s) => s.reducedMotion);
+  const setReducedMotion = useSettingsStore((s) => s.setReducedMotion);
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
   const setDailyGoalXp = useSettingsStore((s) => s.setDailyGoalXp);
   const reminderEnabled = useSettingsStore((s) => s.reminderEnabled);
@@ -479,6 +483,47 @@ export function ProfileView() {
               </span>
             </button>
           </div>
+          {soundEnabled && (
+            <div className="flex items-center gap-3 pt-1 px-1">
+              <label htmlFor="sound-volume" className="text-xs font-bold text-[var(--text-secondary)] shrink-0">
+                Volumen ({Math.round(soundVolume * 100)}%)
+              </label>
+              <input
+                id="sound-volume"
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(soundVolume * 100)}
+                onChange={(e) => setSoundVolume(Number(e.target.value) / 100)}
+                className="flex-1 accent-[var(--brand-primary)] cursor-pointer"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* 3b. Reduced Motion Accessibility Toggle */}
+        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-extrabold">Animaciones reducidas</p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Desactiva rebotes y movimientos continuos (además de respetar tu sistema).
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={reducedMotion}
+            aria-label="Animaciones reducidas"
+            onClick={() => setReducedMotion(!reducedMotion)}
+            className={[
+              'px-3.5 py-2 min-h-[44px] rounded-[var(--radius-sm)] text-xs font-extrabold border-2 transition-all cursor-pointer shrink-0',
+              reducedMotion
+                ? 'bg-[var(--brand-secondary)] text-[var(--brand-secondary-text)] border-[var(--brand-secondary)] border-b-4 border-b-[var(--brand-secondary-depth)]'
+                : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+            ].join(' ')}
+          >
+            {reducedMotion ? 'Activado' : 'Normal'}
+          </button>
         </div>
 
         {/* 4. Study Mode (Hearts vs Relaxed segmented selector) */}

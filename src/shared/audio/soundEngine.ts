@@ -33,6 +33,10 @@ class SoundEngine {
     const ctx = this.getContext();
     if (!ctx) return;
 
+    const vol = useSettingsStore.getState().soundVolume ?? 0.7;
+    if (vol <= 0.01) return;
+    const scaledPeak = Math.max(0.0002, gainPeak * vol);
+
     const start = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -41,7 +45,7 @@ class SoundEngine {
     osc.frequency.setValueAtTime(freq, start);
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(scaledPeak, start + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
     osc.connect(gain);

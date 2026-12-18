@@ -38,10 +38,18 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
 
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
   const musicEnabled = useSettingsStore((s) => s.musicEnabled);
+  const reducedMotion = useSettingsStore((s) => s.reducedMotion);
 
   useEffect(() => {
     void migrateLegacyProgressIfNeeded();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-reduced-motion',
+      reducedMotion ? 'true' : 'false'
+    );
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (musicEnabled) {
@@ -74,7 +82,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   }
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
       <ToastViewport />
 
       <AnimatePresence>

@@ -8,18 +8,24 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export interface SettingsState {
   theme: ThemeMode;
   soundEnabled: boolean;
+  soundVolume: number; // 0..1
   musicEnabled: boolean;
   hapticsEnabled: boolean;
   heartsEnabled: boolean;
+  reducedMotion: boolean;
+  sidebarCollapsed: boolean;
   dailyGoalXp: number;
   reminderEnabled: boolean;
   reminderHour: number;
   reminderMinute: number;
   setTheme: (theme: ThemeMode) => void;
   setSoundEnabled: (enabled: boolean) => void;
+  setSoundVolume: (volume: number) => void;
   setMusicEnabled: (enabled: boolean) => void;
   setHapticsEnabled: (enabled: boolean) => void;
   setHeartsEnabled: (enabled: boolean) => void;
+  setReducedMotion: (reduced: boolean) => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
   setDailyGoalXp: (xp: number) => void;
   setReminder: (enabled: boolean, hour?: number, minute?: number) => void;
 }
@@ -29,18 +35,25 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       theme: 'light',
       soundEnabled: true,
+      soundVolume: 0.7,
       musicEnabled: false,
       hapticsEnabled: true,
       heartsEnabled: true,
+      reducedMotion: false,
+      sidebarCollapsed: false,
       dailyGoalXp: 50,
       reminderEnabled: false,
       reminderHour: 19,
       reminderMinute: 0,
       setTheme: (theme) => set({ theme }),
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
+      setSoundVolume: (soundVolume) =>
+        set({ soundVolume: Math.max(0, Math.min(1, soundVolume)) }),
       setMusicEnabled: (musicEnabled) => set({ musicEnabled }),
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
       setHeartsEnabled: (heartsEnabled) => set({ heartsEnabled }),
+      setReducedMotion: (reducedMotion) => set({ reducedMotion }),
+      setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
       setDailyGoalXp: (dailyGoalXp) =>
         set({ dailyGoalXp: Math.max(10, Math.min(300, dailyGoalXp)) }),
       setReminder: (reminderEnabled, hour, minute) =>

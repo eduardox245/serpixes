@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { CheckCircle2, Clock, Flame, Target, Zap } from 'lucide-react';
+import { CheckCircle2, Clock, Flame, Star, Target, Zap } from 'lucide-react';
 import { AnimatedCounter } from '@/shared/components/AnimatedCounter';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
@@ -72,10 +72,54 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
           <p className="text-sm text-[var(--text-secondary)]">
             Terminaste <strong className="text-[var(--text-primary)]">{stats.lessonTitle}</strong>.
           </p>
+
+          {/* Staggered stars snapping in based on accuracy */}
+          <div className="flex items-center justify-center gap-2 pt-1" aria-label={`Calificación de precisión: ${stats.accuracy}%`}>
+            {[1, 2, 3].map((starIdx) => {
+              const earned =
+                starIdx === 1 ||
+                (starIdx === 2 && stats.accuracy >= 70) ||
+                (starIdx === 3 && stats.accuracy >= 95);
+              return (
+                <motion.span
+                  key={starIdx}
+                  initial={{ scale: 0, rotate: -35, opacity: 0 }}
+                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 420,
+                    damping: 18,
+                    delay: 0.15 + starIdx * 0.14,
+                  }}
+                >
+                  <Star
+                    className={`w-7 h-7 ${
+                      earned
+                        ? 'text-[var(--accent-streak)] fill-current'
+                        : 'text-[var(--border-strong)]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </motion.span>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--accent-xp-soft)] border-2 border-[var(--accent-streak)]/30 space-y-1">
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: 0.09, delayChildren: 0.2 } },
+          }}
+          className="grid grid-cols-2 gap-3"
+        >
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 14, scale: 0.94 }, show: { opacity: 1, y: 0, scale: 1 } }}
+            transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+            className="p-4 rounded-[var(--radius-md)] bg-[var(--accent-xp-soft)] border-2 border-[var(--accent-streak)]/30 space-y-1"
+          >
             <div className="flex items-center justify-center gap-1.5 text-[var(--accent-xp)]">
               <Zap className="w-5 h-5 fill-current" aria-hidden="true" />
               <span className="font-display text-xl font-extrabold">
@@ -87,17 +131,25 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
                 ? `Incluye +${stats.comboBonusXp} XP por combo`
                 : 'Experiencia ganada'}
             </p>
-          </div>
+          </motion.div>
 
-          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--semantic-success-soft)] border-2 border-[var(--semantic-success)]/30 space-y-1">
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 14, scale: 0.94 }, show: { opacity: 1, y: 0, scale: 1 } }}
+            transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+            className="p-4 rounded-[var(--radius-md)] bg-[var(--semantic-success-soft)] border-2 border-[var(--semantic-success)]/30 space-y-1"
+          >
             <div className="flex items-center justify-center gap-1.5 text-[var(--semantic-success)]">
               <Target className="w-5 h-5" aria-hidden="true" />
               <span className="font-display text-xl font-extrabold">{stats.accuracy}%</span>
             </div>
             <p className="text-xs font-bold text-[var(--text-secondary)]">Precisión</p>
-          </div>
+          </motion.div>
 
-          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--brand-secondary-soft)] border-2 border-[var(--brand-secondary)]/30 space-y-1">
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 14, scale: 0.94 }, show: { opacity: 1, y: 0, scale: 1 } }}
+            transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+            className="p-4 rounded-[var(--radius-md)] bg-[var(--brand-secondary-soft)] border-2 border-[var(--brand-secondary)]/30 space-y-1"
+          >
             <div className="flex items-center justify-center gap-1.5 text-[var(--brand-secondary)]">
               <Clock className="w-5 h-5" aria-hidden="true" />
               <span className="font-display text-xl font-extrabold">
@@ -105,9 +157,13 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
               </span>
             </div>
             <p className="text-xs font-bold text-[var(--text-secondary)]">Tiempo</p>
-          </div>
+          </motion.div>
 
-          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--action-primary-soft)] border-2 border-[var(--action-primary)]/30 space-y-1">
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 14, scale: 0.94 }, show: { opacity: 1, y: 0, scale: 1 } }}
+            transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+            className="p-4 rounded-[var(--radius-md)] bg-[var(--action-primary-soft)] border-2 border-[var(--action-primary)]/30 space-y-1"
+          >
             <div className="flex items-center justify-center gap-1.5 text-[var(--action-primary)]">
               <Flame className="w-5 h-5 fill-current" aria-hidden="true" />
               <span className="font-display text-xl font-extrabold">
@@ -115,8 +171,8 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
               </span>
             </div>
             <p className="text-xs font-bold text-[var(--text-secondary)]">Racha actual</p>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {stats.learnedPoints && stats.learnedPoints.length > 0 && (
           <Card variant="featured" className="p-4 text-left space-y-2.5">

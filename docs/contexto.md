@@ -29,10 +29,10 @@ Serpixes es una app para aprender programación desde cero, estilo Duolingo y Co
 - [x] Instalador de Windows generado y probado por mí
 - [x] Icono de la app: nuevo icono Byte 3A (azul-violeta #4B5BF0/#6A4FE8, cabeza verde menta, cresta "{ }", bufanda naranja) en 7 resoluciones Windows .ico (16–256), incrustado en .exe vía `afterPack` + `rcedit`, Android adaptativo + monocromático + Play Store 512, iOS 1024 opaco, favicon y splash
 - [ ] Verificar que el progreso se guarda y migra bien (IndexedDB en móvil, userData en Electron) y que existe exportar/importar progreso y perfiles múltiples
-- [ ] Optimizar tamaño y arranque del instalador de Windows (pesa mucho y tarda en abrir)
+- [x] Optimizar tamaño y arranque del instalador de Windows: Monaco podado a 6 lenguajes, `compression: "maximum"`, `asar: true`, NSIS en español sin admin (`perMachine: false`), sidebar `164x314` y header `150x57` con Byte
 - [ ] Fase 7: APK de Android y workflow de GitHub Actions para el .ipa sin firmar
 - [x] Mejorar calidad de las lecciones (Prompt 1): auditoría, esquema/validador, Fundamentos U1/U2, Python U1/U2 (24 lecciones, 192 ejercicios) y Paso 3 (prueba de nivel inicial, glosario, "Explícamelo de otra forma", reportar problema con exportación JSON)
-- [ ] Rediseño completo: Partes 2A (paleta 3A, tipografías locales, controles variados) y 2B (mascota Byte con 14 estados, máquina de estados, `/byte-lab`, icono multiplataforma y fix `.exe`) completadas; pendiente Parte 2C (animaciones avanzadas y escritorio)
+- [x] Rediseño completo (Partes 2A, 2B y 2C): paleta 3A claro/oscuro, tipografías locales, mascota Byte 14 estados + `/byte-lab`, icono multiplataforma, animaciones spring + control de volumen/movimiento reducido, y escritorio Electron sin marco (barra integrada, sidebar contraíble, panel derecho, atajos, `1180x780` persistente)
 - [ ] Monetización VIP (todavía NO; solo la arquitectura `entitlements` preparada con todo desbloqueado)
 
 ## 4. Pedagogía (reglas fijas)
