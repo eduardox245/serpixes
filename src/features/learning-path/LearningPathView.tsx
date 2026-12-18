@@ -30,6 +30,7 @@ import { COURSES, getCourseById } from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
+import { BodegaUnitScenePath } from './BodegaUnitScenePath';
 import { UnitSceneIllustration } from './UnitSceneIllustration';
 import { getTodayXp, useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
@@ -430,8 +431,21 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                   </div>
                 </div>
 
-                {/* Winding S-Curve Trail Canvas + Flanking Everyday Scene Illustrations */}
-                <div className="relative py-8 px-4">
+                {/* Unit 1 (Fundamentos): Option C Illustrated Bodega Scene + Connected Zigzag Dirt Trail */}
+                {unit.id === 'fund-u1' ? (
+                  <BodegaUnitScenePath
+                    unit={unit}
+                    allCourseLessons={allLessons}
+                    activeLessonIndex={activeLessonIndex}
+                    completedLessons={completedLessons}
+                    claimedChests={claimedChests}
+                    streakDays={streakDays}
+                    onSelectLesson={setSelectedLesson}
+                    onClaimChest={handleClaimChest}
+                  />
+                ) : (
+                  /* Winding S-Curve Trail Canvas + Flanking Everyday Scene Illustrations */
+                  <div className="relative py-8 px-4">
                   {/* Side Scene Props on wide screens */}
                   <div
                     className="hidden sm:block absolute left-6 top-20 opacity-90 pointer-events-none"
@@ -709,6 +723,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                     </div>
                   </div>
                 </div>
+                )}
               </section>
             );
           })}
