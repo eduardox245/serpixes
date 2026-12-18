@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { Lesson, Unit } from '@/features/exercises/schema';
 import type { CompletedLessonRecord } from '@/core/store/useProgressStore';
+import { useByteStageStore } from '@/core/store/useByteStageStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Mascot } from '@/shared/components/Mascot';
 import { soundEngine } from '@/shared/audio/soundEngine';
@@ -108,7 +109,14 @@ export function WorldRegionPath({
   const endChestUnlocked = unitCompletedCount >= unit.lessons.length;
   const endChestClaimed = claimedChests.includes(endChestId);
 
-  const byteAnchorIndex = Math.min(Math.max(1, Math.floor(unit.lessons.length / 2)), unit.lessons.length - 1);
+  const currentLessonIdxInUnit = unit.lessons.findIndex((l) => {
+    const gIdx = allCourseLessons.findIndex((all) => all.id === l.id);
+    return gIdx === activeLessonIndex;
+  });
+  const byteAnchorIndex =
+    currentLessonIdxInUnit >= 0
+      ? currentLessonIdxInUnit
+      : Math.min(Math.max(1, Math.floor(unit.lessons.length / 2)), unit.lessons.length - 1);
 
   return (
     <div className="relative py-8 px-2 sm:px-6 flex flex-col items-center gap-7">
@@ -146,23 +154,37 @@ export function WorldRegionPath({
             key={lesson.id}
             className="relative w-full flex flex-col items-center"
           >
-            {/* Big animated Byte standing beside the S-curve */}
+            {/* Big animated Byte hopping beside the current lesson node on the S-curve */}
             {showByteHere && (
-              <div
+              <motion.div
+                layoutId={`byte-path-${unit.id}`}
+                animate={
+                  reducedMotion
+                    ? undefined
+                    : { y: [0, -10, 0], x: [0, offsetX <= 0 ? 6 : -6, 0], rotate: [0, -3, 3, 0] }
+                }
+                transition={{
+                  layout: { type: 'spring', stiffness: 260, damping: 22 },
+                  y: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
+                  x: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
+                  rotate: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+                }}
                 className={`hidden sm:flex flex-col items-center absolute top-1/2 -translate-y-1/2 ${byteSideClass} z-10`}
               >
                 <Mascot
                   mood={
                     endChestUnlocked
-                      ? 'celebrating'
+                      ? 'completa_unidad'
+                      : isCurrent
+                      ? 'saludo'
                       : streakDays >= 3
                       ? 'encouraging'
                       : 'saludo'
                   }
-                  size={146}
+                  size={152}
                   followCursor
                 />
-              </div>
+              </motion.div>
             )}
 
             <motion.div
@@ -289,14 +311,19 @@ export function WorldRegionPath({
       <div className="pt-2 flex flex-col items-center">
         <button
           type="button"
-          onClick={() =>
+          onClick={() => {
+            if (endChestUnlocked && !endChestClaimed) {
+              useByteStageStore.getState().trigger('chest_celebrate', {
+                label: `+${unit.chestRewardGems} gemas`,
+              });
+            }
             onClaimChest(
               endChestId,
               unit.chestRewardGems,
               endChestUnlocked,
               `Cofre de ${unit.title}`
-            )
-          }
+            );
+          }}
           className={[
             'relative w-[78px] h-[68px] rounded-[20px] border-2 border-b-[7px] flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer select-none',
             endChestClaimed

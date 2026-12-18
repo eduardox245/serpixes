@@ -264,20 +264,20 @@ export function ByteRigCanvas({
         }
         case 'acierto': {
           const c = pe % 1.45;
-          if (c < 0.2) {
-            targetHeadY = 96;
-            targetSquashY = 0.84;
-          } else if (c < 0.6) {
-            const k = Math.sin(((c - 0.2) / 0.4) * Math.PI);
-            targetHeadY = 82 - k * 26;
-            targetHeadRot = Math.sin(c * 14) * 0.12;
-            targetSquashY = 1 + k * 0.18;
+          if (c < 0.18) {
+            targetHeadY = 98;
+            targetSquashY = 0.8;
+          } else if (c < 0.62) {
+            const k = Math.sin(((c - 0.18) / 0.44) * Math.PI);
+            targetHeadY = 82 - k * 32;
+            targetHeadRot = Math.sin(c * 14) * 0.16;
+            targetSquashY = 1 + k * 0.24;
           } else {
-            targetHeadY = 80 + Math.sin((c - 0.6) * 8) * 3;
+            targetHeadY = 78 + Math.sin((c - 0.62) * 9) * 4;
           }
-          targetPupilScale = 1.15;
-          targetBrowLift = -4;
-          targetBlush = 0.7;
+          targetPupilScale = 1.18;
+          targetBrowLift = -4.5;
+          targetBlush = 0.78;
           break;
         }
         case 'acierto_combo':
@@ -316,22 +316,23 @@ export function ByteRigCanvas({
         }
         case 'error':
         case 'racha_rota': {
-          if (pe < 0.85) {
-            const shake = Math.sin(pe * 28) * Math.exp(-pe * 3.5) * 10;
+          if (pe < 0.95) {
+            const shake = Math.sin(pe * 32) * Math.exp(-pe * 3.2) * 12;
             targetHeadX = 110 + shake;
-            targetHeadY = 98;
-            targetHeadRot = -0.12;
-            targetSquashY = 0.84;
-            targetBrowL = -0.26;
-            targetBrowR = 0.26;
-            targetGazeY = 0.35;
-            targetBlush = 0.2;
+            targetHeadY = 100;
+            targetHeadRot = -0.14;
+            targetSquashY = 0.8;
+            targetBrowL = 0.34;
+            targetBrowR = -0.34;
+            targetBrowLift = 2;
+            targetGazeY = 0.28;
+            targetBlush = 0.32;
           } else {
-            targetHeadY = 84 + Math.sin(t * 2.5) * 2;
-            targetHeadRot = 0.06;
-            targetSquashY = 1.03;
-            targetBrowLift = -1.5;
-            targetBlush = 0.55;
+            targetHeadY = 82 + Math.sin(t * 2.8) * 3;
+            targetHeadRot = 0.08;
+            targetSquashY = 1.05;
+            targetBrowLift = -2;
+            targetBlush = 0.62;
           }
           break;
         }
@@ -827,10 +828,16 @@ export function ByteRigCanvas({
         rig.gazeY.value,
         rig.pupilScale.value,
         snap.blinkAmount,
-        snap.face
+        snap.face,
+        snap.pose,
+        t
       );
       drawEyebrows(ctx!, rig.browLeftTilt.value, rig.browRightTilt.value, rig.browLift.value);
-      drawMouth(ctx!, snap.face, snap.tongueOut);
+      const cheekyTongue =
+        snap.pose === 'acierto' || (snap.pose === 'tocado' && (snap.tapVariation === 1 || snap.tapVariation === 5))
+          ? Math.max(snap.tongueOut, 0.85)
+          : snap.tongueOut;
+      drawMouth(ctx!, snap.face, cheekyTongue);
 
       // Accessories + theme-change props (sunglasses in light / nightcap in dark)
       if (p.accessories.includes('glasses') || (snap.pose === 'cambio_tema' && !p.isDarkTheme)) {
@@ -1128,13 +1135,28 @@ function drawEyes(
   gazeY: number,
   pupilScale: number,
   blinkAmount: number,
-  face: Exclude<ByteFaceExpression, 'auto'>
+  face: Exclude<ByteFaceExpression, 'auto'>,
+  pose: ByteBodyPose,
+  t: number
 ) {
   const eyePositions = [-19, 19];
   const isHappyArc = face === 'laugh';
   const isClosed = face === 'sleep' || blinkAmount > 0.82;
+  const isStarry =
+    pose === 'acierto_combo' ||
+    pose === 'completa_unidad' ||
+    pose === 'sube_nivel' ||
+    pose === 'acierto_perfecto' ||
+    pose === 'doble_toque';
+  const isTeary =
+    pose === 'pierde_corazon' ||
+    pose === 'tristeza_leve' ||
+    pose === 'racha_rota';
+  const isWinkingRight =
+    pose === 'acierto' || (pose === 'tocado' && Math.floor(t * 2) % 2 === 0);
 
-  for (const ex of eyePositions) {
+  for (let idx = 0; idx < eyePositions.length; idx++) {
+    const ex = eyePositions[idx];
     ctx.save();
     ctx.translate(ex, -3);
 
@@ -1150,7 +1172,7 @@ function drawEyes(
       continue;
     }
 
-    if (isHappyArc) {
+    if (isHappyArc || (isWinkingRight && idx === 1)) {
       ctx.strokeStyle = '#12152A';
       ctx.lineWidth = 4.2;
       ctx.lineCap = 'round';
@@ -1162,37 +1184,76 @@ function drawEyes(
       continue;
     }
 
+    const eyeRadius = isTeary ? 13.5 : 12.5;
     ctx.fillStyle = '#FFFFFF';
     ctx.strokeStyle = '#146E4A';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, eyeRadius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.save();
     ctx.beginPath();
-    ctx.arc(0, 0, 11.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, eyeRadius - 1.3, 0, Math.PI * 2);
     ctx.clip();
 
     const px = gazeX * 4.2;
     const py = gazeY * 3.6;
+    const pScale = isTeary ? pupilScale * 1.15 : pupilScale;
 
     ctx.fillStyle = '#23336B';
     ctx.beginPath();
-    ctx.arc(px, py, 7.6 * pupilScale, 0, Math.PI * 2);
+    ctx.arc(px, py, 7.6 * pScale, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#12152A';
     ctx.beginPath();
-    ctx.arc(px, py, 5.2 * pupilScale, 0, Math.PI * 2);
+    ctx.arc(px, py, 5.2 * pScale, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(px - 2.6, py - 2.8, 2.6, 0, Math.PI * 2);
-    ctx.arc(px + 2.4, py + 2.4, 1.1, 0, Math.PI * 2);
-    ctx.fill();
+    if (isStarry) {
+      // Sparkling 4-point star catchlight inside ecstatic eyes
+      const pulse = 1 + Math.sin(t * 10 + idx) * 0.14;
+      ctx.save();
+      ctx.translate(px - 1.5, py - 1.5);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#FFF9C4';
+      ctx.beginPath();
+      for (let s = 0; s < 8; s++) {
+        const ang = (s * Math.PI) / 4;
+        const rad = s % 2 === 0 ? 5.2 : 1.9;
+        const sx = Math.cos(ang) * rad;
+        const sy = Math.sin(ang) * rad;
+        if (s === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(px - 2.6, py - 2.8, isTeary ? 3.2 : 2.6, 0, Math.PI * 2);
+      ctx.arc(px + 2.4, py + 2.4, isTeary ? 1.5 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (isTeary) {
+      // Shimmering glossy cyan tear pool at the bottom of the eyes
+      const wave = Math.sin(t * 7 + idx) * 0.9;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(0, 10 + wave * 0.5, 13, 5.5, 0, Math.PI, Math.PI * 2);
+      ctx.lineTo(13, 15);
+      ctx.lineTo(-13, 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+      ctx.beginPath();
+      ctx.ellipse(-3, 9.5 + wave * 0.4, 4.5, 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     const upperCover = Math.max(blinkAmount, face === 'yawn' ? 0.52 : 0);
     if (upperCover > 0.04) {
@@ -1622,20 +1683,93 @@ function drawFrontProps(
       ctx.stroke();
       break;
     }
+    case 'error': {
+      // Comic steam puff during initial frustration recoil
+      if (snap.poseElapsed < 0.95) {
+        const rise = snap.poseElapsed * 24;
+        const alpha = Math.max(0, 1 - snap.poseElapsed / 0.95);
+        ctx.fillStyle = `rgba(180, 190, 210, ${(0.85 * alpha).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(headX + 6, headY - 48 - rise, 7, 0, Math.PI * 2);
+        ctx.arc(headX + 14, headY - 54 - rise, 9, 0, Math.PI * 2);
+        ctx.arc(headX + 2, headY - 58 - rise, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'error_repetido':
+    case 'reencuentro':
+    case 'tocado': {
+      // Playful floating hearts around Byte
+      const heartOffsets = [
+        { dx: -44, dy: -36, s: 0.9, ph: 0 },
+        { dx: 46, dy: -42, s: 1.05, ph: 1.4 },
+        { dx: 18, dy: -56, s: 0.72, ph: 2.6 },
+      ];
+      for (const h of heartOffsets) {
+        const floatY = Math.sin(t * 4.2 + h.ph) * 6;
+        ctx.save();
+        ctx.translate(headX + h.dx, headY + h.dy + floatY);
+        ctx.scale(h.s, h.s);
+        ctx.fillStyle = '#FF5E62';
+        ctx.beginPath();
+        ctx.moveTo(0, 5);
+        ctx.bezierCurveTo(-9, -2, -9, -10, -4, -10);
+        ctx.bezierCurveTo(-1, -10, 0, -7, 0, -5);
+        ctx.bezierCurveTo(0, -7, 1, -10, 4, -10);
+        ctx.bezierCurveTo(9, -10, 9, -2, 0, 5);
+        ctx.fill();
+        ctx.restore();
+      }
+      break;
+    }
+    case 'saludo':
+    case 'aplaudir_cola': {
+      // Dancing musical notes floating beside Byte
+      const noteColor = '#3D8BFF';
+      for (let i = 0; i < 2; i++) {
+        const bob = Math.sin(t * 5 + i * 2.1) * 5;
+        const nx = headX + 46 + i * 18;
+        const ny = headY - 34 - i * 14 + bob;
+        ctx.fillStyle = noteColor;
+        ctx.strokeStyle = noteColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(nx, ny, 4.5, 3.2, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(nx + 3.5, ny);
+        ctx.lineTo(nx + 3.5, ny - 14);
+        ctx.lineTo(nx + 10, ny - 11);
+        ctx.stroke();
+      }
+      break;
+    }
     case 'acierto':
     case 'acierto_combo':
     case 'acierto_perfecto':
     case 'completa_unidad':
     case 'sube_nivel': {
       const colors = ['#FF8A24', '#7C63FF', '#3D8BFF', '#FFC93C', '#34D399'];
-      const count = snap.pose === 'completa_unidad' ? 8 : 5;
+      const count = snap.pose === 'completa_unidad' || snap.pose === 'acierto_combo' ? 9 : 6;
       for (let i = 0; i < count; i++) {
-        const ang = (i / count) * Math.PI * 2 + t * 2.4;
-        const dist = 54 + Math.sin(t * 5 + i) * 9;
+        const ang = (i / count) * Math.PI * 2 + t * 2.6;
+        const dist = 56 + Math.sin(t * 5.5 + i) * 10;
+        const dx = headX + Math.cos(ang) * dist;
+        const dy = headY - 8 + Math.sin(ang) * dist * 0.65;
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(t * 3 + i);
         ctx.fillStyle = colors[i % colors.length];
+        // Crisp diamond confetti sparkles
         ctx.beginPath();
-        ctx.arc(headX + Math.cos(ang) * dist, headY - 8 + Math.sin(ang) * dist * 0.6, 4.2, 0, Math.PI * 2);
+        ctx.moveTo(0, -5.5);
+        ctx.lineTo(4.2, 0);
+        ctx.lineTo(0, 5.5);
+        ctx.lineTo(-4.2, 0);
+        ctx.closePath();
         ctx.fill();
+        ctx.restore();
       }
       break;
     }

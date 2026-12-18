@@ -36,6 +36,7 @@ import { TypeCodeExerciseView } from './components/TypeCodeExerciseView';
 import { MatchPairsExerciseView } from './components/MatchPairsExerciseView';
 import { MiniProjectExerciseView } from './components/MiniProjectExerciseView';
 import { LessonSummary, type LessonSummaryStats } from './LessonSummary';
+import { useByteStageStore } from '@/core/store/useByteStageStore';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { downloadReportsJsonFile, useReportStore } from '@/core/store/useReportStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
@@ -165,6 +166,9 @@ export function LessonPlayer({
     }
     const id = window.setTimeout(() => {
       setIdlePeekHint(true);
+      useByteStageStore.getState().trigger('hint_peek', {
+        label: '¿Te ayudo con una pista?',
+      });
     }, 15_000);
     return () => window.clearTimeout(id);
   }, [currentIndex, status, hintLevel, bytePresence]);
@@ -306,8 +310,13 @@ export function LessonPlayer({
       if (nextCombo >= 2) {
         setComboBonusXp((prev) => prev + 5);
         soundEngine.streak();
+        useByteStageStore.getState().trigger('combo_flyby', {
+          comboCount: nextCombo,
+          label: `¡Racha x${nextCombo}!`,
+        });
       } else {
         soundEngine.correct();
+        useByteStageStore.getState().trigger('correct_pop');
       }
       if (!hadMistakeOnCurrent) {
         setCorrectFirstTryCount((prev) => prev + 1);
@@ -333,9 +342,18 @@ export function LessonPlayer({
       if (usesHearts) {
         const nextHearts = Math.max(0, hearts - 1);
         consumeHeart();
+        useByteStageStore.getState().trigger('wrong_recoil', {
+          lostHeart: true,
+          label: nextHearts === 0 ? '¡Sin vidas! Recarguemos' : '¡Ánimo, tú puedes!',
+        });
         if (nextHearts === 0) {
           setShowOutOfHearts(true);
         }
+      } else {
+        useByteStageStore.getState().trigger('wrong_recoil', {
+          lostHeart: false,
+          label: '¡Casi! Intenta otra vez',
+        });
       }
     }
   };
@@ -688,15 +706,30 @@ export function LessonPlayer({
                 <UnitSceneIllustration unitId={lesson.unitId} size={56} />
               </div>
 
-              {/* Protagonist Byte: 144px mobile, 240px desktop */}
-              <div className="relative z-10 shrink-0 flex items-center justify-center">
+              {/* Protagonist Byte: 144px mobile, 240px desktop — springs and recoils dynamically */}
+              <motion.div
+                key={`stage-byte-${status}-${shakeKey}`}
+                animate={
+                  status === 'correct'
+                    ? { y: [0, -24, 4, -10, 0], scale: [1, 1.12, 0.94, 1.04, 1], rotate: [0, -6, 6, 0] }
+                    : status === 'wrong'
+                    ? { x: [0, -14, 14, -10, 8, 0], y: [0, 8, 0], scale: [1, 0.9, 1.04, 1] }
+                    : { y: [0, -5, 0] }
+                }
+                transition={
+                  status === 'idle'
+                    ? { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 0.62, ease: 'easeOut' }
+                }
+                className="relative z-10 shrink-0 flex items-center justify-center"
+              >
                 <div className="lg:hidden">
                   <Mascot mood={byteMood} size={140} followCursor />
                 </div>
                 <div className="hidden lg:block">
                   <Mascot mood={byteMood} size={240} followCursor />
                 </div>
-              </div>
+              </motion.div>
 
               {/* Byte Speech Bubble (max 2 lines + "Explícamelo de otra forma") */}
               <div className="relative z-10 flex-1 lg:w-full space-y-2">

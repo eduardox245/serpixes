@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, Clock, Flame, Star, Target, Zap } from 'lucide-react';
+import { useByteStageStore } from '@/core/store/useByteStageStore';
 import { AnimatedCounter } from '@/shared/components/AnimatedCounter';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
@@ -35,22 +36,25 @@ function formatTime(totalSeconds: number): string {
 export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
   const [showLevelUp, setShowLevelUp] = useState(Boolean(stats.leveledUpTo));
   useEffect(() => {
+    useByteStageStore.getState().trigger('lesson_complete', {
+      label: stats.isPracticeMode ? '¡Práctica superada!' : '¡Lección completada!',
+    });
     try {
       const reduced =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (!reduced) {
         confetti({
-          particleCount: 65,
-          spread: 70,
-          origin: { y: 0.62 },
-          colors: ['#3D8BFF', '#7C63FF', '#FF8A24', '#FFC93C', '#34D399'],
+          particleCount: 75,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#22C58B', '#7C63FF', '#FF8A24', '#FFC800', '#1CB0F6'],
         });
       }
     } catch {
       // Ignore canvas unavailability in headless test environments
     }
-  }, []);
+  }, [stats.isPracticeMode]);
 
   return (
     <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -61,7 +65,18 @@ export function LessonSummary({ stats, onFinish }: LessonSummaryProps) {
         className="w-full max-w-md space-y-6 text-center"
       >
         <div className="space-y-3">
-          <Mascot mood="acierto_grande" size={96} followCursor className="mx-auto" />
+          <motion.div
+            initial={{ y: 40, scale: 0.6, rotate: -10 }}
+            animate={{ y: [0, -14, 0], scale: [1, 1.06, 1], rotate: [0, -4, 4, 0] }}
+            transition={{
+              y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' },
+              rotate: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
+              scale: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            className="inline-block"
+          >
+            <Mascot mood="completa_unidad" size={142} followCursor className="mx-auto" />
+          </motion.div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--semantic-success-soft)] text-[var(--semantic-success)] text-xs font-extrabold uppercase tracking-wider">
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>{stats.isPracticeMode ? 'Práctica completada' : 'Lección completada'}</span>

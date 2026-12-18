@@ -17,6 +17,7 @@ import { OnboardingFlow } from '@/features/onboarding/OnboardingFlow';
 import { ProfileView } from '@/features/profile/ProfileView';
 import { ReviewView } from '@/features/review/ReviewView';
 import { ambientMusic } from '@/shared/audio/ambientMusic';
+import { ByteStageOverlay } from '@/shared/byte/ByteStageOverlay';
 import { SplashScreen } from '@/shared/components/SplashScreen';
 import { ToastViewport } from '@/shared/components/Toast';
 import { useToastStore } from '@/shared/components/useToastStore';
@@ -149,6 +150,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   return (
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
       <ToastViewport />
+      <ByteStageOverlay />
       <AccountMergeModal />
 
       <AnimatePresence>
