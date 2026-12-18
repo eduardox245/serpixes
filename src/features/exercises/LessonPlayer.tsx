@@ -43,6 +43,7 @@ import { Modal } from '@/shared/components/Modal';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
+import { byteAudio } from '@/shared/byte/byteAudio';
 import { haptics } from '@/shared/haptics/haptics';
 
 interface LessonPlayerProps {
@@ -80,6 +81,7 @@ export function LessonPlayer({
   const [showCommentedExample, setShowCommentedExample] = useState(true);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportText, setReportText] = useState('');
+  const [idlePeekHint, setIdlePeekHint] = useState(false);
 
   const addReport = useReportStore((s) => s.addReport);
   const savedReportsCount = useReportStore((s) => s.reports.length);
@@ -88,6 +90,7 @@ export function LessonPlayer({
   const startedAtRef = useRef(Date.now());
 
   const heartsEnabled = useSettingsStore((s) => s.heartsEnabled);
+  const bytePresence = useSettingsStore((s) => s.bytePresence);
   const hearts = useProgressStore((s) => s.hearts);
   const maxHearts = useProgressStore((s) => s.maxHearts);
   const consumeHeart = useProgressStore((s) => s.consumeHeart);
@@ -134,7 +137,20 @@ export function LessonPlayer({
     );
     setMatchedPairs({});
     setProjectChecklist([]);
+    setIdlePeekHint(false);
   }, [currentIndex, lesson.exercises]);
+
+  // After 15s without answering, Byte peeks out offering a friendly hint
+  useEffect(() => {
+    if (status !== 'idle' || hintLevel > 0 || bytePresence === 'summary_only') {
+      setIdlePeekHint(false);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      setIdlePeekHint(true);
+    }, 15_000);
+    return () => window.clearTimeout(id);
+  }, [currentIndex, status, hintLevel, bytePresence]);
 
   const canCheck = useMemo(() => {
     switch (exercise.type) {
@@ -515,22 +531,31 @@ export function LessonPlayer({
                 </p>
               )}
               <div className="flex items-start gap-3">
-                <Mascot
-                  mood={
-                    status === 'correct'
-                      ? 'celebrating'
-                      : status === 'wrong'
-                      ? 'encouraging'
-                      : hintLevel > 0 ||
-                        exercise.type === 'find_bug' ||
-                        exercise.type === 'predict_output'
-                      ? 'magnifying'
-                      : exercise.type === 'tap_fill' || exercise.type === 'reorder'
-                      ? 'pointing'
-                      : 'idle'
-                  }
-                  size={52}
-                />
+                {bytePresence !== 'summary_only' && (
+                  <Mascot
+                    mood={
+                      status === 'correct'
+                        ? combo >= 3
+                          ? 'acierto_combo'
+                          : 'acierto'
+                        : status === 'wrong'
+                        ? hadMistakeOnCurrent
+                          ? 'error_repetido'
+                          : 'error'
+                        : idlePeekHint
+                        ? 'asomarse_pista'
+                        : hintLevel > 0
+                        ? 'cartel_pista'
+                        : exercise.type === 'find_bug' || exercise.type === 'predict_output'
+                        ? 'leyendo_lupa'
+                        : exercise.type === 'tap_fill' || exercise.type === 'reorder'
+                        ? 'senalando'
+                        : 'neutral'
+                    }
+                    size={bytePresence === 'discreet' ? 42 : 56}
+                    followCursor
+                  />
+                )}
                 <div className="flex-1 space-y-2">
                   <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] leading-relaxed">
                     <InlineCodeText text={activeAnalogyText} />
@@ -703,7 +728,7 @@ export function LessonPlayer({
             )}
           </AnimatePresence>
 
-          {/* Progressive Hints (up to 3 levels) */}
+          {/* Progressive Hints powered by Byte (with 15s idle peek) */}
           {exercise.hints.length > 0 && status !== 'correct' && (
             <div className="space-y-2 pt-1">
               {hintLevel < exercise.hints.length && (
@@ -711,15 +736,32 @@ export function LessonPlayer({
                   type="button"
                   onClick={() => {
                     soundEngine.tap();
+                    byteAudio.playForPose('cartel_pista');
+                    setIdlePeekHint(false);
                     setHintLevel((lvl) => Math.min(exercise.hints.length, lvl + 1));
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--brand-primary)] hover:underline cursor-pointer min-h-[44px]"
+                  className={[
+                    'inline-flex items-center gap-2.5 px-3.5 py-2 min-h-[48px] rounded-[var(--radius-md)] border-2 text-xs font-extrabold transition-all cursor-pointer',
+                    idlePeekHint
+                      ? 'bg-[var(--accent-xp-soft)] border-[var(--accent-streak)] text-[var(--accent-streak-text)] shadow-[var(--shadow-sm)]'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--brand-secondary)]',
+                  ].join(' ')}
                 >
-                  <Lightbulb className="w-4 h-4" aria-hidden="true" />
+                  {bytePresence !== 'summary_only' ? (
+                    <Mascot
+                      mood={idlePeekHint ? 'asomarse_pista' : 'cartel_pista'}
+                      size={32}
+                      interactive={false}
+                    />
+                  ) : (
+                    <Lightbulb className="w-4 h-4 text-[var(--accent-streak)]" aria-hidden="true" />
+                  )}
                   <span>
-                    {hintLevel === 0
-                      ? '¿Necesitas una pista?'
-                      : `Ver pista ${hintLevel + 1} de ${exercise.hints.length}`}
+                    {idlePeekHint
+                      ? '¿Necesitas una pista? Toca a Byte'
+                      : hintLevel === 0
+                      ? 'Pedir pista a Byte (1/3)'
+                      : `Otra pista de Byte (${hintLevel + 1}/${exercise.hints.length})`}
                   </span>
                 </button>
               )}

@@ -4,11 +4,14 @@ import { BRAND } from '@/config/brand';
 import { indexedDBStorage } from '@/core/storage/indexedDbStorage';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type BytePresenceMode = 'full' | 'discreet' | 'summary_only';
 
 export interface SettingsState {
   theme: ThemeMode;
   soundEnabled: boolean;
   soundVolume: number; // 0..1
+  byteSoundEnabled: boolean;
+  bytePresence: BytePresenceMode;
   musicEnabled: boolean;
   hapticsEnabled: boolean;
   heartsEnabled: boolean;
@@ -21,6 +24,8 @@ export interface SettingsState {
   setTheme: (theme: ThemeMode) => void;
   setSoundEnabled: (enabled: boolean) => void;
   setSoundVolume: (volume: number) => void;
+  setByteSoundEnabled: (enabled: boolean) => void;
+  setBytePresence: (mode: BytePresenceMode) => void;
   setMusicEnabled: (enabled: boolean) => void;
   setHapticsEnabled: (enabled: boolean) => void;
   setHeartsEnabled: (enabled: boolean) => void;
@@ -36,6 +41,8 @@ export const useSettingsStore = create<SettingsState>()(
       theme: 'light',
       soundEnabled: true,
       soundVolume: 0.7,
+      byteSoundEnabled: true,
+      bytePresence: 'full',
       musicEnabled: false,
       hapticsEnabled: true,
       heartsEnabled: true,
@@ -49,6 +56,8 @@ export const useSettingsStore = create<SettingsState>()(
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setSoundVolume: (soundVolume) =>
         set({ soundVolume: Math.max(0, Math.min(1, soundVolume)) }),
+      setByteSoundEnabled: (byteSoundEnabled) => set({ byteSoundEnabled }),
+      setBytePresence: (bytePresence) => set({ bytePresence }),
       setMusicEnabled: (musicEnabled) => set({ musicEnabled }),
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
       setHeartsEnabled: (heartsEnabled) => set({ heartsEnabled }),

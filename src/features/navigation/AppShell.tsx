@@ -16,8 +16,11 @@ import {
 } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import { entitlements } from '@/core/entitlements';
+import { getByteEvolution } from '@/core/store/useByteStore';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
+import { getContextualByteMessage } from '@/shared/byte/byteMessages';
+import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
 import { Card } from '@/shared/components/Card';
 import { HeartsIndicator } from '@/shared/components/HeartsIndicator';
 import { Mascot } from '@/shared/components/Mascot';
@@ -63,11 +66,15 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
   const sidebarCollapsed = useSettingsStore((s) => s.sidebarCollapsed);
   const setSidebarCollapsed = useSettingsStore((s) => s.setSidebarCollapsed);
+  const bytePresence = useSettingsStore((s) => s.bytePresence);
 
   const streakDays = useProgressStore((s) => s.streakDays);
   const gems = useProgressStore((s) => s.gems);
   const xp = useProgressStore((s) => s.xp);
   const dailyXp = useProgressStore((s) => s.dailyXp);
+  const completedCount = Object.keys(useProgressStore((s) => s.completedLessons)).length;
+  const byteEvo = getByteEvolution(xp, streakDays, completedCount);
+  const contextualGreeting = useMemo(() => getContextualByteMessage({ streakDays }), [streakDays]);
   const hearts = useProgressStore((s) => s.hearts);
   const maxHearts = useProgressStore((s) => s.maxHearts);
   const reviewQueue = useProgressStore((s) => s.reviewQueue);
@@ -336,11 +343,34 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 flex items-start gap-6">
           <div className="flex-1 min-w-0 max-w-3xl mx-auto">{children}</div>
 
-          {/* Right Panel on wide desktop screens (Streak + Daily Goal + Mission) */}
+          {/* Right Panel on wide desktop screens (Byte + Streak + Daily Goal + Mission) */}
           <aside
             aria-label="Resumen rápido"
             className="hidden xl:flex xl:flex-col w-72 shrink-0 gap-4 sticky top-12"
           >
+            {bytePresence !== 'summary_only' && (
+              <Card variant="featured" className="p-4 flex flex-col items-center gap-2.5 text-center">
+                <div className="w-full flex items-center justify-between text-[11px] font-extrabold text-[var(--brand-secondary)]">
+                  <span>{byteEvo.title}</span>
+                  <span>Etapa {byteEvo.stage}</span>
+                </div>
+                <Mascot
+                  mood={
+                    dailyGoalPct >= 100
+                      ? 'meta_diaria'
+                      : streakDays > 0 && dailyXp === 0
+                      ? 'racha_riesgo'
+                      : 'neutral'
+                  }
+                  size={104}
+                  followCursor
+                />
+                {bytePresence === 'full' && (
+                  <ByteSpeechBubble text={contextualGreeting} className="w-full text-xs" />
+                )}
+              </Card>
+            )}
+
             <Card variant="elevated" className="p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">

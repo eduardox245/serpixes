@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BRAND } from '@/config/brand';
+import { useByteStore } from '@/core/store/useByteStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { byteAudio } from '@/shared/byte/byteAudio';
 import { ByteRigCanvas } from '@/shared/byte/ByteRigCanvas';
@@ -61,7 +62,7 @@ export function Byte({
   state = 'neutral',
   bodyPose,
   faceExpression = 'auto',
-  accessories = [],
+  accessories,
   attentionTarget = null,
   followCursor = false,
   interactive = true,
@@ -91,6 +92,8 @@ export function Byte({
 
   const settingsReducedMotion = useSettingsStore((s) => s.reducedMotion);
   const theme = useSettingsStore((s) => s.theme);
+  const equippedAccessories = useByteStore((s) => s.equippedAccessories);
+  const effectiveAccessories = accessories ?? equippedAccessories;
   const reducedMotion = settingsReducedMotion || osReducedMotion;
 
   const isDarkTheme =
@@ -236,7 +239,7 @@ export function Byte({
       <ByteRigCanvas
         bodyPose={effectivePose}
         faceExpression={faceExpression}
-        accessories={accessories}
+        accessories={effectiveAccessories}
         attentionTarget={attentionTarget ?? pointerAttention}
         dragOffset={dragOffset}
         isDarkTheme={isDarkTheme}

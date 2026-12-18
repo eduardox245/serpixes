@@ -3,6 +3,7 @@ import { BookOpen, Layers, Play, ShieldCheck } from 'lucide-react';
 import { COURSES, getAllLessons } from '@content/catalog';
 import type { Lesson } from '@/features/exercises/schema';
 import { useProgressStore } from '@/core/store/useProgressStore';
+import { ByteCompanionView } from '@/features/byte-companion/ByteCompanionView';
 import { GlossaryView } from '@/features/glossary/GlossaryView';
 import { SandboxView } from '@/features/sandbox/SandboxView';
 import { Button } from '@/shared/components/Button';
@@ -10,7 +11,7 @@ import { Card } from '@/shared/components/Card';
 import { Mascot } from '@/shared/components/Mascot';
 import { Tabs } from '@/shared/components/Tabs';
 
-type PracticeSubTab = 'review' | 'glossary' | 'sandbox';
+type PracticeSubTab = 'review' | 'byte' | 'glossary' | 'sandbox';
 
 interface ReviewViewProps {
   onStartLesson?: (lesson: Lesson, isPracticeMode?: boolean) => void;
@@ -103,13 +104,16 @@ export function ReviewView({ onStartLesson }: ReviewViewProps = {}) {
           onChange={setSubTab}
           options={[
             { id: 'review', label: 'Repaso', badge: dueCount },
+            { id: 'byte', label: 'Byte' },
             { id: 'glossary', label: 'Glosario' },
             { id: 'sandbox', label: 'Laboratorio' },
           ]}
         />
       </header>
 
-      {subTab === 'glossary' ? (
+      {subTab === 'byte' ? (
+        <ByteCompanionView />
+      ) : subTab === 'glossary' ? (
         <GlossaryView />
       ) : subTab === 'review' ? (
         <div className="space-y-6">

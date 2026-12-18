@@ -1,11 +1,39 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { getByteEvolution, useByteStore } from '@/core/store/useByteStore';
+import { useProgressStore } from '@/core/store/useProgressStore';
 import { ByteBrain } from '@/shared/byte/ByteBrain';
 import { getByteMessageForPose, getContextualByteMessage } from '@/shared/byte/byteMessages';
 import { BYTE_ANIMATION_CATALOG } from '@/shared/byte/types';
 import { Byte } from './Byte';
 
-describe('Byte Procedural Rig, 45-Animation Catalog & ByteBrain (Stages 1-2)', () => {
+describe('Byte Procedural Rig, 45-Animation Catalog, Shop & Evolution (Stages 1-3)', () => {
+  beforeEach(() => {
+    useProgressStore.getState().resetProgress();
+    useByteStore.getState().resetByteCompanion();
+  });
+
+  it('buys and equips cosmetic accessories with gems and tracks Byte evolution', () => {
+    // Starts with 50 gems -> can buy hat (40 gems), leaves 10 gems
+    const okBuy = useByteStore.getState().buyAccessory('hat');
+    expect(okBuy.ok).toBe(true);
+    expect(useProgressStore.getState().gems).toBe(10);
+    expect(useByteStore.getState().equippedAccessories).toContain('hat');
+
+    // Toggle equip off and back on
+    useByteStore.getState().toggleEquipAccessory('hat');
+    expect(useByteStore.getState().equippedAccessories).not.toContain('hat');
+
+    // Insufficient gems for cape (120)
+    const failBuy = useByteStore.getState().buyAccessory('cape');
+    expect(failBuy.ok).toBe(false);
+
+    // Evolution stages
+    expect(getByteEvolution(0, 0, 0).stage).toBe(1);
+    expect(getByteEvolution(200, 7, 5).stage).toBe(2);
+    expect(getByteEvolution(500, 30, 12).stage).toBe(3);
+    expect(getByteEvolution(1200, 100, 24).stage).toBe(4);
+  });
   it('contains all 45 categorized animations and renders cleanly', () => {
     expect(BYTE_ANIMATION_CATALOG).toHaveLength(45);
     for (const item of BYTE_ANIMATION_CATALOG.slice(0, 12)) {

@@ -32,7 +32,11 @@ import {
   useProgressStore,
 } from '@/core/store/useProgressStore';
 import { downloadReportsJsonFile, useReportStore } from '@/core/store/useReportStore';
-import { useSettingsStore, type ThemeMode } from '@/core/store/useSettingsStore';
+import {
+  useSettingsStore,
+  type BytePresenceMode,
+  type ThemeMode,
+} from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 import { Mascot } from '@/shared/components/Mascot';
@@ -73,6 +77,10 @@ export function ProfileView() {
   const setSoundEnabled = useSettingsStore((s) => s.setSoundEnabled);
   const soundVolume = useSettingsStore((s) => s.soundVolume);
   const setSoundVolume = useSettingsStore((s) => s.setSoundVolume);
+  const byteSoundEnabled = useSettingsStore((s) => s.byteSoundEnabled);
+  const setByteSoundEnabled = useSettingsStore((s) => s.setByteSoundEnabled);
+  const bytePresence = useSettingsStore((s) => s.bytePresence);
+  const setBytePresence = useSettingsStore((s) => s.setBytePresence);
   const musicEnabled = useSettingsStore((s) => s.musicEnabled);
   const setMusicEnabled = useSettingsStore((s) => s.setMusicEnabled);
   const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled);
@@ -501,7 +509,56 @@ export function ProfileView() {
           )}
         </div>
 
-        {/* 3b. Reduced Motion Accessibility Toggle */}
+        {/* 3b. Byte Companion Presence & Voice */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-extrabold">Compañero Byte</p>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={byteSoundEnabled}
+              aria-label="Sonidos de Byte"
+              onClick={() => setByteSoundEnabled(!byteSoundEnabled)}
+              className={[
+                'px-3 py-1.5 min-h-[36px] rounded-[var(--radius-sm)] text-xs font-extrabold border-2 cursor-pointer transition-colors',
+                byteSoundEnabled
+                  ? 'bg-[var(--brand-secondary-soft)] border-[var(--brand-secondary)] text-[var(--brand-secondary)]'
+                  : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)] text-[var(--text-muted)]',
+              ].join(' ')}
+            >
+              {byteSoundEnabled ? 'Sonidos de Byte: Sí' : 'Byte silenciada'}
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                { id: 'full', label: 'Completa' },
+                { id: 'discreet', label: 'Discreta' },
+                { id: 'summary_only', label: 'Solo resúmenes' },
+              ] as { id: BytePresenceMode; label: string }[]
+            ).map((opt) => {
+              const active = bytePresence === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setBytePresence(opt.id)}
+                  className={[
+                    'py-2.5 px-2 min-h-[44px] rounded-[var(--radius-sm)] border-2 text-xs font-extrabold cursor-pointer transition-all',
+                    active
+                      ? 'bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)] border-b-4 border-b-[var(--brand-primary-depth)]'
+                      : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)] text-[var(--text-secondary)]',
+                  ].join(' ')}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3c. Reduced Motion Accessibility Toggle */}
         <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-extrabold">Animaciones reducidas</p>

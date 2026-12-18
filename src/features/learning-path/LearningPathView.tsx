@@ -46,6 +46,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   const streakFreezes = useProgressStore((s) => s.streakFreezes);
   const syncHeartRegeneration = useProgressStore((s) => s.syncHeartRegeneration);
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
+  const bytePresence = useSettingsStore((s) => s.bytePresence);
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [openedChest, setOpenedChest] = useState<{ label: string; gems: number } | null>(null);
@@ -310,9 +311,16 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                             <motion.div
                               animate={{ y: [0, -4, 0] }}
                               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                              className="mb-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border-2 border-[var(--brand-primary)] text-[var(--brand-primary)] text-[11px] font-extrabold uppercase tracking-wider shadow-[var(--shadow-sm)]"
+                              className="mb-2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface-elevated)] border-2 border-[var(--brand-primary)] text-[var(--brand-primary)] text-[11px] font-extrabold uppercase tracking-wider shadow-[var(--shadow-sm)]"
                             >
-                              Empezar
+                              {bytePresence !== 'summary_only' && (
+                                <Mascot
+                                  mood={streakDays >= 3 ? 'racha_aumenta' : 'saludo'}
+                                  size={28}
+                                  interactive={false}
+                                />
+                              )}
+                              <span>Empezar</span>
                             </motion.div>
                           )}
 

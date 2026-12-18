@@ -12,7 +12,7 @@ class ByteAudioEngine {
 
   private getContext(): AudioContext | null {
     const s = useSettingsStore.getState();
-    if (!s.soundEnabled || s.soundVolume <= 0.01) return null;
+    if (!s.soundEnabled || !s.byteSoundEnabled || s.soundVolume <= 0.01) return null;
     if (typeof window === 'undefined') return null;
     try {
       if (!this.ctx) {
