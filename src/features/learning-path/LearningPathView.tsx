@@ -6,11 +6,17 @@ import {
   Snowflake,
   X,
 } from 'lucide-react';
-import { COURSES, getCourseById } from '@content/catalog';
+import {
+  COURSE_CONFIGS,
+  getCourseById,
+  getCourseConfigById,
+  hasLoadedUnits,
+  loadCourseUnits,
+} from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
-import type { Lesson } from '@/features/exercises/schema';
+import type { Lesson, Unit } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
-import { CourseTabs } from './CourseTabs';
+import { CourseSelector } from './CourseSelector';
 import { WorldRegionPath } from './WorldRegionPath';
 import { getWorldRegionConfig } from './worldRegions';
 import { UnitSceneIllustration } from './UnitSceneIllustration';
@@ -62,14 +68,40 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [openedChest, setOpenedChest] = useState<{ label: string; gems: number } | null>(null);
   const [showPlacement, setShowPlacement] = useState(false);
+  const [loadedUnits, setLoadedUnits] = useState<Unit[]>(() => getCourseById(activeCourseId).units);
+  const [isLoadingCourse, setIsLoadingCourse] = useState<boolean>(
+    () => !hasLoadedUnits(activeCourseId)
+  );
   const pushToast = useToastStore((s) => s.push);
 
   useEffect(() => {
     syncHeartRegeneration();
   }, [syncHeartRegeneration]);
 
-  const course = getCourseById(activeCourseId);
+  useEffect(() => {
+    let cancelled = false;
+    const syncUnits = getCourseById(activeCourseId).units;
+    if (hasLoadedUnits(activeCourseId)) {
+      setLoadedUnits(syncUnits);
+      setIsLoadingCourse(false);
+      return;
+    }
+    setIsLoadingCourse(true);
+    loadCourseUnits(activeCourseId).then((units) => {
+      if (!cancelled) {
+        setLoadedUnits(units);
+        setIsLoadingCourse(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCourseId]);
+
+  const activeConfig = getCourseConfigById(activeCourseId);
+  const course = { ...getCourseById(activeCourseId), units: loadedUnits };
   const isGuidedOnlyCourse =
+    activeConfig.isGuidedOnly ||
     getRunnerForLanguage(course.language)?.id === 'remote-runner' ||
     course.language === 'http' ||
     course.language === 'pseudocode';
@@ -108,10 +140,10 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
   return (
     <div className="space-y-6">
-      {/* 1. Responsive Course Tabs (zero clipping, zero scrollbar, full tablist keyboard nav) */}
-      <CourseTabs
-        courses={COURSES}
-        activeCourseId={course.id}
+      {/* 1. Category Course Selector (Trigger + Bottom Sheet on Mobile / Wide Panel on Desktop) */}
+      <CourseSelector
+        courses={COURSE_CONFIGS}
+        activeCourse={activeConfig}
         completedLessons={completedLessons}
         onSelectCourse={setActiveCourse}
       />
@@ -210,7 +242,14 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
       <PlacementTestModal open={showPlacement} onClose={() => setShowPlacement(false)} />
 
       {/* 4. El Mundo de Byte — 6 Illustrated Regions Path */}
-      {course.units.length === 0 ? (
+      {isLoadingCourse ? (
+        <div className="rounded-[26px] border-2 border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-10 text-center space-y-3">
+          <Mascot mood="pensando" size={96} className="mx-auto" />
+          <p className="text-sm font-extrabold text-[var(--text-secondary)]">
+            Cargando {course.title}...
+          </p>
+        </div>
+      ) : course.units.length === 0 ? (
         (() => {
           const previewRegion = getWorldRegionConfig('', course.id);
           const previewImg = isDark ? previewRegion.nightImage : previewRegion.dayImage;

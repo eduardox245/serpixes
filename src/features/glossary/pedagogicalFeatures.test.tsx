@@ -34,11 +34,11 @@ describe('Paso 3 Pedagogical Features (Glossary, Placement, Reports)', () => {
     expect(completed['fund-u1-l2']?.completions).toBe(1);
   });
 
-  it('shows seen glossary terms after completing a lesson and supports search', () => {
+  it('shows seen glossary terms after completing a lesson and supports search', async () => {
     useProgressStore.getState().skipLessonsByPlacement(['py-u1-l1']);
     render(<GlossaryView />);
 
-    expect(screen.getByText('Consola')).toBeInTheDocument();
+    expect(await screen.findByText('Consola')).toBeInTheDocument();
     expect(screen.getByText('Sintaxis')).toBeInTheDocument();
 
     const search = screen.getByPlaceholderText(/Buscar palabra/i);

@@ -103,7 +103,45 @@ export function getWorldRegionConfig(unitId: string, courseId: string): WorldReg
     };
   }
 
-  if (courseId === 'javascript') {
+  if (unitId === 'git-u1') {
+    return {
+      regionBadge: 'Herramientas · Puerto de la Terminal',
+      landmarkTitle: 'Muelle de las Carpetas',
+      chestTitle: 'Cofre de la Terminal',
+      nextRegionLabel: 'Siguiente tramo · Faro de Versiones Git (Unidad 2)',
+      accentDepth: '#08635A',
+      trailKind: 'harbor_boardwalk',
+      dayImage: '/scenes/puertos/puertos-day.webp',
+      nightImage: '/scenes/puertos/puertos-night.webp',
+      dayGround: 'linear-gradient(180deg, #A37553 0%, #8C664C 50%, #765845 100%)',
+      nightGround: 'linear-gradient(180deg, #5B483F 0%, #423637 50%, #2D2630 100%)',
+      dayBlend: '#A37553',
+      nightBlend: '#5B483F',
+      moteDayColor: '#FFFFFF',
+      moteNightColor: '#FF8A24',
+    };
+  }
+
+  if (unitId === 'git-u2') {
+    return {
+      regionBadge: 'Herramientas · El Faro de Versiones Git',
+      landmarkTitle: 'El Faro de los Puertos',
+      chestTitle: 'Tesoro del Control de Versiones',
+      nextRegionLabel: '¡Curso completado! Explora más cursos en el selector',
+      accentDepth: '#174EB0',
+      trailKind: 'harbor_boardwalk',
+      dayImage: '/scenes/puertos/puertos-day.webp',
+      nightImage: '/scenes/puertos/puertos-night.webp',
+      dayGround: 'linear-gradient(180deg, #A37553 0%, #8C664C 50%, #765845 100%)',
+      nightGround: 'linear-gradient(180deg, #5B483F 0%, #423637 50%, #2D2630 100%)',
+      dayBlend: '#A37553',
+      nightBlend: '#5B483F',
+      moteDayColor: '#FFFFFF',
+      moteNightColor: '#FF8A24',
+    };
+  }
+
+  if (courseId === 'javascript' || courseId === 'typescript') {
     return {
       regionBadge: 'Región 3 · Las Dunas del Rayo',
       landmarkTitle: 'La Pirámide del Relámpago',

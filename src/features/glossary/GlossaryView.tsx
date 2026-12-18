@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Lock, Search } from 'lucide-react';
-import { COURSES } from '@content/catalog';
+import { COURSES, loadAllCourses } from '@content/catalog';
+import type { Course } from '@/features/exercises/schema';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { Card } from '@/shared/components/Card';
 import { InlineCodeText } from '@/features/exercises/components/InlineCodeText';
@@ -19,12 +20,23 @@ interface GlossaryEntryItem {
 
 export function GlossaryView() {
   const completedLessons = useProgressStore((s) => s.completedLessons);
+  const [coursesData, setCoursesData] = useState<Course[]>(COURSES);
   const [query, setQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'seen' | 'all'>('seen');
 
+  useEffect(() => {
+    let cancelled = false;
+    loadAllCourses().then((all) => {
+      if (!cancelled) setCoursesData(all);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const allEntries = useMemo<GlossaryEntryItem[]>(() => {
     const byKey = new Map<string, GlossaryEntryItem>();
-    for (const course of COURSES) {
+    for (const course of coursesData) {
       for (const unit of course.units) {
         for (const lesson of unit.lessons) {
           const isSeen = Boolean(completedLessons[lesson.id]);
@@ -50,7 +62,7 @@ export function GlossaryView() {
       }
     }
     return Array.from(byKey.values()).sort((a, b) => a.term.localeCompare(b.term, 'es'));
-  }, [completedLessons]);
+  }, [completedLessons, coursesData]);
 
   const seenCount = useMemo(() => allEntries.filter((e) => e.seen).length, [allEntries]);
 

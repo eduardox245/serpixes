@@ -207,11 +207,32 @@ export const UnitSchema = z.object({
 
 export type Unit = z.infer<typeof UnitSchema>;
 
+export const CourseCategorySchema = z.enum([
+  'base',
+  'frontend',
+  'backend',
+  'datos',
+  'ia',
+  'herramientas',
+  'lenguajes',
+]);
+
+export type CourseCategory = z.infer<typeof CourseCategorySchema>;
+
 export const CourseSchema = z.object({
   id: z.string().min(2),
   title: z.string().min(2),
   shortTitle: z.string().min(2),
   description: z.string().min(8),
+  category: CourseCategorySchema.default('base'),
+  color: z.string().default('#6A4FE8'),
+  depth: z.string().default('#4930B8'),
+  icon: z.string().default('sparkles'),
+  regionId: z.string().default('el-nido'),
+  order: z.number().int().min(1).default(1),
+  status: z.enum(['disponible', 'proximamente']).default('disponible'),
+  prerequisites: z.array(z.string()).default([]),
+  isGuidedOnly: z.boolean().default(false),
   track: z.enum([
     'fundamentos',
     'frontend',
@@ -219,6 +240,7 @@ export const CourseSchema = z.object({
     'bases_de_datos',
     'apis_rest',
     'ia',
+    'herramientas',
     'lenguajes',
   ]),
   language: SupportedLanguageSchema,

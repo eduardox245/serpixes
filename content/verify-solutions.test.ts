@@ -1,22 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { COURSES, getAllLessons } from './catalog';
+import { loadAllCourses } from './catalog';
 import { runCode } from '@/core/runners';
 import { validateLessonPedagogy } from '@/features/exercises/pedagogicalValidator';
 import { CourseSchema } from '@/features/exercises/schema';
 import { validateExercise, type ExerciseSubmission } from '@/features/exercises/validator';
 
-const UPGRADED_UNITS = new Set(['fund-u1', 'fund-u2', 'py-u1', 'py-u2']);
+const UPGRADED_UNITS = new Set(['fund-u1', 'fund-u2', 'py-u1', 'py-u2', 'git-u1', 'git-u2']);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {
-  it('validates every course, unit, and lesson against Zod schemas', () => {
-    for (const course of COURSES) {
+  it('validates every course, unit, and lesson against Zod schemas', async () => {
+    const courses = await loadAllCourses();
+    for (const course of courses) {
       expect(() => CourseSchema.parse(course)).not.toThrow();
     }
   });
 
-  it('enforces the 15-point pedagogical rubric on all upgraded units', () => {
+  it('enforces the 15-point pedagogical rubric on all upgraded units', async () => {
+    const courses = await loadAllCourses();
     const allErrors: string[] = [];
-    for (const course of COURSES) {
+    for (const course of courses) {
       const seenGlossary = new Set<string>();
       for (const unit of course.units) {
         for (const lesson of unit.lessons) {
@@ -33,8 +35,9 @@ describe('Curriculum Content Verification (npm run test:content)', () => {
   });
 
   it('executes ALL reference solutions against their validators and runners', async () => {
-    const lessons = getAllLessons();
-    expect(lessons.length).toBeGreaterThanOrEqual(10);
+    const courses = await loadAllCourses();
+    const lessons = courses.flatMap((c) => c.units.flatMap((u) => u.lessons));
+    expect(lessons.length).toBeGreaterThanOrEqual(36);
 
     for (const lesson of lessons) {
       for (const ex of lesson.exercises) {

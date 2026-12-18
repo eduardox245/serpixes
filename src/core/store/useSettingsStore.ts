@@ -22,6 +22,7 @@ export interface SettingsState {
   reminderEnabled: boolean;
   reminderHour: number;
   reminderMinute: number;
+  courseWaitlist: string[];
   setTheme: (theme: ThemeMode) => void;
   setSoundEnabled: (enabled: boolean) => void;
   setSoundVolume: (volume: number) => void;
@@ -35,6 +36,7 @@ export interface SettingsState {
   dismissPlacement: () => void;
   setDailyGoalXp: (xp: number) => void;
   setReminder: (enabled: boolean, hour?: number, minute?: number) => void;
+  toggleCourseWaitlist: (courseId: string) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -55,6 +57,7 @@ export const useSettingsStore = create<SettingsState>()(
       reminderEnabled: false,
       reminderHour: 19,
       reminderMinute: 0,
+      courseWaitlist: [],
       setTheme: (theme) => set({ theme }),
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setSoundVolume: (soundVolume) =>
@@ -75,6 +78,15 @@ export const useSettingsStore = create<SettingsState>()(
           reminderHour: hour ?? state.reminderHour,
           reminderMinute: minute ?? state.reminderMinute,
         })),
+      toggleCourseWaitlist: (courseId) =>
+        set((state) => {
+          const exists = state.courseWaitlist.includes(courseId);
+          return {
+            courseWaitlist: exists
+              ? state.courseWaitlist.filter((id) => id !== courseId)
+              : [...state.courseWaitlist, courseId],
+          };
+        }),
     }),
     {
       name: `${BRAND.storagePrefix}:settings`,
