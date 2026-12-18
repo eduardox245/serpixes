@@ -1,27 +1,13 @@
-import { Fragment, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import {
-  Box,
-  Calculator,
-  Check,
   ChevronRight,
   Clock,
-  Code2,
   Compass,
-  Crown,
   Database,
-  Gift,
-  GitBranch,
   Globe,
   Layout,
-  Lock,
-  MessageSquare,
-  Play,
-  Repeat,
-  Rocket,
   Snowflake,
   Sparkles,
-  Star,
   Terminal,
   X,
   Zap,
@@ -30,12 +16,12 @@ import { COURSES, getCourseById } from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
-import { BodegaUnitScenePath } from './BodegaUnitScenePath';
+import { SceneUnitPath } from './SceneUnitPath';
+import { getSceneConfig, SceneHeaderArt } from './sceneArtwork';
 import { UnitSceneIllustration } from './UnitSceneIllustration';
 import { getTodayXp, useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
-import { Card } from '@/shared/components/Card';
 import { ChestModal } from '@/shared/components/ChestModal';
 import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
@@ -43,10 +29,6 @@ import { XPBadge } from '@/shared/components/XPBadge';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
-
-/** Winding S-curve horizontal offsets (px from center axis) */
-const S_CURVE_OFFSETS = [0, -104, -76, 84, 108, 16, -84];
-const ROW_STEP_PX = 148;
 
 const COURSE_STYLE: Record<
   string,
@@ -59,20 +41,6 @@ const COURSE_STYLE: Record<
   sql: { color: '#2672F0', depth: '#174EB0', icon: Database },
   'apis-rest': { color: '#4B5BF0', depth: '#2F3DB5', icon: Globe },
 };
-
-function getLessonTopicIcon(lesson: Lesson, index: number) {
-  if (lesson.isMiniProject) return Rocket;
-  const t = lesson.title.toLowerCase();
-  if (t.includes('print') || t.includes('mensaje')) return MessageSquare;
-  if (t.includes('variable') || t.includes('guardar')) return Box;
-  if (t.includes('cuenta') || t.includes('presupuesto')) return Calculator;
-  if (t.includes('if') || t.includes('elif') || t.includes('decisi')) return GitBranch;
-  if (t.includes('for') || t.includes('while') || t.includes('bucle') || t.includes('repetir')) {
-    return Repeat;
-  }
-  const fallbacks = [Sparkles, MessageSquare, Box, Code2, GitBranch, Rocket];
-  return fallbacks[index % fallbacks.length];
-}
 
 function darkenHex(hex: string): string {
   if (hex === '#6A4FE8') return '#4930B8';
@@ -99,9 +67,14 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
   const syncHeartRegeneration = useProgressStore((s) => s.syncHeartRegeneration);
 
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
-  const bytePresence = useSettingsStore((s) => s.bytePresence);
+  const theme = useSettingsStore((s) => s.theme);
   const placementDismissed = useSettingsStore((s) => s.placementDismissed);
   const dismissPlacement = useSettingsStore((s) => s.dismissPlacement);
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-color-scheme: dark)').matches);
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [openedChest, setOpenedChest] = useState<{ label: string; gems: number } | null>(null);
@@ -329,20 +302,42 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
       <PlacementTestModal open={showPlacement} onClose={() => setShowPlacement(false)} />
 
-      {/* 4. Winding S-Curve Units Path */}
+      {/* 4. Option C Illustrated Scene Units Path */}
       {course.units.length === 0 ? (
-        <Card variant="elevated" className="p-8 text-center space-y-4">
-          <Mascot mood="pensando" size={110} className="mx-auto" />
-          <h2 className="text-xl font-extrabold">{course.title}</h2>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-md mx-auto">
-            {course.description} Muy pronto podrás practicar esta ruta paso a paso con Byte.
-          </p>
-          <div className="pt-2">
-            <Button variant="primary" onClick={() => setActiveCourse('fundamentos')}>
-              Volver a Fundamentos
-            </Button>
-          </div>
-        </Card>
+        (() => {
+          const previewScene = getSceneConfig('', course.id);
+          const previewPalette = isDark ? previewScene.dark : previewScene.light;
+          return (
+            <section
+              className="rounded-[26px] border-2 border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)]"
+              style={{ backgroundColor: previewPalette.groundFill }}
+            >
+              <div
+                className="relative h-[220px] w-full overflow-hidden"
+                style={{
+                  background: `linear-gradient(180deg, ${previewPalette.skyTop} 0%, ${previewPalette.skyBottom} 100%)`,
+                }}
+              >
+                <SceneHeaderArt themeId={previewScene.themeId} isDark={isDark} />
+              </div>
+              <div className="p-6 sm:p-8 text-center space-y-4">
+                <Mascot mood="pensando" size={116} className="mx-auto" />
+                <h2 className="text-xl sm:text-2xl font-extrabold">{course.title}</h2>
+                <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-md mx-auto">
+                  {course.description} Muy pronto podrás recorrer esta ruta paso a paso con Byte.
+                </p>
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                  <Button variant="primary" onClick={() => setActiveCourse('fundamentos')}>
+                    Ir a Fundamentos
+                  </Button>
+                  <Button variant="secondary" onClick={() => setActiveCourse('python')}>
+                    Ir a Python
+                  </Button>
+                </div>
+              </div>
+            </section>
+          );
+        })()
       ) : (
         <div className="space-y-10">
           {course.units.map((unit) => {
@@ -353,25 +348,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
               unit.lessons.length > 0
                 ? Math.round((unitCompletedCount / unit.lessons.length) * 100)
                 : 0;
-            const unitAllDone =
-              unit.lessons.length > 0 && unitCompletedCount === unit.lessons.length;
             const unitDepth = darkenHex(unit.accentHex);
-
-            const midPointIdx =
-              unit.lessons.length >= 4 ? Math.floor(unit.lessons.length / 2) - 1 : -1;
-            const midChestId = `chest-mid-${unit.id}`;
-            const midChestUnlocked = midPointIdx >= 0 && unitCompletedCount > midPointIdx;
-            const midChestClaimed = claimedChests.includes(midChestId);
-
-            const endChestId = `chest-${unit.id}`;
-            const endChestClaimed = claimedChests.includes(endChestId);
-
-            // Build smooth cubic Bezier S-curve trail points connecting unit lessons
-            const trailPoints = unit.lessons.map((_, idx) => ({
-              x: 210 + S_CURVE_OFFSETS[idx % S_CURVE_OFFSETS.length],
-              y: 54 + idx * ROW_STEP_PX,
-            }));
-            const svgHeight = Math.max(180, unit.lessons.length * ROW_STEP_PX);
 
             return (
               <section
@@ -431,299 +408,17 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                   </div>
                 </div>
 
-                {/* Unit 1 (Fundamentos): Option C Illustrated Bodega Scene + Connected Zigzag Dirt Trail */}
-                {unit.id === 'fund-u1' ? (
-                  <BodegaUnitScenePath
-                    unit={unit}
-                    allCourseLessons={allLessons}
-                    activeLessonIndex={activeLessonIndex}
-                    completedLessons={completedLessons}
-                    claimedChests={claimedChests}
-                    streakDays={streakDays}
-                    onSelectLesson={setSelectedLesson}
-                    onClaimChest={handleClaimChest}
-                  />
-                ) : (
-                  /* Winding S-Curve Trail Canvas + Flanking Everyday Scene Illustrations */
-                  <div className="relative py-8 px-4">
-                  {/* Side Scene Props on wide screens */}
-                  <div
-                    className="hidden sm:block absolute left-6 top-20 opacity-90 pointer-events-none"
-                    aria-hidden="true"
-                  >
-                    <UnitSceneIllustration unitId={unit.id} size={86} />
-                  </div>
-                  <div
-                    className="hidden sm:block absolute right-6 bottom-28 opacity-90 pointer-events-none"
-                    aria-hidden="true"
-                  >
-                    <UnitSceneIllustration unitId={unit.id} size={86} />
-                  </div>
-
-                  <div
-                    className="relative mx-auto w-full max-w-[420px]"
-                    style={{ minHeight: svgHeight }}
-                  >
-                    {/* Smooth S-Curve SVG Trail behind nodes */}
-                    <svg
-                      className="absolute inset-0 w-full h-full pointer-events-none"
-                      viewBox={`0 0 420 ${svgHeight}`}
-                      preserveAspectRatio="xMidYMin meet"
-                      aria-hidden="true"
-                    >
-                      {trailPoints.slice(0, -1).map((pt, i) => {
-                        const next = trailPoints[i + 1];
-                        const midY = (pt.y + next.y) / 2;
-                        const d = `M ${pt.x} ${pt.y} C ${pt.x} ${midY}, ${next.x} ${midY}, ${next.x} ${next.y}`;
-                        const segDone = Boolean(completedLessons[unit.lessons[i].id]);
-                        return (
-                          <path
-                            key={i}
-                            d={d}
-                            fill="none"
-                            stroke={unit.accentHex}
-                            strokeWidth="12"
-                            strokeLinecap="round"
-                            strokeDasharray={segDone ? undefined : '14 14'}
-                            opacity={segDone ? 0.85 : 0.28}
-                          />
-                        );
-                      })}
-                    </svg>
-
-                    {/* Lesson Nodes positioned along the S-curve */}
-                    <div className="relative z-10 flex flex-col items-center">
-                      {unit.lessons.map((lesson, idx) => {
-                        const globalIdx = allLessons.findIndex((l) => l.id === lesson.id);
-                        const record = completedLessons[lesson.id];
-                        const isCompleted = Boolean(record);
-                        const isMastered = record?.masteryLevel === 2;
-                        const isCurrent = globalIdx === activeLessonIndex && !isCompleted;
-                        const isUnlocked = isCompleted || globalIdx <= activeLessonIndex;
-                        const offsetX = S_CURVE_OFFSETS[idx % S_CURVE_OFFSETS.length];
-                        const TopicIcon = getLessonTopicIcon(lesson, idx);
-                        const byteOnLeft = offsetX > 15;
-
-                        return (
-                          <Fragment key={lesson.id}>
-                            <motion.div
-                              initial={{ opacity: 0, scale: 0.9 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{
-                                type: 'spring',
-                                stiffness: 300,
-                                damping: 24,
-                                delay: idx * 0.04,
-                              }}
-                              className="relative flex flex-col items-center justify-center"
-                              style={{
-                                height: ROW_STEP_PX,
-                                transform: `translateX(${offsetX}px)`,
-                              }}
-                            >
-                              {/* Floating "¡Empezar!" balloon above current node */}
-                              {isCurrent && (
-                                <motion.div
-                                  animate={{ y: [0, -5, 0] }}
-                                  transition={{
-                                    duration: 1.8,
-                                    repeat: Infinity,
-                                    ease: 'easeInOut',
-                                  }}
-                                  className="mb-2 px-3.5 py-1 rounded-full bg-[var(--action-primary)] text-[var(--action-primary-text)] border-b-2 border-[var(--action-primary-depth)] text-xs font-extrabold uppercase tracking-wider shadow-[var(--shadow-sm)]"
-                                >
-                                  ¡Empezar!
-                                </motion.div>
-                              )}
-
-                              {/* Large Protagonist Byte standing right beside the current node! */}
-                              {isCurrent && bytePresence !== 'summary_only' && (
-                                <div
-                                  className={[
-                                    'hidden sm:flex flex-col items-center gap-1 absolute top-1/2 -translate-y-1/2 pointer-events-auto',
-                                    byteOnLeft ? 'right-[108px]' : 'left-[108px]',
-                                  ].join(' ')}
-                                >
-                                  <div className="px-3 py-1 rounded-full bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] text-xs font-extrabold text-[var(--text-primary)] whitespace-nowrap shadow-[var(--shadow-sm)]">
-                                    ¡Vamos allá!
-                                  </div>
-                                  <Mascot
-                                    mood={streakDays >= 3 ? 'racha_aumenta' : 'saludo'}
-                                    size={132}
-                                    followCursor
-                                  />
-                                </div>
-                              )}
-
-                              {/* Large 88px 3D Tactile Node Button with Topic Icon */}
-                              <motion.button
-                                type="button"
-                                animate={isCurrent ? { scale: [1, 1.05, 1] } : undefined}
-                                transition={
-                                  isCurrent
-                                    ? { duration: 2.1, repeat: Infinity, ease: 'easeInOut' }
-                                    : undefined
-                                }
-                                whileHover={isUnlocked ? { scale: 1.07 } : undefined}
-                                whileTap={isUnlocked ? { scale: 0.94 } : undefined}
-                                onClick={() => {
-                                  if (!isUnlocked) return;
-                                  soundEngine.tap();
-                                  haptics.light();
-                                  setSelectedLesson(lesson);
-                                }}
-                                disabled={!isUnlocked}
-                                aria-label={`${lesson.title}${
-                                  isMastered
-                                    ? ', maestría con corona'
-                                    : isCompleted
-                                    ? ', completada'
-                                    : isCurrent
-                                    ? ', lección actual'
-                                    : ', bloqueada'
-                                }`}
-                                style={
-                                  isCompleted && !isMastered
-                                    ? {
-                                        backgroundColor: unit.accentHex,
-                                        boxShadow: `0 6px 0 ${unitDepth}`,
-                                      }
-                                    : isCurrent
-                                    ? {
-                                        backgroundColor: unit.accentHex,
-                                        boxShadow: `0 7px 0 ${unitDepth}`,
-                                      }
-                                    : undefined
-                                }
-                                className={[
-                                  'relative w-[88px] h-[88px] rounded-full flex items-center justify-center transition-all cursor-pointer',
-                                  isMastered
-                                    ? 'bg-[#FFC93C] text-[#2A1B00] shadow-[0_7px_0_#C48200]'
-                                    : isCompleted || isCurrent
-                                    ? 'text-white'
-                                    : 'bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border-2 border-[var(--border-strong)] shadow-[0_5px_0_var(--border-strong)] cursor-not-allowed',
-                                ].join(' ')}
-                              >
-                                {isMastered ? (
-                                  <Crown className="w-9 h-9 fill-current" aria-hidden="true" />
-                                ) : isCurrent ? (
-                                  <Play className="w-9 h-9 fill-current ml-1" aria-hidden="true" />
-                                ) : isCompleted ? (
-                                  <>
-                                    <TopicIcon className="w-8 h-8" aria-hidden="true" />
-                                    <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-[var(--semantic-success)] text-white border-2 border-white flex items-center justify-center shadow-xs">
-                                      <Check className="w-4 h-4 stroke-[3]" aria-hidden="true" />
-                                    </span>
-                                  </>
-                                ) : (
-                                  <Lock className="w-7 h-7" aria-hidden="true" />
-                                )}
-                              </motion.button>
-
-                              {/* Clear 14-15px Node Label + Stars */}
-                              <div className="mt-2.5 text-center max-w-[210px]">
-                                <p
-                                  className={[
-                                    'text-sm font-extrabold leading-tight',
-                                    isUnlocked
-                                      ? 'text-[var(--text-primary)]'
-                                      : 'text-[var(--text-muted)]',
-                                  ].join(' ')}
-                                >
-                                  {lesson.title}
-                                </p>
-                                {isCompleted && (
-                                  <div className="flex items-center justify-center gap-0.5 mt-1">
-                                    {[1, 2, 3].map((s) => (
-                                      <Star
-                                        key={s}
-                                        className={`w-3.5 h-3.5 ${
-                                          isMastered || s <= 2
-                                            ? 'text-[#F2A600] fill-current'
-                                            : 'text-[var(--border-strong)]'
-                                        }`}
-                                        aria-hidden="true"
-                                      />
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            </motion.div>
-
-                            {/* Mid-unit Treasure Chest */}
-                            {idx === midPointIdx && (
-                              <motion.button
-                                type="button"
-                                whileHover={midChestUnlocked && !midChestClaimed ? { scale: 1.07 } : undefined}
-                                whileTap={midChestUnlocked && !midChestClaimed ? { scale: 0.94 } : undefined}
-                                onClick={() =>
-                                  handleClaimChest(
-                                    midChestId,
-                                    15,
-                                    midChestUnlocked,
-                                    `Cofre intermedio · Unidad ${unit.order}`
-                                  )
-                                }
-                                disabled={!midChestUnlocked || midChestClaimed}
-                                className={[
-                                  'my-2 flex items-center gap-2.5 px-5 py-2.5 rounded-[16px] border-2 border-b-4 text-sm font-extrabold transition-all cursor-pointer',
-                                  midChestClaimed
-                                    ? 'bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)]'
-                                    : midChestUnlocked
-                                    ? 'bg-[#FFC93C] border-[#F2A600] border-b-[#C48200] text-[#2A1B00] shadow-[var(--shadow-sm)]'
-                                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] opacity-75 cursor-not-allowed',
-                                ].join(' ')}
-                              >
-                                <Gift className="w-5 h-5" aria-hidden="true" />
-                                <span>
-                                  {midChestClaimed
-                                    ? 'Cofre intermedio abierto'
-                                    : midChestUnlocked
-                                    ? 'Abrir cofre (+15 gemas)'
-                                    : 'Cofre intermedio (+15 gemas)'}
-                                </span>
-                              </motion.button>
-                            )}
-                          </Fragment>
-                        );
-                      })}
-
-                      {/* End-of-Unit Treasure Chest */}
-                      <motion.button
-                        type="button"
-                        whileHover={unitAllDone && !endChestClaimed ? { scale: 1.07 } : undefined}
-                        whileTap={unitAllDone && !endChestClaimed ? { scale: 0.94 } : undefined}
-                        onClick={() =>
-                          handleClaimChest(
-                            endChestId,
-                            unit.chestRewardGems,
-                            unitAllDone,
-                            `Cofre final · Unidad ${unit.order}`
-                          )
-                        }
-                        disabled={!unitAllDone || endChestClaimed}
-                        className={[
-                          'mt-3 flex items-center gap-3 px-6 py-3 rounded-[18px] border-2 border-b-4 text-sm font-extrabold transition-all cursor-pointer',
-                          endChestClaimed
-                            ? 'bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)]'
-                            : unitAllDone
-                            ? 'bg-[#FFC93C] border-[#F2A600] border-b-[#C48200] text-[#2A1B00] shadow-[var(--shadow-md)]'
-                            : 'bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] opacity-80 cursor-not-allowed',
-                        ].join(' ')}
-                      >
-                        <Gift className="w-5 h-5" aria-hidden="true" />
-                        <span>
-                          {endChestClaimed
-                            ? 'Cofre de unidad abierto'
-                            : unitAllDone
-                            ? `Abrir cofre final (+${unit.chestRewardGems} gemas)`
-                            : `Cofre final (+${unit.chestRewardGems} gemas)`}
-                        </span>
-                      </motion.button>
-                    </div>
-                  </div>
-                </div>
-                )}
+                {/* Option C Illustrated Everyday Scene + Connected Zigzag Dirt Trail */}
+                <SceneUnitPath
+                  unit={unit}
+                  allCourseLessons={allLessons}
+                  activeLessonIndex={activeLessonIndex}
+                  completedLessons={completedLessons}
+                  claimedChests={claimedChests}
+                  streakDays={streakDays}
+                  onSelectLesson={setSelectedLesson}
+                  onClaimChest={handleClaimChest}
+                />
               </section>
             );
           })}
