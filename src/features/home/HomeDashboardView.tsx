@@ -7,6 +7,7 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
+  Crown,
   Dumbbell,
   Flame,
   Play,
@@ -23,10 +24,15 @@ import {
   loadCourseUnits,
 } from '@content/catalog';
 import { useProfileStore } from '@/core/store/useProfileStore';
+import {
+  isEntitlementProActive,
+  useEntitlementStore,
+} from '@/core/store/useEntitlementStore';
 import { getTodayXp, useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import type { Lesson, Unit } from '@/features/exercises/schema';
 import type { NavTab } from '@/features/navigation/AppShell';
+import { ProPaywallModal } from '@/features/pro/ProPaywallModal';
 import { Mascot } from '@/shared/components/Mascot';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
@@ -74,6 +80,9 @@ export function HomeDashboardView({
   const reviewsCompletedCount = useProgressStore((s) => s.reviewsCompletedCount);
 
   const dailyGoalXp = useSettingsStore((s) => s.dailyGoalXp);
+  const entitlement = useEntitlementStore();
+  const isPro = isEntitlementProActive(entitlement);
+  const [showProPage, setShowProPage] = useState(false);
 
   const [courseUnits, setCourseUnits] = useState<Unit[]>(
     () => getCourseById(activeCourseId).units
@@ -369,6 +378,55 @@ export function HomeDashboardView({
             </div>
           </div>
         </section>
+
+        {/* 1B. SERPIXES PRO GOLDEN BANNER (Reference Image 3 — opens full-page Serpixes Pro) */}
+        {!isPro && (
+          <section
+            aria-label="Serpixes Pro"
+            className="relative overflow-hidden rounded-[22px] border border-[#FFC93C]/45 bg-gradient-to-r from-[#241E1C] via-[#2B241E] to-[#3B2E1B] px-6 py-4 text-white shadow-[0_8px_24px_rgba(255,201,60,0.08)] flex items-center justify-between gap-5"
+          >
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-[16px] bg-[#FFC93C]/18 border border-[#FFC93C]/35 flex items-center justify-center text-[#FFC93C] shrink-0">
+                <Crown className="w-7 h-7 fill-current" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <p className="font-display text-base font-black text-[#FFC93C]">
+                    Serpixes Pro
+                  </p>
+                  <span className="text-xs font-semibold text-[#E8DCC0] truncate">
+                    · Lleva tu aprendizaje al siguiente nivel
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#D9CEB8]">
+                  <span className="inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FFC93C]" />
+                    Certificados descargables
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FFC93C]" />
+                    Repaso inteligente
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FFC93C]" />
+                    Acceso sin conexión
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.tap();
+                setShowProPage(true);
+              }}
+              className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-b from-[#FFD452] to-[#F5B014] hover:brightness-105 border-b-[3px] border-[#BD7F00] text-[#231700] font-display font-black text-sm shadow-md transition-all cursor-pointer"
+            >
+              <span>Descubrir Pro →</span>
+            </button>
+          </section>
+        )}
 
         {/* 2. TWO-COLUMN MAIN DASHBOARD GRID */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -737,6 +795,12 @@ export function HomeDashboardView({
           </div>
         </div>
       </div>
+
+      <ProPaywallModal
+        open={showProPage}
+        onClose={() => setShowProPage(false)}
+        context="profile"
+      />
     </div>
   );
 }
