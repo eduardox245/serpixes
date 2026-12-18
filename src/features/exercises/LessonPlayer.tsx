@@ -4,6 +4,8 @@ import confetti from 'canvas-confetti';
 import {
   BookOpen,
   CheckCircle2,
+  Download,
+  Flag,
   Flame,
   Lightbulb,
   Loader2,
@@ -32,12 +34,14 @@ import { MatchPairsExerciseView } from './components/MatchPairsExerciseView';
 import { MiniProjectExerciseView } from './components/MiniProjectExerciseView';
 import { LessonSummary, type LessonSummaryStats } from './LessonSummary';
 import { useProgressStore } from '@/core/store/useProgressStore';
+import { downloadReportsJsonFile, useReportStore } from '@/core/store/useReportStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
 import { HeartsIndicator } from '@/shared/components/HeartsIndicator';
 import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
 import { ProgressBar } from '@/shared/components/ProgressBar';
+import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { haptics } from '@/shared/haptics/haptics';
 
@@ -74,6 +78,12 @@ export function LessonPlayer({
   const [runnerStatusMsg, setRunnerStatusMsg] = useState<string | null>(null);
   const [useAltAnalogy, setUseAltAnalogy] = useState(false);
   const [showCommentedExample, setShowCommentedExample] = useState(true);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportText, setReportText] = useState('');
+
+  const addReport = useReportStore((s) => s.addReport);
+  const savedReportsCount = useReportStore((s) => s.reports.length);
+  const pushToast = useToastStore((s) => s.push);
 
   const startedAtRef = useRef(Date.now());
 
@@ -412,26 +422,41 @@ export function LessonPlayer({
           transition={{ duration: shakeKey > 0 && status === 'wrong' ? 0.38 : 0.2 }}
           className="space-y-5"
         >
-          {/* Meta row: step counter + in-lesson combo pill */}
+          {/* Meta row: step counter + report button + in-lesson combo pill */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
               Ejercicio {currentIndex + 1} de {lesson.exercises.length}
             </span>
 
-            <AnimatePresence>
-              {combo >= 2 && (
-                <motion.span
-                  key={combo}
-                  initial={{ scale: 0.7, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.7, opacity: 0 }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--accent-streak-soft)] text-[var(--accent-streak)] text-xs font-extrabold"
-                >
-                  <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                  <span>Racha x{combo}</span>
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.tap();
+                  setShowReportModal(true);
+                }}
+                aria-label="Reportar problema en este ejercicio"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors cursor-pointer min-h-[36px]"
+              >
+                <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Reportar</span>
+              </button>
+
+              <AnimatePresence>
+                {combo >= 2 && (
+                  <motion.span
+                    key={combo}
+                    initial={{ scale: 0.7, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.7, opacity: 0 }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--accent-streak-soft)] text-[var(--accent-streak)] text-xs font-extrabold"
+                  >
+                    <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                    <span>Racha x{combo}</span>
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
           {/* Everyday Hook + Analogy Callout + "Explícamelo de otra forma" */}
@@ -470,7 +495,7 @@ export function LessonPlayer({
                         soundEngine.tap();
                         setUseAltAnalogy((v) => !v);
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--brand-primary)] hover:underline cursor-pointer min-h-[32px]"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--brand-primary)] hover:underline cursor-pointer min-h-[44px]"
                     >
                       <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>
@@ -788,6 +813,71 @@ export function LessonPlayer({
           )}
         </AnimatePresence>
       </div>
+
+      {/* Report Problem Modal */}
+      <Modal
+        open={showReportModal}
+        onClose={() => setShowReportModal(false)}
+        title="Reportar un problema"
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs space-y-0.5">
+            <p className="font-extrabold text-[var(--text-primary)]">{lesson.title}</p>
+            <p className="text-[var(--text-muted)]">
+              Lección `{lesson.id}` · Ejercicio {currentIndex + 1} (`{exercise.id}`)
+            </p>
+          </div>
+
+          <label className="block space-y-1.5">
+            <span className="text-xs font-extrabold text-[var(--text-secondary)]">
+              ¿Qué estuvo confuso o falló?
+            </span>
+            <textarea
+              value={reportText}
+              onChange={(e) => setReportText(e.target.value)}
+              rows={3}
+              placeholder="Ejemplo: No entendí la pista, faltó una coma o la respuesta correcta no quedó clara..."
+              className="w-full rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
+            />
+          </label>
+
+          <div className="flex flex-col gap-2">
+            <Button
+              variant="primary"
+              fullWidth
+              disabled={reportText.trim().length < 3}
+              onClick={() => {
+                addReport({
+                  lessonId: lesson.id,
+                  lessonTitle: lesson.title,
+                  exerciseId: exercise.id,
+                  exerciseIndex: currentIndex + 1,
+                  message: reportText,
+                });
+                setReportText('');
+                setShowReportModal(false);
+                pushToast('Reporte guardado localmente. Puedes exportarlo en JSON.', 'success');
+              }}
+            >
+              Guardar reporte
+            </Button>
+
+            {savedReportsCount > 0 && (
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => {
+                  downloadReportsJsonFile();
+                  pushToast('Archivo JSON de reportes descargado.', 'info');
+                }}
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>Exportar {savedReportsCount} reportes (JSON)</span>
+              </Button>
+            )}
+          </div>
+        </div>
+      </Modal>
 
       {/* Exit Confirmation Modal */}
       <Modal

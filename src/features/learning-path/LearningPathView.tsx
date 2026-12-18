@@ -4,6 +4,7 @@ import {
   Check,
   ChevronRight,
   Clock,
+  Compass,
   Crown,
   Gift,
   Lock,
@@ -14,6 +15,7 @@ import {
 import { COURSES, getCourseById } from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
+import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
@@ -47,6 +49,7 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [openedChest, setOpenedChest] = useState<{ label: string; gems: number } | null>(null);
+  const [showPlacement, setShowPlacement] = useState(false);
   const pushToast = useToastStore((s) => s.push);
 
   useEffect(() => {
@@ -176,6 +179,33 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
           </div>
         </div>
       </Card>
+
+      {/* Optional Initial Placement Test Banner */}
+      {(course.id === 'fundamentos' || course.id === 'python') && (
+        <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Compass className="w-5 h-5 text-[var(--brand-primary)] shrink-0" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-extrabold">¿Ya sabes algo de programación?</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Haz una prueba opcional de 9 preguntas para saltar las lecciones que ya dominas.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              soundEngine.tap();
+              setShowPlacement(true);
+            }}
+          >
+            Prueba de nivel
+          </Button>
+        </Card>
+      )}
+
+      <PlacementTestModal open={showPlacement} onClose={() => setShowPlacement(false)} />
 
       {/* Units Vertical Path */}
       {course.units.length === 0 ? (

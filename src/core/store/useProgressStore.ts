@@ -63,6 +63,7 @@ export interface ProgressState {
   syncHeartRegeneration: (now?: Date) => { regenerated: number; nextHeartInSeconds: number | null };
   buyStreakFreeze: () => boolean;
   claimChest: (chestId: string, rewardGems: number) => boolean;
+  skipLessonsByPlacement: (lessonIds: string[], now?: Date) => void;
   getDueReviewItems: (now?: Date) => ReviewItem[];
   resetProgress: () => void;
 }
@@ -344,6 +345,24 @@ export const useProgressStore = create<ProgressState>()(
           gems: state.gems + rewardGems,
         });
         return true;
+      },
+
+      skipLessonsByPlacement: (lessonIds, now = new Date()) => {
+        if (lessonIds.length === 0) return;
+        const state = get();
+        const nextCompleted = { ...state.completedLessons };
+        const iso = now.toISOString();
+        for (const id of lessonIds) {
+          if (!nextCompleted[id]) {
+            nextCompleted[id] = {
+              completedAt: iso,
+              bestAccuracy: 100,
+              completions: 1,
+              masteryLevel: 1,
+            };
+          }
+        }
+        set({ completedLessons: nextCompleted });
       },
 
       getDueReviewItems: (now = new Date()) => {

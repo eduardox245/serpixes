@@ -4,6 +4,7 @@ import {
   Bell,
   Crown,
   Download,
+  Flag,
   Flame,
   Heart,
   LogOut,
@@ -29,6 +30,7 @@ import {
   STREAK_FREEZE_COST_GEMS,
   useProgressStore,
 } from '@/core/store/useProgressStore';
+import { downloadReportsJsonFile, useReportStore } from '@/core/store/useReportStore';
 import { useSettingsStore, type ThemeMode } from '@/core/store/useSettingsStore';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
@@ -82,6 +84,7 @@ export function ProfileView() {
   const setReminder = useSettingsStore((s) => s.setReminder);
 
   const pushToast = useToastStore((s) => s.push);
+  const savedReportsCount = useReportStore((s) => s.reports.length);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [showWipeModal, setShowWipeModal] = useState(false);
   const [nextHeartSec, setNextHeartSec] = useState<number | null>(null);
@@ -400,6 +403,18 @@ export function ProfileView() {
             className="hidden"
             aria-label="Importar archivo de progreso JSON"
           />
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              downloadReportsJsonFile();
+              pushToast('Reportes exportados en formato JSON.', 'success');
+            }}
+          >
+            <Flag className="w-4 h-4" aria-hidden="true" />
+            <span>Exportar reportes ({savedReportsCount})</span>
+          </Button>
 
           <Button
             variant="danger"
