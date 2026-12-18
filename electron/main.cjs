@@ -203,7 +203,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('window:setTheme', (_event, resolvedTheme) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
-    mainWindow.setBackgroundColor(resolvedTheme === 'dark' ? '#0D191B' : '#F3FBF7');
+    mainWindow.setBackgroundColor(resolvedTheme === 'dark' ? '#131F24' : '#FFFFFF');
   });
 
   ipcMain.handle('storage:get', (_event, key) => {

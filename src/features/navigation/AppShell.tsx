@@ -177,7 +177,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
     >
       {/* Custom Integrated Frameless Title Bar (Electron Desktop only) */}
       {isDesktopApp && (
-        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[#0F2622] text-[#EEFCF7] border-b border-[#1E423B] flex items-center justify-between px-3">
+        <div className="electron-drag fixed top-0 inset-x-0 h-9 z-40 bg-[var(--bg-canvas)] text-[var(--text-primary)] border-b-2 border-[var(--border-subtle)] flex items-center justify-between px-3">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src="./icons/app-icon-small.svg"
@@ -228,33 +228,30 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         Saltar al contenido principal
       </a>
 
-      {/* Deep Byte Forest-Emerald Desktop Sidebar */}
+      {/* Clean Luminous Left Sidebar (White in Light, #131F24 in Dark) */}
       <aside
         aria-label="Navegación principal"
         className={[
-          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 bg-[#0F2622] text-[#EEFCF7] border-r-2 border-[#1E423B] px-3.5 py-5 z-20 transition-[width] duration-200',
+          'hidden lg:flex lg:flex-col lg:fixed lg:bottom-0 lg:left-0 bg-[var(--bg-canvas)] text-[var(--text-primary)] border-r-2 border-[var(--border-subtle)] px-4 py-5 z-20 transition-[width] duration-200',
           isDesktopApp ? 'lg:top-9' : 'lg:top-0',
           sidebarWidthClass,
         ].join(' ')}
       >
         {/* Brand header */}
-        <div className="flex items-center justify-between gap-2 px-1 mb-6">
+        <div className="flex items-center justify-between gap-2 px-1 mb-7">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="./icons/app-icon-small.svg"
               alt=""
-              width={36}
-              height={36}
-              className="rounded-[10px] shrink-0 shadow-sm"
+              width={38}
+              height={38}
+              className="rounded-[12px] shrink-0 shadow-sm"
               aria-hidden="true"
             />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <p className="font-display font-extrabold text-xl tracking-tight text-white truncate">
+                <p className="font-display font-extrabold text-2xl tracking-tight text-[var(--brand-primary)] truncate">
                   {BRAND.appName}
-                </p>
-                <p className="text-[11px] font-bold text-[#7EC7B1] truncate">
-                  Con Byte paso a paso
                 </p>
               </div>
             )}
@@ -264,7 +261,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             aria-label={sidebarCollapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
             title={sidebarCollapsed ? 'Expandir' : 'Contraer'}
-            className="p-1.5 min-h-[36px] rounded-[10px] text-[#98A0C8] hover:bg-white/10 hover:text-white cursor-pointer shrink-0"
+            className="p-1.5 min-h-[36px] rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -274,7 +271,7 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
           </button>
         </div>
 
-        {/* Navigation links */}
+        {/* Navigation links — clean Duolingo-style large colorful icons + tinted active pill */}
         <nav className="flex flex-col gap-2 flex-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -286,29 +283,23 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 title={sidebarCollapsed ? item.label : undefined}
-                style={
-                  isActive
-                    ? {
-                        backgroundColor: item.activeColor,
-                        borderBottomColor: item.activeDepth,
-                      }
-                    : undefined
-                }
                 className={[
-                  'relative flex items-center gap-3 px-3.5 py-3 min-h-[50px] rounded-[14px] text-[15px] font-extrabold transition-all cursor-pointer text-left',
+                  'relative flex items-center gap-3.5 px-4 py-3 min-h-[52px] rounded-[16px] text-sm font-extrabold uppercase tracking-wide transition-all cursor-pointer text-left',
                   sidebarCollapsed ? 'justify-center px-2' : '',
                   isActive
-                    ? 'text-white border-b-[5px] shadow-[0_4px_14px_rgba(0,0,0,0.28)]'
-                    : 'text-[#A6D6C7] hover:bg-white/10 hover:text-white',
+                    ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary-depth)] dark:text-[var(--brand-primary)] border-2 border-[var(--brand-primary)]'
+                    : 'text-[var(--text-secondary)] border-2 border-transparent hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]',
                 ].join(' ')}
               >
-                <Icon
-                  className={`w-5 h-5 shrink-0 ${isActive ? 'fill-white/20' : ''}`}
-                  aria-hidden="true"
-                />
+                <span
+                  style={{ backgroundColor: item.activeColor }}
+                  className="w-8 h-8 rounded-[10px] text-white flex items-center justify-center shrink-0 shadow-sm"
+                >
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                </span>
                 {!sidebarCollapsed && <span className="flex-1">{item.label}</span>}
                 {!sidebarCollapsed && item.id === 'practice' && dueReviewCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[#FF8A24] text-[#2A1500]">
+                  <span className="px-2 py-0.5 text-xs font-extrabold rounded-full bg-[var(--action-primary)] text-white">
                     {dueReviewCount}
                   </span>
                 )}
@@ -317,44 +308,16 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
           })}
         </nav>
 
-        {/* Bottom Byte companion (116px) + colored stat pills */}
-        <div className="pt-4 border-t border-[#1E423B] space-y-3">
-          {!sidebarCollapsed && (
-            <>
-              <div className="grid grid-cols-3 gap-1.5">
-                <div
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-[12px] bg-[#FF8A24]/20 border border-[#FF8A24]/45 text-[#FFC93C] text-xs font-extrabold"
-                  title="Racha actual"
-                >
-                  <Flame className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                  <span>{streakDays}</span>
-                </div>
-                <div
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-[12px] bg-[#3DDC97]/15 border border-[#3DDC97]/40 text-[#3DDC97] text-xs font-extrabold"
-                  title="Gemas"
-                >
-                  <Gem className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{gems}</span>
-                </div>
-                <div
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-[12px] bg-[#FF5A6E]/20 border border-[#FF5A6E]/45 text-[#FF8594] text-xs font-extrabold"
-                  title="Vidas"
-                >
-                  <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                  <span>{unlimitedHearts ? '∞' : hearts}</span>
-                </div>
-              </div>
-
-              {bytePresence !== 'summary_only' && (
-                <div className="flex flex-col items-center py-1.5 rounded-[18px] bg-[#163630] border-2 border-[#23544B]">
-                  <Mascot
-                    mood={sidebarIdleSleep ? 'dormido' : 'saludo'}
-                    size={112}
-                    followCursor
-                  />
-                </div>
-              )}
-            </>
+        {/* Bottom Byte companion (clean stage) */}
+        <div className="pt-4 border-t-2 border-[var(--border-subtle)] space-y-3">
+          {!sidebarCollapsed && bytePresence !== 'summary_only' && (
+            <div className="flex flex-col items-center py-2 rounded-[18px] bg-[var(--bg-surface-muted)] border-2 border-[var(--border-subtle)]">
+              <Mascot
+                mood={sidebarIdleSleep ? 'dormido' : 'saludo'}
+                size={104}
+                followCursor
+              />
+            </div>
           )}
 
           <button
@@ -417,78 +380,59 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
             aria-label="Resumen rápido"
             className="hidden xl:flex xl:flex-col w-[320px] shrink-0 gap-4 sticky top-12"
           >
-            {/* 1. Hero Byte Stage Card (Byte Mint Emerald with code flair) */}
-            {bytePresence !== 'summary_only' && (
-              <div className="relative overflow-hidden rounded-[24px] bg-[#149F6D] text-white p-5 shadow-[var(--shadow-md)] border-b-[5px] border-[#0C734D] flex flex-col items-center gap-3 text-center">
-                <svg
-                  className="absolute inset-0 w-full h-full pointer-events-none opacity-15"
-                  viewBox="0 0 320 320"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle cx="44" cy="48" r="42" fill="#FFFFFF" />
-                  <circle cx="284" cy="276" r="56" fill="#FFFFFF" />
-                  <text x="230" y="64" fill="#FFFFFF" fontSize="32" fontWeight="800" fontFamily="monospace">
-                    {'{ }'}
-                  </text>
-                </svg>
+            {/* 0. Clean Duolingo-style Top Stats Bar (Streak, Gems, Hearts) */}
+            <div className="flex items-center justify-between gap-2 px-1">
+              <div
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-muted)] text-[#FF8A24] font-extrabold text-sm"
+                title="Racha actual"
+              >
+                <Flame className="w-5 h-5 fill-current" aria-hidden="true" />
+                <span>{streakDays}</span>
+              </div>
+              <div
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-muted)] text-[#7C63FF] font-extrabold text-sm"
+                title="Gemas"
+              >
+                <Gem className="w-5 h-5" aria-hidden="true" />
+                <span>{gems}</span>
+              </div>
+              <div
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-muted)] text-[#FF4B4B] font-extrabold text-sm"
+                title="Vidas"
+              >
+                <Heart className="w-5 h-5 fill-current" aria-hidden="true" />
+                <span>{unlimitedHearts ? '∞' : hearts}</span>
+              </div>
+            </div>
 
-                <div className="relative z-10 w-full flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 text-xs font-extrabold">
-                    <Sparkles className="w-3.5 h-3.5 text-[#FFC93C]" aria-hidden="true" />
+            {/* 1. Clean Luminous Byte Companion Card */}
+            {bytePresence !== 'summary_only' && (
+              <div className="rounded-[22px] bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-5 flex flex-col items-center gap-3 text-center">
+                <div className="w-full flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--brand-primary-soft)] text-[var(--brand-primary-depth)] dark:text-[var(--brand-primary)] text-xs font-extrabold">
+                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{byteEvo.title}</span>
                   </span>
-                  <span className="text-xs font-extrabold opacity-85">Tócame</span>
+                  <span className="text-xs font-bold text-[var(--text-muted)]">Tócame</span>
                 </div>
 
-                <div className="relative z-10">
-                  <Mascot
-                    mood={
-                      dailyGoalPct >= 100
-                        ? 'meta_diaria'
-                        : streakDays > 0 && todayXp === 0
-                        ? 'racha_riesgo'
-                        : 'neutral'
-                    }
-                    size={220}
-                    followCursor
-                  />
-                </div>
+                <Mascot
+                  mood={
+                    dailyGoalPct >= 100
+                      ? 'meta_diaria'
+                      : streakDays > 0 && todayXp === 0
+                      ? 'racha_riesgo'
+                      : 'saludo'
+                  }
+                  size={172}
+                  followCursor
+                />
 
                 {bytePresence === 'full' && (
-                  <div className="relative z-10 w-full">
-                    <ByteSpeechBubble text={contextualGreeting} className="w-full text-xs" />
-                  </div>
+                  <ByteSpeechBubble text={contextualGreeting} className="w-full text-xs" />
                 )}
               </div>
             )}
-
-            {/* 2. Streak (Orange) & Gems (Blue) vibrant stat cards */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-[18px] bg-[#FF8A24] text-[#2A1500] border-b-4 border-[#B85500] p-3.5 space-y-1 shadow-[var(--shadow-sm)]">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-80">
-                  Racha
-                </p>
-                <div className="flex items-center gap-1.5 font-display text-2xl font-extrabold">
-                  <Flame className="w-6 h-6 fill-current" aria-hidden="true" />
-                  <span>{streakDays}</span>
-                </div>
-                <p className="text-[11px] font-bold opacity-85">
-                  {streakDays === 1 ? 'día seguido' : 'días seguidos'}
-                </p>
-              </div>
-
-              <div className="rounded-[20px] bg-[#7C63FF] text-white border-b-[5px] border-[#5036C7] p-3.5 space-y-1 shadow-[var(--shadow-sm)]">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-85">
-                  Gemas
-                </p>
-                <div className="flex items-center gap-1.5 font-display text-2xl font-extrabold">
-                  <Gem className="w-6 h-6" aria-hidden="true" />
-                  <span>{gems}</span>
-                </div>
-                <p className="text-[11px] font-bold opacity-85">Para accesorios</p>
-              </div>
-            </div>
 
             {/* 3. Daily Goal Circular Ring Card (orange/amber, NEVER green) */}
             <div className="rounded-[20px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] p-4 shadow-[var(--shadow-sm)] flex items-center gap-4">

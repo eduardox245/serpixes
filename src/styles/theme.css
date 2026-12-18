@@ -1,95 +1,96 @@
 @import "tailwindcss";
 
 /*
- * Serpixes Design System Tokens — Paleta "Byte Viva" (Verde Menta, Crema, Naranja Bufanda y Violeta Cresta)
- * Estilo táctil tipo app de aprendizaje de primer nivel, claro y oscuro igual de cuidados (WCAG AA).
+ * Serpixes Design System — "Limpio y Luminoso con Byte"
+ * Fondo blanco puro (#FFFFFF) en claro y pizarra carbón (#131F24) en oscuro,
+ * bordes limpios de 2px, mucho aire y botones/nodos 3D con los colores de Byte.
  */
 :root {
   color-scheme: light;
 
-  /* Surfaces (Light — airy mint-cream canvas, crisp tactile white cards) */
-  --bg-canvas: #F3FBF7;
+  /* Surfaces (Light — pure white, airy, Duolingo-grade clarity) */
+  --bg-canvas: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-surface-muted: #E5F5EE;
+  --bg-surface-muted: #F5F7F6;
   --bg-surface-elevated: #FFFFFF;
-  --bg-cream: #FFF8EB;
-  --bg-code: #102022;
-  --bg-overlay: rgba(13, 25, 27, 0.58);
+  --bg-cream: #FFF9EE;
+  --bg-code: #131F24;
+  --bg-overlay: rgba(19, 31, 36, 0.56);
 
   /* Disabled & Progress Track */
-  --bg-disabled: #D7E7E0;
-  --text-disabled: #648278;
-  --border-disabled: #BDD4CA;
-  --progress-track: #D3ECE1;
+  --bg-disabled: #E5E5E5;
+  --text-disabled: #9B9B9B;
+  --border-disabled: #D4D4D4;
+  --progress-track: #E5E5E5;
 
-  /* Borders (crisp, tactile, never generic gray) */
-  --border-subtle: #CBE6DB;
-  --border-strong: #9ACDB9;
+  /* Borders (crisp neutral 2px borders) */
+  --border-subtle: #E5E5E5;
+  --border-strong: #CECECE;
 
-  /* Text (deep forest charcoal for razor-sharp contrast) */
-  --text-primary: #122B24;
-  --text-secondary: #3E6358;
-  --text-muted: #5A7D72;
+  /* Text (crisp high-contrast charcoal) */
+  --text-primary: #2B2B2B;
+  --text-secondary: #686868;
+  --text-muted: #777777;
   --text-inverse: #FFFFFF;
-  --text-code: #EEFCF7;
+  --text-code: #F1F8F5;
 
-  /* Primary Byte Mint — Active selection, main brand & progress */
-  --brand-primary: #19B57D;
-  --brand-primary-hover: #149F6D;
-  --brand-primary-depth: #0E7D55;
-  --brand-primary-soft: #D7F8EB;
+  /* Primary Byte Mint — Active tabs, brand & primary tactile controls */
+  --brand-primary: #22C58B;
+  --brand-primary-hover: #1DB37D;
+  --brand-primary-depth: #149667;
+  --brand-primary-soft: #E5FBF2;
   --brand-primary-text: #FFFFFF;
 
-  /* Secondary Byte Crest Violet — Units, code highlights & Pro */
+  /* Secondary Byte Crest Violet — Units, practice & Pro */
   --brand-secondary: #7C63FF;
-  --brand-secondary-hover: #694EF2;
-  --brand-secondary-depth: #5036C7;
-  --brand-secondary-soft: #EFEAFF;
+  --brand-secondary-hover: #6B50F5;
+  --brand-secondary-depth: #5538D4;
+  --brand-secondary-soft: #F1EDFF;
   --brand-secondary-text: #FFFFFF;
 
-  /* Primary Action Byte Scarf Orange — Main CTA */
+  /* Primary Action Byte Scarf Orange — Main CTAs & streaks */
   --action-primary: #FF8A24;
-  --action-primary-hover: #F07A12;
-  --action-primary-depth: #C75A00;
-  --action-primary-soft: #FFF0DF;
-  --action-primary-text: #2B1400;
+  --action-primary-hover: #F27C14;
+  --action-primary-depth: #CC6200;
+  --action-primary-soft: #FFF1E3;
+  --action-primary-text: #FFFFFF;
 
-  /* Streak, XP & Gems (Warm Sun Gold) */
-  --accent-streak: #F5A800;
-  --accent-streak-depth: #C48200;
-  --accent-streak-soft: #FFF4D1;
+  /* Streak, XP & Gems (Warm Gold) */
+  --accent-streak: #FF9600;
+  --accent-streak-depth: #CC7800;
+  --accent-streak-soft: #FFF5D6;
   --accent-streak-text: #2A1B00;
 
-  --accent-xp: #D68A00;
-  --accent-xp-soft: #FFF4D1;
+  --accent-xp: #E5A000;
+  --accent-xp-soft: #FFF5D6;
 
-  --accent-gems: #F5A800;
-  --accent-gems-soft: #FFF4D1;
+  --accent-gems: #7C63FF;
+  --accent-gems-soft: #F1EDFF;
 
   /* Hearts & Errors (Vibrant Coral) */
-  --accent-hearts: #F04458;
-  --semantic-danger: #E5394D;
-  --semantic-danger-depth: #B32234;
-  --semantic-danger-soft: #FFE4E8;
+  --accent-hearts: #FF4B4B;
+  --semantic-danger: #EA2B2B;
+  --semantic-danger-depth: #BD1E1E;
+  --semantic-danger-soft: #FFDFE0;
   --semantic-danger-text: #FFFFFF;
 
   /* Success (Byte Mint Emerald) */
-  --semantic-success: #16B376;
-  --semantic-success-depth: #0D8254;
-  --semantic-success-soft: #D6F9EA;
+  --semantic-success: #22C58B;
+  --semantic-success-depth: #149667;
+  --semantic-success-soft: #E5FBF2;
   --semantic-success-text: #FFFFFF;
 
   /* Warning */
-  --semantic-warning: #C98600;
-  --semantic-warning-soft: #FFF3CC;
+  --semantic-warning: #E5A000;
+  --semantic-warning-soft: #FFF5D6;
 
   /* Unit Accent Palette */
-  --unit-1: #19B57D;
+  --unit-1: #22C58B;
   --unit-2: #7C63FF;
   --unit-3: #FF8A24;
-  --unit-4: #1F8FE5;
+  --unit-4: #1CB0F6;
 
-  /* Typography (100% local woff2 via @fontsource-variable) */
+  /* Typography (100% local woff2) */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -102,7 +103,6 @@
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
 
-  /* Spacing scale (4px base) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -112,19 +112,16 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
 
-  /* Generous tactile radii */
-  --radius-sm: 14px;
+  --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 20px;
   --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* Crisp hierarchy shadows */
-  --shadow-sm: 0 3px 0 rgba(18, 43, 36, 0.08);
-  --shadow-md: 0 8px 22px rgba(18, 43, 36, 0.09);
-  --shadow-lg: 0 16px 38px rgba(18, 43, 36, 0.14);
+  --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.1);
 
-  /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fast: 140ms;
@@ -132,83 +129,83 @@
   --duration-slow: 420ms;
 }
 
-/* Dark Mode — Deep Forest Slate with glowing Byte Mint, Orange Scarf & Violet Crest */
+/* Dark Mode — Authentic Deep Slate-Charcoal (#131F24) with glowing Byte accents */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #0D191B;
-  --bg-surface: #152528;
-  --bg-surface-muted: #1B3034;
-  --bg-surface-elevated: #1D3337;
-  --bg-cream: #242A23;
-  --bg-code: #091214;
-  --bg-overlay: rgba(5, 11, 13, 0.76);
+  --bg-canvas: #131F24;
+  --bg-surface: #1A2A31;
+  --bg-surface-muted: #20333C;
+  --bg-surface-elevated: #1F3139;
+  --bg-cream: #252E28;
+  --bg-code: #0E171B;
+  --bg-overlay: rgba(8, 14, 17, 0.78);
 
-  --bg-disabled: #22383C;
-  --text-disabled: #769B92;
-  --border-disabled: #2E4B50;
-  --progress-track: #233C40;
+  --bg-disabled: #2A3B43;
+  --text-disabled: #6B828D;
+  --border-disabled: #37464F;
+  --progress-track: #37464F;
 
-  --border-subtle: #264247;
-  --border-strong: #365C63;
+  --border-subtle: #2B3E47;
+  --border-strong: #3B525E;
 
-  --text-primary: #EEFCF7;
-  --text-secondary: #9BC2B8;
-  --text-muted: #7CA59A;
-  --text-inverse: #071F17;
-  --text-code: #EEFCF7;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A9BEC8;
+  --text-muted: #829BA7;
+  --text-inverse: #131F24;
+  --text-code: #F1F8F5;
 
   --brand-primary: #3DDC97;
   --brand-primary-hover: #53E4A6;
-  --brand-primary-depth: #1DA66B;
+  --brand-primary-depth: #1EA86D;
   --brand-primary-soft: #14362C;
   --brand-primary-text: #062419;
 
   --brand-secondary: #8F78FF;
   --brand-secondary-hover: #A18EFF;
   --brand-secondary-depth: #5E43D6;
-  --brand-secondary-soft: #26204A;
+  --brand-secondary-soft: #252147;
   --brand-secondary-text: #FFFFFF;
 
   --action-primary: #FF8A24;
   --action-primary-hover: #FF9A42;
-  --action-primary-depth: #C75A00;
-  --action-primary-soft: #3D2614;
+  --action-primary-depth: #CC6200;
+  --action-primary-soft: #3D2815;
   --action-primary-text: #2B1400;
 
-  --accent-streak: #FFC93C;
-  --accent-streak-depth: #C9940A;
-  --accent-streak-soft: #382F16;
+  --accent-streak: #FF9600;
+  --accent-streak-depth: #CC7800;
+  --accent-streak-soft: #382A14;
   --accent-streak-text: #2A1B00;
 
-  --accent-xp: #FFC93C;
-  --accent-xp-soft: #382F16;
+  --accent-xp: #FFC800;
+  --accent-xp-soft: #382E14;
 
-  --accent-gems: #FFC93C;
-  --accent-gems-soft: #382F16;
+  --accent-gems: #8F78FF;
+  --accent-gems-soft: #252147;
 
   --accent-hearts: #FF5A6E;
   --semantic-danger: #FF5A6E;
-  --semantic-danger-depth: #C22D40;
-  --semantic-danger-soft: #3C1E26;
+  --semantic-danger-depth: #C42B3E;
+  --semantic-danger-soft: #3D1F25;
   --semantic-danger-text: #FFFFFF;
 
   --semantic-success: #3DDC97;
-  --semantic-success-depth: #1DA66B;
+  --semantic-success-depth: #1EA86D;
   --semantic-success-soft: #14362C;
   --semantic-success-text: #062419;
 
-  --semantic-warning: #FFC93C;
-  --semantic-warning-soft: #382F16;
+  --semantic-warning: #FFC800;
+  --semantic-warning-soft: #382E14;
 
   --unit-1: #3DDC97;
   --unit-2: #8F78FF;
   --unit-3: #FF8A24;
-  --unit-4: #38A8FF;
+  --unit-4: #38B6FF;
 
-  --shadow-sm: 0 3px 0 rgba(4, 10, 11, 0.45);
-  --shadow-md: 0 10px 24px rgba(4, 10, 11, 0.5);
-  --shadow-lg: 0 18px 40px rgba(4, 10, 11, 0.62);
+  --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.56);
 }
 
 @layer base {
@@ -258,7 +255,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--action-primary);
+    outline: 3px solid var(--brand-primary);
     outline-offset: 2px;
   }
 
