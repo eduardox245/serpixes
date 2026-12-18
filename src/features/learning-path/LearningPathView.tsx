@@ -16,6 +16,7 @@ import { COURSES, getCourseById } from '@content/catalog';
 import { getRunnerForLanguage } from '@/core/runners';
 import type { Lesson } from '@/features/exercises/schema';
 import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
+import { ElNidoRegionPath } from './ElNidoRegionPath';
 import { SceneUnitPath } from './SceneUnitPath';
 import { getSceneConfig, SceneHeaderArt } from './sceneArtwork';
 import { UnitSceneIllustration } from './UnitSceneIllustration';
@@ -408,17 +409,30 @@ export function LearningPathView({ onStartLesson }: LearningPathViewProps = {}) 
                   </div>
                 </div>
 
-                {/* Option C Illustrated Everyday Scene + Connected Zigzag Dirt Trail */}
-                <SceneUnitPath
-                  unit={unit}
-                  allCourseLessons={allLessons}
-                  activeLessonIndex={activeLessonIndex}
-                  completedLessons={completedLessons}
-                  claimedChests={claimedChests}
-                  streakDays={streakDays}
-                  onSelectLesson={setSelectedLesson}
-                  onClaimChest={handleClaimChest}
-                />
+                {/* Region 1 (Fundamentos — El Claro del Nido & El Puente del Arroyo) */}
+                {unit.courseId === 'fundamentos' ? (
+                  <ElNidoRegionPath
+                    unit={unit}
+                    allCourseLessons={allLessons}
+                    activeLessonIndex={activeLessonIndex}
+                    completedLessons={completedLessons}
+                    claimedChests={claimedChests}
+                    streakDays={streakDays}
+                    onSelectLesson={setSelectedLesson}
+                    onClaimChest={handleClaimChest}
+                  />
+                ) : (
+                  <SceneUnitPath
+                    unit={unit}
+                    allCourseLessons={allLessons}
+                    activeLessonIndex={activeLessonIndex}
+                    completedLessons={completedLessons}
+                    claimedChests={claimedChests}
+                    streakDays={streakDays}
+                    onSelectLesson={setSelectedLesson}
+                    onClaimChest={handleClaimChest}
+                  />
+                )}
               </section>
             );
           })}
