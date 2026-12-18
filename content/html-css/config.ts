@@ -11,12 +11,12 @@ export const COURSE_CONFIG: CourseConfig = {
   "icon": "layout",
   "regionId": "villa",
   "order": 4,
-  "status": "proximamente",
+  "status": "en_mejora",
   "prerequisites": [
     "fundamentos"
   ],
   "isGuidedOnly": false,
   "track": "frontend",
   "language": "html",
-  "lessonCountHint": 12
+  "lessonCountHint": 9
 };

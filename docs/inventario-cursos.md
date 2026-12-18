@@ -1,37 +1,37 @@
-# Inventario actual de cursos — Serpixes
+# Inventario de Cursos y Plan de Calidad — Serpixes
 
-Auditoría de lo que existe hoy en `content/catalog.ts` y `content/` antes de ampliar el catálogo y construir el selector por categorías.
+## 1. Diagnóstico real tras restaurar el contenido desde `git 4acc608`
 
-## 1. Cursos actualmente registrados en el catálogo (6)
+| Curso | Estado actual | Unidades | Lecciones | Ejercicios | Formato / Validación | Cumple rúbrica completa (15 puntos) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Fundamentos de Programación** (`fundamentos`) | `disponible` | 2 | 12 | 96 | Esquema nuevo + `test:content` | **Sí (100 %)** |
+| **Python desde Cero** (`python`) | `disponible` | 2 | 12 | 96 | Esquema nuevo + `test:content` | **Sí (100 %)** |
+| **Terminal y Git** (`terminal-git`) | `disponible` *(Nuevo)* | 2 | 12 | 96 | Esquema nuevo + `test:content` (guiado) | **Sí (100 %)** |
+| **HTML y CSS** (`html-css`) | `en_mejora` *(Beta)* | 1 | 9 | 36 | Migrado desde `4acc608:world3.ts`, pasa Zod y `test:content` | **Parcial** (jugable hoy) |
+| **JavaScript Moderno** (`javascript`) | `en_mejora` *(Beta)* | 1 | 8 | 32 | Migrado desde `4acc608:world4.ts`, pasa Zod y `test:content` | **Parcial** (jugable hoy) |
+| **Bases de Datos SQL** (`sql`) | `en_mejora` *(Beta)* | 1 | 6 | 24 | Migrado desde `4acc608:world6.ts`, pasa Zod y `test:content` | **Parcial** (jugable hoy) |
+| **Resto del catálogo (18 cursos)** | `proximamente` | 0 | 0 | 0 | Solo `config.ts` en franja compacta *"Próximamente"* | Sin lecciones todavía |
 
-| Curso | Categoría propuesta | Unidades | Lecciones | Ejercicios | Tipos de ejercicio usados | Cumple rúbrica pedagógica | Qué falta |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **Fundamentos de Programación** (`fundamentos`) | Base | 2 (`fund-u1`, `fund-u2`) | 12 (6 + 6) | 96 (48 + 48) | `tap_fill`, `predict_output`, `multiple_choice`, `find_bug`, `reorder`, `match_pairs`, `type_code`, `mini_project` (los 8 tipos; 2 mini proyectos) | **Sí** (pasa `validateLessonPedagogy` y `npm run test:content` al 100 %) | Archivo de configuración propia por curso, carga diferida por curso y logros/ruta dedicada |
-| **Python desde Cero** (`python`) | Backend | 2 (`py-u1`, `py-u2`) | 12 (6 + 6) | 96 (48 + 48) | `predict_output`, `multiple_choice`, `tap_fill`, `find_bug`, `reorder`, `type_code`, `match_pairs`, `mini_project` (los 8 tipos; 2 mini proyectos) | **Sí** (pasa `validateLessonPedagogy` y `npm run test:content` al 100 %) | Archivo de configuración propia por curso, carga diferida por curso y prueba de nivel específica de Python |
-| **JavaScript Moderno** (`javascript`) | Frontend | 0 | 0 | 0 | Ninguno | **No** (solo metadato en `catalog.ts`, aparece con `available: true` pero sin unidades) | Marcar como *Próximamente* hasta completar sus 2 unidades (12–16 lecciones con runner JS) |
-| **HTML y CSS** (`html-css`) | Frontend | 0 | 0 | 0 | Ninguno | **No** (metadato vacío con `available: true`) | Marcar como *Próximamente* hasta completar sus 2 unidades (12–16 lecciones con preview sandbox) |
-| **Bases de Datos SQL** (`sql`) | Datos | 0 | 0 | 0 | Ninguno | **No** (metadato vacío con `available: true`) | Marcar como *Próximamente* hasta completar sus 2 unidades (12–16 lecciones con runner sql.js) |
-| **APIs REST y HTTP** (`apis-rest`) | Backend | 0 | 0 | 0 | Ninguno | **No** (metadato vacío con `available: true`) | Marcar como *Próximamente* hasta completar sus 2 unidades en práctica guiada |
-
----
-
-## 2. Cursos propuestos que aún NO existen en el catálogo (18)
-
-| Categoría | Cursos por crear en el catálogo | Estado inicial recomendado | Modo de ejecución |
-| --- | --- | --- | --- |
-| **Frontend** | TypeScript, React (introducción) | Próximamente → publicar 1 a 1 | TypeScript con runner; React guiado / JS |
-| **Backend** | Node.js y Express, Autenticación y seguridad básica | Próximamente → publicar 1 a 1 | Práctica guiada + JS donde aplique |
-| **Datos** | Modelado de bases de datos, NoSQL (conceptos y MongoDB) | Próximamente → publicar 1 a 1 | Práctica guiada |
-| **IA** | IA para principiantes, Prompts efectivos, Consumir APIs de modelos de IA, Ética y límites de la IA | Próximamente → publicar 1 a 1 | Práctica guiada (y ejemplos reales) |
-| **Herramientas** | Terminal y Git, Cómo funciona internet | Próximamente → publicar 1 a 1 | Práctica guiada |
-| **Otros lenguajes** | Java, C#, C++, PHP, Go, Kotlin | Próximamente → publicar 1 a 1 | Práctica guiada (sin runner, etiqueta visible) |
+**Total listo para estudiar hoy**: **6 cursos · 59 lecciones · 380 ejercicios** (todos pasan Zod y `npm run test:content`).
 
 ---
 
-## 3. Infraestructura existente y brechas para escalar
+## 2. Plan para llevar los cursos `en_mejora` a `disponible` (Paso 5)
 
-- **Motor y validación listos**: el esquema Zod (`CourseSchema`), el validador pedagógico (`validateLessonPedagogy` en `npm run test:content`) y los 8 tipos de ejercicio ya funcionan y verifican las 24 lecciones / 192 ejercicios actuales.
-- **Brechas a resolver en Pasos 2–3**:
-  1. Todos los cursos se cargan de forma síncrona desde `content/catalog.ts` (hay que separar configuración ligera por curso + carga diferida del contenido al abrir cada curso).
-  2. Los 4 cursos sin lecciones (`javascript`, `html-css`, `sql`, `apis-rest`) tienen `available: true` en vez de estado `proximamente` con botón local *"Avísame"*.
-  3. Falta el selector por categorías (bottom sheet móvil / panel amplio escritorio) que reemplace las pestañas horizontales, las rutas sugeridas y las pruebas de nivel por curso.
+> Nota: **Python** ya cumple al 100 % la rúbrica de 15 puntos (12 lecciones, 96 ejercicios, 2 mini proyectos) y está en estado `disponible`. El orden de prioridad para subir los 3 cursos `en_mejora` a `disponible` es:
+
+### Prioridad 1 — **JavaScript Moderno** (`javascript` · 8 lecciones migradas → expandir a 2 unidades / 12 lecciones)
+- **Reglas de la rúbrica que faltan en las 8 lecciones migradas** (`js-u1-l1` a `js-u1-l8`):
+  - Campos pedagógicos obligatorios: `gancho`, `analogiaAlternativa`, `contextoLocal`, `ejemploComentado`, `erroresComunes`, `terminosGlosario`, `resumen`.
+  - Cantidad de ejercicios: hoy tienen 4 ejercicios por lección (la rúbrica exige 8 a 10 ejercicios con al menos 3 tipos distintos, incluyendo `find_bug` y `type_code` ejecutado en el runner JS).
+  - Dividir en 2 unidades (6 + 6 lecciones) con mini proyecto real al final de cada unidad.
+
+### Prioridad 2 — **HTML y CSS** (`html-css` · 9 lecciones migradas → reorganizar en 2 unidades / 12 lecciones)
+- **Reglas de la rúbrica que faltan en las 9 lecciones migradas** (`html-u1-l1` a `html-u1-l9`):
+  - Campos pedagógicos obligatorios: `gancho`, `analogiaAlternativa`, `contextoLocal`, `ejemploComentado`, `erroresComunes`, `terminosGlosario`, `resumen`.
+  - Expandir de 4 a 8–10 ejercicios por lección con ejemplos locales (página de una bodega, menú de panadería) y separar Unidad 1 (HTML estructural) y Unidad 2 (Estilos CSS, Flexbox y Grid) con mini proyecto por unidad.
+
+### Prioridad 3 — **Bases de Datos SQL** (`sql` · 6 lecciones migradas → expandir a 2 unidades / 12 lecciones)
+- **Reglas de la rúbrica que faltan en las 6 lecciones migradas** (`sql-u1-l1` a `sql-u1-l6`):
+  - Campos pedagógicos obligatorios: `gancho`, `analogiaAlternativa`, `contextoLocal`, `ejemploComentado`, `erroresComunes`, `terminosGlosario`, `resumen`.
+  - Expandir de 4 a 8–10 ejercicios por lección con tablas locales (inventario de bodega, pedidos de delivery) y añadir Unidad 2 (`GROUP BY`, `JOIN`, filtros combinados y mini proyecto final).

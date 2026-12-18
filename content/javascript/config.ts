@@ -11,12 +11,12 @@ export const COURSE_CONFIG: CourseConfig = {
   "icon": "zap",
   "regionId": "dunas",
   "order": 5,
-  "status": "proximamente",
+  "status": "en_mejora",
   "prerequisites": [
     "fundamentos"
   ],
   "isGuidedOnly": false,
   "track": "frontend",
   "language": "javascript",
-  "lessonCountHint": 12
+  "lessonCountHint": 8
 };

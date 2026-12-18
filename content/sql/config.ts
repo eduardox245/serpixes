@@ -11,12 +11,12 @@ export const COURSE_CONFIG: CourseConfig = {
   "icon": "database",
   "regionId": "bovedas",
   "order": 12,
-  "status": "proximamente",
+  "status": "en_mejora",
   "prerequisites": [
     "fundamentos"
   ],
   "isGuidedOnly": false,
   "track": "bases_de_datos",
   "language": "sql",
-  "lessonCountHint": 12
+  "lessonCountHint": 6
 };

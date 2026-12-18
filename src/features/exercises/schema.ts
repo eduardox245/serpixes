@@ -230,7 +230,7 @@ export const CourseSchema = z.object({
   icon: z.string().default('sparkles'),
   regionId: z.string().default('el-nido'),
   order: z.number().int().min(1).default(1),
-  status: z.enum(['disponible', 'proximamente']).default('disponible'),
+  status: z.enum(['disponible', 'en_mejora', 'proximamente']).default('disponible'),
   prerequisites: z.array(z.string()).default([]),
   isGuidedOnly: z.boolean().default(false),
   track: z.enum([

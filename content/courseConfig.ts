@@ -11,7 +11,7 @@ export interface CourseConfig {
   icon: string;
   regionId: string;
   order: number;
-  status: 'disponible' | 'proximamente';
+  status: 'disponible' | 'en_mejora' | 'proximamente';
   prerequisites: string[];
   isGuidedOnly: boolean;
   track:

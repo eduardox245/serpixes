@@ -88,6 +88,9 @@ const loadedUnitsCache = new Map<string, Unit[]>([['fundamentos', FUNDAMENTOS_UN
 const UNIT_LOADERS: Record<string, () => Promise<Unit[]>> = {
   python: async () => (await import('./python/units')).PYTHON_UNITS,
   'terminal-git': async () => (await import('./terminal-git/units')).TERMINAL_GIT_UNITS,
+  'html-css': async () => (await import('./html-css/units')).HTML_CSS_UNITS,
+  javascript: async () => (await import('./javascript/units')).JAVASCRIPT_UNITS,
+  sql: async () => (await import('./sql/units')).SQL_UNITS,
 };
 
 function buildCourseFromConfig(cfg: CourseConfig, units: Unit[]): Course {
@@ -108,7 +111,7 @@ function buildCourseFromConfig(cfg: CourseConfig, units: Unit[]): Course {
     track: cfg.track,
     language: cfg.language,
     isPremium: false,
-    available: cfg.status === 'disponible',
+    available: cfg.status !== 'proximamente',
     units,
   });
 }
