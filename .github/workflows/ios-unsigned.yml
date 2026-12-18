@@ -2,6 +2,9 @@ name: Build iOS Unsigned IPA (Sideloadly)
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
 
 jobs:
   build-ios-unsigned:
