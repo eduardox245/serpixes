@@ -56,35 +56,35 @@ export function SaveProgressScreen({
       } rounded-[22px] overflow-hidden border-2 border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] shadow-[var(--shadow-lg)]`}
     >
       {/* Escena del Mundo de Byte (El Nido) con Byte protagonista */}
-      <div className={`relative ${compact ? 'h-44' : 'h-52 sm:h-56'} overflow-hidden bg-[#163630]`}>
+      <div className={`relative ${compact ? 'h-48' : 'h-56'} overflow-hidden bg-[#163630]`}>
         <img
-          src={isDark ? './scenes/nido-night.webp' : './scenes/nido-day.webp'}
+          src={isDark ? './scenes/el-nido/nido-night.webp' : './scenes/el-nido/nido-day.webp'}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-90"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-95"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#12152A]/20 via-transparent to-[var(--bg-surface-elevated)]"
+          className="absolute inset-0 bg-gradient-to-b from-[#0D191B]/30 via-transparent to-[var(--bg-surface-elevated)]"
         />
 
         {/* Insignia flotante de bóveda de progreso */}
         <motion.div
-          animate={celebrating ? { y: -28, scale: 1.1, opacity: 0 } : { y: [0, -4, 0] }}
+          animate={celebrating ? { y: -28, scale: 1.1, opacity: 0 } : { y: [0, -3, 0] }}
           transition={
             celebrating
               ? { duration: 0.7, ease: 'easeOut' }
               : { duration: 3, repeat: Infinity, ease: 'easeInOut' }
           }
-          className="absolute top-3.5 right-3.5 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface-elevated)]/92 border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--brand-primary)] shadow-sm"
+          className="absolute top-3 right-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface-elevated)]/95 border border-[var(--border-subtle)] text-[11px] font-extrabold text-[var(--brand-primary)] shadow-sm"
         >
           <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{celebrating ? '¡Subiendo a la nube!' : 'Respaldo seguro'}</span>
         </motion.div>
 
         {/* Byte grande y vivo con burbuja */}
-        <div className="relative z-10 h-full flex flex-col items-center justify-end pb-2 px-4">
-          <div className="mb-1">
+        <div className="relative z-10 h-full flex flex-col items-center justify-end pt-9 pb-1 px-4">
+          <div className="mb-0.5">
             <ByteSpeechBubble
               text={
                 celebrating
@@ -95,7 +95,7 @@ export function SaveProgressScreen({
           </div>
           <Mascot
             mood={celebrating ? 'celebrating' : status === 'loading' ? 'thinking' : 'greeting'}
-            size={136}
+            size={compact ? 108 : 128}
             followCursor
           />
         </div>
