@@ -56,7 +56,7 @@ const rawCourses: Course[] = [
         order: 1,
         title: 'Primeros pasos en Python',
         description:
-          'Domina print(), f-strings, if/else, listas con for y construye una calculadora de propina.',
+          'Domina print(), variables, f-strings, decisiones con if/else, listas y construye un recibo de bodega en soles.',
         accentHex: '#0D9488',
         chestRewardGems: 35,
         lessons: PYTHON_UNIT1_LESSONS,
