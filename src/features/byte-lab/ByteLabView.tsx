@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Activity,
+  MessageSquare,
   Moon,
   MousePointer2,
   Pause,
@@ -8,14 +9,21 @@ import {
   SkipForward,
   Sparkles,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
+import { byteAudio } from '@/shared/byte/byteAudio';
+import { getByteMessageForPose, getContextualByteMessage } from '@/shared/byte/byteMessages';
+import { ByteSpeechBubble } from '@/shared/byte/ByteSpeechBubble';
 import {
   BYTE_ACCESSORY_OPTIONS,
+  BYTE_ANIMATION_CATALOG,
+  BYTE_CATEGORY_LABELS,
   BYTE_FACE_OPTIONS,
   BYTE_IDLE_OPTIONS,
-  STAGE1_BYTE_STATES,
   type ByteAccessory,
+  type ByteAnimationCategory,
   type ByteBodyPose,
   type ByteFaceExpression,
   type ByteIdleBehavior,
@@ -23,6 +31,13 @@ import {
 import { Byte } from '@/shared/components/Byte';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
+
+const CATEGORIES: ByteAnimationCategory[] = [
+  'emociones',
+  'pedagogicas',
+  'eventos',
+  'interaccion',
+];
 
 export function ByteLabView({ onBack }: { onBack?: () => void }) {
   const [bodyPose, setBodyPose] = useState<ByteBodyPose>('neutral');
@@ -34,6 +49,7 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
   const [stepFrameToken, setStepFrameToken] = useState(0);
   const [fps, setFps] = useState(60);
   const [currentIdle, setCurrentIdle] = useState<ByteIdleBehavior>('breathe');
+  const [bubbleText, setBubbleText] = useState(() => getContextualByteMessage());
   const [idleTrigger, setIdleTrigger] = useState<{
     behavior: ByteIdleBehavior;
     nonce: number;
@@ -41,6 +57,8 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
 
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
+  const soundEnabled = useSettingsStore((s) => s.soundEnabled);
+  const setSoundEnabled = useSettingsStore((s) => s.setSoundEnabled);
 
   const isDark =
     theme === 'dark' ||
@@ -52,6 +70,15 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
     const next = isDark ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
+    setBodyPose('cambio_tema');
+    setBubbleText(getByteMessageForPose('cambio_tema'));
+    byteAudio.playForPose('cambio_tema');
+  };
+
+  const selectPose = (pose: ByteBodyPose) => {
+    setBodyPose(pose);
+    setBubbleText(getByteMessageForPose(pose));
+    byteAudio.playForPose(pose);
   };
 
   const toggleAccessory = (acc: ByteAccessory) => {
@@ -60,27 +87,25 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
     );
   };
 
-  const activeStateMeta = STAGE1_BYTE_STATES.find((s) => s.id === bodyPose);
+  const activeMeta = BYTE_ANIMATION_CATALOG.find((s) => s.id === bodyPose);
 
   return (
     <div className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] px-4 py-6 sm:px-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Top Bar: Title + FPS meter + Theme toggle */}
+      <div className="max-w-7xl mx-auto space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-secondary)]">
-              Etapa 1 · Rig Procedural (16 segmentos) · /byte-lab
+              Etapa 2 · Catálogo de 45 animaciones + sonido + contexto · /byte-lab
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold">
-              Laboratorio del Rig de Byte
+              Laboratorio de Byte ({BYTE_ANIMATION_CATALOG.length} animaciones)
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Live FPS Meter */}
+          <div className="flex flex-wrap items-center gap-2">
             <div
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] text-xs font-extrabold"
-              aria-label={`Rendimiento: ${fps} cuadros por segundo`}
+              className="inline-flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] text-xs font-extrabold"
+              aria-label={`Rendimiento: ${fps} FPS`}
             >
               <Activity
                 className={`w-4 h-4 ${
@@ -91,9 +116,18 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
               <span className="font-mono">{fps} FPS</span>
             </div>
 
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span>{soundEnabled ? 'Voz Byte: Sí' : 'Silenciada'}</span>
+            </Button>
+
             <Button variant="secondary" size="sm" onClick={toggleTheme}>
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              <span>{isDark ? 'Modo claro' : 'Modo oscuro'}</span>
+              <span>{isDark ? 'Claro' : 'Oscuro'}</span>
             </Button>
 
             <Button
@@ -102,31 +136,33 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
               onClick={() => setFollowCursor((v) => !v)}
             >
               <MousePointer2 className="w-4 h-4" />
-              <span>Atención: {followCursor ? 'Cursor' : 'Fija'}</span>
+              <span>Atención</span>
             </Button>
 
             {onBack && (
               <Button variant="primary" size="sm" onClick={onBack}>
-                Volver a la app
+                Volver
               </Button>
             )}
           </div>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left: Big Byte Stage + Slow-motion & Frame-by-frame controls */}
-          <div className="lg:col-span-6 space-y-4">
-            <Card variant="elevated" className="p-6 flex flex-col items-center gap-4">
+          {/* Left Sticky Stage: Byte + Speech Bubble + Slow-motion & Layer controls */}
+          <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
+            <Card variant="elevated" className="p-5 flex flex-col items-center gap-3.5">
               <div className="w-full flex items-center justify-between text-xs font-extrabold text-[var(--text-secondary)]">
                 <span>
-                  Estado: <strong className="text-[var(--brand-primary)]">{activeStateMeta?.label}</strong>
+                  {activeMeta ? `#${activeMeta.number} ${activeMeta.label}` : 'Neutral (Idle)'}
                 </span>
                 {bodyPose === 'neutral' && (
-                  <span className="px-2.5 py-1 rounded-full bg-[var(--brand-secondary-soft)] text-[var(--brand-secondary)]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[var(--brand-secondary-soft)] text-[var(--brand-secondary)]">
                     Idle: {currentIdle}
                   </span>
                 )}
               </div>
+
+              <ByteSpeechBubble text={bubbleText} className="w-full text-center" />
 
               <div className="w-full flex items-center justify-center py-2 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
                 <Byte
@@ -138,27 +174,26 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
                   paused={paused}
                   stepFrameToken={stepFrameToken}
                   idleTrigger={idleTrigger}
-                  size={300}
+                  size={270}
                   onFps={setFps}
                   onIdleChange={setCurrentIdle}
+                  onInteraction={(kind) => setBubbleText(getByteMessageForPose(kind))}
                 />
               </div>
 
               <p className="text-xs text-[var(--text-secondary)] text-center">
-                {activeStateMeta?.description} · Mueve el cursor alrededor o toca a Byte para ver reacciones.
+                {activeMeta?.description ??
+                  'Prueba tocar, doble toque, mantener pulsado o arrastrar a Byte.'}
               </p>
 
-              {/* Time-scale slider + Pause / Frame-by-frame inspection */}
-              <div className="w-full p-4 rounded-[var(--radius-md)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] space-y-3">
-                <div className="flex items-center justify-between gap-2">
+              {/* Time-scale & frame stepper */}
+              <div className="w-full p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] space-y-2.5">
+                <div className="flex items-center justify-between">
                   <label htmlFor="time-scale-slider" className="text-xs font-extrabold">
-                    Velocidad de tiempo (cuadro por cuadro)
+                    Velocidad / Cuadro por cuadro
                   </label>
-                  <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)]">
-                    {timeScale.toFixed(2)}x
-                  </span>
+                  <span className="font-mono text-xs font-extrabold">{timeScale.toFixed(2)}x</span>
                 </div>
-
                 <input
                   id="time-scale-slider"
                   type="range"
@@ -169,164 +204,146 @@ export function ByteLabView({ onBack }: { onBack?: () => void }) {
                   onChange={(e) => setTimeScale(Number(e.target.value))}
                   className="w-full accent-[var(--brand-secondary)] cursor-pointer"
                 />
-
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   <Button
                     variant={paused ? 'primary' : 'secondary'}
                     size="sm"
                     onClick={() => setPaused((v) => !v)}
                   >
-                    {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                    {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                     <span>{paused ? 'Reanudar' : 'Pausar'}</span>
                   </Button>
-
                   <Button
                     variant="secondary"
                     size="sm"
                     disabled={!paused}
                     onClick={() => setStepFrameToken((n) => n + 1)}
                   >
-                    <SkipForward className="w-4 h-4" />
+                    <SkipForward className="w-3.5 h-3.5" />
                     <span>+1 cuadro</span>
                   </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setBubbleText(getContextualByteMessage({ daysAway: 4 }))}
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>Saludo</span>
+                  </Button>
+                </div>
+              </div>
 
-                  <Button variant="ghost" size="sm" onClick={() => setTimeScale(0.25)}>
-                    0.25x lento
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setTimeScale(1)}>
-                    1.0x normal
-                  </Button>
+              {/* Quick Layer 2 (Face) & Layer 3 (Accessories) */}
+              <div className="w-full space-y-2 pt-1">
+                <div className="flex flex-wrap gap-1.5">
+                  {BYTE_ACCESSORY_OPTIONS.map((acc) => {
+                    const active = accessories.includes(acc.id);
+                    return (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        onClick={() => toggleAccessory(acc.id)}
+                        aria-pressed={active}
+                        className={[
+                          'px-2.5 py-1.5 min-h-[36px] rounded-[var(--radius-sm)] border text-xs font-extrabold cursor-pointer',
+                          active
+                            ? 'bg-[var(--action-primary)] text-[var(--action-primary-text)] border-[var(--action-primary)]'
+                            : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+                        ].join(' ')}
+                      >
+                        {acc.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap gap-1">
+                  {BYTE_FACE_OPTIONS.map((opt) => {
+                    const active = faceExpression === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setFaceExpression(opt.id)}
+                        className={[
+                          'px-2 py-1 min-h-[32px] rounded-lg text-[11px] font-bold cursor-pointer',
+                          active
+                            ? 'bg-[var(--brand-secondary)] text-white'
+                            : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]',
+                        ].join(' ')}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </Card>
           </div>
 
-          {/* Right: 3-Layer Controls (Body Pose, Face Expression, Accessories, Idle Behaviors) */}
-          <div className="lg:col-span-6 space-y-4">
-            {/* Layer 1: Body Pose (8 Stage-1 States) */}
-            <Card className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--brand-primary)]">
-                  Capa 1 · Cuerpo (8 estados)
-                </h2>
-                <span className="text-[11px] font-bold text-[var(--text-muted)]">
-                  Spline 16 seg + física
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {STAGE1_BYTE_STATES.map((item) => {
-                  const active = bodyPose === item.id;
-                  return (
+          {/* Right: All 45+ animations grouped by category + Idle behaviors */}
+          <div className="lg:col-span-7 space-y-4">
+            {CATEGORIES.map((cat) => {
+              const items = BYTE_ANIMATION_CATALOG.filter((a) => a.category === cat);
+              return (
+                <Card key={cat} className="p-4 sm:p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--brand-primary)]">
+                      {BYTE_CATEGORY_LABELS[cat]}
+                    </h2>
                     <button
-                      key={item.id}
                       type="button"
-                      onClick={() => setBodyPose(item.id)}
-                      aria-pressed={active}
-                      className={[
-                        'px-3 py-2.5 min-h-[44px] rounded-[var(--radius-sm)] border-2 text-xs font-extrabold cursor-pointer transition-all',
-                        active
-                          ? 'bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)] border-b-4 border-b-[var(--brand-primary-depth)]'
-                          : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
-                      ].join(' ')}
+                      onClick={() => setBodyPose('neutral')}
+                      className="text-[11px] font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer min-h-[32px] px-2"
                     >
-                      {item.label}
+                      Volver a neutral
                     </button>
-                  );
-                })}
-              </div>
-            </Card>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                    {items.map((item) => {
+                      const active = bodyPose === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => selectPose(item.id)}
+                          aria-pressed={active}
+                          className={[
+                            'px-2.5 py-2 min-h-[44px] rounded-[var(--radius-sm)] border-2 text-xs font-extrabold cursor-pointer transition-all text-left leading-tight',
+                            active
+                              ? 'bg-[var(--brand-primary)] text-[var(--brand-primary-text)] border-[var(--brand-primary)] border-b-4 border-b-[var(--brand-primary-depth)]'
+                              : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
+                          ].join(' ')}
+                        >
+                          <span className="opacity-65 mr-1">{item.number}.</span>
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Card>
+              );
+            })}
 
-            {/* Layer 2: Independent Face Expression */}
-            <Card className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--brand-secondary)]">
-                  Capa 2 · Cara independiente
-                </h2>
-                <span className="text-[11px] font-bold text-[var(--text-muted)]">
-                  Combina con cualquier pose
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {BYTE_FACE_OPTIONS.map((opt) => {
-                  const active = faceExpression === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setFaceExpression(opt.id)}
-                      aria-pressed={active}
-                      className={[
-                        'px-3 py-2 min-h-[40px] rounded-[var(--radius-sm)] border-2 text-xs font-extrabold cursor-pointer transition-all',
-                        active
-                          ? 'bg-[var(--brand-secondary)] text-[var(--brand-secondary-text)] border-[var(--brand-secondary)] border-b-4 border-b-[var(--brand-secondary-depth)]'
-                          : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
-                      ].join(' ')}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </Card>
-
-            {/* Layer 3: Layered Accessories */}
-            <Card className="p-5 space-y-3">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--action-primary)]">
-                Capa 3 · Accesorios en capas
-              </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {BYTE_ACCESSORY_OPTIONS.map((acc) => {
-                  const active = accessories.includes(acc.id);
-                  return (
-                    <button
-                      key={acc.id}
-                      type="button"
-                      onClick={() => toggleAccessory(acc.id)}
-                      aria-pressed={active}
-                      className={[
-                        'px-3 py-2.5 min-h-[44px] rounded-[var(--radius-sm)] border-2 text-xs font-extrabold cursor-pointer transition-all',
-                        active
-                          ? 'bg-[var(--action-primary)] text-[var(--action-primary-text)] border-[var(--action-primary)] border-b-4 border-b-[var(--action-primary-depth)]'
-                          : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
-                      ].join(' ')}
-                    >
-                      {acc.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </Card>
-
-            {/* Varied Organic Idle Behaviors tester */}
-            <Card variant="tinted" className="p-5 space-y-3">
+            <Card variant="tinted" className="p-4 space-y-2.5">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[var(--brand-secondary)]" aria-hidden="true" />
-                <h2 className="text-sm font-extrabold">
-                  Comportamientos de reposo (Idle variados)
-                </h2>
+                <h2 className="text-sm font-extrabold">Comportamientos de reposo (Idle)</h2>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {BYTE_IDLE_OPTIONS.map((idle) => {
-                  const active = bodyPose === 'neutral' && currentIdle === idle.id;
-                  return (
-                    <button
-                      key={idle.id}
-                      type="button"
-                      onClick={() => {
-                        setBodyPose('neutral');
-                        setIdleTrigger({ behavior: idle.id, nonce: Date.now() });
-                      }}
-                      className={[
-                        'px-3 py-1.5 min-h-[38px] rounded-full border text-xs font-bold cursor-pointer transition-colors',
-                        active
-                          ? 'bg-[var(--brand-secondary)] text-white border-[var(--brand-secondary)]'
-                          : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
-                      ].join(' ')}
-                    >
-                      {idle.label}
-                    </button>
-                  );
-                })}
+              <div className="flex flex-wrap gap-1.5">
+                {BYTE_IDLE_OPTIONS.map((idle) => (
+                  <button
+                    key={idle.id}
+                    type="button"
+                    onClick={() => {
+                      setBodyPose('neutral');
+                      setIdleTrigger({ behavior: idle.id, nonce: Date.now() });
+                    }}
+                    className="px-3 py-1.5 min-h-[36px] rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    {idle.label}
+                  </button>
+                ))}
               </div>
             </Card>
           </div>

@@ -23,16 +23,12 @@ export interface BrainSnapshot {
   idleBehavior: ByteIdleBehavior;
   idleElapsed: number;
   poseElapsed: number;
-  blinkAmount: number; // 0 = open, 1 = closed
-  tongueOut: number; // 0..1
+  blinkAmount: number;
+  tongueOut: number;
   flyTarget: AttentionPoint | null;
+  tapVariation: number; // 0..5 (6 random tap variations)
 }
 
-/**
- * ByteBrain — Priority event queue + varied organic idle behavior scheduler.
- * Ensures high-priority reactions interrupt minor ones smoothly and neutral
- * never looks like a stiff repeating loop.
- */
 export class ByteBrain {
   private basePose: ByteBodyPose = 'neutral';
   private faceOverride: ByteFaceExpression = 'auto';
@@ -47,17 +43,21 @@ export class ByteBrain {
   private lastIdleIndex = -1;
 
   private blinkTimer = 2.6;
-  private blinkProgress = -1; // -1 = idle, 0..1 = blinking
+  private blinkProgress = -1;
   private pendingDoubleBlink = false;
 
   private tongueTimer = 0;
   private flyPhase = 0;
+  private tapVariation = 0;
 
   setBasePose(pose: ByteBodyPose) {
     if (this.basePose !== pose) {
       this.basePose = pose;
       if (!this.activeEvent) {
         this.poseElapsed = 0;
+      }
+      if (pose === 'tocado') {
+        this.tapVariation = Math.floor(Math.random() * 6);
       }
       if (pose === 'neutral') {
         this.idleBehavior = 'breathe';
@@ -81,6 +81,9 @@ export class ByteBrain {
   }
 
   enqueue(event: ByteEvent) {
+    if (event.pose === 'tocado') {
+      this.tapVariation = Math.floor(Math.random() * 6);
+    }
     if (!this.activeEvent || event.priority > this.activeEvent.priority) {
       this.activeEvent = event;
       this.eventRemaining = (event.durationMs ?? 1400) / 1000;
@@ -96,21 +99,81 @@ export class ByteBrain {
     if (this.activeEvent?.face && this.activeEvent.face !== 'auto') {
       return this.activeEvent.face;
     }
+
     switch (pose) {
       case 'saludo':
+      case 'reencuentro':
+      case 'gana_corazon':
+      case 'gana_gemas':
+      case 'abre_cofre':
+      case 'cartel_pista':
+      case 'asomarse_pista':
+      case 'recordatorio':
         return 'open_smile';
-      case 'pensando':
-        return 'focused';
+
       case 'acierto':
+      case 'acierto_combo':
+      case 'acierto_perfecto':
+      case 'risa':
+      case 'sube_nivel':
+      case 'completa_unidad':
+      case 'meta_diaria':
+      case 'logro_nuevo':
+      case 'mantener_presionado':
+      case 'doble_toque':
+      case 'aplaudir_cola':
+      case 'racha_aumenta':
         return 'laugh';
+
       case 'error':
-        return this.poseElapsed > 0.95 ? 'smile' : 'grimace';
-      case 'animo':
-        return 'open_smile';
-      case 'dormido':
-        return 'sleep';
-      case 'senalando':
+      case 'racha_rota':
+        return this.poseElapsed > 0.9 ? 'smile' : 'grimace';
+
+      case 'error_repetido':
         return 'smile';
+
+      case 'tristeza_leve':
+      case 'pierde_corazon':
+      case 'racha_riesgo':
+        return 'sad';
+
+      case 'pensando':
+      case 'leyendo_lupa':
+      case 'linterna_codigo':
+      case 'escribir_aire':
+      case 'empujar_bloque':
+      case 'confusion':
+      case 'contar_cola':
+        return 'focused';
+
+      case 'idea':
+      case 'sorpresa':
+      case 'inflarse':
+      case 'arrastrar':
+        return 'o';
+
+      case 'encogerse':
+        return 'grimace';
+
+      case 'dormido':
+      case 'inactivo_duerme':
+        return 'sleep';
+
+      case 'bostezo':
+        return 'yawn';
+
+      case 'tocado':
+        return this.tapVariation % 3 === 0
+          ? 'laugh'
+          : this.tapVariation % 3 === 1
+          ? 'o'
+          : 'open_smile';
+
+      case 'orgullo':
+      case 'senalando':
+      case 'cambio_tema':
+        return 'smile';
+
       case 'neutral':
       default:
         if (this.idleBehavior === 'yawn') return 'yawn';
@@ -125,7 +188,6 @@ export class ByteBrain {
   step(dt: number): BrainSnapshot {
     this.poseElapsed += dt;
 
-    // 1. Advance priority event queue
     if (this.activeEvent) {
       this.eventRemaining -= dt;
       if (this.eventRemaining <= 0) {
@@ -139,7 +201,6 @@ export class ByteBrain {
 
     const activePose = this.activeEvent?.pose ?? this.basePose;
 
-    // 2. Varied organic idle scheduler when neutral
     if (activePose === 'neutral') {
       this.idleElapsed += dt;
       if (this.idleBehavior === 'watch_fly') {
@@ -148,7 +209,6 @@ export class ByteBrain {
       if (this.idleElapsed >= this.nextIdleSwitch) {
         this.idleElapsed = 0;
         if (this.idleBehavior !== 'breathe') {
-          // Return briefly to calm breathing between quirks
           this.idleBehavior = 'breathe';
           this.nextIdleSwitch = 2.4 + Math.random() * 2.2;
         } else {
@@ -167,11 +227,10 @@ export class ByteBrain {
       this.idleElapsed = 0;
     }
 
-    // 3. Natural blink with occasional double-blink
     let blinkAmount = 0;
-    if (activePose !== 'dormido') {
+    if (activePose !== 'dormido' && activePose !== 'inactivo_duerme') {
       if (this.blinkProgress >= 0) {
-        this.blinkProgress += dt * 7.2; // ~140ms blink
+        this.blinkProgress += dt * 7.2;
         if (this.blinkProgress >= 1) {
           this.blinkProgress = -1;
           if (this.pendingDoubleBlink) {
@@ -194,23 +253,23 @@ export class ByteBrain {
       blinkAmount = 1;
     }
 
-    // 4. Playful bifid tongue flicks
     this.tongueTimer += dt;
     let tongueOut = 0;
     const face = this.resolveFace(activePose);
     if (
       activePose === 'saludo' ||
+      activePose === 'reencuentro' ||
       activePose === 'acierto' ||
-      this.idleBehavior === 'play_tail' ||
-      face === 'laugh'
+      activePose === 'risa' ||
+      activePose === 'tocado' ||
+      this.idleBehavior === 'play_tail'
     ) {
-      const cycle = this.tongueTimer % 2.4;
-      if (cycle > 0.45 && cycle < 0.95) {
-        tongueOut = Math.sin(((cycle - 0.45) / 0.5) * Math.PI);
+      const cycle = this.tongueTimer % 2.2;
+      if (cycle > 0.4 && cycle < 0.92) {
+        tongueOut = Math.sin(((cycle - 0.4) / 0.52) * Math.PI);
       }
     }
 
-    // 5. Imaginary buzzing fly target for watch_fly idle
     const flyTarget: AttentionPoint | null =
       activePose === 'neutral' && this.idleBehavior === 'watch_fly'
         ? {
@@ -228,6 +287,7 @@ export class ByteBrain {
       blinkAmount,
       tongueOut,
       flyTarget,
+      tapVariation: this.tapVariation,
     };
   }
 }

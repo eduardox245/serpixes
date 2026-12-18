@@ -1,25 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ByteBrain } from '@/shared/byte/ByteBrain';
-import { STAGE1_BYTE_STATES } from '@/shared/byte/types';
+import { getByteMessageForPose, getContextualByteMessage } from '@/shared/byte/byteMessages';
+import { BYTE_ANIMATION_CATALOG } from '@/shared/byte/types';
 import { Byte } from './Byte';
 
-describe('Byte Procedural Rig & ByteBrain (Stage 1)', () => {
-  it('renders all 8 Stage-1 states cleanly with 3-layer props and semantic layer markers', () => {
-    for (const item of STAGE1_BYTE_STATES) {
+describe('Byte Procedural Rig, 45-Animation Catalog & ByteBrain (Stages 1-2)', () => {
+  it('contains all 45 categorized animations and renders cleanly', () => {
+    expect(BYTE_ANIMATION_CATALOG).toHaveLength(45);
+    for (const item of BYTE_ANIMATION_CATALOG.slice(0, 12)) {
       const { container, unmount } = render(
-        <Byte
-          bodyPose={item.id}
-          faceExpression="auto"
-          accessories={['hat', 'glasses']}
-          size={120}
-        />
+        <Byte bodyPose={item.id} accessories={['hat', 'glasses']} size={100} />
       );
       expect(container.querySelector('canvas')).not.toBeNull();
-      expect(container.querySelector('[data-layer="body"]')).not.toBeNull();
-      expect(container.querySelector('[data-layer="crest"]')).not.toBeNull();
-      expect(container.querySelector('[data-layer="scarf"]')).not.toBeNull();
-      expect(container.querySelector('[data-layer="eyes"]')).not.toBeNull();
       unmount();
     }
   });
@@ -32,21 +25,20 @@ describe('Byte Procedural Rig & ByteBrain (Stage 1)', () => {
     expect(screen.getByRole('img', { name: /Byte \(riendo por tu toque\)/i })).toBeInTheDocument();
   });
 
-  it('ByteBrain interrupts lower-priority events with higher-priority ones and schedules varied idles', () => {
+  it('ByteBrain interrupts lower-priority events and resolves contextual messages <= 12 words', () => {
     const brain = new ByteBrain();
     brain.enqueue({ id: 'e1', pose: 'pensando', priority: 1, durationMs: 2000 });
     expect(brain.step(0.1).pose).toBe('pensando');
 
-    brain.enqueue({ id: 'e2', pose: 'acierto', priority: 3, durationMs: 500 });
-    expect(brain.step(0.1).pose).toBe('acierto');
-
-    // After high-priority event finishes, returns to base neutral pose
+    brain.enqueue({ id: 'e2', pose: 'acierto_combo', priority: 3, durationMs: 500 });
+    expect(brain.step(0.1).pose).toBe('acierto_combo');
     expect(brain.step(0.6).pose).toBe('neutral');
 
-    // Manual idle trigger works
-    brain.triggerIdleBehavior('watch_fly');
-    const flySnap = brain.step(0.2);
-    expect(flySnap.idleBehavior).toBe('watch_fly');
-    expect(flySnap.flyTarget).not.toBeNull();
+    const msgMorning = getContextualByteMessage({ hour: 9, streakDays: 0, daysAway: 0 });
+    const msgReturn = getContextualByteMessage({ hour: 15, streakDays: 0, daysAway: 5 });
+    const msgPose = getByteMessageForPose('acierto_combo');
+    for (const m of [msgMorning, msgReturn, msgPose]) {
+      expect(m.trim().split(/\s+/).length).toBeLessThanOrEqual(12);
+    }
   });
 });

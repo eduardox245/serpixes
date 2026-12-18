@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BRAND } from '@/config/brand';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
+import { byteAudio } from '@/shared/byte/byteAudio';
 import { ByteRigCanvas } from '@/shared/byte/ByteRigCanvas';
 import type {
   AttentionPoint,
@@ -13,39 +14,27 @@ import type {
 export type ByteState =
   | ByteBodyPose
   | 'acierto_grande'
-  | 'pierde_corazon'
-  | 'sube_nivel'
+  | 'animo'
   | 'leyendo'
-  | 'tocado'
   | 'racha_fuego';
 
-export const ALL_BYTE_STATES: { id: ByteState; label: string }[] = [
-  { id: 'neutral', label: 'Neutral' },
-  { id: 'saludo', label: 'Saludo' },
-  { id: 'pensando', label: 'Pensando' },
-  { id: 'acierto', label: 'Acierto' },
-  { id: 'error', label: 'Error' },
-  { id: 'animo', label: 'Ánimo' },
-  { id: 'dormido', label: 'Dormido' },
-  { id: 'senalando', label: 'Señalando' },
-];
-
 export interface ByteProps {
-  /** High-level state (sets both bodyPose and face unless overridden). */
+  /** High-level state (sets body pose + matching face unless overridden). */
   state?: ByteState;
-  /** Independent Layer 1: Body pose & locomotion. */
+  /** Layer 1: Body pose & locomotion (46 states). */
   bodyPose?: ByteBodyPose;
-  /** Independent Layer 2: Face expression override. */
+  /** Layer 2: Independent face expression override. */
   faceExpression?: ByteFaceExpression;
-  /** Independent Layer 3: Layered accessories moving with the rig. */
+  /** Layer 3: Layered accessories moving with Byte. */
   accessories?: ByteAccessory[];
-  /** Optional external attention point (-1..1). Overrides pointer tracking. */
+  /** Optional external attention point (-1..1). */
   attentionTarget?: AttentionPoint | null;
-  /** Enables pointer/touch attention tracking. */
+  /** Enables cursor/touch attention tracking. */
   followCursor?: boolean;
-  /** Interactive tap reaction. Defaults to true. */
+  /** Interactive tap, double-tap, long-press, and drag-stretch. Defaults to true. */
   interactive?: boolean;
-  /** Time scale (0.1..1.5) for slow-motion inspection in /byte-lab. */
+  /** Play Byte's short synthesized vocalization when pose changes. */
+  playSoundOnChange?: boolean;
   timeScale?: number;
   paused?: boolean;
   stepFrameToken?: number;
@@ -54,48 +43,20 @@ export interface ByteProps {
   className?: string;
   onFps?: (fps: number) => void;
   onIdleChange?: (behavior: ByteIdleBehavior) => void;
+  onInteraction?: (kind: 'tocado' | 'doble_toque' | 'mantener_presionado' | 'arrastrar') => void;
 }
 
-const LEGACY_POSE_MAP: Record<ByteState, ByteBodyPose> = {
-  neutral: 'neutral',
-  saludo: 'saludo',
-  pensando: 'pensando',
-  acierto: 'acierto',
-  acierto_grande: 'acierto',
-  error: 'error',
-  animo: 'animo',
-  pierde_corazon: 'error',
-  sube_nivel: 'acierto',
-  dormido: 'dormido',
-  senalando: 'senalando',
-  leyendo: 'pensando',
-  tocado: 'saludo',
-  racha_fuego: 'acierto',
+const LEGACY_TO_POSE: Record<string, ByteBodyPose> = {
+  acierto_grande: 'acierto_combo',
+  animo: 'error_repetido',
+  leyendo: 'leyendo_lupa',
+  racha_fuego: 'racha_aumenta',
 };
 
-const STATE_ARIA_LABELS: Record<ByteState, string> = {
-  neutral: 'neutral',
-  saludo: 'saludando',
-  pensando: 'pensando',
-  acierto: 'feliz por el acierto',
-  acierto_grande: 'celebrando en grande',
-  error: 'preocupada pero dando ánimo',
-  animo: 'animándote',
-  pierde_corazon: 'sintiendo la pérdida de un corazón',
-  sube_nivel: 'subiendo de nivel',
-  dormido: 'dormida',
-  senalando: 'señalando',
-  leyendo: 'leyendo con lupa',
-  tocado: 'riendo por tu toque',
-  racha_fuego: 'en racha de fuego',
-};
+function resolvePose(state: ByteState): ByteBodyPose {
+  return LEGACY_TO_POSE[state] ?? (state as ByteBodyPose);
+}
 
-/**
- * <Byte /> — Procedural rigged snake companion with 3 combinable layers:
- *  1) CUERPO (16-segment follow-the-leader spline + spring physics)
- *  2) CARA (independent expression, iris/pupils, eyelids, eyebrows, morphable mouth + tongue)
- *  3) ACCESORIOS (hat, headphones, glasses, cape)
- */
 export function Byte({
   state = 'neutral',
   bodyPose,
@@ -104,6 +65,7 @@ export function Byte({
   attentionTarget = null,
   followCursor = false,
   interactive = true,
+  playSoundOnChange = false,
   timeScale = 1,
   paused = false,
   stepFrameToken = 0,
@@ -112,14 +74,30 @@ export function Byte({
   className = '',
   onFps,
   onIdleChange,
+  onInteraction,
 }: ByteProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [pointerAttention, setPointerAttention] = useState<AttentionPoint | null>(null);
-  const [tapped, setTapped] = useState(false);
+  const [interactionPose, setInteractionPose] = useState<
+    'tocado' | 'doble_toque' | 'mantener_presionado' | 'arrastrar' | null
+  >(null);
+  const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
   const [osReducedMotion, setOsReducedMotion] = useState(false);
 
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const lastTapAtRef = useRef<number>(0);
+  const wasDraggingRef = useRef(false);
+
   const settingsReducedMotion = useSettingsStore((s) => s.reducedMotion);
+  const theme = useSettingsStore((s) => s.theme);
   const reducedMotion = settingsReducedMotion || osReducedMotion;
+
+  const isDarkTheme =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-color-scheme: dark)').matches);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -145,48 +123,123 @@ export function Byte({
       const dy = e.clientY - cy;
       const dist = Math.hypot(dx, dy) || 1;
       const mag = Math.min(1, dist / 240);
-      setPointerAttention({
-        x: (dx / dist) * mag,
-        y: (dy / dist) * mag,
-      });
+      setPointerAttention({ x: (dx / dist) * mag, y: (dy / dist) * mag });
     };
     window.addEventListener('pointermove', handleMove, { passive: true });
     return () => window.removeEventListener('pointermove', handleMove);
   }, [followCursor, reducedMotion]);
 
+  // Auto-recover transient tap / double-tap reactions
   useEffect(() => {
-    if (!tapped) return;
-    const id = window.setTimeout(() => setTapped(false), 950);
+    if (interactionPose !== 'tocado' && interactionPose !== 'doble_toque') return;
+    const id = window.setTimeout(() => setInteractionPose(null), 1100);
     return () => window.clearTimeout(id);
-  }, [tapped]);
+  }, [interactionPose]);
 
-  const effectivePose: ByteBodyPose = tapped
-    ? 'saludo'
-    : bodyPose ?? LEGACY_POSE_MAP[state] ?? 'neutral';
+  const effectivePose: ByteBodyPose =
+    interactionPose ?? bodyPose ?? resolvePose(state);
 
-  const effectiveFace: ByteFaceExpression = tapped
-    ? 'laugh'
-    : faceExpression;
+  // Optional synthesized vocalization on pose changes
+  const prevPoseRef = useRef<ByteBodyPose>(effectivePose);
+  useEffect(() => {
+    if (prevPoseRef.current !== effectivePose) {
+      prevPoseRef.current = effectivePose;
+      if (playSoundOnChange && effectivePose !== 'neutral') {
+        byteAudio.playForPose(effectivePose);
+      }
+    }
+  }, [effectivePose, playSoundOnChange]);
 
-  const effectiveAriaState: ByteState = tapped ? 'tocado' : state;
+  const clearHoldTimer = () => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive) return;
+    dragStartRef.current = { x: e.clientX, y: e.clientY };
+    wasDraggingRef.current = false;
+    clearHoldTimer();
+    holdTimerRef.current = window.setTimeout(() => {
+      setInteractionPose('mantener_presionado');
+      byteAudio.playForPose('mantener_presionado');
+      onInteraction?.('mantener_presionado');
+    }, 420);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive || !dragStartRef.current) return;
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+    if (Math.hypot(dx, dy) > 12) {
+      clearHoldTimer();
+      wasDraggingRef.current = true;
+      setInteractionPose('arrastrar');
+      setDragOffset({ x: dx, y: dy });
+    }
+  };
+
+  const handlePointerUpOrCancel = () => {
+    if (!interactive) return;
+    clearHoldTimer();
+    if (wasDraggingRef.current) {
+      setDragOffset(null);
+      setInteractionPose(null);
+      onInteraction?.('arrastrar');
+    } else if (interactionPose === 'mantener_presionado') {
+      setInteractionPose(null);
+    }
+    dragStartRef.current = null;
+  };
+
+  const handleClick = () => {
+    if (!interactive || wasDraggingRef.current) return;
+    const now = Date.now();
+    if (now - lastTapAtRef.current < 320) {
+      lastTapAtRef.current = 0;
+      setInteractionPose('doble_toque');
+      byteAudio.playForPose('doble_toque');
+      onInteraction?.('doble_toque');
+    } else {
+      lastTapAtRef.current = now;
+      setInteractionPose('tocado');
+      byteAudio.playForPose('tocado');
+      onInteraction?.('tocado');
+    }
+  };
+
+  const ariaLabel =
+    effectivePose === 'tocado'
+      ? `${BRAND.mascotName} (riendo por tu toque)`
+      : `${BRAND.mascotName} (${effectivePose})`;
 
   return (
     <div
       ref={wrapperRef}
       role="img"
-      aria-label={`${BRAND.mascotName} (${STATE_ARIA_LABELS[effectiveAriaState]})`}
+      aria-label={ariaLabel}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUpOrCancel}
+      onPointerCancel={handlePointerUpOrCancel}
+      onPointerLeave={handlePointerUpOrCancel}
+      onClick={handleClick}
       className={[
         'relative inline-flex items-center justify-center shrink-0 select-none',
-        interactive ? 'cursor-pointer' : '',
+        interactive ? 'cursor-pointer touch-none' : '',
         className,
       ].join(' ')}
       style={{ width: size, height: size }}
     >
       <ByteRigCanvas
         bodyPose={effectivePose}
-        faceExpression={effectiveFace}
+        faceExpression={faceExpression}
         accessories={accessories}
         attentionTarget={attentionTarget ?? pointerAttention}
+        dragOffset={dragOffset}
+        isDarkTheme={isDarkTheme}
         timeScale={timeScale}
         paused={paused}
         stepFrameToken={stepFrameToken}
@@ -195,10 +248,8 @@ export function Byte({
         size={size}
         onFps={onFps}
         onIdleChange={onIdleChange}
-        onTap={interactive ? () => setTapped(true) : undefined}
       />
 
-      {/* Semantic layer markers for accessibility & automated rig tests */}
       <span className="sr-only" aria-hidden="true">
         <span data-layer="body" />
         <span data-layer="crest" />
