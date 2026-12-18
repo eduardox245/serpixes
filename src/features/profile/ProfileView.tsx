@@ -47,6 +47,7 @@ import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { scheduleDailyReminder } from '@/shared/notifications/localNotifications';
+import { DeleteAccountModal } from '@/features/auth/DeleteAccountModal';
 import { SaveProgressScreen } from '@/features/auth/SaveProgressScreen';
 import { SyncStatusBadge } from '@/features/sync/SyncStatusBadge';
 import { StreakCalendar } from './StreakCalendar';
@@ -108,6 +109,7 @@ export function ProfileView() {
   const savedReportsCount = useReportStore((s) => s.reports.length);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [showWipeModal, setShowWipeModal] = useState(false);
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [showSignOutGoogleModal, setShowSignOutGoogleModal] = useState(false);
   const [nextHeartSec, setNextHeartSec] = useState<number | null>(null);
@@ -893,17 +895,80 @@ export function ProfileView() {
             <Flag className="w-4 h-4" aria-hidden="true" />
             <span>Exportar reportes ({savedReportsCount})</span>
           </Button>
+        </div>
+      </Card>
 
+      {/* Privacidad y enlaces legales */}
+      <Card className="p-4 flex items-center justify-between gap-3 flex-wrap text-xs">
+        <div className="flex items-center gap-2 text-[var(--text-secondary)] font-bold">
+          <ShieldCheck className="w-4 h-4 text-[var(--semantic-success)]" aria-hidden="true" />
+          <span>Privacidad y términos (sin anuncios ni rastreadores)</span>
+        </div>
+        <div className="flex items-center gap-3 font-extrabold text-[var(--brand-primary)]">
+          <a
+            href="./politica-de-privacidad.html"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:opacity-80"
+          >
+            Política de privacidad
+          </a>
+          <a
+            href="./terminos.html"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:opacity-80"
+          >
+            Términos
+          </a>
+          <a
+            href="./eliminar-cuenta.html"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:opacity-80"
+          >
+            Solicitud web de borrado
+          </a>
+        </div>
+      </Card>
+
+      {/* Zona de peligro diferenciada (nunca escondida) */}
+      <Card className="p-5 space-y-3 border-2 border-[var(--semantic-danger)]/40 bg-[var(--semantic-danger-soft)]/35">
+        <div>
+          <h2 className="text-base font-extrabold text-[var(--semantic-danger)]">
+            Zona de peligro
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            Acciones permanentes sobre tus datos locales o tu cuenta en la nube.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          {authUser && (
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => setShowDeleteAccountModal(true)}
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span>Eliminar mi cuenta y mis datos</span>
+            </Button>
+          )}
           <Button
-            variant="danger"
+            variant="secondary"
             size="sm"
             onClick={() => setShowWipeModal(true)}
           >
-            <Trash2 className="w-4 h-4" aria-hidden="true" />
-            <span>Borrar datos</span>
+            <Trash2 className="w-4 h-4 text-[var(--semantic-danger)]" aria-hidden="true" />
+            <span>Borrar solo datos locales</span>
           </Button>
         </div>
       </Card>
+
+      <DeleteAccountModal
+        open={showDeleteAccountModal}
+        onClose={() => setShowDeleteAccountModal(false)}
+      />
 
       <Card className="p-4 flex items-center justify-between text-xs">
         <span className="font-bold text-[var(--text-secondary)]">Acceso actual</span>

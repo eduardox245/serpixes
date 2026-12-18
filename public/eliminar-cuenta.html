@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eliminar cuenta y datos — Serpixes</title>
+    <style>
+      :root {
+        --bg: #eaf0ff;
+        --surface: #ffffff;
+        --text: #18214a;
+        --muted: #586394;
+        --primary: #2672f0;
+        --danger: #d93b4a;
+        --danger-soft: #ffe3e6;
+        --border: #cbd6f5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12152a;
+          --surface: #1d2140;
+          --text: #f1f3ff;
+          --muted: #98a0c8;
+          --primary: #3d8bff;
+          --danger: #ff5a6e;
+          --danger-soft: #3a1f2d;
+          --border: #2e3466;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 32px 16px 64px;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: 20px;
+        padding: 32px;
+      }
+      h1 { margin-top: 0; font-size: 1.85rem; }
+      h2 { margin-top: 28px; font-size: 1.2rem; }
+      p, li { color: var(--text); }
+      .muted { color: var(--muted); font-size: 0.92rem; }
+      .alert {
+        background: var(--danger-soft);
+        border: 1px solid var(--danger);
+        border-radius: 14px;
+        padding: 16px;
+        margin: 20px 0;
+      }
+      .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 14px;
+        background: var(--primary);
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      nav { margin-top: 28px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.9rem; }
+      nav a { color: var(--primary); font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="muted"><strong>Serpixes</strong> · App <code>com.serpixes.app</code></p>
+      <h1>Solicitud de eliminación de cuenta y datos</h1>
+      <p>
+        En <strong>Serpixes</strong> tienes control total sobre tu cuenta y tus datos personales.
+        Puedes eliminar tu cuenta de forma inmediata desde la app o solicitar el borrado por correo si ya desinstalaste la aplicación.
+      </p>
+
+      <h2>Opción 1: Eliminar inmediatamente desde la app (recomendado)</h2>
+      <ol>
+        <li>Abre <strong>Serpixes</strong> con tu sesión de Google iniciada.</li>
+        <li>Ve a la pestaña <strong>Perfil</strong>.</li>
+        <li>Baja hasta la sección <strong>Zona de peligro</strong> y toca <strong>Eliminar mi cuenta y mis datos</strong>.</li>
+        <li>Elige si deseas conservar o borrar el progreso guardado localmente en tu dispositivo.</li>
+        <li>Escribe <code>ELIMINAR</code> y confirma. Si tu sesión es antigua, la app te pedirá reautenticar con Google por seguridad.</li>
+      </ol>
+
+      <h2>Opción 2: Solicitar borrado si ya no tienes la app instalada</h2>
+      <p>
+        Envía un correo desde la misma cuenta de Google que usaste en Serpixes con el asunto
+        <strong>"Solicitud de eliminación de cuenta Serpixes"</strong>:
+      </p>
+      <p>
+        <a
+          class="btn"
+          href="mailto:soporte@serpixes.app?subject=Solicitud%20de%20eliminaci%C3%B3n%20de%20cuenta%20Serpixes&body=Hola%2C%20solicito%20la%20eliminaci%C3%B3n%20definitiva%20de%20mi%20cuenta%20y%20datos%20en%20la%20nube%20de%20Serpixes.%0ACorreo%20asociado%3A%20"
+        >
+          Enviar solicitud por correo
+        </a>
+      </p>
+      <p class="muted">
+        *(Si publicas esta página con tu correo personal de soporte, reemplaza <code>soporte@serpixes.app</code> antes de subirla).*
+      </p>
+
+      <h2>Qué datos se eliminan y en qué plazo</h2>
+      <ul>
+        <li><strong>Plazo:</strong> inmediato al hacerlo desde la app; máximo <strong>7 días hábiles</strong> si lo solicitas por correo.</li>
+        <li><strong>Datos eliminados:</strong> identificador de usuario (UID), correo electrónico, nombre, foto de perfil en Firebase Authentication, y todos tus documentos de perfil, progreso y ajustes en Cloud Firestore.</li>
+      </ul>
+
+      <div class="alert">
+        <strong>Qué NO se elimina o cancela automáticamente:</strong>
+        <ul>
+          <li>Si tienes una suscripción activa de <strong>Serpixes Pro</strong> en Android, debes cancelarla desde <strong>Google Play → Pagos y suscripciones</strong> para detener futuros cobros.</li>
+          <li>Google Play y el procesador de suscripciones (RevenueCat) pueden conservar registros mínimos de facturación o transacciones por obligaciones legales y fiscales.</li>
+        </ul>
+      </div>
+
+      <nav>
+        <a href="./politica-de-privacidad.html">Política de privacidad</a>
+        <a href="./terminos.html">Términos de uso</a>
+      </nav>
+    </main>
+  </body>
+</html>

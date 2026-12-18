@@ -28,6 +28,7 @@ interface AuthStoreState {
   resolvePendingMerge: (choice: AccountMergeChoice) => void;
   dismissPendingMerge: () => void;
   signOut: () => Promise<void>;
+  deleteAccountAndCloudData: () => Promise<{ ok: boolean; requiresRecentLogin?: boolean; error?: string }>;
   clearError: () => void;
 }
 
@@ -154,6 +155,37 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
         status: get().user ? 'authenticated' : 'unauthenticated',
         error: msg,
       });
+    }
+  },
+
+  async deleteAccountAndCloudData() {
+    const currentUser = get().user;
+    if (!currentUser) {
+      return { ok: false, error: 'No hay ninguna cuenta conectada.' };
+    }
+    set({ status: 'loading', error: null });
+    try {
+      const { deleteUserCloudData } = await import('@/core/sync/firestoreSyncService');
+      await deleteUserCloudData(currentUser.uid);
+      await authService.deleteAccount();
+      set({
+        user: null,
+        status: 'unauthenticated',
+        linkedUid: null,
+        pendingMerge: null,
+        error: null,
+      });
+      return { ok: true };
+    } catch (err) {
+      const authErr = err instanceof AuthServiceError ? err : null;
+      const requiresRecentLogin = authErr?.code === 'requires_recent_login';
+      const msg =
+        authErr?.message ?? 'No se pudo eliminar la cuenta ahora. Intenta de nuevo.';
+      set({
+        status: get().user ? 'authenticated' : 'unauthenticated',
+        error: msg,
+      });
+      return { ok: false, requiresRecentLogin, error: msg };
     }
   },
 
