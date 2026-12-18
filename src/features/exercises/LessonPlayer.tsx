@@ -24,6 +24,9 @@ import {
   type ValidationResult,
 } from './validator';
 import { InlineCodeText } from './components/InlineCodeText';
+import { CodeTranslationPanel } from './components/CodeTranslationPanel';
+import { GlossaryHighlightText } from './components/GlossaryHighlightText';
+import { SlowMotionCodeViewer } from './components/SlowMotionCodeViewer';
 import { TapFillExerciseView } from './components/TapFillExerciseView';
 import { MultipleChoiceExerciseView } from './components/MultipleChoiceExerciseView';
 import { ReorderExerciseView } from './components/ReorderExerciseView';
@@ -589,9 +592,25 @@ export function LessonPlayer({
                       <InlineCodeText text={lesson.gancho} />
                     </h1>
                   )}
+                  {lesson.paraQue && (
+                    <p className="px-3.5 py-2 rounded-[14px] bg-[var(--brand-secondary-soft)] text-sm font-extrabold text-[var(--brand-secondary)]">
+                      {lesson.paraQue}
+                    </p>
+                  )}
                   <div className="p-5 rounded-[20px] bg-[var(--bg-surface-elevated)] border-2 border-[var(--border-subtle)] shadow-[var(--shadow-sm)] text-base font-bold leading-relaxed">
-                    <InlineCodeText text={activeAnalogyText} />
+                    <GlossaryHighlightText
+                      text={activeAnalogyText}
+                      terms={lesson.terminosGlosario}
+                    />
                   </div>
+                  {lesson.dondeDejaDeParecerse && (
+                    <div className="p-4 rounded-[16px] bg-[#FFC93C]/18 border-2 border-[#FFC93C]/55 text-sm font-bold text-[var(--text-primary)] space-y-1">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#B86800] dark:text-[#FFC93C]">
+                        Ojo · Dónde deja de parecerse
+                      </p>
+                      <p className="leading-snug">{lesson.dondeDejaDeParecerse}</p>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -601,18 +620,16 @@ export function LessonPlayer({
                   <h1 className="text-xl sm:text-2xl font-extrabold leading-snug">
                     {lesson.ejemploComentado?.title}
                   </h1>
-                  <div className="rounded-[20px] bg-[var(--bg-code)] text-[var(--text-code)] p-5 space-y-3 border-2 border-[var(--border-subtle)] shadow-[var(--shadow-md)]">
-                    {lesson.ejemploComentado?.lines.map((line, i) => (
-                      <div key={i} className="space-y-0.5">
-                        <code className="block font-mono text-sm sm:text-base font-bold text-[#3DDC97]">
-                          {line.code}
-                        </code>
-                        <p className="text-xs sm:text-sm text-slate-300">
-                          <InlineCodeText text={line.explanation} />
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                  {lesson.ejemploComentado && (
+                    <CodeTranslationPanel example={lesson.ejemploComentado} />
+                  )}
+                  {lesson.ejemploComentado && lesson.camaraLenta && lesson.camaraLenta.length > 0 && (
+                    <SlowMotionCodeViewer
+                      example={lesson.ejemploComentado}
+                      steps={lesson.camaraLenta}
+                      accentHex={unitTheme.accent}
+                    />
+                  )}
                 </div>
               )}
 

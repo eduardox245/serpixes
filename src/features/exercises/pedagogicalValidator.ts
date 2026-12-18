@@ -120,3 +120,65 @@ export function validateLessonPedagogy(
 
   return errors;
 }
+
+const FORBIDDEN_FILLERS = /\b(como vimos|obviamente|simplemente|trivial|fácilmente)\b/i;
+
+function splitClaritySentences(text: string): string[] {
+  return text
+    .replace(/\n+/g, '. ')
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 2);
+}
+
+/**
+ * Strict Paso 2 clarity rules (applied to clarity-upgraded lessons):
+ * - Average sentence length <= 14 words, no sentence > 20 words
+ * - No patronizing filler words ("como vimos", "obviamente", "simplemente", "trivial")
+ * - Requires "paraQue" ("Esto sirve para..."), "dondeDejaDeParecerse", and "ejemploComentado"
+ */
+export function validateLessonClarity(
+  lesson: Lesson,
+  knownGlossaryTerms: Set<string> = new Set()
+): string[] {
+  const errors = validateLessonPedagogy(lesson, knownGlossaryTerms);
+
+  if (!lesson.paraQue) {
+    errors.push(`${lesson.id}: falta "paraQue" ("Esto sirve para...").`);
+  }
+  if (!lesson.dondeDejaDeParecerse) {
+    errors.push(`${lesson.id}: falta "dondeDejaDeParecerse" (límite de la analogía).`);
+  }
+
+  const proseBlocks = [
+    lesson.gancho ?? '',
+    lesson.paraQue ?? '',
+    lesson.conceptAnalogy,
+    lesson.dondeDejaDeParecerse ?? '',
+    lesson.analogiaAlternativa ?? '',
+    ...(lesson.resumen?.learnedPoints ?? []),
+  ].filter(Boolean);
+
+  const sentences = proseBlocks.flatMap(splitClaritySentences);
+  const wordCounts = sentences.map(countWords);
+  const avg = wordCounts.length
+    ? wordCounts.reduce((a, b) => a + b, 0) / wordCounts.length
+    : 0;
+
+  if (avg > 14) {
+    errors.push(
+      `${lesson.id}: promedio de frase ${avg.toFixed(1)} palabras (máximo permitido: 14).`
+    );
+  }
+  for (const s of sentences) {
+    const wc = countWords(s);
+    if (wc > 20) {
+      errors.push(`${lesson.id}: frase de ${wc} palabras (> 20): "${s.slice(0, 60)}..."`);
+    }
+    if (FORBIDDEN_FILLERS.test(s)) {
+      errors.push(`${lesson.id}: contiene muletilla prohibida en "${s.slice(0, 60)}..."`);
+    }
+  }
+
+  return errors;
+}

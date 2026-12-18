@@ -12,40 +12,61 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
     title: 'Pensar paso a paso (Algoritmos)',
     subtitle: 'Descubre que ya sabes programar en tu vida diaria: solo es ordenar instrucciones.',
     gancho:
-      'Cuando le explicas por WhatsApp a un familiar cómo llegar a la bodega de la esquina, le das pasos claros y en orden.',
+      'Le explicas a un vecino cómo llegar a la bodega. Le das pasos cortos y en orden.',
+    paraQue:
+      'Esto sirve para darle instrucciones claras a la computadora sin que se confunda.',
     conceptAnalogy:
-      'Un algoritmo es como una receta de arroz con pollo: si sigues los pasos en el orden correcto, el plato siempre sale bien.',
+      'Un algoritmo es una receta de cocina con pasos en orden. Si sigues cada paso, el plato siempre sale bien.',
+    dondeDejaDeParecerse:
+      'Una persona improvisa si falta un paso. La computadora no adivina: obedece al pie de la letra.',
     analogiaAlternativa:
-      'Piensa en tomar un mototaxi: primero levantas la mano, luego dices la dirección, subes y al llegar pagas el pasaje. Cambiar el orden no funciona.',
-    contextoLocal: 'Instrucciones cotidianas: bodega, mototaxi, café y mensajes de WhatsApp.',
+      'Piensa en tomar un mototaxi. Primero levantas la mano, dices la dirección, subes y al llegar pagas.',
+    contextoLocal: 'Instrucciones cotidianas en la bodega de la esquina.',
     ejemploComentado: {
       title: 'Algoritmo para comprar pan en la bodega',
       language: 'pseudocode',
       lines: [
-        { code: '1. Pedir 6 panes al bodeguero', explanation: 'Primero indicas qué necesitas.' },
+        { code: '1. Pedir 6 panes al bodeguero', explanation: 'Indicas qué quieres comprar.' },
         { code: '2. Pagar con un billete de S/ 5', explanation: 'Entregas el dinero.' },
-        { code: '3. Recibir los panes y el vuelto', explanation: 'Terminas con el resultado esperado.' },
+        { code: '3. Recibir los panes y el vuelto', explanation: 'Terminas con el resultado.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Paso 1: pides los 6 panes antes de sacar el dinero.',
+        output: 'Pedido: 6 panes',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Paso 2: pagas con S/ 5 una vez que ya pediste.',
+        output: 'Pedido: 6 panes\nPago: S/ 5',
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Paso 3: recibes tus panes y tu vuelto completo.',
+        output: 'Pedido: 6 panes\nPago: S/ 5\nListo: panes y vuelto',
+      },
+    ],
     erroresComunes: [
-      'Dar pasos en el orden equivocado (por ejemplo, pagar antes de saber cuánto cuesta).',
-      'Dejar instrucciones ambiguas que una computadora no puede adivinar.',
+      'Cambiar el orden de los pasos: pagar antes de saber cuánto cuesta.',
+      'Dejar pasos incompletos: la computadora no puede adivinar qué faltó.',
     ],
     terminosGlosario: [
       {
         term: 'Algoritmo',
-        simpleDefinition: 'Lista ordenada de pasos claros y precisos para resolver una tarea cotidiana o de computadora.',
-        example: '1. Calentar agua -> 2. Poner café -> 3. Servir en la taza.',
+        simpleDefinition: 'Lista ordenada de pasos claros para resolver una tarea.',
+        example: '1. Calentar agua -> 2. Poner café -> 3. Servir.',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Un algoritmo no es matemática difícil: es una secuencia ordenada de pasos claros.',
-        'En programación, el orden de los pasos importa tanto como los pasos mismos.',
-        'Una computadora sigue al pie de la letra lo que le escribes, sin adivinar.',
+        'Un algoritmo es una lista ordenada de pasos claros.',
+        'El orden de los pasos cambia el resultado final.',
+        'La computadora obedece cada paso sin adivinar.',
       ],
       nextLessonTeaser:
-        'En la siguiente lección harás que la computadora muestre tu primer mensaje en pantalla.',
+        'Sigue: mostrar tu primer mensaje en pantalla con print.',
     },
     estimatedMinutes: 4,
     xpReward: 30,
@@ -253,46 +274,61 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
     title: 'Mostrar un mensaje en pantalla (print)',
     subtitle: 'Aprende tu primera instrucción real para que la computadora te hable.',
     gancho:
-      'En la panadería del barrio hay un cartel que dice "Pan caliente". En un programa, tú escribes ese cartel usando una instrucción.',
+      'Tu bodega tiene un cartel afuera que dice "Pan caliente". En código, tú escribes ese cartel.',
+    paraQue:
+      'Esto sirve para que tu programa muestre avisos, precios o respuestas en pantalla.',
     conceptAnalogy:
-      '`print()` es como un letrero luminoso: todo lo que escribas entre comillas dentro de sus paréntesis aparece en la pantalla.',
+      'print() es un letrero luminoso. Todo texto entre comillas dentro de sus paréntesis aparece en pantalla.',
+    dondeDejaDeParecerse:
+      'En un cartel real escribes como quieras. En código, si falta una comilla o usas mayúscula en Print, falla.',
     analogiaAlternativa:
-      'Imagina un megáfono: la palabra `print` enciende el megáfono y las comillas `"..."` son la frase exacta que quieres anunciar.',
-    contextoLocal: 'Carteles de panadería, saludos de bodega y avisos de turno.',
+      'Imagina un megáfono en la bodega. La palabra print lo enciende y las comillas dicen tu mensaje.',
+    contextoLocal: 'Carteles y avisos de precios en la bodega del barrio.',
     ejemploComentado: {
-      title: 'Cómo se lee tu primera línea de código',
+      title: 'Mostrar dos avisos de tu bodega',
       language: 'python',
       lines: [
-        { code: 'print("Pan caliente")', explanation: '`print` le dice a la computadora: muestra esto en pantalla.' },
-        { code: '# Las comillas "..."', explanation: 'Indican que "Pan caliente" es texto literal.' },
-        { code: '# Los paréntesis ( )', explanation: 'Encierran exactamente lo que queremos mostrar.' },
+        { code: 'print("Pan caliente")', explanation: 'Muestra Pan caliente en la pantalla.' },
+        { code: 'print("S/ 5 la bolsa")', explanation: 'Muestra el precio en la línea de abajo.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'La computadora lee print y escribe Pan caliente en la pantalla.',
+        output: 'Pan caliente',
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Ahora ejecuta la línea 2 y escribe el precio debajo.',
+        output: 'Pan caliente\nS/ 5 la bolsa',
+      },
+    ],
     erroresComunes: [
-      'Olvidar las comillas alrededor del texto (`print(Hola)` da error).',
-      'Escribir mal `print` (por ejemplo `prnt` o `Print` con P mayúscula).',
-      'Olvidar cerrar el paréntesis `)` al final.',
+      'Olvidar las comillas alrededor del texto: print(Hola) da error.',
+      'Escribir Print con mayúscula: siempre va en minúsculas (print).',
+      'Olvidar cerrar el paréntesis al final.',
     ],
     terminosGlosario: [
       {
         term: 'Consola',
-        simpleDefinition: 'La ventana o panel de salida donde el programa muestra los mensajes que imprime.',
-        example: 'Al ejecutar print("Hola"), la palabra Hola aparece en la consola.',
+        simpleDefinition: 'Pantalla donde el programa muestra los mensajes que escribe print.',
+        example: 'print("Hola") muestra Hola en la consola.',
       },
       {
         term: 'Sintaxis',
-        simpleDefinition: 'Las reglas de escritura de un lenguaje de programación (comillas, paréntesis y minúsculas).',
-        example: 'Escribir print("Hola") respeta la sintaxis; olvidar un paréntesis rompe la sintaxis.',
+        simpleDefinition: 'Reglas exactas de escritura del código: comillas, paréntesis y minúsculas.',
+        example: 'print("Hola") cumple la sintaxis.',
       },
     ],
     resumen: {
       learnedPoints: [
-        '`print(...)` muestra un mensaje en la pantalla (consola).',
-        'Todo texto literal debe ir rodeado de comillas `"..."`.',
-        'Cada `print()` escribe en una línea nueva, de arriba hacia abajo.',
+        'print() muestra un mensaje en la consola.',
+        'Todo texto va rodeado de comillas.',
+        'Cada print() escribe en una línea nueva.',
       ],
       nextLessonTeaser:
-        'Ahora que sabes mostrar mensajes, aprenderás a guardar precios y nombres en cajas con etiqueta (variables).',
+        'Sigue: guardar precios en cajas con etiqueta (variables).',
     },
     estimatedMinutes: 4,
     xpReward: 30,
@@ -480,39 +516,62 @@ export const FUNDAMENTOS_UNIT1_LESSONS: Lesson[] = [
     title: 'Guardar datos con nombre (Variables)',
     subtitle: 'Guarda un precio o un nombre para reutilizarlo y actualizarlo sin repetir trabajo.',
     gancho:
-      'En una bodega, el dueño anota los precios en etiquetas pegadas a cada estante: si sube el arroz, solo cambia el número en su etiqueta.',
+      'En tu bodega llevas la cuenta de lo que vendes. Necesitas anotar S/ 50 para no olvidarlo.',
+    paraQue:
+      'Esto sirve para guardar un dato con nombre y usarlo o cambiarlo después.',
     conceptAnalogy:
-      'Una variable es una caja con una etiqueta afuera: la etiqueta es el nombre (`precio_pan`) y adentro guardas el valor (`5`).',
+      'Una variable es una caja con etiqueta. La etiqueta dice qué hay dentro: pago. Dentro está el 50.',
+    dondeDejaDeParecerse:
+      'Una caja real guarda varias cosas. Una variable guarda una sola cosa. Si escribes pago = 80, el 50 se va y entra el 80.',
     analogiaAlternativa:
-      'Piensa en tus contactos del celular: guardas un número bajo el nombre "Mamá" para no tener que recordar las 9 cifras cada vez.',
-    contextoLocal: 'Etiquetas de precios en la bodega, nombres de clientes y pasaje de mototaxi.',
+      'Piensa en tus contactos de WhatsApp. Guardas un número bajo la etiqueta "Mamá" para no memorizar 9 cifras.',
+    contextoLocal: 'Anotar pagos y precios en tu bodega.',
     ejemploComentado: {
-      title: 'Crear y mostrar una variable paso a paso',
+      title: 'Guardar y actualizar un pago en la bodega',
       language: 'python',
       lines: [
-        { code: 'cliente = "Don Jorge"', explanation: 'Crea la caja llamada `cliente` y guarda `"Don Jorge"` adentro.' },
-        { code: 'print(cliente)', explanation: 'Sin comillas: busca qué hay dentro de la caja `cliente` y lo muestra.' },
+        { code: 'pago = 50', explanation: 'Guarda 50 en la caja llamada pago.' },
+        { code: 'pago = 80', explanation: 'Saca el 50 y guarda 80 en la misma caja.' },
+        { code: 'print(pago)', explanation: 'Abre la caja pago y muestra 80 en pantalla.' },
       ],
     },
+    camaraLenta: [
+      {
+        lineIndex: 0,
+        explanation: 'Guardé 50 en la caja llamada pago.',
+        variables: { pago: 50 },
+      },
+      {
+        lineIndex: 1,
+        explanation: 'Reemplacé el 50 por 80 en la caja pago.',
+        variables: { pago: 80 },
+      },
+      {
+        lineIndex: 2,
+        explanation: 'Abrí la caja pago y mostré 80 en pantalla.',
+        variables: { pago: 80 },
+        output: '80',
+      },
+    ],
     erroresComunes: [
-      'Poner comillas alrededor del nombre de la variable en `print("cliente")` y mostrar la palabra "cliente" en lugar del contenido.',
-      'Usar una variable antes de crearla o escribir mal una letra de su nombre.',
+      'Poner comillas al nombre en print("pago"): muestra la palabra pago en vez de abrir la caja.',
+      'Usar una caja que todavía no existe: primero debes crearla con =.',
     ],
     terminosGlosario: [
       {
         term: 'Variable',
-        simpleDefinition: 'Un espacio con nombre donde guardas un dato (texto o número) para usarlo o cambiarlo después.',
-        example: 'pasaje = 4 guarda el número 4 bajo el nombre pasaje.',
+        simpleDefinition: 'Caja con etiqueta donde guardas un solo dato para usarlo después.',
+        example: 'pago = 50 guarda 50 en la caja pago.',
       },
     ],
     resumen: {
       learnedPoints: [
-        'Usamos `=` para guardar un dato dentro de una variable (`precio = 5`).',
-        'Para mostrar lo que hay dentro, escribimos el nombre SIN comillas: `print(precio)`.',
-        'Si guardas un valor nuevo en la misma variable, reemplaza al anterior.',
+        'Una variable es una caja con etiqueta.',
+        'El signo = guarda un valor dentro de la caja.',
+        'Si guardas otro valor, reemplaza al anterior.',
       ],
       nextLessonTeaser:
-        'A continuación aprenderás por qué los textos llevan comillas y los números no.',
+        'Sigue: distinguir textos con comillas de números para sumar.',
     },
     estimatedMinutes: 5,
     xpReward: 30,

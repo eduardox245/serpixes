@@ -171,6 +171,15 @@ export type TypeCodeExercise = z.infer<typeof TypeCodeExerciseSchema>;
 export type MatchPairsExercise = z.infer<typeof MatchPairsExerciseSchema>;
 export type MiniProjectExercise = z.infer<typeof MiniProjectExerciseSchema>;
 
+export const SlowMoStepSchema = z.object({
+  lineIndex: z.number().int().min(0),
+  explanation: z.string().min(6),
+  variables: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+  output: z.string().optional(),
+});
+
+export type SlowMoStep = z.infer<typeof SlowMoStepSchema>;
+
 export const LessonSchema = z.object({
   id: z.string().min(3),
   courseId: z.string().min(2),
@@ -179,10 +188,13 @@ export const LessonSchema = z.object({
   title: z.string().min(3),
   subtitle: z.string().min(5),
   gancho: z.string().min(10).optional(),
+  paraQue: z.string().min(10).optional(),
   conceptAnalogy: z.string().min(10),
+  dondeDejaDeParecerse: z.string().min(10).optional(),
   analogiaAlternativa: z.string().min(10).optional(),
   contextoLocal: z.string().min(5).optional(),
   ejemploComentado: CommentedExampleSchema.optional(),
+  camaraLenta: z.array(SlowMoStepSchema).optional(),
   erroresComunes: z.array(z.string().min(5)).optional(),
   terminosGlosario: z.array(GlossaryTermSchema).optional(),
   resumen: LessonSummaryInfoSchema.optional(),

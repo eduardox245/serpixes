@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { loadAllCourses } from './catalog';
 import { runCode } from '@/core/runners';
-import { validateLessonPedagogy } from '@/features/exercises/pedagogicalValidator';
+import {
+  validateLessonClarity,
+  validateLessonPedagogy,
+} from '@/features/exercises/pedagogicalValidator';
 import { CourseSchema } from '@/features/exercises/schema';
 import { validateExercise, type ExerciseSubmission } from '@/features/exercises/validator';
 
 const UPGRADED_UNITS = new Set(['fund-u1', 'fund-u2', 'py-u1', 'py-u2', 'git-u1', 'git-u2']);
+const CLARITY_UPGRADED_LESSONS = new Set(['fund-u1-l1', 'fund-u1-l2', 'fund-u1-l3']);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {
   it('validates every course, unit, and lesson against Zod schemas', async () => {
@@ -25,7 +29,9 @@ describe('Curriculum Content Verification (npm run test:content)', () => {
           for (const g of lesson.terminosGlosario ?? []) {
             seenGlossary.add(g.term.toLowerCase());
           }
-          if (UPGRADED_UNITS.has(unit.id)) {
+          if (CLARITY_UPGRADED_LESSONS.has(lesson.id)) {
+            allErrors.push(...validateLessonClarity(lesson, seenGlossary));
+          } else if (UPGRADED_UNITS.has(unit.id)) {
             allErrors.push(...validateLessonPedagogy(lesson, seenGlossary));
           }
         }
