@@ -30,6 +30,7 @@ interface ByteTrailPathProps {
   unit: Unit;
   unitIndex: number;
   isLastUnit: boolean;
+  courseAccent?: { bg: string; depth: string; text: string };
   completedLessons: Record<string, CompletedLessonRecord>;
   currentLessonId: string | null;
   isUnitUnlocked: boolean;
@@ -102,6 +103,7 @@ export function ByteTrailPath({
   unit,
   unitIndex,
   isLastUnit,
+  courseAccent,
   completedLessons,
   currentLessonId,
   isUnitUnlocked,
@@ -117,7 +119,10 @@ export function ByteTrailPath({
   const inlayPatternId = `ceramic-inlay-${uid}`;
   const progressMaskId = `ceramic-mask-${uid}`;
 
-  const tone = UNIT_TONES[unitIndex % UNIT_TONES.length];
+  const tone =
+    unitIndex === 0 && courseAccent
+      ? courseAccent
+      : UNIT_TONES[unitIndex % UNIT_TONES.length];
 
   const { points, segments, completedPath, totalHeight, lastCompletedIdx } = useMemo(() => {
     const pts: NodePoint[] = unit.lessons.map((_, idx) => ({

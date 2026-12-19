@@ -1,20 +1,22 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   BookOpen,
+  Boxes,
+  Braces,
   ChevronDown,
-  Code2,
+  Compass,
   Database,
   Dumbbell,
   Flame,
   Gem,
-  Globe,
+  GitBranch,
   Heart,
+  LayoutGrid,
   LogOut,
   Minus,
   Moon,
   Square,
   Sun,
-  Terminal,
   Trophy,
   User,
   X,
@@ -51,15 +53,18 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: typeof BookOpen }[] = [
 
 export function getCourseMiniIcon(courseId: string) {
   switch (courseId) {
+    case 'fundamentos':
+      return Compass;
     case 'python':
+      return Boxes;
     case 'javascript':
-      return Code2;
+      return Braces;
     case 'html-css':
-      return Globe;
+      return LayoutGrid;
     case 'sql':
       return Database;
     case 'terminal-git':
-      return Terminal;
+      return GitBranch;
     default:
       return BookOpen;
   }

@@ -1,0 +1,315 @@
+/**
+ * Unique Ceramic Botanical Book-Cover Artwork & Identity per Course
+ * Used by Variant A ("Galería de portadas") Course Selector.
+ * Every course has its own distinct color glaze and original emblem (zero shared icons, zero third-party logos).
+ */
+
+export interface CourseVisualIdentity {
+  coverBg: string;
+  coverDepth: string;
+  spineBg: string;
+  accentLight: string;
+  badgeText: string;
+  level: 'Principiante' | 'Intermedio';
+  badge?: 'Recomendado' | 'Nuevo';
+  byteGreeting: string;
+  worldTone: string;
+}
+
+export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
+  fundamentos: {
+    coverBg: '#169E74',
+    coverDepth: '#0E7555',
+    spineBg: '#0F825E',
+    accentLight: '#A8F0D4',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    badge: 'Recomendado',
+    byteGreeting: '¡Vamos paso a paso con Fundamentos!',
+    worldTone: '#169E74',
+  },
+  'terminal-git': {
+    coverBg: '#159088',
+    coverDepth: '#0D6862',
+    spineBg: '#107670',
+    accentLight: '#A2EAE4',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    byteGreeting: '¡Dominemos la Terminal y Git!',
+    worldTone: '#159088',
+  },
+  'html-css': {
+    coverBg: '#E05A3F',
+    coverDepth: '#B23E27',
+    spineBg: '#C44930',
+    accentLight: '#FFD2C7',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    byteGreeting: '¡A diseñar páginas con HTML y CSS!',
+    worldTone: '#E05A3F',
+  },
+  javascript: {
+    coverBg: '#DDA024',
+    coverDepth: '#AC7812',
+    spineBg: '#C48A17',
+    accentLight: '#FFF0B8',
+    badgeText: '#241904',
+    level: 'Intermedio',
+    byteGreeting: '¡Dale vida a la web con JavaScript!',
+    worldTone: '#DDA024',
+  },
+  python: {
+    coverBg: '#2B7AD9',
+    coverDepth: '#1D59A3',
+    spineBg: '#2265B8',
+    accentLight: '#C7E2FF',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    badge: 'Recomendado',
+    byteGreeting: '¡Vamos con Python!',
+    worldTone: '#2B7AD9',
+  },
+  sql: {
+    coverBg: '#8B55C4',
+    coverDepth: '#663896',
+    spineBg: '#7643AB',
+    accentLight: '#E5D1FF',
+    badgeText: '#FFFFFF',
+    level: 'Intermedio',
+    byteGreeting: '¡Exploremos datos con SQL!',
+    worldTone: '#8B55C4',
+  },
+};
+
+export function getCourseVisual(courseId: string): CourseVisualIdentity {
+  return (
+    COURSE_VISUALS[courseId] ?? {
+      coverBg: '#169E74',
+      coverDepth: '#0E7555',
+      spineBg: '#0F825E',
+      accentLight: '#A8F0D4',
+      badgeText: '#FFFFFF',
+      level: 'Principiante',
+      byteGreeting: '¡Excelente elección! Empecemos.',
+      worldTone: '#169E74',
+    }
+  );
+}
+
+/** Unique matte-ceramic emblem centered on each vertical book cover */
+function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: string }) {
+  switch (courseId) {
+    case 'fundamentos':
+      // Botanical sprout + compass medallion
+      return (
+        <g>
+          <circle cx="64" cy="66" r="28" fill="#FAF5EC" fillOpacity="0.16" stroke="#FAF5EC" strokeWidth="2.2" />
+          <path d="M64 44 V66" stroke={accent} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M64 56 C55 54 50 48 50 42 C57 42 63 47 64 56 Z" fill={accent} />
+          <path d="M64 52 C72 49 77 44 78 38 C71 39 65 44 64 52 Z" fill="#FAF5EC" />
+          <circle cx="64" cy="72" r="10" fill="#FAF5EC" />
+          <path d="M69 67 L65.5 74.5 L59 77 L62.5 69.5 Z" fill="#E05A3F" />
+        </g>
+      );
+
+    case 'html-css':
+      // Ceramic layout frame + warm artist palette
+      return (
+        <g>
+          <rect x="38" y="42" width="52" height="44" rx="8" fill="#FAF5EC" fillOpacity="0.16" stroke="#FAF5EC" strokeWidth="2.2" />
+          <line x1="38" y1="54" x2="90" y2="54" stroke="#FAF5EC" strokeWidth="2" />
+          <circle cx="45" cy="48" r="2" fill={accent} />
+          <circle cx="52" cy="48" r="2" fill="#FAF5EC" />
+          <rect x="45" y="61" width="16" height="18" rx="3" fill={accent} />
+          <rect x="66" y="61" width="17" height="7" rx="2.5" fill="#FAF5EC" />
+          <rect x="66" y="72" width="12" height="7" rx="2.5" fill="#FAF5EC" fillOpacity="0.7" />
+        </g>
+      );
+
+    case 'javascript':
+      // Crisp braces { } + energetic spark
+      return (
+        <g>
+          <path
+            d="M46 44 C41 44 39 47 39 52 V59 C39 62 36 64 33 65 C36 66 39 68 39 71 V78 C39 83 41 86 46 86"
+            stroke="#241904"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M82 44 C87 44 89 47 89 52 V59 C89 62 92 64 95 65 C92 66 89 68 89 71 V78 C89 83 87 86 82 86"
+            stroke="#241904"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M66 44 L54 67 H64 L61 86 L74 62 H64 L66 44 Z"
+            fill="#FAF5EC"
+            stroke="#241904"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+        </g>
+      );
+
+    case 'python':
+      // Original modular stacked logic blocks (NOT the official Python snake logo)
+      return (
+        <g>
+          <rect x="40" y="42" width="34" height="14" rx="6" fill="#FAF5EC" />
+          <circle cx="48" cy="49" r="2.6" fill="#2B7AD9" />
+          <rect x="52" y="60" width="36" height="14" rx="6" fill={accent} />
+          <circle cx="60" cy="67" r="2.6" fill="#1D59A3" />
+          <rect x="44" y="78" width="28" height="12" rx="5.5" fill="#F2BE49" />
+          <path d="M46 56 V66 H52" stroke="#FAF5EC" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      );
+
+    case 'sql':
+      // Crystal hexagonal data vault
+      return (
+        <g>
+          <polygon
+            points="64,38 86,50 86,78 64,90 42,78 42,50"
+            fill="#FAF5EC"
+            fillOpacity="0.16"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <ellipse cx="64" cy="54" rx="14" ry="5.5" fill={accent} />
+          <path d="M50 54 V74 C50 77 56.3 79.5 64 79.5 C71.7 79.5 78 77 78 74 V54" stroke="#FAF5EC" strokeWidth="2.2" />
+          <path d="M50 64 C50 67 56.3 69.5 64 69.5 C71.7 69.5 78 67 78 64" stroke="#FAF5EC" strokeWidth="2" />
+        </g>
+      );
+
+    case 'terminal-git':
+      // Git branch tree + command prompt >_
+      return (
+        <g>
+          <path d="M48 46 V82" stroke="#FAF5EC" strokeWidth="3" strokeLinecap="round" />
+          <path d="M48 70 C48 60 64 62 64 52" stroke={accent} strokeWidth="3" strokeLinecap="round" fill="none" />
+          <circle cx="48" cy="46" r="5" fill="#FAF5EC" />
+          <circle cx="48" cy="82" r="5" fill="#FAF5EC" />
+          <circle cx="64" cy="52" r="5" fill={accent} />
+          <path d="M72 72 L78 77 L72 82" stroke="#FAF5EC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="81" y1="82" x2="88" y2="82" stroke={accent} strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+      );
+
+    default:
+      return (
+        <circle cx="64" cy="64" r="22" fill="#FAF5EC" fillOpacity="0.2" stroke="#FAF5EC" strokeWidth="2.4" />
+      );
+  }
+}
+
+/** Vertical ceramic book cover for the Gallery Grid */
+export function CourseBookCover({
+  courseId,
+  completed = false,
+}: {
+  courseId: string;
+  completed?: boolean;
+}) {
+  const v = getCourseVisual(courseId);
+
+  return (
+    <div
+      className="relative w-full aspect-[4/4.2] rounded-[16px] overflow-hidden border-b-[4px] select-none"
+      style={{
+        backgroundColor: v.coverBg,
+        borderBottomColor: v.coverDepth,
+      }}
+    >
+      <svg
+        viewBox="0 0 128 134"
+        className="w-full h-full block"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Notebook left spine */}
+        <rect x="0" y="0" width="13" height="134" fill={v.spineBg} />
+        <line x1="13.5" y1="0" x2="13.5" y2="134" stroke="#FFFFFF" strokeOpacity="0.18" strokeWidth="1.5" />
+
+        {/* Subtle botanical corner leaf */}
+        <path
+          d="M128 0 C112 4 102 14 98 28 C112 28 122 18 128 0 Z"
+          fill="#FFFFFF"
+          fillOpacity="0.14"
+        />
+        <path
+          d="M14 134 C24 120 38 114 54 116 C42 126 30 132 14 134 Z"
+          fill="#FFFFFF"
+          fillOpacity="0.12"
+        />
+
+        {/* Subtle ceramic frame border inside cover */}
+        <rect
+          x="21"
+          y="10"
+          width="97"
+          height="112"
+          rx="10"
+          stroke="#FFFFFF"
+          strokeOpacity="0.22"
+          strokeWidth="1.5"
+        />
+
+        {/* Course unique emblem */}
+        <g transform="translate(5, 2)">
+          <CourseEmblemSvg courseId={courseId} accent={v.accentLight} />
+        </g>
+
+        {/* Gold completion crown seal if 100% finished */}
+        {completed && (
+          <g transform="translate(94, 14)">
+            <circle cx="11" cy="11" r="11" fill="#F2BE49" stroke="#BD8719" strokeWidth="1.6" />
+            <path
+              d="M6.5 14 L7.5 8.5 L11 11 L14.5 8.5 L15.5 14 Z"
+              fill="#241904"
+            />
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+/** Horizontal ceramic-botanical mosaic strip for the Hero "Curso actual" card */
+export function CourseHeroArtwork({ courseId }: { courseId: string }) {
+  const v = getCourseVisual(courseId);
+
+  return (
+    <div
+      className="relative w-full h-full min-h-[96px] rounded-[14px] overflow-hidden border-b-[3px]"
+      style={{
+        backgroundColor: v.coverBg,
+        borderBottomColor: v.coverDepth,
+      }}
+    >
+      <svg
+        viewBox="0 0 220 112"
+        preserveAspectRatio="xMidYMid slice"
+        className="w-full h-full block"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Ceramic tile mosaic strips */}
+        <rect x="0" y="0" width="54" height="112" fill={v.spineBg} />
+        <rect x="166" y="0" width="54" height="112" fill={v.coverDepth} fillOpacity="0.35" />
+        {/* Botanical ceramic tiles on left/right */}
+        <path d="M10 92 C22 72 34 62 48 56 C38 74 28 86 10 92 Z" fill="#FAF5EC" fillOpacity="0.22" />
+        <path d="M12 22 C24 26 34 34 42 46 C26 42 18 34 12 22 Z" fill={v.accentLight} fillOpacity="0.35" />
+        <circle cx="192" cy="28" r="16" fill="#FAF5EC" fillOpacity="0.14" />
+        <path d="M174 96 C184 82 198 74 214 72 C204 86 190 94 174 96 Z" fill={v.accentLight} fillOpacity="0.28" />
+        {/* Centered course emblem */}
+        <g transform="translate(46, -8)">
+          <CourseEmblemSvg courseId={courseId} accent={v.accentLight} />
+        </g>
+      </svg>
+    </div>
+  );
+}

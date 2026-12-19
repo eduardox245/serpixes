@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, Clock, Play, Sparkles, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, Clock, Play, Sparkles, X } from 'lucide-react';
 import {
-  COURSE_CONFIGS,
   getCourseById,
   getCourseConfigById,
   hasLoadedUnits,
@@ -13,11 +13,13 @@ import { PlacementTestModal } from '@/features/placement/PlacementTestModal';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { ChestModal } from '@/shared/components/ChestModal';
+import { Mascot } from '@/shared/components/Mascot';
 import { Modal } from '@/shared/components/Modal';
 import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
-import { haptics } from '@/shared/haptics/haptics';
 import { ByteTrailPath } from './ByteTrailPath';
+import { getCourseVisual } from './CourseCoverArt';
+import { CourseSelectorModal } from './CourseSelectorModal';
 
 interface LearningPathViewProps {
   openCoursePickerSignal?: number;
@@ -46,6 +48,7 @@ export function LearningPathView({
   const pushToast = useToastStore((s) => s.push);
 
   const [showCoursePicker, setShowCoursePicker] = useState(false);
+  const [courseSwitchGreeting, setCourseSwitchGreeting] = useState<string | null>(null);
   const [guideUnit, setGuideUnit] = useState<Unit | null>(null);
   const [selectedLessonModal, setSelectedLessonModal] = useState<{
     lesson: Lesson;
@@ -92,16 +95,21 @@ export function LearningPathView({
   }, [activeCourseId]);
 
   const activeConfig = getCourseConfigById(activeCourseId);
+  const activeVisual = getCourseVisual(activeConfig.id);
   const ActiveCourseIcon = getCourseMiniIcon(activeConfig.id);
+  const reducedMotion = useSettingsStore((s) => s.reducedMotion);
 
-  const availableCourses = useMemo(
-    () => COURSE_CONFIGS.filter((c) => c.status !== 'proximamente'),
-    []
-  );
-  const upcomingCourses = useMemo(
-    () => COURSE_CONFIGS.filter((c) => c.status === 'proximamente'),
-    []
-  );
+  const handleSelectCourse = (courseId: string) => {
+    setActiveCourse(courseId);
+    const visual = getCourseVisual(courseId);
+    setCourseSwitchGreeting(visual.byteGreeting);
+  };
+
+  useEffect(() => {
+    if (!courseSwitchGreeting) return;
+    const t = window.setTimeout(() => setCourseSwitchGreeting(null), 3600);
+    return () => window.clearTimeout(t);
+  }, [courseSwitchGreeting]);
 
   const allCourseLessons = useMemo(
     () => loadedUnits.flatMap((u) => u.lessons),
@@ -133,7 +141,11 @@ export function LearningPathView({
             }}
             className="inline-flex items-center gap-2.5 min-h-[48px] px-4 py-2 rounded-[16px] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-muted)] text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <ActiveCourseIcon className="w-5 h-5 text-[var(--trail-progress)] shrink-0" aria-hidden="true" />
+            <ActiveCourseIcon
+              className="w-5 h-5 shrink-0"
+              style={{ color: activeVisual.coverBg }}
+              aria-hidden="true"
+            />
             <h1 className="font-display text-2xl font-extrabold tracking-tight truncate">
               {activeConfig.title}
             </h1>
@@ -175,6 +187,28 @@ export function LearningPathView({
         </div>
       )}
 
+      {/* Byte brief welcome banner when switching courses */}
+      <AnimatePresence>
+        {courseSwitchGreeting && (
+          <motion.div
+            key={courseSwitchGreeting}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+            role="status"
+            aria-live="polite"
+            className="rounded-[18px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-4 py-2.5 flex items-center gap-3 shadow-[var(--shadow-sm)]"
+            style={{ borderLeftWidth: '5px', borderLeftColor: activeVisual.coverBg }}
+          >
+            <Mascot mood="greeting" size={44} interactive={false} />
+            <p className="text-sm font-extrabold text-[var(--text-primary)]">
+              {courseSwitchGreeting}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* EL RASTRO DE BYTE — Units & Serpentine Trail */}
       {isLoadingCourse ? (
         <div className="py-20 text-center space-y-2">
@@ -186,120 +220,73 @@ export function LearningPathView({
           </p>
         </div>
       ) : (
-        <div className="space-y-10">
-          {loadedUnits.map((unit, uIdx) => {
-            const prevUnit = uIdx > 0 ? loadedUnits[uIdx - 1] : null;
-            const isUnitUnlocked =
-              uIdx === 0 ||
-              Boolean(prevUnit?.lessons.every((l) => Boolean(completedLessons[l.id])));
-            const isUnitComplete = unit.lessons.every((l) => Boolean(completedLessons[l.id]));
-            const chestId = `unit-chest-${unit.id}`;
-            const chestClaimed = claimedChests.includes(chestId);
-
-            return (
-              <ByteTrailPath
-                key={unit.id}
-                unit={unit}
-                unitIndex={uIdx}
-                isLastUnit={uIdx === loadedUnits.length - 1}
-                completedLessons={completedLessons}
-                currentLessonId={currentLessonId}
-                isUnitUnlocked={isUnitUnlocked}
-                chestClaimed={chestClaimed}
-                isUnitComplete={isUnitComplete}
-                onSelectLesson={(lesson, isCompleted) =>
-                  setSelectedLessonModal({ lesson, isCompleted })
-                }
-                onOpenGuide={(u) => setGuideUnit(u)}
-                onClaimChest={() => {
-                  const reward = uIdx === loadedUnits.length - 1 ? 60 : 30;
-                  const claimed = claimChest(chestId, reward);
-                  if (claimed) {
-                    setOpenedChest({
-                      label:
-                        uIdx === loadedUnits.length - 1
-                          ? `Meta de ${activeConfig.shortTitle}`
-                          : `Muda de piel · Unidad ${uIdx + 1}`,
-                      gems: reward,
-                    });
-                    pushToast(`+${reward} gemas ganadas`, 'success');
-                  }
-                }}
-              />
-            );
-          })}
-        </div>
-      )}
-
-      {/* MINIMALIST COURSE SELECTOR MODAL */}
-      <Modal
-        open={showCoursePicker}
-        onClose={() => setShowCoursePicker(false)}
-        title="Elige un curso"
-      >
-        <div className="space-y-3">
-          <div className="space-y-2">
-            {availableCourses.map((course) => {
-              const Icon = getCourseMiniIcon(course.id);
-              const isSelected = course.id === activeCourseId;
-              const units = getCourseById(course.id).units;
-              const lessons = units.flatMap((u) => u.lessons);
-              const done = lessons.filter((l) => Boolean(completedLessons[l.id])).length;
-              const total = lessons.length || course.lessonCountHint;
-              const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeCourseId}
+            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: 'easeOut' }}
+            className="space-y-10"
+          >
+            {loadedUnits.map((unit, uIdx) => {
+              const prevUnit = uIdx > 0 ? loadedUnits[uIdx - 1] : null;
+              const isUnitUnlocked =
+                uIdx === 0 ||
+                Boolean(prevUnit?.lessons.every((l) => Boolean(completedLessons[l.id])));
+              const isUnitComplete = unit.lessons.every((l) => Boolean(completedLessons[l.id]));
+              const chestId = `unit-chest-${unit.id}`;
+              const chestClaimed = claimedChests.includes(chestId);
 
               return (
-                <button
-                  key={course.id}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.tap();
-                    haptics.light();
-                    setActiveCourse(course.id);
-                    setShowCoursePicker(false);
+                <ByteTrailPath
+                  key={unit.id}
+                  unit={unit}
+                  unitIndex={uIdx}
+                  isLastUnit={uIdx === loadedUnits.length - 1}
+                  courseAccent={{
+                    bg: activeVisual.coverBg,
+                    depth: activeVisual.coverDepth,
+                    text: activeVisual.badgeText,
                   }}
-                  className={[
-                    'w-full min-h-[64px] px-4 py-3 rounded-[16px] flex items-center gap-3.5 text-left transition-colors cursor-pointer',
-                    isSelected
-                      ? 'bg-[var(--brand-primary-soft)] text-[var(--text-primary)]'
-                      : 'bg-[var(--bg-surface-muted)] hover:brightness-95 text-[var(--text-primary)]',
-                  ].join(' ')}
-                >
-                  <div className="w-10 h-10 rounded-[12px] bg-[var(--bg-surface)] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5 text-[var(--trail-progress)]" aria-hidden="true" />
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-base font-extrabold truncate">
-                        {course.title}
-                      </span>
-                      <span className="text-xs font-bold text-[var(--text-secondary)] shrink-0">
-                        {pct}%
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-[var(--trail-empty)] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[var(--trail-progress)]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <Check className="w-5 h-5 text-[var(--trail-progress)] shrink-0" aria-hidden="true" />
-                  )}
-                </button>
+                  completedLessons={completedLessons}
+                  currentLessonId={currentLessonId}
+                  isUnitUnlocked={isUnitUnlocked}
+                  chestClaimed={chestClaimed}
+                  isUnitComplete={isUnitComplete}
+                  onSelectLesson={(lesson, isCompleted) =>
+                    setSelectedLessonModal({ lesson, isCompleted })
+                  }
+                  onOpenGuide={(u) => setGuideUnit(u)}
+                  onClaimChest={() => {
+                    const reward = uIdx === loadedUnits.length - 1 ? 60 : 30;
+                    const claimed = claimChest(chestId, reward);
+                    if (claimed) {
+                      setOpenedChest({
+                        label:
+                          uIdx === loadedUnits.length - 1
+                            ? `Meta de ${activeConfig.shortTitle}`
+                            : `Muda de piel · Unidad ${uIdx + 1}`,
+                        gems: reward,
+                      });
+                      pushToast(`+${reward} gemas ganadas`, 'success');
+                    }
+                  }}
+                />
               );
             })}
-          </div>
+          </motion.div>
+        </AnimatePresence>
+      )}
 
-          {upcomingCourses.length > 0 && (
-            <div className="pt-2 text-xs font-medium text-[var(--text-secondary)]">
-              Próximamente: {upcomingCourses.slice(0, 5).map((c) => c.shortTitle).join(' · ')}
-              {upcomingCourses.length > 5 ? ` y ${upcomingCourses.length - 5} más.` : '.'}
-            </div>
-          )}
-        </div>
-      </Modal>
+      {/* VARIANT A: GALERÍA DE PORTADAS COURSE SELECTOR MODAL */}
+      <CourseSelectorModal
+        open={showCoursePicker}
+        activeCourseId={activeCourseId}
+        completedLessons={completedLessons}
+        onClose={() => setShowCoursePicker(false)}
+        onSelectCourse={handleSelectCourse}
+      />
 
       {/* LESSON START / REVIEW MODAL */}
       <Modal
