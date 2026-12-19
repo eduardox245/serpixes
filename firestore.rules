@@ -7,6 +7,16 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // Acceso controlado por invitación administrado exclusivamente desde Firebase Console.
+    // Requiere correo verificado y documento `authorized_users/{email_en_minusculas}` con `enabled: true`.
+    function isAuthorizedUser() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/authorized_users/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/authorized_users/$(request.auth.token.email.lower())).data.enabled == true;
+    }
+
     function isValidProfile(data) {
       return data.keys().hasOnly(['displayName', 'email', 'photoURL', 'goal', 'experienceLevel', 'updatedAt'])
         && data.displayName is string && data.displayName.size() <= 80
@@ -91,51 +101,32 @@ service cloud.firestore {
         && data.updatedAt is int && data.updatedAt > 0;
     }
 
+    // Lista de invitaciones: solo administrable desde Firebase Console.
+    // Un usuario autenticado SOLO puede consultar su propio documento (`get`), nunca listar (`list`) ni escribir.
+    match /authorized_users/{email} {
+      allow get: if request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == email;
+      allow list, write: if false;
+    }
+
     match /users/{uid}/profile/{docId} {
-      allow read: if isOwner(uid);
-      allow create, update: if isOwner(uid) && docId == 'main' && isValidProfile(request.resource.data);
+      allow read: if isOwner(uid) && isAuthorizedUser();
+      allow create, update: if isOwner(uid) && isAuthorizedUser() && docId == 'main' && isValidProfile(request.resource.data);
       allow delete: if isOwner(uid) && docId == 'main';
     }
 
     match /users/{uid}/progress/{docId} {
-      allow read: if isOwner(uid);
-      allow create, update: if isOwner(uid) && docId == 'main' && isValidProgress(request.resource.data);
+      allow read: if isOwner(uid) && isAuthorizedUser();
+      allow create, update: if isOwner(uid) && isAuthorizedUser() && docId == 'main' && isValidProgress(request.resource.data);
       allow delete: if isOwner(uid) && docId == 'main';
     }
 
     match /users/{uid}/settings/{docId} {
-      allow read: if isOwner(uid);
-      allow create, update: if isOwner(uid) && docId == 'main' && isValidSettings(request.resource.data);
+      allow read: if isOwner(uid) && isAuthorizedUser();
+      allow create, update: if isOwner(uid) && isAuthorizedUser() && docId == 'main' && isValidSettings(request.resource.data);
       allow delete: if isOwner(uid) && docId == 'main';
-    }
-
-    // Plan Pro / entitlements: el cliente SOLO puede leer su documento `main`; escritura exclusiva del servidor.
-    match /users/{uid}/entitlements/{docId} {
-      allow read: if isOwner(uid) && docId == 'main';
-      allow write: if false;
-    }
-
-    // Historial de transacciones: lectura restringida al propietario; escritura exclusiva del servidor.
-    match /users/{uid}/transactions/{txId} {
-      allow read: if isOwner(uid);
-      allow write: if false;
-    }
-
-    // Colecciones privadas de procesamiento de pagos: totalmente inaccesibles desde el cliente.
-    match /billing_events/{eventId} {
-      allow read, write: if false;
-    }
-
-    match /checkout_sessions/{orderId} {
-      allow read, write: if false;
-    }
-
-    match /external_payments/{paymentKey} {
-      allow read, write: if false;
-    }
-
-    match /external_subscriptions/{subscriptionKey} {
-      allow read, write: if false;
     }
 
     // Denegar cualquier otro documento por defecto

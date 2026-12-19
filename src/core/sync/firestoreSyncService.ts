@@ -8,7 +8,6 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseAppInstance } from '@/core/auth/firebaseConfig';
 import type {
-  CloudEntitlementsDoc,
   CloudProfileDoc,
   CloudProgressDoc,
   CloudSettingsDoc,
@@ -25,7 +24,7 @@ function getDb(): Firestore | null {
   return cachedDb;
 }
 
-function userDocRef(db: Firestore, uid: string, section: 'profile' | 'progress' | 'settings' | 'entitlements') {
+function userDocRef(db: Firestore, uid: string, section: 'profile' | 'progress' | 'settings') {
   return doc(db, 'users', uid, section, 'main');
 }
 
@@ -33,26 +32,21 @@ export async function fetchCloudBundle(uid: string): Promise<CloudUserBundle | n
   const db = getDb();
   if (!db) return null;
 
-  const [profileSnap, progressSnap, settingsSnap, entitlementsSnap] = await Promise.all([
+  const [profileSnap, progressSnap, settingsSnap] = await Promise.all([
     getDoc(userDocRef(db, uid, 'profile')),
     getDoc(userDocRef(db, uid, 'progress')),
     getDoc(userDocRef(db, uid, 'settings')),
-    getDoc(userDocRef(db, uid, 'entitlements')),
   ]);
 
   return {
     profile: profileSnap.exists() ? (profileSnap.data() as CloudProfileDoc) : null,
     progress: progressSnap.exists() ? (progressSnap.data() as CloudProgressDoc) : null,
     settings: settingsSnap.exists() ? (settingsSnap.data() as CloudSettingsDoc) : null,
-    entitlements: entitlementsSnap.exists()
-      ? (entitlementsSnap.data() as CloudEntitlementsDoc)
-      : null,
   };
 }
 
 /**
- * Writes ONLY profile, progress, and settings.
- * `entitlements` is NEVER written by the client (enforced by firestore.rules).
+ * Writes ONLY profile, progress, and settings for the authorized owner UID.
  */
 export async function pushCloudBundle(
   uid: string,

@@ -52,17 +52,8 @@ export interface CloudSettingsDoc {
   updatedAt: number;
 }
 
-/** Read-only for the client; written exclusively by server / payment webhook. */
-export interface CloudEntitlementsDoc {
-  plan: 'free' | 'pro';
-  status: 'active' | 'grace_period' | 'cancelled' | 'expired' | 'free';
-  expiresAt?: number | null;
-  updatedAt: number;
-}
-
 export interface CloudUserBundle {
   profile: CloudProfileDoc | null;
   progress: CloudProgressDoc | null;
   settings: CloudSettingsDoc | null;
-  entitlements: CloudEntitlementsDoc | null;
 }

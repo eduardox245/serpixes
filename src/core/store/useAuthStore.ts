@@ -6,6 +6,11 @@ import {
   type AuthUser,
   type ProgressSnapshotSummary,
 } from '@/core/auth';
+import {
+  checkUserInviteAuthorization,
+  type InviteAccessStatus,
+} from '@/core/auth/accessControlService';
+import { switchLocalProgressAccount } from '@/core/storage/accountProgressVault';
 import { useProfileStore } from './useProfileStore';
 import { useProgressStore } from './useProgressStore';
 import { fetchCloudBundle } from '@/core/sync/firestoreSyncService';
@@ -23,12 +28,14 @@ export interface PendingAccountMerge {
 interface AuthStoreState {
   user: AuthUser | null;
   status: 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
+  accessStatus: InviteAccessStatus;
   error: string | null;
   isConfigured: boolean;
   linkedUid: string | null;
   pendingMerge: PendingAccountMerge | null;
 
   initAuthListener: () => () => void;
+  refreshAccessStatus: () => Promise<InviteAccessStatus>;
   signInWithGoogle: (cloudSummaryOverride?: ProgressSnapshotSummary | null) => Promise<AuthUser | null>;
   resolvePendingMerge: (choice: AccountMergeChoice) => void;
   dismissPendingMerge: () => void;
@@ -54,6 +61,7 @@ function hasMeaningfulLocalProgress(summary: ProgressSnapshotSummary): boolean {
 export const useAuthStore = create<AuthStoreState>((set, get) => ({
   user: null,
   status: 'idle',
+  accessStatus: 'unknown',
   error: null,
   isConfigured: authService.isConfigured(),
   linkedUid: null,
@@ -66,8 +74,26 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
         user,
         status: user ? 'authenticated' : 'unauthenticated',
         linkedUid: user ? user.uid : get().linkedUid,
+        accessStatus: user ? get().accessStatus : 'unknown',
       });
+      if (user) {
+        void switchLocalProgressAccount(user.uid, {
+          preserveGuestProgressOnFirstLink: true,
+        }).catch(() => undefined);
+        void get().refreshAccessStatus();
+      }
     });
+  },
+
+  async refreshAccessStatus() {
+    const user = get().user;
+    if (!user) {
+      set({ accessStatus: 'unknown' });
+      return 'unknown';
+    }
+    const next = await checkUserInviteAuthorization(user.email);
+    set({ accessStatus: next });
+    return next;
   },
 
   async signInWithGoogle(cloudSummaryOverride = null) {
@@ -176,9 +202,12 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
     set({ status: 'loading', error: null });
     try {
       await authService.signOut();
+      // Preserve signed-in user's progress in IndexedDB vault and switch to isolated guest slot
+      await switchLocalProgressAccount(null).catch(() => undefined);
       set({
         user: null,
         status: 'unauthenticated',
+        accessStatus: 'unknown',
         pendingMerge: null,
         error: null,
       });

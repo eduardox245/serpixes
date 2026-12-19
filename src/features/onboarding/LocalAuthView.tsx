@@ -2,17 +2,12 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Crown,
   Flame,
   HardDrive,
   Plus,
   ShieldCheck,
 } from 'lucide-react';
 import { BRAND } from '@/config/brand';
-import {
-  isEntitlementProActive,
-  useEntitlementStore,
-} from '@/core/store/useEntitlementStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
@@ -66,8 +61,6 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
   const createProfile = useProfileStore((s) => s.createProfile);
   const xp = useProgressStore((s) => s.xp);
   const streakDays = useProgressStore((s) => s.streakDays);
-  const entitlement = useEntitlementStore();
-  const isPro = isEntitlementProActive(entitlement);
   const setDailyGoalXp = useSettingsStore((s) => s.setDailyGoalXp);
   const pushToast = useToastStore((s) => s.push);
 
@@ -223,15 +216,6 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                             : 'bg-[#152038] border-[#283B5E] hover:border-[#7C5CFF]/60',
                         ].join(' ')}
                       >
-                        {isPro && (
-                          <span
-                            aria-label="Serpixes Pro"
-                            className="absolute top-2.5 right-2.5 text-[#F3B93B]"
-                          >
-                            <Crown className="w-4 h-4 fill-current" />
-                          </span>
-                        )}
-
                         <div className="relative">
                           <div className="w-14 h-14 rounded-full bg-[#090E1A] border-2 border-[#283B5E] flex items-center justify-center overflow-hidden">
                             <img

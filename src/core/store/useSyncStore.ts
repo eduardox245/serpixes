@@ -26,7 +26,6 @@ interface SyncStoreState {
   status: SyncStatus;
   lastSyncedAt: number | null;
   lastError: string | null;
-  cloudEntitlementPlan: 'free' | 'pro';
   isOnline: boolean;
 
   syncWithCloud: (mode?: AccountMergeChoice) => Promise<void>;
@@ -141,13 +140,21 @@ export const useSyncStore = create<SyncStoreState>((set) => ({
   status: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'idle',
   lastSyncedAt: null,
   lastError: null,
-  cloudEntitlementPlan: 'free',
   isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
 
   async syncWithCloud(mode = 'merge') {
-    const user = useAuthStore.getState().user;
+    const authState = useAuthStore.getState();
+    const user = authState.user;
     if (!user || !isFirebaseConfigured()) {
       set({ status: 'idle' });
+      return;
+    }
+
+    if (authState.accessStatus === 'unauthorized') {
+      set({
+        status: 'error',
+        lastError: 'Tu cuenta aún no está en la lista de invitaciones para sincronizar en la nube.',
+      });
       return;
     }
 
@@ -209,7 +216,6 @@ export const useSyncStore = create<SyncStoreState>((set) => ({
         status: 'synced',
         lastSyncedAt: Date.now(),
         lastError: null,
-        cloudEntitlementPlan: cloud.entitlements?.plan === 'pro' ? 'pro' : 'free',
       });
     } catch {
       const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -245,7 +251,7 @@ export const useSyncStore = create<SyncStoreState>((set) => ({
         void useSyncStore.getState().syncWithCloud('merge');
       } else if (!nextUid) {
         lastUid = null;
-        set({ status: 'idle', lastSyncedAt: null, cloudEntitlementPlan: 'free' });
+        set({ status: 'idle', lastSyncedAt: null });
       }
     });
 

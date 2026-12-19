@@ -64,35 +64,3 @@ export function getFirebaseAuthInstance(): Auth | null {
   cachedAuth = auth;
   return auth;
 }
-
-let cachedAppCheckInstance: unknown | null = null;
-
-/**
- * Obtains a Firebase App Check token for sensitive backend calls (e.g. Windows checkout).
- * Uses `ReCaptchaV3Provider` when `VITE_FIREBASE_APPCHECK_SITE_KEY` is configured.
- * Returns null if App Check is not configured in the current environment.
- */
-export async function getFirebaseAppCheckToken(): Promise<string | null> {
-  const siteKey = String(import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY ?? '').trim();
-  const app = getFirebaseAppInstance();
-  if (!app || !siteKey) return null;
-
-  try {
-    const { initializeAppCheck, ReCaptchaV3Provider, getToken } = await import(
-      'firebase/app-check'
-    );
-    if (!cachedAppCheckInstance) {
-      cachedAppCheckInstance = initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(siteKey),
-        isTokenAutoRefreshEnabled: true,
-      });
-    }
-    const res = await getToken(
-      cachedAppCheckInstance as Parameters<typeof getToken>[0],
-      false
-    );
-    return res.token || null;
-  } catch {
-    return null;
-  }
-}

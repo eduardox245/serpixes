@@ -4,7 +4,6 @@ import {
   Award,
   Check,
   Code2,
-  Crown,
   Flame,
   GitBranch,
   Lock,
@@ -594,30 +593,27 @@ export function HomeDashboardView({
 
         {/* RIGHT STATS COLUMN (4/12) */}
         <div className="lg:col-span-4 space-y-5">
-          {/* 1. SERPIXES PRO GOLDEN CARD (exact to desktop-home top-right) */}
-          <section className="rounded-[22px] bg-[#2A2112] border border-[#F3B93B]/45 p-5 shadow-[0_10px_28px_rgba(243,185,59,0.12)] flex items-center gap-4">
+          {/* 1. BYTE COMPANION FREE PRACTICE CARD */}
+          <section className="rounded-[22px] bg-[#111A2E] border border-[#1FD2B2]/40 p-5 shadow-[var(--shadow-sm)] flex items-center gap-4">
             <div className="relative shrink-0">
-              <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 z-10 w-6 h-6 rounded-full bg-[#F3B93B] text-[#1A1205] flex items-center justify-center shadow">
-                <Crown className="w-3.5 h-3.5 fill-current" />
-              </span>
               <Mascot mood="happy" size={88} interactive={false} />
             </div>
             <div className="min-w-0 space-y-2">
-              <p className="font-display text-sm font-black uppercase tracking-wide text-[#F3B93B]">
-                SERPIXES PRO
+              <p className="font-display text-sm font-black uppercase tracking-wide text-[#1FD2B2]">
+                PRÁCTICA LIBRE CON BYTE
               </p>
-              <p className="text-xs font-medium text-[#E6DCC6] leading-snug">
-                Sin límites, certificados y práctica inteligente
+              <p className="text-xs font-medium text-[#C7D4EC] leading-snug">
+                Todos los cursos, repasos y logros están desbloqueados gratis para ti
               </p>
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.tap();
-                  onNavigate('pro');
+                  onNavigate('practice');
                 }}
-                className="px-4 py-1.5 rounded-[10px] bg-[#F3B93B] hover:brightness-105 text-[#1A1205] font-display font-black text-xs cursor-pointer"
+                className="px-4 py-1.5 rounded-[10px] bg-[#1FD2B2] hover:brightness-105 text-[#06211C] font-display font-black text-xs cursor-pointer"
               >
-                Ver Pro
+                Practicar ahora
               </button>
             </div>
           </section>
