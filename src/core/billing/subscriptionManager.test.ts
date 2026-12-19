@@ -5,7 +5,7 @@ import {
   subscriptionManager,
   type FirestoreEntitlementDoc,
 } from '@/core/billing';
-import { useEntitlementStore } from '@/core/store/useEntitlementStore';
+import { isEntitlementProActive, useEntitlementStore } from '@/core/store/useEntitlementStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { mergeProgressDocs } from '@/core/sync/conflictResolver';
 import type { CloudProgressDoc } from '@/core/sync/types';
@@ -243,5 +243,53 @@ describe('Etapa 1 — SubscriptionManager, Entitlements & Safe Profile Linking',
     // Sign out -> remains free
     subscriptionManager.start(null);
     expect(subscriptionManager.isProActive(now, true)).toBe(false);
+  });
+
+  it('10. A3 — Manipular IndexedDB con mode: test o sin lastVerifiedAt NO concede Pro cuando realBillingEnabled es true', () => {
+    const now = 1_750_000_000_000;
+    const tamperedSnap = {
+      plan: 'pro' as const,
+      status: 'active' as const,
+      provider: 'mercadopago' as const,
+      productId: 'pro_anual' as const,
+      activeProductId: 'pro_anual' as const,
+      expiresAt: now + 365 * 24 * 60 * 60 * 1000,
+      willRenew: true,
+      lastVerifiedAt: null,
+      mode: 'test' as const,
+    };
+
+    // En producción (realBillingEnabled = true), mode='test' y lastVerifiedAt=null son rechazados
+    expect(isEntitlementProActive(tamperedSnap, now, true, true)).toBe(false);
+    expect(isEntitlementProActive(tamperedSnap, now, false, true)).toBe(false);
+
+    // Incluso con lastVerifiedAt falso si mode='test', cuando realBillingEnabled=true no tiene privilegio especial
+    const verifiedTampered = {
+      ...tamperedSnap,
+      status: 'expired' as const,
+      lastVerifiedAt: now,
+    };
+    expect(isEntitlementProActive(verifiedTampered, now, true, true)).toBe(false);
+  });
+
+  it('11. B4 — Atrasar el reloj del dispositivo estando offline bloquea el acceso Pro', () => {
+    const verifiedAt = 1_750_000_000_000;
+    const snap = {
+      plan: 'pro' as const,
+      status: 'active' as const,
+      provider: 'google_play' as const,
+      productId: 'pro_mensual' as const,
+      activeProductId: 'pro_mensual' as const,
+      expiresAt: verifiedAt + 30 * 24 * 60 * 60 * 1000,
+      willRenew: true,
+      lastVerifiedAt: verifiedAt,
+      mode: 'live' as const,
+    };
+
+    // Pequeña deriva de reloj de 2 minutos -> permitida
+    expect(isEntitlementProActive(snap, verifiedAt - 2 * 60_000, false, true)).toBe(true);
+
+    // Reloj atrasado 10 minutos para intentar extender la ventana offline -> bloqueado
+    expect(isEntitlementProActive(snap, verifiedAt - 10 * 60_000, false, true)).toBe(false);
   });
 });

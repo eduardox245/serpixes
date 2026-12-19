@@ -109,9 +109,9 @@ service cloud.firestore {
       allow delete: if isOwner(uid) && docId == 'main';
     }
 
-    // Plan Pro / entitlements: el cliente SOLO puede leer; escribe únicamente el servidor o webhooks verificados.
+    // Plan Pro / entitlements: el cliente SOLO puede leer su documento `main`; escritura exclusiva del servidor.
     match /users/{uid}/entitlements/{docId} {
-      allow read: if isOwner(uid);
+      allow read: if isOwner(uid) && docId == 'main';
       allow write: if false;
     }
 
@@ -121,8 +121,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Colección privada de idempotencia y eventos de pago: totalmente inaccesible desde el cliente.
+    // Colecciones privadas de procesamiento de pagos: totalmente inaccesibles desde el cliente.
     match /billing_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /checkout_sessions/{orderId} {
+      allow read, write: if false;
+    }
+
+    match /external_payments/{paymentKey} {
+      allow read, write: if false;
+    }
+
+    match /external_subscriptions/{subscriptionKey} {
       allow read, write: if false;
     }
 

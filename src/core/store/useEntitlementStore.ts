@@ -58,16 +58,20 @@ interface EntitlementStoreState extends EntitlementSnapshot {
   resetToFree: () => void;
 }
 
+const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000; // 5 minutes backward clock tolerance
+
 /**
  * Pure helper evaluating whether Pro is currently active considering:
  * - plan === 'pro'
- * - active, trialing, grace_period, or cancelled (still before expiresAt)
- * - offline cache grace period (72h since lastVerifiedAt when offline)
+ * - active, trialing, grace_period, or canceled/cancelled (still before expiresAt)
+ * - offline cache grace period (72h since lastVerifiedAt, blocking backward clock tampering)
+ * - mode === 'test' is NEVER honored when real billing is enabled
  */
 export function isEntitlementProActive(
   snap: EntitlementSnapshot,
   now = Date.now(),
-  isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true
+  isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true,
+  realBillingEnabled = isRealBillingEnabled()
 ): boolean {
   if (snap.plan !== 'pro') return false;
   if (
@@ -80,11 +84,20 @@ export function isEntitlementProActive(
   }
   if (snap.expiresAt !== null && now >= snap.expiresAt) return false;
 
-  // Test mode stays active locally without server round-trip
-  if (snap.mode === 'test') return true;
+  // Test mode is ONLY allowed when real billing is disabled (never in production billing)
+  if (!realBillingEnabled && snap.mode === 'test') {
+    return true;
+  }
+
+  // In live mode (or when real billing is enabled), require verified server timestamp
+  if (realBillingEnabled && snap.lastVerifiedAt === null) {
+    return false;
+  }
 
   if (!isOnline) {
     if (snap.lastVerifiedAt === null) return false;
+    // Block backward device clock tampering from artificially extending the 72h offline grace
+    if (now < snap.lastVerifiedAt - CLOCK_SKEW_TOLERANCE_MS) return false;
     return now - snap.lastVerifiedAt <= OFFLINE_GRACE_PERIOD_MS;
   }
 
@@ -315,7 +328,7 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
         willRenew: state.willRenew,
         lastVerifiedAt: state.lastVerifiedAt,
         updatedAt: state.updatedAt,
-        mode: state.mode,
+        // Intentionally do NOT persist `mode` in IndexedDB so local tampering cannot force test mode
       }),
     }
   )

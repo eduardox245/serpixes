@@ -1,35 +1,47 @@
-# Backend de Suscripciones — Serpixes Pro (Etapa 2)
+# Backend de Suscripciones — Serpixes Pro (Etapa 2 + Auditoría de Seguridad)
 
-> **Estado actual**: Implementado y verificado con pruebas automatizadas simuladas en la rama `feature/serpixes-pro-backend`. **Aún NO desplegado** en Firebase y **sin pagos reales activados**.
+> **Estado actual**: Implementado y endurecido tras la auditoría de seguridad en la rama `feature/serpixes-pro-backend`. **Aún NO fusionado a `main`, NO desplegado en Firebase y SIN pagos reales activados.**
 
-## 1. Arquitectura implementada
+## 1. Arquitectura confirmada
 
-- **Runtime**: Firebase Cloud Functions Gen 2 (Node.js 20, TypeScript, región `us-central1`).
-- **Directorio**: `functions/` (declarado en `firebase.json`).
-- **Autoridad única**: únicamente el backend (Firebase Admin SDK) puede escribir en:
-  - `users/{uid}/entitlements/main` (lectura del propietario, escritura bloqueada al cliente)
-  - `users/{uid}/transactions/{eventId}` (lectura del propietario, escritura bloqueada al cliente)
-  - `billing_events/{eventId}` (colección privada de idempotencia; lectura y escritura totalmente bloqueadas al cliente)
+- **Android**: RevenueCat + Google Play Billing.
+- **iOS**: RevenueCat + Apple In-App Purchase.
+- **Windows (instalador directo `.exe`)**: Mercado Pago con **suscripciones recurrentes mediante `/preapproval`** (periodicidad mensual y anual; precios definitivos pendientes de aprobación comercial en configuración centralizada).
+- **Identidad central**: Firebase Authentication (`uid`).
+- **Permisos centrales**: Cloud Firestore (`users/{uid}/entitlements/main`).
+- **Autoridad de servidor**: Firebase Cloud Functions Gen 2 (Node.js 20, TypeScript, región `us-central1`, directorio `functions/`).
+
+### Colecciones y reglas de seguridad (`firestore.rules`)
+
+| Ruta en Firestore | Cliente | Servidor (Admin SDK) | Propósito |
+| :--- | :--- | :--- | :--- |
+| `users/{uid}/entitlements/main` | Solo lectura (`isOwner(uid) && docId == 'main'`) | Lectura/Escritura | Permiso oficial de Serpixes Pro |
+| `users/{uid}/transactions/{txId}` | Solo lectura (`isOwner(uid)`) | Lectura/Escritura | Historial de movimientos verificados |
+| `billing_events/{eventId}` | Bloqueado (`false`) | Lectura/Escritura | Idempotencia, auditoría y control de orden |
+| `checkout_sessions/{orderId}` | Bloqueado (`false`) | Lectura/Escritura | Órdenes de compra creadas y firmadas por el servidor (C1) |
+| `external_payments/{provider}_{paymentId}` | Bloqueado (`false`) | Lectura/Escritura | Propiedad única de cada pago externo por UID (C1) |
+| `external_subscriptions/{provider}_{origSubId}` | Bloqueado (`false`) | Lectura/Escritura | Propiedad única de suscripciones/transacciones originales por UID (A2) |
 
 ## 2. Endpoints preparados
 
-| Función Gen 2 | Proveedor / Plataforma | Verificación |
+| Función Gen 2 | Proveedor / Plataforma | Verificación y endurecimiento aplicado |
 | :--- | :--- | :--- |
-| `revenueCatWebhook` | RevenueCat (Android Google Play + iOS App Store) | Header `Authorization` (comparación timing-safe contra `REVENUECAT_WEBHOOK_AUTH`), validación de Firebase UID (rechaza `$RCAnonymousID`), validación de entitlement `pro` y producto permitido, y consulta opcional a `GET /v1/subscribers/{uid}` con `REVENUECAT_API_KEY`. |
-| `mercadoPagoWebhook` | Mercado Pago (Windows distribución directa `.exe`) | Firma HMAC-SHA256 del header `x-signature` (`id:<data.id>;request-id:<x-request-id>;ts:<ts>;`) contra `MERCADOPAGO_WEBHOOK_SECRET`, seguida de consulta obligatoria a `GET /v1/payments/{id}` con `MERCADOPAGO_ACCESS_TOKEN`. Valida `status`, `currency_id` (`PEN`), `transaction_amount`, producto permitido y `uid` inmutable en `external_reference` / `metadata`. |
+| `revenueCatWebhook` | RevenueCat (Android + iOS) | Header `Authorization` (timing-safe contra `REVENUECAT_WEBHOOK_AUTH`), rechazo de `$RCAnonymousID`, validación estricta de `entitlement_ids` con `'pro'` o verificación contra `GET /v1/subscribers/{uid}` (M3), tratamiento explícito de `TRANSFER` revocando `transferred_from` y verificando `transferred_to` (A2), y bloqueo de reutilización de `original_transaction_id` entre cuentas (`external_subscriptions` → `409`). |
+| `mercadoPagoWebhook` | Mercado Pago (Windows `.exe`) | Firma HMAC-SHA256 `x-signature` con ventana de frescura de **5 minutos** (M1), validación obligatoria contra orden creada en servidor `checkout_sessions/{orderId}` (C1), comprobación de importe exacto `±0.01` y moneda (A1), soporte completo de `/preapproval/{id}` (`subscription_preapproval`, `subscription_authorized_payment`, estados `authorized`, `paused`, `pending`, `cancelled`, conservación de acceso al cancelar hasta fin de periodo) (M2), y bloqueo de reutilización de pagos entre cuentas (`external_payments` → `409`). |
 
-## 3. Estrategia de idempotencia y orden de eventos
+## 3. Idempotencia, concurrencia y seguridad cliente
 
-- Cada evento recibe un `eventId` determinista (`rc_<event.id>` o `mp_<payment.id>_<status>`).
-- La comprobación de `billing_events/{eventId}`, la lectura de `users/{uid}/entitlements/main` y las escrituras de `entitlements`, `transactions` y `billing_events` se ejecutan **dentro de una única transacción atómica de Firestore**.
-- **Duplicados**: si `billing_events/{eventId}` ya tiene `status: 'processed'` o `'ignored_out_of_order'`, se devuelve `200 { outcome: 'duplicate' }` sin duplicar transacciones ni alterar permisos.
-- **Fuera de orden**: si `eventTimestampMs < existing.lastEventAt`, el evento se marca `ignored_out_of_order` y **no sobrescribe** el estado más reciente.
-- **Cancelación vs. Expiración**: una cancelación (`canceled`) con `expiresAt > now` mantiene `plan: 'pro'` y `willRenew: false` hasta vencer el periodo pagado. `expired`, `refunded` y `revoked` revocan `plan: 'free'` inmediatamente.
-- **Reintentos**: ante errores temporales (`503`), se registra `failed_retryable` (sanitizando cualquier token) para permitir reintento seguro del proveedor.
+- **Transacciones atómicas**: la lectura de `billing_events`, `checkout_sessions`, `external_payments`, `external_subscriptions` y `entitlements`, junto con todas sus escrituras, ocurren en una única transacción de Firestore.
+- **Desempate determinista (M4)**: si dos eventos tienen exactamente el mismo `eventTimestampMs`, prevalece el estado más restrictivo (`revoked > refunded > expired > canceled > grace_period > active > trialing > free`).
+- **Fechas seguras (B1)**: parseo defensivo (`safeParseDateMs`) que nunca genera `NaN` en `expiresAt`.
+- **Errores sin sobrescritura (B2)**: `recordFailedEvent` usa transacción y nunca sobrescribe un evento ya `processed` o `ignored_out_of_order`.
+- **Seguridad en el cliente (`useEntitlementStore.ts`)**:
+  - **A3**: `mode: 'test'` nunca se persiste en IndexedDB ni concede acceso Pro cuando `isRealBillingEnabled()` es `true`; además se exige `lastVerifiedAt !== null`.
+  - **B4**: estando offline, atrasar el reloj del dispositivo más de 5 minutos respecto a `lastVerifiedAt` revoca el acceso offline inmediatamente.
 
 ## 4. Secretos necesarios (Firebase Secret Manager)
 
-Nunca escribir valores reales en el código ni en archivos `.env` versionados. Cuando estés listo para desplegar en Etapa 3+, configúralos con Firebase CLI:
+Nunca guardar valores reales en el código ni en archivos `.env` versionados. Antes de activar Etapa 3+:
 
 ```bash
 firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH
@@ -38,8 +50,10 @@ firebase functions:secrets:set MERCADOPAGO_ACCESS_TOKEN
 firebase functions:secrets:set MERCADOPAGO_WEBHOOK_SECRET
 ```
 
-## 5. Decisiones pendientes antes de activar Mercado Pago real (Etapa 3)
+## 5. Pendientes de configuración manual antes de Etapa 3
 
-1. **Modalidad de cobro en Mercado Pago**: definir si Windows usará **pagos únicos por período** (`/v1/payments` con `Checkout Pro`, ya soportado por este webhook) o **suscripciones recurrentes automáticas** (`/preapproval`, requerirá añadir consulta a `/preapproval/{id}` cuando se activen planes recurrentes).
-2. **Planes e importes definitivos en PEN / USD**: actualmente la validación usa los precios de referencia de `src/config/proConfig.ts` (`pro_mensual: S/ 14.90`, `pro_anual: S/ 119.00`, moneda `PEN`).
-3. **Plan Firebase Blaze**: necesario para habilitar despliegues de Cloud Functions Gen 2 y llamadas salientes a APIs externas.
+1. **Plan Firebase Blaze**: habilitar facturación en el proyecto Firebase para desplegar Cloud Functions Gen 2 y permitir salidas HTTP a RevenueCat y Mercado Pago.
+2. **Precios definitivos de Windows (Mercado Pago)**: aprobar importes y moneda definitivos para `pro_mensual` y `pro_anual` en la configuración centralizada (`functions/src/types.ts` y `src/config/proConfig.ts`).
+3. **Configurar secretos** en Firebase Secret Manager y registrar las URLs de webhook desplegadas en RevenueCat y Mercado Pago.
+4. **Desplegar `firestore.rules` y `functions`** únicamente cuando se autorice pasar a producción/pruebas reales.
+5. **Firebase App Check**: activar en Etapa 3 junto al endpoint autenticado de creación de checkout (`/preapproval`) para el cliente de Windows.

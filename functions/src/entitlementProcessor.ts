@@ -1,11 +1,27 @@
-import type {
-  BillingPersistence,
-  NormalizedBillingEvent,
-  ProcessEventResult,
-  ServerEntitlementDoc,
-  ServerSubscriptionStatus,
-  SubscriptionPlan,
+import {
+  AMOUNT_ROUNDING_TOLERANCE,
+  type BillingPersistence,
+  type NormalizedBillingEvent,
+  type ProcessEventResult,
+  type ServerEntitlementDoc,
+  type ServerSubscriptionStatus,
+  type SubscriptionPlan,
 } from './types';
+
+/**
+ * Deterministic status precedence when two distinct events arrive with the EXACT SAME timestamp (M4).
+ * Higher number wins so an activation/renewal can NEVER override a revocation or refund at the same ms.
+ */
+export const STATUS_PRIORITY: Record<ServerSubscriptionStatus, number> = {
+  free: 0,
+  trialing: 1,
+  active: 2,
+  grace_period: 3,
+  canceled: 4,
+  expired: 5,
+  refunded: 6,
+  revoked: 7,
+};
 
 /**
  * Computes whether a verified server status should grant `plan: 'pro'` right now.
@@ -26,7 +42,7 @@ export function resolvePlanFromStatus(
     return { plan: 'free', effectiveStatus: 'expired' };
   }
 
-  if (expiresAt !== null && expiresAt <= now) {
+  if (expiresAt !== null && (!Number.isFinite(expiresAt) || expiresAt <= now)) {
     return { plan: 'free', effectiveStatus: 'expired' };
   }
 
@@ -60,9 +76,10 @@ export function sanitizeErrorMessage(err: unknown): string {
  * - Duplicate events (already `processed` or `ignored_out_of_order`) are no-ops.
  * - Previously `failed_retryable` events can be safely retried.
  * - Out-of-order older events (`eventTimestampMs < existing.lastEventAt`) never overwrite newer state.
- * - Non-existent Firebase users are rejected safely without creating orphan entitlements.
- * - Writes `users/{uid}/entitlements/main`, `users/{uid}/transactions/{eventId}`,
- *   and `billing_events/{eventId}` inside a single atomic transaction.
+ * - Equal-timestamp events obey STATUS_PRIORITY (revoked/refunded beats active/trialing).
+ * - Server checkout orders (`checkout_sessions/{orderId}`) are validated for UID, product, currency & exact amount (±0.01).
+ * - External payments (`external_payments`) and subscriptions (`external_subscriptions`) enforce single-UID ownership.
+ * - Writes entitlement, transaction ledger, checkout order completion, ownership claims, and event log atomically.
  */
 export async function processVerifiedBillingEvent(
   event: NormalizedBillingEvent,
@@ -102,34 +119,134 @@ export async function processVerifiedBillingEvent(
         };
       }
 
-      const currentEntitlement = await tx.getEntitlement(event.uid);
-
-      // Protect against out-of-order delivery: never let an older event overwrite a newer state
-      if (
-        currentEntitlement?.lastEventAt != null &&
-        event.eventTimestampMs < currentEntitlement.lastEventAt
-      ) {
-        tx.setEvent({
-          eventId: event.eventId,
-          provider: event.provider,
-          eventType: event.eventType,
-          uid: event.uid,
-          status: 'ignored_out_of_order',
-          eventTimestampMs: event.eventTimestampMs,
-          processedAt: now,
-        });
-        return {
-          outcome: 'ignored_out_of_order',
-          entitlement: currentEntitlement,
-          reason: 'Older event arrived after a newer state; preserved newer entitlement.',
-        };
+      // 1. Validate server-created checkout order if required (C1 + A1)
+      let orderToComplete = null;
+      if (event.checkoutOrderId) {
+        const session = await tx.getCheckoutSession(event.checkoutOrderId);
+        if (!session) {
+          return {
+            outcome: 'order_invalid',
+            entitlement: null,
+            reason: `Checkout session ${event.checkoutOrderId} does not exist.`,
+          };
+        }
+        if (session.uid !== event.uid) {
+          return {
+            outcome: 'conflict_owner',
+            entitlement: null,
+            reason: 'Checkout session belongs to a different Firebase user.',
+          };
+        }
+        if (event.productId && session.productId !== event.productId) {
+          return {
+            outcome: 'order_invalid',
+            entitlement: null,
+            reason: 'Payment product does not match server checkout session.',
+          };
+        }
+        if (
+          event.currency !== null &&
+          event.currency.toUpperCase() !== session.currency.toUpperCase()
+        ) {
+          return {
+            outcome: 'order_invalid',
+            entitlement: null,
+            reason: 'Payment currency does not match server checkout session.',
+          };
+        }
+        if (
+          event.amount !== null &&
+          Math.abs(event.amount - session.expectedAmount) > AMOUNT_ROUNDING_TOLERANCE
+        ) {
+          return {
+            outcome: 'order_invalid',
+            entitlement: null,
+            reason: `Payment amount (${event.amount}) does not match expected order amount (${session.expectedAmount}).`,
+          };
+        }
+        orderToComplete = session;
       }
 
+      // 2. Prevent reusing the same external payment across two different Firebase accounts (C1)
+      if (event.externalPaymentId) {
+        const paymentKey = `${event.provider}_${event.externalPaymentId}`;
+        const existingClaim = await tx.getExternalPayment(paymentKey);
+        if (existingClaim && existingClaim.uid !== event.uid) {
+          return {
+            outcome: 'conflict_owner',
+            entitlement: null,
+            reason: `Payment ${paymentKey} is already claimed by another Firebase account.`,
+          };
+        }
+        if (!existingClaim) {
+          tx.setExternalPayment({
+            paymentKey,
+            provider: event.provider,
+            externalPaymentId: event.externalPaymentId,
+            uid: event.uid,
+            orderId: event.checkoutOrderId ?? null,
+            claimedAt: now,
+          });
+        }
+      }
+
+      // 3. Enforce single-UID ownership of original external subscription (A2)
+      if (event.externalSubscriptionId) {
+        const subKey = `${event.provider}_${event.externalSubscriptionId}`;
+        const existingOwner = await tx.getExternalSubscription(subKey);
+        if (
+          existingOwner &&
+          existingOwner.uid !== event.uid &&
+          !event.allowSubscriptionTransfer
+        ) {
+          return {
+            outcome: 'conflict_owner',
+            entitlement: null,
+            reason: `Subscription ${subKey} is already owned by another Firebase account.`,
+          };
+        }
+        tx.setExternalSubscription({
+          subscriptionKey: subKey,
+          provider: event.provider,
+          externalSubscriptionId: event.externalSubscriptionId,
+          uid: event.uid,
+          updatedAt: now,
+        });
+      }
+
+      const currentEntitlement = await tx.getEntitlement(event.uid);
       const { plan, effectiveStatus } = resolvePlanFromStatus(
         event.status,
         event.expiresAt,
         now
       );
+
+      // 4. Out-of-order & equal-timestamp deterministic priority protection (M4)
+      if (currentEntitlement?.lastEventAt != null) {
+        const isOlder = event.eventTimestampMs < currentEntitlement.lastEventAt;
+        const isEqualLowerPriority =
+          event.eventTimestampMs === currentEntitlement.lastEventAt &&
+          STATUS_PRIORITY[effectiveStatus] < STATUS_PRIORITY[currentEntitlement.status];
+
+        if (isOlder || isEqualLowerPriority) {
+          tx.setEvent({
+            eventId: event.eventId,
+            provider: event.provider,
+            eventType: event.eventType,
+            uid: event.uid,
+            status: 'ignored_out_of_order',
+            eventTimestampMs: event.eventTimestampMs,
+            processedAt: now,
+          });
+          return {
+            outcome: 'ignored_out_of_order',
+            entitlement: currentEntitlement,
+            reason: isOlder
+              ? 'Older event arrived after a newer state; preserved newer entitlement.'
+              : 'Equal-timestamp event has lower precedence than current state.',
+          };
+        }
+      }
 
       const willRenew =
         effectiveStatus === 'active' ||
@@ -138,15 +255,19 @@ export async function processVerifiedBillingEvent(
           ? event.willRenew
           : false;
 
+      const safeExpiresAt =
+        effectiveStatus === 'refunded' || effectiveStatus === 'revoked'
+          ? now
+          : event.expiresAt !== null && Number.isFinite(event.expiresAt)
+          ? event.expiresAt
+          : currentEntitlement?.expiresAt ?? null;
+
       const nextEntitlement: ServerEntitlementDoc = {
         plan,
         status: effectiveStatus,
         provider: event.provider,
         productId: event.productId ?? currentEntitlement?.productId ?? null,
-        expiresAt:
-          effectiveStatus === 'refunded' || effectiveStatus === 'revoked'
-            ? now
-            : event.expiresAt,
+        expiresAt: safeExpiresAt,
         willRenew,
         updatedAt: now,
         lastEventId: event.eventId,
@@ -154,6 +275,18 @@ export async function processVerifiedBillingEvent(
         externalSubscriptionId:
           event.externalSubscriptionId ?? currentEntitlement?.externalSubscriptionId ?? null,
       };
+
+      // Atomically mark checkout session completed if applicable
+      if (orderToComplete && orderToComplete.status === 'pending' && effectiveStatus === 'active') {
+        tx.setCheckoutSession({
+          ...orderToComplete,
+          status: 'completed',
+          completedAt: now,
+          externalPaymentId: event.externalPaymentId ?? orderToComplete.externalPaymentId ?? null,
+          externalSubscriptionId:
+            event.externalSubscriptionId ?? orderToComplete.externalSubscriptionId ?? null,
+        });
+      }
 
       tx.setEntitlement(event.uid, nextEntitlement);
       tx.setTransaction(event.uid, {
