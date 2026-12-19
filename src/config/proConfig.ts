@@ -143,6 +143,8 @@ export function getAppCheckSiteKey(): string {
 }
 
 export function getFirebaseFunctionsBaseUrl(): string {
+  const billingUrl = String(import.meta.env.VITE_BILLING_BACKEND_URL ?? '').trim();
+  if (billingUrl) return billingUrl.replace(/\/+$/, '');
   const explicit = String(import.meta.env.VITE_FIREBASE_FUNCTIONS_URL ?? '').trim();
   if (explicit) return explicit.replace(/\/+$/, '');
   const projectId = String(import.meta.env.VITE_FIREBASE_PROJECT_ID ?? '').trim();

@@ -51,7 +51,21 @@ firebase functions:secrets:set MERCADOPAGO_ACCESS_TOKEN
 firebase functions:secrets:set MERCADOPAGO_WEBHOOK_SECRET
 ```
 
-## 5. Pendientes de configuración manual antes de Etapa 3
+## 5. Alternativa gratuita implementada: Cloudflare Workers + Firebase Spark (`worker/`)
+
+Para mantener Firebase en el plan gratuito **Spark** (sin tarjeta ni plan Blaze), se implementó el backend equivalente en `worker/`:
+
+- **Reutilización directa**: importa `functions/src/types.ts`, `functions/src/entitlementProcessor.ts`, `functions/src/providers/revenueCat.ts` y `functions/src/providers/mercadoPago.ts` sin duplicar reglas de negocio.
+- **Endpoints**: `POST /revenueCatWebhook`, `POST /mercadoPagoWebhook`, `POST /createMercadoPagoCheckout`, `GET /health`.
+- **Firestore REST API v1 ACID** (`worker/src/firestoreRestStore.ts`): usa `beginTransaction`, lecturas dentro de transacción, `commit`, `rollback` y reintentos ante conflictos `409`.
+- **OAuth2 Service Account** (`worker/src/webCrypto.ts`): firma RS256 con Web Crypto API y caché en memoria (~50 min).
+- **JWT + App Check** (`worker/src/firebaseJwt.ts`): validación RS256 con `jose` contra los JWKS oficiales de Google.
+- **Limitaciones documentadas**:
+  1. Google Cloud IAM no permite restringir una Service Account por colección específica en Firestore; el rol mínimo estándar es `roles/datastore.user` (acceso solo a Firestore del proyecto, sin Auth/Storage/Billing).
+  2. La verificación JWT sin estado equivale a `verifyIdToken(token, false)` (comprobar revocación inmediata de sesión requiere activar el hook `getTokensValidAfterSeconds` contra Identity Toolkit).
+  3. Cloudflare Workers Free incluye 100,000 req/día y 10 ms de CPU por petición (la espera de `fetch()` no consume CPU).
+
+## 6. Pendientes de configuración manual antes de activar cobros reales
 
 1. **Plan Firebase Blaze**: habilitar facturación en el proyecto Firebase para desplegar Cloud Functions Gen 2 y permitir salidas HTTP a RevenueCat y Mercado Pago.
 2. **Precios definitivos de Windows (Mercado Pago)**: aprobar importes y moneda definitivos para `pro_mensual` y `pro_anual` en la configuración centralizada (`functions/src/types.ts` y `src/config/proConfig.ts`).

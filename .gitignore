@@ -14,3 +14,6 @@ ios/App/App/GoogleService-Info.plist
 *.jks
 *.keystore
 *.log
+.wrangler/
+.dev.vars
+worker/.dev.vars
