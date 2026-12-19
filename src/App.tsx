@@ -3,7 +3,6 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
-import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSyncStore } from '@/core/store/useSyncStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
@@ -11,7 +10,6 @@ import { AccountMergeModal } from '@/features/auth/AccountMergeModal';
 import { ByteLabView } from '@/features/byte-lab/ByteLabView';
 import { LessonPlayer } from '@/features/exercises/LessonPlayer';
 import type { Lesson } from '@/features/exercises/schema';
-import { HomeDashboardView } from '@/features/home/HomeDashboardView';
 import { LearningPathView } from '@/features/learning-path/LearningPathView';
 import { AppShell, type NavTab } from '@/features/navigation/AppShell';
 import { LocalAuthView } from '@/features/onboarding/LocalAuthView';
@@ -43,8 +41,8 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
       typeof window !== 'undefined' &&
       (window.location.pathname === '/byte-lab' || window.location.hash === '#/byte-lab')
   );
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
-  const [selectedCourseToOpen, setSelectedCourseToOpen] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<NavTab>('learn');
+  const [coursePickerRequest, setCoursePickerRequest] = useState(0);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [activeSession, setActiveSession] = useState<{
     lesson: Lesson;
@@ -79,10 +77,11 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
         window.matchMedia?.('(prefers-color-scheme: dark)').matches)
         ? 'dark'
         : 'light';
+    document.documentElement.setAttribute('data-theme', resolved);
     void syncNativeStatusBar(resolved);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', resolved === 'dark' ? '#131F24' : '#FFFFFF');
+      meta.setAttribute('content', resolved === 'dark' ? '#1B1A1F' : '#FFF8EE');
     }
   }, [theme]);
 
@@ -101,8 +100,8 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
         setShowOnboarding(false);
         return true;
       }
-      if (activeTab !== 'home') {
-        setActiveTab('home');
+      if (activeTab !== 'learn') {
+        setActiveTab('learn');
         return true;
       }
       const now = Date.now();
@@ -196,32 +195,22 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
           onExit={() => setActiveSession(null)}
         />
       ) : (
-        <AppShell activeTab={activeTab} onSelectTab={setActiveTab}>
+        <AppShell
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onOpenCoursePicker={() => setCoursePickerRequest((n) => n + 1)}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
             >
-              {activeTab === 'home' && (
-                <HomeDashboardView
-                  onNavigate={(tab) => {
-                    if (tab === 'learn') setSelectedCourseToOpen(null);
-                    setActiveTab(tab);
-                  }}
-                  onStartLesson={handleStartLesson}
-                  onOpenCourse={(courseId) => {
-                    useProgressStore.getState().setActiveCourse(courseId);
-                    setSelectedCourseToOpen(courseId);
-                    setActiveTab('learn');
-                  }}
-                />
-              )}
               {activeTab === 'learn' && (
                 <LearningPathView
-                  initialCourseId={selectedCourseToOpen}
+                  openCoursePickerSignal={coursePickerRequest}
                   onStartLesson={handleStartLesson}
                 />
               )}

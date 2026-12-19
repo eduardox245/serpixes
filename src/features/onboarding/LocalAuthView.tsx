@@ -104,17 +104,7 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 sm:px-8 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] bg-[#090E1A] text-[#EEF4FF] relative overflow-hidden">
-      {/* Subtle ambient glow (no excessive neon) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-1/4 left-10 w-80 h-80 rounded-full bg-[#1FD2B2]/10 blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 right-10 w-80 h-80 rounded-full bg-[#7C5CFF]/12 blur-[120px]"
-      />
-
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 sm:px-8 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] bg-[var(--bg-canvas)] text-[var(--text-primary)] relative overflow-hidden">
       {/* Mobile centered brand header */}
       <div className="lg:hidden flex items-center justify-center gap-2.5 pb-4">
         <img
@@ -125,71 +115,58 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
           className="rounded-[9px]"
           aria-hidden="true"
         />
-        <span className="font-display font-black text-xl tracking-wider uppercase text-[#1FD2B2]">
+        <span className="font-display font-extrabold text-xl tracking-tight text-[var(--text-primary)]">
           {BRAND.appName}
         </span>
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="w-full max-w-[1060px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10"
+        transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+        className="w-full max-w-[1020px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10"
       >
-        {/* LEFT COLUMN (desktop-login & mobile-login hero) */}
+        {/* LEFT COLUMN */}
         <div className="lg:col-span-6 flex flex-col items-center text-center space-y-5">
           {/* Desktop Brand Logo */}
           <div className="hidden lg:flex items-center gap-3 self-start">
             <img
               src="./icons/app-icon-small.svg"
               alt=""
-              width={38}
-              height={38}
+              width={36}
+              height={36}
               className="rounded-[10px]"
               aria-hidden="true"
             />
-            <span className="font-display font-black text-2xl tracking-wider uppercase text-[#1FD2B2]">
+            <span className="font-display font-extrabold text-2xl tracking-tight text-[var(--text-primary)]">
               {BRAND.appName}
             </span>
           </div>
 
-          <div className="relative py-2 flex items-center justify-center">
-            <div
-              aria-hidden="true"
-              className="absolute w-52 h-52 rounded-full bg-[#1FD2B2]/16 blur-3xl"
-            />
-            <Mascot mood="greeting" size={208} followCursor />
+          <div className="py-2 flex items-center justify-center">
+            <Mascot mood="greeting" size={196} followCursor />
           </div>
 
           <div className="space-y-2 max-w-md">
-            <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight leading-tight text-[#EEF4FF]">
-              ¡Aprende a programar paso a paso!
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[var(--text-primary)]">
+              Aprende a programar paso a paso
             </h1>
-            <p className="text-sm sm:text-base font-medium text-[#94A6C9]">
+            <p className="text-sm sm:text-base font-medium text-[var(--text-secondary)]">
               Aprende, practica y alcanza tus metas con Byte.
             </p>
           </div>
-
-          {/* Decorative 3-node journey line matching desktop-login */}
-          <div className="hidden lg:flex items-center gap-6 pt-2" aria-hidden="true">
-            <span className="w-3.5 h-3.5 rounded-full bg-[#1FD2B2]" />
-            <span className="w-12 border-t-2 border-dashed border-[#283B5E]" />
-            <span className="w-3.5 h-3.5 rounded-full bg-[#FF8A3D]" />
-            <span className="w-12 border-t-2 border-dashed border-[#283B5E]" />
-            <span className="w-3.5 h-3.5 rounded-full bg-[#7C5CFF]" />
-          </div>
         </div>
 
-        {/* RIGHT COLUMN: Profile Selection Card (desktop-login & mobile-login) */}
-        <div className="lg:col-span-6 w-full max-w-[460px] mx-auto">
-          <div className="rounded-[26px] bg-[#111A2E] border border-[#283B5E] p-6 sm:p-7 shadow-[var(--shadow-lg)] space-y-5">
+        {/* RIGHT COLUMN: Profile Selection Card */}
+        <div className="lg:col-span-6 w-full max-w-[440px] mx-auto">
+          <div className="rounded-[24px] bg-[var(--bg-surface)] p-6 sm:p-7 space-y-5">
             {profiles.length > 0 ? (
               <>
                 <div className="text-center space-y-1">
-                  <h2 className="font-display text-2xl font-black text-[#EEF4FF]">
+                  <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
                     ¡Bienvenido de nuevo!
                   </h2>
-                  <p className="text-xs font-semibold text-[#94A6C9]">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
                     Elige tu perfil local para continuar aprendiendo
                   </p>
                 </div>
@@ -210,14 +187,14 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                           handleEnterProfile(profile.id, profile.name, profile.dailyGoalXp)
                         }
                         className={[
-                          'relative rounded-[18px] p-4 flex flex-col items-center text-center gap-2 transition-all cursor-pointer border-2',
+                          'relative rounded-[18px] p-4 flex flex-col items-center text-center gap-2 transition-colors cursor-pointer border-2',
                           isSel
-                            ? 'bg-[#192642] border-[#1FD2B2] shadow-[0_0_20px_rgba(31,210,178,0.2)]'
-                            : 'bg-[#152038] border-[#283B5E] hover:border-[#7C5CFF]/60',
+                            ? 'bg-[var(--brand-primary-soft)] border-[var(--trail-progress)]'
+                            : 'bg-[var(--bg-surface-muted)] border-transparent hover:border-[var(--border-strong)]',
                         ].join(' ')}
                       >
                         <div className="relative">
-                          <div className="w-14 h-14 rounded-full bg-[#090E1A] border-2 border-[#283B5E] flex items-center justify-center overflow-hidden">
+                          <div className="w-14 h-14 rounded-full bg-[var(--bg-surface)] flex items-center justify-center overflow-hidden">
                             <img
                               src="./icons/app-icon-small.svg"
                               alt=""
@@ -227,19 +204,19 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                               aria-hidden="true"
                             />
                           </div>
-                          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#F3B93B] text-[#1A1205] text-[10px] font-black whitespace-nowrap">
+                          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[var(--accent-warm)] text-[var(--accent-warm-text)] text-[10px] font-extrabold whitespace-nowrap">
                             Nivel {currentLevel}
                           </span>
                         </div>
 
                         <div className="pt-1 min-w-0 w-full">
-                          <p className="font-display font-extrabold text-sm text-[#EEF4FF] truncate">
+                          <p className="font-display font-extrabold text-sm text-[var(--text-primary)] truncate">
                             {profile.name}
                           </p>
-                          <p className="text-[11px] font-semibold text-[#94A6C9] flex items-center justify-center gap-1 mt-0.5">
+                          <p className="text-[11px] font-semibold text-[var(--text-secondary)] flex items-center justify-center gap-1 mt-0.5">
                             <span>{GOAL_SHORT[profile.goal]}</span>
                             <span>·</span>
-                            <Flame className="w-3 h-3 text-[#FF8A3D] fill-current inline" />
+                            <Flame className="w-3 h-3 text-[var(--color-streak)] fill-current inline" />
                             <span>{streakDays}d</span>
                           </p>
                         </div>
@@ -254,23 +231,23 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                       soundEngine.tap();
                       onStartOnboarding();
                     }}
-                    className="rounded-[18px] p-4 flex flex-col items-center justify-center text-center gap-2 border-2 border-dashed border-[#283B5E] hover:border-[#1FD2B2] bg-[#0D1528]/60 hover:bg-[#152038] transition-all cursor-pointer min-h-[146px]"
+                    className="rounded-[18px] p-4 flex flex-col items-center justify-center text-center gap-2 border-2 border-dashed border-[var(--border-strong)] hover:border-[var(--trail-progress)] bg-transparent hover:bg-[var(--bg-surface-muted)]/60 transition-colors cursor-pointer min-h-[146px]"
                   >
-                    <span className="w-11 h-11 rounded-full border-2 border-[#1FD2B2] text-[#1FD2B2] flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-full bg-[var(--bg-surface-muted)] text-[var(--trail-progress)] flex items-center justify-center">
                       <Plus className="w-5 h-5" />
                     </span>
                     <div>
-                      <p className="font-display text-xs font-extrabold text-[#EEF4FF]">
+                      <p className="font-display text-xs font-extrabold text-[var(--text-primary)]">
                         Crear otro perfil
                       </p>
-                      <p className="text-[10px] font-semibold text-[#94A6C9]">
+                      <p className="text-[10px] font-semibold text-[var(--text-secondary)]">
                         Agregar programador
                       </p>
                     </div>
                   </button>
                 </div>
 
-                {/* Primary Violet CTA: Continuar como <Nombre> */}
+                {/* Single Primary Coral CTA: Continuar como <Nombre> */}
                 {selectedProfile && (
                   <button
                     type="button"
@@ -281,7 +258,7 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                         selectedProfile.dailyGoalXp
                       )
                     }
-                    className="w-full py-3.5 px-5 rounded-[14px] bg-[#7C5CFF] hover:bg-[#8F74FF] border-b-[4px] border-[#5A39D6] active:translate-y-[2px] active:border-b-[2px] text-white font-display font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(124,92,255,0.32)] transition-all cursor-pointer"
+                    className="w-full min-h-[52px] py-3.5 px-5 rounded-[16px] bg-[var(--action-primary)] hover:bg-[var(--action-primary-hover)] border-b-[4px] border-[var(--action-primary-depth)] active:translate-y-[2px] active:border-b-[2px] text-[var(--action-primary-text)] font-display font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <span>Continuar como {selectedProfile.name}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -291,38 +268,38 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
             ) : (
               <>
                 <div className="text-center space-y-1">
-                  <h2 className="font-display text-2xl font-black text-[#EEF4FF]">
+                  <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
                     ¡Empieza tu aventura!
                   </h2>
-                  <p className="text-xs font-semibold text-[#94A6C9]">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
                     Crea tu perfil gratis en menos de un minuto
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[#192642] border border-[#283B5E]">
-                    <div className="w-10 h-10 rounded-[12px] bg-[#1FD2B2]/18 text-[#1FD2B2] flex items-center justify-center shrink-0">
+                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[var(--bg-surface-muted)]">
+                    <div className="w-10 h-10 rounded-[12px] bg-[var(--brand-primary-soft)] text-[var(--trail-progress)] flex items-center justify-center shrink-0">
                       <HardDrive className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="text-sm font-extrabold text-[#EEF4FF]">
+                      <p className="text-sm font-extrabold text-[var(--text-primary)]">
                         Sin cuenta ni contraseñas
                       </p>
-                      <p className="text-xs font-medium text-[#94A6C9]">
+                      <p className="text-xs font-medium text-[var(--text-secondary)]">
                         Tu perfil, rachas y progreso se guardan en tu dispositivo y funcionan sin internet.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[#192642] border border-[#283B5E]">
-                    <div className="w-10 h-10 rounded-[12px] bg-[#7C5CFF]/20 text-[#9B82FF] flex items-center justify-center shrink-0">
+                  <div className="flex items-start gap-3 p-3.5 rounded-[16px] bg-[var(--bg-surface-muted)]">
+                    <div className="w-10 h-10 rounded-[12px] bg-[var(--brand-secondary-soft)] text-[var(--accent-warm-depth)] flex items-center justify-center shrink-0">
                       <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="text-sm font-extrabold text-[#EEF4FF]">
+                      <p className="text-sm font-extrabold text-[var(--text-primary)]">
                         Pensado para empezar desde cero
                       </p>
-                      <p className="text-xs font-medium text-[#94A6C9]">
+                      <p className="text-xs font-medium text-[var(--text-secondary)]">
                         Lecciones cortas con ejemplos reales y práctica guiada con Byte.
                       </p>
                     </div>
@@ -335,7 +312,7 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                     soundEngine.tap();
                     onStartOnboarding();
                   }}
-                  className="w-full py-3.5 px-5 rounded-[14px] bg-[#7C5CFF] hover:bg-[#8F74FF] border-b-[4px] border-[#5A39D6] active:translate-y-[2px] active:border-b-[2px] text-white font-display font-black text-base flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(124,92,255,0.32)] transition-all cursor-pointer"
+                  className="w-full min-h-[52px] py-3.5 px-5 rounded-[16px] bg-[var(--action-primary)] hover:bg-[var(--action-primary-hover)] border-b-[4px] border-[var(--action-primary-depth)] active:translate-y-[2px] active:border-b-[2px] text-[var(--action-primary-text)] font-display font-extrabold text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <span>Empezar ahora</span>
                   <ArrowRight className="w-5 h-5" />
@@ -350,7 +327,7 @@ export function LocalAuthView({ onStartOnboarding }: LocalAuthViewProps) {
                 soundEngine.tap();
                 setShowGoogleModal(true);
               }}
-              className="w-full py-3.5 px-5 rounded-[14px] bg-[#192642] hover:bg-[#223459] border border-[#283B5E] text-[#EEF4FF] font-display font-extrabold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer"
+              className="w-full min-h-[48px] py-3 px-5 rounded-[16px] bg-[var(--bg-surface-muted)] hover:bg-[var(--trail-empty)] text-[var(--text-primary)] font-display font-extrabold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer"
             >
               <GoogleGIcon />
               <span>Continuar con Google</span>

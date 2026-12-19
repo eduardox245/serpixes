@@ -56,11 +56,8 @@ interface LessonPlayerProps {
   onExit: () => void;
 }
 
-function getUnitTheme(unitId: string): { accent: string; depth: string } {
-  if (unitId === 'fund-u2') return { accent: '#2672F0', depth: '#174EB0' };
-  if (unitId === 'py-u1') return { accent: '#129A67', depth: '#0A6E48' };
-  if (unitId === 'py-u2') return { accent: '#E86F0C', depth: '#A84B00' };
-  return { accent: '#6A4FE8', depth: '#4930B8' };
+function getUnitTheme(): { accent: string; depth: string } {
+  return { accent: 'var(--trail-progress)', depth: 'var(--trail-progress-depth)' };
 }
 
 function getInitialBlankCount(exercise: Exercise): number {
@@ -242,7 +239,7 @@ export function LessonPlayer({
           particleCount: 24,
           spread: 50,
           origin: { y: 0.78 },
-          colors: ['#0D9488', '#2563EB', '#F97316'],
+          colors: ['#2FC88A', '#FF6B57', '#F2B544'],
         });
       }
     } catch {
@@ -451,7 +448,7 @@ export function LessonPlayer({
     return <LessonSummary stats={summaryStats} onFinish={onExit} />;
   }
 
-  const unitTheme = getUnitTheme(lesson.unitId);
+  const unitTheme = getUnitTheme();
   const progressPct =
     theoryStep === 0
       ? 4
@@ -509,13 +506,13 @@ export function LessonPlayer({
       }
     >
       {/* Top Bar: Close + Thick High-Contrast Progress Bar + Hearts */}
-      <header className="sticky top-0 z-20 bg-[var(--bg-surface-elevated)] border-b-2 border-[var(--border-subtle)]">
-        <div className="max-w-[1100px] mx-auto px-4 h-16 flex items-center gap-3.5">
+      <header className="sticky top-0 z-20 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]">
+        <div className="max-w-[760px] mx-auto px-4 h-16 flex items-center gap-3.5">
           <button
             type="button"
             onClick={() => setShowExitConfirm(true)}
             aria-label="Salir de la lección"
-            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] cursor-pointer"
+            className="p-2 min-h-[48px] min-w-[48px] flex items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] cursor-pointer transition-colors"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -524,9 +521,7 @@ export function LessonPlayer({
             <ProgressBar
               value={progressPct}
               label={`Ejercicio ${currentIndex + 1} de ${lesson.exercises.length}`}
-              colorVar={
-                status === 'correct' ? 'var(--semantic-success)' : unitTheme.accent
-              }
+              colorVar="var(--trail-progress)"
               heightClass="h-4"
             />
           </div>
@@ -733,10 +728,7 @@ export function LessonPlayer({
               >
                 {/* Compact Meta Row: Counter + Reopen Theory + Report + Combo */}
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span
-                    className="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider text-white"
-                    style={{ backgroundColor: unitTheme.accent }}
-                  >
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                     Ejercicio {currentIndex + 1} de {lesson.exercises.length}
                   </span>
 
@@ -968,11 +960,11 @@ export function LessonPlayer({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 20, opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="bg-[var(--bg-surface-elevated)] border-t-2 border-[var(--border-subtle)] px-4 py-3.5"
+              className="bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-4 py-3.5"
             >
-              <div className="max-w-[1100px] mx-auto flex justify-end">
+              <div className="max-w-[660px] mx-auto flex justify-end">
                 <motion.div
-                  className="w-full lg:max-w-[560px]"
+                  className="w-full"
                   animate={canCheck ? { scale: [1, 1.02, 1] } : undefined}
                   transition={{ duration: 0.25 }}
                 >
@@ -1007,13 +999,13 @@ export function LessonPlayer({
               role="status"
               aria-live="assertive"
               className={[
-                'border-t-4 px-4 py-4 shadow-[var(--shadow-lg)]',
+                'border-t-4 px-4 py-4',
                 status === 'correct'
-                  ? 'bg-[var(--semantic-success)] border-[var(--semantic-success-depth)] text-white'
-                  : 'bg-[var(--semantic-danger)] border-[var(--semantic-danger-depth)] text-white',
+                  ? 'bg-[var(--semantic-success)] border-[var(--semantic-success-depth)] text-[var(--semantic-success-text)]'
+                  : 'bg-[var(--semantic-danger)] border-[var(--semantic-danger-depth)] text-[var(--semantic-danger-text)]',
               ].join(' ')}
             >
-              <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="max-w-[760px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <Mascot
                     mood={
@@ -1043,13 +1035,13 @@ export function LessonPlayer({
                           initial={{ y: 8, opacity: 0, scale: 0.8 }}
                           animate={{ y: 0, opacity: 1, scale: 1 }}
                           transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                          className="px-2.5 py-0.5 rounded-full bg-white/25 text-white text-xs font-extrabold"
+                          className="px-2.5 py-0.5 rounded-full bg-black/15 text-xs font-extrabold"
                         >
                           +{exercise.xp} XP
                         </motion.span>
                       )}
                     </div>
-                    <p className="text-sm sm:text-base font-bold text-white/95 leading-snug">
+                    <p className="text-sm sm:text-base font-bold opacity-95 leading-snug">
                       <InlineCodeText text={validation?.message ?? ''} />
                     </p>
                   </div>

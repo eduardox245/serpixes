@@ -42,15 +42,12 @@ describe('App Phase 1 Core Flows', () => {
     expect(await screen.findByText('Guarda tu progreso')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Más tarde/i }));
 
-    // 3. Inside App: Home Dashboard -> open active course -> open Unit 1 -> open lesson modal
-    expect((await screen.findAllByText('¡Hola, Sofía!')).length).toBeGreaterThan(0);
+    // 3. Inside App: Lands directly on Learn ("El Rastro de Byte") -> Unit 1 -> open lesson modal
+    expect((await screen.findAllByText('Fundamentos de Programación')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('0 / 100 XP').length).toBeGreaterThan(0);
-
-    fireEvent.click(screen.getAllByRole('button', { name: /Fundamentos de Programación/i })[0]);
     expect(await screen.findByText('Pensar en pasos y guardar datos')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Pensar en pasos y guardar datos/i }));
 
-    // Open & close lesson modal
+    // Open & close lesson modal directly from Byte's serpentine trail
     fireEvent.click(await screen.findByRole('button', { name: /Pensar paso a paso/i }));
     expect(await screen.findByRole('button', { name: /Empezar lección/i })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Cerrar' })[0]);
@@ -61,7 +58,7 @@ describe('App Phase 1 Core Flows', () => {
 
     // 5. Navigate to Logros
     fireEvent.click(screen.getAllByRole('button', { name: /Logros/i })[0]);
-    expect(await screen.findByText('Logros e insignias')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Logros' })).toBeInTheDocument();
 
     // 6. Navigate to Perfil, toggle Dark Mode, and switch profile
     fireEvent.click(screen.getAllByRole('button', { name: /Perfil/i })[0]);

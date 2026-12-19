@@ -191,114 +191,99 @@ export function ProfileView() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Hero Banner de Estudiante de Programación */}
-      <div className="relative overflow-hidden rounded-[24px] bg-[#102924] text-[#EEFCF7] border-2 border-[#1E4A40] border-b-[6px] border-b-[#081A16] p-5 sm:p-6 shadow-[var(--shadow-md)]">
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none opacity-10"
-          viewBox="0 0 600 180"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle cx="540" cy="30" r="70" fill="#3DDC97" />
-          <circle cx="480" cy="170" r="55" fill="#FF8A24" />
-          <text x="410" y="74" fill="#3DDC97" fontSize="34" fontWeight="800" fontFamily="monospace">
-            {'{ }'}
-          </text>
-          <text x="500" y="128" fill="#FFC93C" fontSize="26" fontWeight="800" fontFamily="monospace">
-            {'/>'}
-          </text>
-        </svg>
-
-        <div className="relative z-10 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="relative shrink-0">
-              {authUser?.photoURL ? (
-                <div className="w-16 h-16 rounded-2xl p-1 bg-gradient-to-br from-[#3DDC97] via-[#FF8A24] to-[#7C63FF]">
-                  <img
-                    src={authUser.photoURL}
-                    alt={authUser.displayName ?? 'Foto de perfil'}
-                    className="w-full h-full rounded-[12px] object-cover bg-[#102924]"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              ) : (
-                <div className="w-16 h-16 rounded-2xl bg-[#183C34] border-2 border-[#3DDC97]/50 flex items-center justify-center">
-                  <Mascot mood="happy" size={56} />
-                </div>
-              )}
-              <span
-                className="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border-2 border-[#102924] bg-[#3DDC97] text-[#062419]"
-              >
-                Nv. {Math.max(1, Math.floor(xp / 150) + 1)}
-              </span>
-            </div>
-
-            <div className="min-w-0 space-y-1">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white truncate">
-                {authUser?.displayName || activeProfile?.name || 'Tu perfil'}
-              </h1>
-              <p className="text-xs font-semibold text-[#98D4C2] truncate">
-                {authUser?.email || 'Perfil local guardado en este dispositivo (offline-first)'}
-              </p>
-              <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#3DDC97]/20 border border-[#3DDC97]/40 text-[#3DDC97] text-[11px] font-extrabold">
-                  <Zap className="w-3 h-3" aria-hidden="true" />
-                  <span>Nivel {Math.max(1, Math.floor(xp / 150) + 1)} · Programador en camino</span>
-                </span>
-                {authUser && <SyncStatusBadge interactive />}
+    <div className="space-y-8">
+      {/* Minimalist Profile Header */}
+      <header className="flex items-center justify-between gap-4 flex-wrap pb-2">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="relative shrink-0">
+            {authUser?.photoURL ? (
+              <img
+                src={authUser.photoURL}
+                alt={authUser.displayName ?? 'Foto de perfil'}
+                className="w-16 h-16 rounded-[20px] object-cover bg-[var(--bg-surface-muted)]"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-[20px] bg-[var(--bg-surface)] flex items-center justify-center">
+                <Mascot mood="happy" size={56} />
               </div>
-            </div>
+            )}
+            <span className="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--trail-progress)] text-[var(--brand-primary-text)]">
+              Nv. {Math.max(1, Math.floor(xp / 150) + 1)}
+            </span>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              signOut();
-              pushToast('Sesión local cerrada. Tus datos siguen guardados en este dispositivo.', 'info');
-            }}
-          >
-            <LogOut className="w-4 h-4" aria-hidden="true" />
-            <span>Cambiar perfil</span>
-          </Button>
+          <div className="min-w-0 space-y-0.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)] truncate">
+              {authUser?.displayName || activeProfile?.name || 'Tu perfil'}
+            </h1>
+            <p className="text-xs font-semibold text-[var(--text-secondary)] truncate">
+              {authUser?.email || 'Perfil local en este dispositivo'}
+            </p>
+            {authUser && (
+              <div className="pt-1">
+                <SyncStatusBadge interactive />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            signOut();
+            pushToast('Sesión local cerrada. Tus datos siguen guardados en este dispositivo.', 'info');
+          }}
+        >
+          <LogOut className="w-4 h-4" aria-hidden="true" />
+          <span>Cambiar perfil</span>
+        </Button>
+      </header>
+
+      {/* Clean 4-Metric Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="rounded-[20px] bg-[var(--bg-surface)] p-4 text-center space-y-1">
+          <Zap className="w-5 h-5 mx-auto text-[var(--accent-warm)]" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold text-[var(--text-primary)] tabular-nums">
+            {xp}
+          </p>
+          <p className="text-xs font-bold text-[var(--text-secondary)]">XP total</p>
+        </div>
+        <div className="rounded-[20px] bg-[var(--bg-surface)] p-4 text-center space-y-1">
+          <Flame className="w-5 h-5 mx-auto text-[var(--color-streak)] fill-current" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold text-[var(--text-primary)] tabular-nums">
+            {streakDays}
+          </p>
+          <p className="text-xs font-bold text-[var(--text-secondary)]">Días de racha</p>
+        </div>
+        <div className="rounded-[20px] bg-[var(--bg-surface)] p-4 text-center space-y-1">
+          <Award className="w-5 h-5 mx-auto text-[var(--trail-progress)]" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold text-[var(--text-primary)] tabular-nums">
+            {completedCount}
+          </p>
+          <p className="text-xs font-bold text-[var(--text-secondary)]">Lecciones</p>
+        </div>
+        <div className="rounded-[20px] bg-[var(--bg-surface)] p-4 text-center space-y-1">
+          <Crown className="w-5 h-5 mx-auto text-[var(--accent-warm)]" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold text-[var(--text-primary)] tabular-nums">
+            {crownsCount}
+          </p>
+          <p className="text-xs font-bold text-[var(--text-secondary)]">Coronas</p>
         </div>
       </div>
 
-      {/* Tarjeta de Cuenta de Google (marco ilustrado + insignia de plan + sincronización) */}
-      <Card
-        variant="elevated"
-        className="p-4 sm:p-5 border-2 border-[var(--brand-primary)]/30 bg-[var(--bg-surface-elevated)]"
-      >
+      {/* Cuenta y sincronización */}
+      <section className="rounded-[20px] bg-[var(--bg-surface)] p-5">
         {authUser ? (
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="relative shrink-0">
-                <div className="w-14 h-14 rounded-2xl p-0.5 bg-gradient-to-br from-[var(--brand-primary)] via-[var(--brand-secondary)] to-[var(--action-primary)]">
-                  {authUser.photoURL ? (
-                    <img
-                      src={authUser.photoURL}
-                      alt={authUser.displayName ?? 'Foto de perfil'}
-                      className="w-full h-full rounded-[14px] object-cover bg-[var(--bg-surface)]"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="w-full h-full rounded-[14px] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--brand-primary)]">
-                      <User className="w-6 h-6" aria-hidden="true" />
-                    </div>
-                  )}
-                </div>
-                <span
-                  className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border-2 border-[var(--bg-surface-elevated)] bg-[#1FD2B2] text-[#062419]"
-                  title="Edición gratuita"
-                >
-                  Gratis
-                </span>
+              <div className="w-11 h-11 rounded-[14px] bg-[var(--brand-primary-soft)] text-[var(--trail-progress)] flex items-center justify-center shrink-0">
+                <User className="w-5 h-5" aria-hidden="true" />
               </div>
-
               <div className="min-w-0">
-                <p className="text-base font-extrabold text-[var(--text-primary)] truncate">
-                  {authUser.displayName || activeProfile?.name || 'Tu cuenta'}
+                <p className="text-sm font-extrabold text-[var(--text-primary)] truncate">
+                  Cuenta de Google conectada
                 </p>
                 {authUser.email && (
                   <p className="text-xs text-[var(--text-secondary)] truncate">
@@ -306,13 +291,10 @@ export function ProfileView() {
                   </p>
                 )}
                 {authAccessStatus === 'unauthorized' && (
-                  <p className="text-xs font-semibold text-[#FF8A3D] mt-1">
+                  <p className="text-xs font-semibold text-[var(--color-streak)] mt-1">
                     Cuenta sin invitación activa en la nube. Tu progreso local sigue disponible en este dispositivo.
                   </p>
                 )}
-                <div className="mt-1.5">
-                  <SyncStatusBadge interactive />
-                </div>
               </div>
             </div>
 
@@ -328,20 +310,15 @@ export function ProfileView() {
         ) : (
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] flex items-center justify-center shrink-0">
-                <CloudOff className="w-6 h-6" aria-hidden="true" />
+              <div className="w-11 h-11 rounded-[14px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                <CloudOff className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm font-extrabold text-[var(--text-primary)]">
-                    Guarda tu progreso en la nube
-                  </p>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">
-                    Solo local · Free
-                  </span>
-                </div>
+                <p className="text-sm font-extrabold text-[var(--text-primary)]">
+                  Guarda tu progreso en la nube
+                </p>
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Conecta tu cuenta de Google cuando quieras para no perder tus rachas al cambiar de dispositivo.
+                  Conecta tu cuenta de Google cuando quieras para sincronizar tus rachas.
                 </p>
               </div>
             </div>
@@ -356,7 +333,7 @@ export function ProfileView() {
             </Button>
           </div>
         )}
-      </Card>
+      </section>
 
       {/* Modal para conectar cuenta de Google desde Perfil */}
       <Modal
@@ -408,30 +385,6 @@ export function ProfileView() {
         </div>
       </Modal>
 
-      {/* Key Metrics — 4 vibrant color-coded 3D stat tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-[20px] bg-[#19B57D] text-white border-b-[5px] border-[#0E7D55] p-4 text-center shadow-[var(--shadow-sm)]">
-          <Zap className="w-6 h-6 mx-auto mb-1 text-[#FFF3D6]" aria-hidden="true" />
-          <p className="font-display text-2xl font-extrabold">{xp}</p>
-          <p className="text-xs font-extrabold opacity-90">XP total</p>
-        </div>
-        <div className="rounded-[20px] bg-[#FF8A24] text-[#2B1400] border-b-[5px] border-[#C75A00] p-4 text-center shadow-[var(--shadow-sm)]">
-          <Flame className="w-6 h-6 mx-auto mb-1 fill-current" aria-hidden="true" />
-          <p className="font-display text-2xl font-extrabold">{streakDays}</p>
-          <p className="text-xs font-extrabold opacity-85">Días de racha</p>
-        </div>
-        <div className="rounded-[20px] bg-[#7C63FF] text-white border-b-[5px] border-[#5036C7] p-4 text-center shadow-[var(--shadow-sm)]">
-          <Award className="w-6 h-6 mx-auto mb-1 text-[#FFC93C]" aria-hidden="true" />
-          <p className="font-display text-2xl font-extrabold">{completedCount}</p>
-          <p className="text-xs font-extrabold opacity-90">Lecciones</p>
-        </div>
-        <div className="rounded-[20px] bg-[#FFC93C] text-[#2A1B00] border-b-[5px] border-[#C48200] p-4 text-center shadow-[var(--shadow-sm)]">
-          <Crown className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
-          <p className="font-display text-2xl font-extrabold">{crownsCount}</p>
-          <p className="text-xs font-extrabold opacity-85">Coronas</p>
-        </div>
-      </div>
-
       {/* Streak Calendar */}
       <StreakCalendar activeDays={activeDaysHistory} frozenDays={frozenDaysHistory} />
 
@@ -479,25 +432,25 @@ export function ProfileView() {
                   id: 'light',
                   label: 'Claro',
                   icon: Sun,
-                  bg: '#EAF0FF',
-                  card: '#FFFFFF',
-                  accent: '#F27A0E',
+                  bg: '#FFF8EE',
+                  card: '#FFFDF8',
+                  accent: '#FF6B57',
                 },
                 {
                   id: 'dark',
                   label: 'Oscuro',
                   icon: Moon,
-                  bg: '#12152A',
-                  card: '#1D2140',
-                  accent: '#FF8A24',
+                  bg: '#1B1A1F',
+                  card: '#232228',
+                  accent: '#3DDC97',
                 },
                 {
                   id: 'system',
                   label: 'Sistema',
                   icon: Smartphone,
-                  bg: '#6A4FE8',
-                  card: '#F8FAFF',
-                  accent: '#3D8BFF',
+                  bg: '#EADFCB',
+                  card: '#232228',
+                  accent: '#F2B544',
                 },
               ] as {
                 id: ThemeMode;

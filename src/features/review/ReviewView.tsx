@@ -7,7 +7,6 @@ import { ByteCompanionView } from '@/features/byte-companion/ByteCompanionView';
 import { GlossaryView } from '@/features/glossary/GlossaryView';
 import { SandboxView } from '@/features/sandbox/SandboxView';
 import { Button } from '@/shared/components/Button';
-import { Card } from '@/shared/components/Card';
 import { Mascot } from '@/shared/components/Mascot';
 import { Tabs } from '@/shared/components/Tabs';
 
@@ -88,27 +87,24 @@ export function ReviewView({ onStartLesson }: ReviewViewProps = {}) {
   }, [reviewQueue]);
 
   return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[24px] bg-[#694EF2] text-white border-b-[6px] border-[#4A31B5] p-5 sm:p-6 shadow-[var(--shadow-md)] space-y-4">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="shrink-0">
-              <Mascot mood="magnifying" size={80} />
-            </div>
-            <div className="min-w-0">
-              <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wide mb-1">
-                Sin perder vidas
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Práctica</h1>
-              <p className="text-xs sm:text-sm text-[#E4DEFF] mt-0.5">
-                Refuerza errores con repaso espaciado, juega con Byte o experimenta en el Laboratorio.
-              </p>
-            </div>
+    <div className="space-y-8">
+      {/* Minimalist Header */}
+      <header className="space-y-4">
+        <div className="flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+              Práctica
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] mt-1">
+              Repasa sin perder vidas, consulta el glosario o prueba código libre.
+            </p>
           </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--trail-progress)]">
+            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+            Sin perder vidas
+          </span>
         </div>
-      </div>
 
-      <div className="flex justify-start">
         <Tabs
           ariaLabel="Modo de práctica"
           layoutGroupId="practice-tabs"
@@ -116,97 +112,103 @@ export function ReviewView({ onStartLesson }: ReviewViewProps = {}) {
           onChange={setSubTab}
           options={[
             { id: 'review', label: 'Repaso', badge: dueCount },
-            { id: 'byte', label: 'Byte' },
             { id: 'glossary', label: 'Glosario' },
             { id: 'sandbox', label: 'Laboratorio' },
+            { id: 'byte', label: 'Byte' },
           ]}
         />
-      </div>
+      </header>
 
       {subTab === 'byte' ? (
         <ByteCompanionView />
       ) : subTab === 'glossary' ? (
         <GlossaryView />
       ) : subTab === 'review' ? (
-        <div className="space-y-6">
-          {/* Error Review Card */}
-          <Card className="p-6 text-center space-y-4">
+        <div className="space-y-8">
+          {/* Single Primary Action: Repasar tus errores */}
+          <section className="rounded-[24px] bg-[var(--bg-surface)] p-6 sm:p-8 flex flex-col items-center text-center space-y-5">
             <Mascot
               mood={totalQueued > 0 ? 'encouraging' : 'happy'}
-              size={68}
-              className="mx-auto"
+              size={96}
             />
-            <div className="space-y-1">
-              <h2 className="text-lg font-extrabold">
+
+            <div className="space-y-1.5 max-w-md">
+              <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
                 {totalQueued > 0
-                  ? `Tienes ${totalQueued} ${totalQueued === 1 ? 'ejercicio' : 'ejercicios'} para reforzar`
+                  ? `Tienes ${totalQueued} ${totalQueued === 1 ? 'error' : 'errores'} por repasar`
                   : 'Todo al día por hoy'}
               </h2>
-              <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                 {totalQueued > 0
-                  ? 'Practica los ejercicios donde te equivocaste recientemente sin preocuparte por los corazones.'
+                  ? 'Refuerza los ejercicios donde te equivocaste recientemente. En práctica nunca pierdes vidas.'
                   : 'No tienes errores pendientes. Cuando falles un ejercicio en una lección aparecerá aquí automáticamente.'}
               </p>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[var(--semantic-success-soft)] text-[var(--semantic-success)] text-xs font-extrabold">
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span>Modo práctica: nunca pierdes vidas al repasar</span>
-            </div>
-
-            {mistakeLesson && (
-              <div className="pt-2 flex justify-center">
+            {mistakeLesson ? (
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => onStartLesson?.(mistakeLesson, true)}
+                className="w-full sm:w-auto min-w-[240px]"
+              >
+                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                <span>Repasar tus errores</span>
+              </Button>
+            ) : (
+              topicDecks[0] && (
                 <Button
                   variant="primary"
-                  onClick={() => onStartLesson?.(mistakeLesson, true)}
+                  size="lg"
+                  onClick={() => onStartLesson?.(topicDecks[0].lesson, true)}
+                  className="w-full sm:w-auto min-w-[240px]"
                 >
                   <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  <span>Practicar mis errores (sin vidas)</span>
+                  <span>Práctica rápida</span>
                 </Button>
-              </div>
+              )
             )}
-          </Card>
+          </section>
 
-          {/* Practice by Topic */}
+          {/* Short, clean topic list */}
           <section aria-labelledby="practice-topics-heading" className="space-y-3">
             <div className="flex items-center gap-2">
-              <Layers className="w-5 h-5 text-[var(--brand-primary)]" aria-hidden="true" />
-              <h2 id="practice-topics-heading" className="text-base font-extrabold">
+              <Layers className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
+              <h2
+                id="practice-topics-heading"
+                className="text-sm font-extrabold uppercase tracking-wider text-[var(--text-secondary)]"
+              >
                 Práctica por tema
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-[20px] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)] overflow-hidden">
               {topicDecks.map((deck) => (
-                <Card key={deck.id} className="p-4 flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <span
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white"
-                      style={{ backgroundColor: deck.accentHex }}
-                    >
-                      <BookOpen className="w-3 h-3" aria-hidden="true" />
-                      {deck.courseTitle}
-                    </span>
-                    <h3 className="text-base font-extrabold">{deck.title}</h3>
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                      {deck.description}
-                    </p>
+                <div
+                  key={deck.id}
+                  className="p-4 sm:px-5 flex items-center justify-between gap-4 hover:bg-[var(--bg-surface-muted)]/60 transition-colors"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+                      <BookOpen className="w-3.5 h-3.5 shrink-0 text-[var(--trail-progress)]" aria-hidden="true" />
+                      <span>{deck.courseTitle}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{deck.exerciseCount} ejercicios</span>
+                    </div>
+                    <h3 className="text-base font-extrabold text-[var(--text-primary)] leading-snug">
+                      {deck.title}
+                    </h3>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-xs font-bold text-[var(--text-muted)]">
-                      {deck.exerciseCount} ejercicios
-                    </span>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => onStartLesson?.(deck.lesson, true)}
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                      <span>Practicar</span>
-                    </Button>
-                  </div>
-                </Card>
+                  <button
+                    type="button"
+                    onClick={() => onStartLesson?.(deck.lesson, true)}
+                    className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-[14px] bg-[var(--bg-surface-muted)] hover:bg-[var(--trail-empty)] text-[var(--text-primary)] text-sm font-extrabold transition-colors cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                    <span>Practicar</span>
+                  </button>
+                </div>
               ))}
             </div>
           </section>

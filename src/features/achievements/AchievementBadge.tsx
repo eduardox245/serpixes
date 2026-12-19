@@ -15,14 +15,14 @@ interface AchievementBadgeProps {
 }
 
 const PALETTE: Record<BadgeArtworkId, { outer: string; inner: string; accent: string }> = {
-  first_lesson: { outer: '#2563EB', inner: '#DBEAFE', accent: '#1D4ED8' },
-  perfect_score: { outer: '#0D9488', inner: '#CCFBF1', accent: '#0F766E' },
-  first_crown: { outer: '#D97706', inner: '#FEF3C7', accent: '#92400E' },
-  streak_3: { outer: '#EA580C', inner: '#FFEDD5', accent: '#C2410C' },
-  streak_7: { outer: '#E11D48', inner: '#FFE4E6', accent: '#9F1239' },
-  xp_250: { outer: '#0284C7', inner: '#E0F2FE', accent: '#0369A1' },
-  first_review: { outer: '#0D9488', inner: '#CCFBF1', accent: '#115E59' },
-  explorer: { outer: '#2563EB', inner: '#DBEAFE', accent: '#1E40AF' },
+  first_lesson: { outer: '#2FC88A', inner: '#E5F8EF', accent: '#1E9E69' },
+  perfect_score: { outer: '#2FC88A', inner: '#E5F8EF', accent: '#1E9E69' },
+  first_crown: { outer: '#F2B544', inner: '#FDF3DC', accent: '#C48A1E' },
+  streak_3: { outer: '#FF8A24', inner: '#FFF0DF', accent: '#CC6A12' },
+  streak_7: { outer: '#FF6B57', inner: '#FFE9E5', accent: '#D44735' },
+  xp_250: { outer: '#F2B544', inner: '#FDF3DC', accent: '#C48A1E' },
+  first_review: { outer: '#3D8BFF', inner: '#E5F0FF', accent: '#2563EB' },
+  explorer: { outer: '#3D8BFF', inner: '#E5F0FF', accent: '#2563EB' },
 };
 
 export function AchievementBadge({
@@ -32,7 +32,7 @@ export function AchievementBadge({
 }: AchievementBadgeProps) {
   const colors = unlocked
     ? PALETTE[artwork]
-    : { outer: '#94A3B8', inner: '#E2E8F0', accent: '#64748B' };
+    : { outer: '#B8AD99', inner: '#EADFCB', accent: '#8A7F72' };
 
   return (
     <svg

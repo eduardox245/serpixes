@@ -2,94 +2,88 @@
 @import "./tokens.css";
 
 /*
- * Serpixes Design System — "Limpio y Luminoso con Byte"
- * Fondo blanco puro (#FFFFFF) en claro y pizarra carbón (#131F24) en oscuro,
- * bordes limpios de 2px, mucho aire y botones/nodos 3D con los colores de Byte.
+ * Serpixes Minimalist Design System — Palette C (Cream, Mint & Coral)
+ * Light: #FFF8EE warm cream | Dark: #1B1A1F warm charcoal
+ * Separation by space and surface tone; tactile flat buttons with dark bottom edge.
  */
 :root {
   color-scheme: light;
 
-  /* Surfaces (Light — pure white, airy, Duolingo-grade clarity) */
-  --bg-canvas: #FFFFFF;
-  --bg-surface: #FFFFFF;
-  --bg-surface-muted: #F5F7F6;
+  --bg-canvas: #FFF8EE;
+  --bg-sidebar: #F6EDE0;
+  --bg-surface: #FFFDF8;
+  --bg-surface-muted: #F3E9D8;
   --bg-surface-elevated: #FFFFFF;
-  --bg-cream: #FFF9EE;
-  --bg-code: #131F24;
-  --bg-overlay: rgba(19, 31, 36, 0.56);
+  --bg-cream: #FFF8EE;
+  --bg-code: #23202E;
+  --bg-overlay: rgba(42, 36, 56, 0.52);
 
-  /* Disabled & Progress Track */
-  --bg-disabled: #E5E5E5;
-  --text-disabled: #9B9B9B;
-  --border-disabled: #D4D4D4;
-  --progress-track: #E5E5E5;
+  --bg-disabled: #EADFCB;
+  --text-disabled: #8A7F72;
+  --border-disabled: #D9CCB4;
+  --progress-track: #EADFCB;
 
-  /* Borders (crisp neutral 2px borders) */
-  --border-subtle: #E5E5E5;
-  --border-strong: #CECECE;
+  --border-subtle: #E8DEC9;
+  --border-strong: #D9CCB4;
 
-  /* Text (crisp high-contrast charcoal) */
-  --text-primary: #2B2B2B;
-  --text-secondary: #686868;
-  --text-muted: #777777;
+  --text-primary: #2A2438;
+  --text-secondary: #6E6459;
+  --text-muted: #8A7F72;
   --text-inverse: #FFFFFF;
-  --text-code: #F1F8F5;
+  --text-code: #FFF4E6;
 
-  /* Primary Byte Mint — Active tabs, brand & primary tactile controls */
-  --brand-primary: #22C58B;
-  --brand-primary-hover: #1DB37D;
-  --brand-primary-depth: #149667;
-  --brand-primary-soft: #E5FBF2;
+  /* Primary Progress & Mint */
+  --brand-primary: #2FC88A;
+  --brand-primary-hover: #27B47B;
+  --brand-primary-depth: #1E9E69;
+  --brand-primary-soft: #E5F8EF;
   --brand-primary-text: #FFFFFF;
 
-  /* Secondary Byte Crest Violet — Units, practice & Pro */
-  --brand-secondary: #7C63FF;
-  --brand-secondary-hover: #6B50F5;
-  --brand-secondary-depth: #5538D4;
-  --brand-secondary-soft: #F1EDFF;
-  --brand-secondary-text: #FFFFFF;
+  /* Warm Gold Accent */
+  --brand-secondary: #F2B544;
+  --brand-secondary-hover: #E5A631;
+  --brand-secondary-depth: #C48A1E;
+  --brand-secondary-soft: #FDF3DC;
+  --brand-secondary-text: #2A2008;
 
-  /* Primary Action Purple — Featured CTA buttons ("Continuar aprendiendo", "Comenzar") */
-  --action-primary: #7C5CFF;
-  --action-primary-hover: #6B48F5;
-  --action-primary-depth: #5534D1;
-  --action-primary-soft: #F1EDFF;
+  /* Primary Action Coral */
+  --action-primary: #FF6B57;
+  --action-primary-hover: #F25B47;
+  --action-primary-depth: #D44735;
+  --action-primary-soft: #FFE9E5;
   --action-primary-text: #FFFFFF;
 
-  /* Streak, XP & Gems (Warm Gold) */
-  --accent-streak: #FF9600;
-  --accent-streak-depth: #CC7800;
-  --accent-streak-soft: #FFF5D6;
-  --accent-streak-text: #2A1B00;
+  /* Functional colors */
+  --accent-streak: #FF8A24;
+  --accent-streak-depth: #CC6A12;
+  --accent-streak-soft: #FFF0DF;
+  --accent-streak-text: #2A1600;
 
-  --accent-xp: #E5A000;
-  --accent-xp-soft: #FFF5D6;
+  --accent-xp: #F2B544;
+  --accent-xp-soft: #FDF3DC;
 
-  --accent-gems: #7C63FF;
-  --accent-gems-soft: #F1EDFF;
+  --accent-gems: #3D8BFF;
+  --accent-gems-soft: #E5F0FF;
 
-  /* Hearts & Errors (Vibrant Coral) */
-  --accent-hearts: #FF4B4B;
-  --semantic-danger: #EA2B2B;
-  --semantic-danger-depth: #BD1E1E;
-  --semantic-danger-soft: #FFDFE0;
+  --accent-hearts: #FF5A6E;
+  --semantic-danger: #E8434F;
+  --semantic-danger-depth: #BA2D38;
+  --semantic-danger-soft: #FDE7E9;
   --semantic-danger-text: #FFFFFF;
 
-  /* Success (Byte Mint Emerald) */
-  --semantic-success: #22C58B;
-  --semantic-success-depth: #149667;
-  --semantic-success-soft: #E5FBF2;
+  --semantic-success: #2FC88A;
+  --semantic-success-depth: #1E9E69;
+  --semantic-success-soft: #E5F8EF;
   --semantic-success-text: #FFFFFF;
 
-  /* Warning */
-  --semantic-warning: #E5A000;
-  --semantic-warning-soft: #FFF5D6;
+  --semantic-warning: #F2B544;
+  --semantic-warning-soft: #FDF3DC;
 
-  /* Unit Accent Palette */
-  --unit-1: #22C58B;
-  --unit-2: #7C63FF;
-  --unit-3: #FF8A24;
-  --unit-4: #1CB0F6;
+  /* Unit Flat Tones (harmonized with Palette C) */
+  --unit-1: #2FC88A;
+  --unit-2: #E89A2C;
+  --unit-3: #3D8BFF;
+  --unit-4: #FF6B57;
 
   /* Typography (100% local woff2) */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -130,84 +124,92 @@
   --duration-slow: 420ms;
 }
 
-/* Dark Mode — Serpixes Deep Navy Identity (#090E1A) matching all 6 high-fidelity references */
+/* Dark Mode — Palette C Warm Charcoal (#1B1A1F) */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #090E1A;
-  --bg-sidebar: #0D1426;
-  --bg-surface: #111A2E;
-  --bg-surface-muted: #15213B;
-  --bg-surface-elevated: #192642;
-  --bg-cream: #1E2C4D;
-  --bg-code: #070B14;
-  --bg-overlay: rgba(5, 9, 18, 0.8);
+  --bg-canvas: #1B1A1F;
+  --bg-sidebar: #16151A;
+  --bg-surface: #232228;
+  --bg-surface-muted: #2A2830;
+  --bg-surface-elevated: #2D2B34;
+  --bg-cream: #25232B;
+  --bg-code: #121116;
+  --bg-overlay: rgba(12, 11, 16, 0.78);
 
-  --bg-disabled: #1D2B4A;
-  --text-disabled: #64789E;
-  --border-disabled: #283B5E;
-  --progress-track: #223354;
+  --bg-disabled: #34323A;
+  --text-disabled: #7F798A;
+  --border-disabled: #45424D;
+  --progress-track: #34323A;
 
-  --border-subtle: #283B5E;
-  --border-strong: #364E7A;
+  --border-subtle: #34323A;
+  --border-strong: #45424D;
 
-  --text-primary: #EEF4FF;
-  --text-secondary: #94A6C9;
-  --text-muted: #7084AB;
-  --text-inverse: #090E1A;
-  --text-code: #EEF4FF;
+  --text-primary: #FFF4E6;
+  --text-secondary: #A8A1B0;
+  --text-muted: #8E8796;
+  --text-inverse: #1B1A1F;
+  --text-code: #FFF4E6;
 
-  --brand-primary: #1FD2B2;
-  --brand-primary-hover: #32E3C3;
-  --brand-primary-depth: #149E86;
-  --brand-primary-soft: #113538;
-  --brand-primary-text: #06211C;
+  --brand-primary: #3DDC97;
+  --brand-primary-hover: #53E5A6;
+  --brand-primary-depth: #24A970;
+  --brand-primary-soft: #1E332B;
+  --brand-primary-text: #10261C;
 
-  --brand-secondary: #7C5CFF;
-  --brand-secondary-hover: #8F74FF;
-  --brand-secondary-depth: #5A39D6;
-  --brand-secondary-soft: #231E4F;
-  --brand-secondary-text: #FFFFFF;
+  --brand-secondary: #F2B544;
+  --brand-secondary-hover: #F5C25E;
+  --brand-secondary-depth: #C28A20;
+  --brand-secondary-soft: #332B1B;
+  --brand-secondary-text: #2A1E05;
 
-  --action-primary: #7C5CFF;
-  --action-primary-hover: #8F74FF;
-  --action-primary-depth: #5A39D6;
-  --action-primary-soft: #231E4F;
-  --action-primary-text: #FFFFFF;
+  --action-primary: #FF7A66;
+  --action-primary-hover: #FF8D7B;
+  --action-primary-depth: #D45340;
+  --action-primary-soft: #3B2320;
+  --action-primary-text: #2A1010;
 
-  --accent-streak: #FF8A3D;
-  --accent-streak-depth: #CC631E;
-  --accent-streak-soft: #2A2112;
-  --accent-streak-text: #1A1205;
+  --accent-streak: #FF8A24;
+  --accent-streak-depth: #CC6A12;
+  --accent-streak-soft: #332619;
+  --accent-streak-text: #2A1600;
 
-  --accent-xp: #F3B93B;
-  --accent-xp-soft: #2A2112;
+  --accent-xp: #F2B544;
+  --accent-xp-soft: #332B1B;
 
-  --accent-gems: #38BDF8;
-  --accent-gems-soft: #132C44;
+  --accent-gems: #3D8BFF;
+  --accent-gems-soft: #1D2A3F;
 
-  --accent-hearts: #FF5A73;
-  --semantic-danger: #FF5A73;
-  --semantic-danger-depth: #C42B44;
-  --semantic-danger-soft: #3A1D2B;
+  --accent-hearts: #FF5A6E;
+  --semantic-danger: #E8434F;
+  --semantic-danger-depth: #B32B35;
+  --semantic-danger-soft: #3B1E23;
   --semantic-danger-text: #FFFFFF;
 
-  --semantic-success: #1FD2B2;
-  --semantic-success-depth: #149E86;
-  --semantic-success-soft: #113538;
-  --semantic-success-text: #06211C;
+  --semantic-success: #3DDC97;
+  --semantic-success-depth: #24A970;
+  --semantic-success-soft: #1E332B;
+  --semantic-success-text: #10261C;
 
-  --semantic-warning: #F3B93B;
-  --semantic-warning-soft: #2A2112;
+  --semantic-warning: #F2B544;
+  --semantic-warning-soft: #332B1B;
 
-  --unit-1: #1FD2B2;
-  --unit-2: #7C5CFF;
-  --unit-3: #FF8A3D;
-  --unit-4: #38BDF8;
+  --unit-1: #3DDC97;
+  --unit-2: #F2B544;
+  --unit-3: #3D8BFF;
+  --unit-4: #FF7A66;
 
-  --shadow-sm: 0 3px 0 rgba(4, 7, 15, 0.45);
-  --shadow-md: 0 10px 26px rgba(3, 6, 15, 0.5);
-  --shadow-lg: 0 18px 42px rgba(2, 5, 12, 0.65);
+  --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.38);
+}
+
+/* Subtle organic scale texture at very low opacity for El Rastro de Byte background */
+.bg-byte-scales {
+  background-image: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 4 L30 14 L22 24 L14 14 Z' fill='none' stroke='%238A7F72' stroke-opacity='0.06' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .bg-byte-scales {
+  background-image: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 4 L30 14 L22 24 L14 14 Z' fill='none' stroke='%23FFF4E6' stroke-opacity='0.035' stroke-width='1.2'/%3E%3C/svg%3E");
 }
 
 @layer base {
