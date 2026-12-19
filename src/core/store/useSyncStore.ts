@@ -150,16 +150,51 @@ export const useSyncStore = create<SyncStoreState>((set) => ({
       return;
     }
 
-    if (authState.accessStatus === 'unauthorized') {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      set({ status: 'offline', isOnline: false });
+      return;
+    }
+
+    // 1. Block unverified email BEFORE making any Firestore progress/profile reads
+    if (user.emailVerified === false) {
+      useAuthStore.setState({ accessStatus: 'unverified_email' });
       set({
         status: 'error',
-        lastError: 'Tu cuenta aún no está en la lista de invitaciones para sincronizar en la nube.',
+        lastError: 'Verifica tu correo electrónico antes de sincronizar tu progreso en la nube.',
       });
       return;
     }
 
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      set({ status: 'offline', isOnline: false });
+    // 2. Always complete invite authorization check BEFORE calling fetchCloudBundle
+    let accessStatus = authState.accessStatus;
+    if (accessStatus === 'unknown' || accessStatus === 'checking') {
+      set({ status: 'syncing', lastError: null, isOnline: true });
+      accessStatus = await useAuthStore.getState().refreshAccessStatus();
+      // Abort if the authenticated user changed while authorization was checking
+      if (useAuthStore.getState().user?.uid !== user.uid) {
+        set({ status: 'idle' });
+        return;
+      }
+    }
+
+    if (accessStatus === 'offline') {
+      set({ status: 'offline', isOnline: false, lastError: null });
+      return;
+    }
+
+    if (accessStatus === 'unverified_email') {
+      set({
+        status: 'error',
+        lastError: 'Verifica tu correo electrónico antes de sincronizar tu progreso en la nube.',
+      });
+      return;
+    }
+
+    if (accessStatus !== 'authorized') {
+      set({
+        status: 'error',
+        lastError: 'Tu cuenta aún no está en la lista de invitaciones para sincronizar en la nube.',
+      });
       return;
     }
 
@@ -172,6 +207,11 @@ export const useSyncStore = create<SyncStoreState>((set) => ({
       const localSettings = buildLocalSettingsDoc(now);
 
       const cloud: CloudUserBundle | null = await fetchCloudBundle(user.uid);
+      // Abort if account switched while Firestore request was in flight
+      if (useAuthStore.getState().user?.uid !== user.uid) {
+        set({ status: 'idle' });
+        return;
+      }
       if (!cloud) {
         set({ status: 'idle' });
         return;

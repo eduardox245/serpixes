@@ -58,6 +58,8 @@ function hasMeaningfulLocalProgress(summary: ProgressSnapshotSummary): boolean {
   return summary.xp > 0 || summary.completedLessonsCount > 0 || summary.streakDays > 0;
 }
 
+let authTransitionSeq = 0;
+
 export const useAuthStore = create<AuthStoreState>((set, get) => ({
   user: null,
   status: 'idle',
@@ -70,29 +72,48 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   initAuthListener() {
     set({ isConfigured: authService.isConfigured() });
     return authService.onAuthStateChanged((user) => {
+      const seq = ++authTransitionSeq;
       set({
         user,
         status: user ? 'authenticated' : 'unauthenticated',
         linkedUid: user ? user.uid : get().linkedUid,
-        accessStatus: user ? get().accessStatus : 'unknown',
+        accessStatus: user ? 'checking' : 'unknown',
       });
-      if (user) {
-        void switchLocalProgressAccount(user.uid, {
+
+      if (!user) {
+        // Session ended or expired: preserve previous user's vault and switch live state to `guest`
+        void switchLocalProgressAccount(null).catch(() => undefined);
+        return;
+      }
+
+      void (async () => {
+        await switchLocalProgressAccount(user.uid, {
           preserveGuestProgressOnFirstLink: true,
         }).catch(() => undefined);
-        void get().refreshAccessStatus();
-      }
+        if (seq !== authTransitionSeq) return;
+        const nextStatus = await checkUserInviteAuthorization(user.email, {
+          emailVerified: user.emailVerified,
+        });
+        if (seq !== authTransitionSeq) return;
+        set({ accessStatus: nextStatus });
+      })();
     });
   },
 
   async refreshAccessStatus() {
+    const seq = authTransitionSeq;
     const user = get().user;
     if (!user) {
       set({ accessStatus: 'unknown' });
       return 'unknown';
     }
-    const next = await checkUserInviteAuthorization(user.email);
-    set({ accessStatus: next });
+    set({ accessStatus: 'checking' });
+    const next = await checkUserInviteAuthorization(user.email, {
+      emailVerified: user.emailVerified,
+    });
+    if (seq === authTransitionSeq && get().user?.uid === user.uid) {
+      set({ accessStatus: next });
+    }
     return next;
   },
 

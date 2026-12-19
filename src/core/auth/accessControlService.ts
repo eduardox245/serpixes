@@ -3,12 +3,19 @@ import { getFirebaseAppInstance } from './firebaseConfig';
 
 export type InviteAccessStatus =
   | 'unknown'
+  | 'checking'
   | 'authorized'
   | 'unauthorized'
+  | 'unverified_email'
   | 'offline';
 
 export interface InviteDocChecker {
   fetchInviteDoc(emailLower: string): Promise<{ enabled?: boolean } | null>;
+}
+
+export interface CheckInviteOptions {
+  emailVerified?: boolean;
+  checker?: InviteDocChecker;
 }
 
 const defaultChecker: InviteDocChecker = {
@@ -27,14 +34,33 @@ const defaultChecker: InviteDocChecker = {
  * (`authorized_users/{emailLower}` with `enabled === true`).
  *
  * Security note:
+ * - Rejects unverified emails (`emailVerified === false`) BEFORE querying Firestore.
  * - No hardcoded email allowlist exists in the frontend.
  * - Even if someone alters this client check via DevTools, Firestore Security Rules
- *   independently enforce `isAuthorizedUser()` on every read and write to `users/{uid}/**`.
+ *   independently enforce `isAuthorizedUser()` (including `email_verified == true`)
+ *   on every read and write to `users/{uid}/**`.
  */
 export async function checkUserInviteAuthorization(
   email: string | null | undefined,
-  checker: InviteDocChecker = defaultChecker
+  optionsOrChecker?: CheckInviteOptions | InviteDocChecker
 ): Promise<InviteAccessStatus> {
+  const isLegacyChecker =
+    optionsOrChecker !== undefined &&
+    'fetchInviteDoc' in optionsOrChecker &&
+    typeof optionsOrChecker.fetchInviteDoc === 'function';
+
+  const checker: InviteDocChecker = isLegacyChecker
+    ? optionsOrChecker
+    : (optionsOrChecker as CheckInviteOptions | undefined)?.checker ?? defaultChecker;
+
+  const emailVerified = isLegacyChecker
+    ? true
+    : (optionsOrChecker as CheckInviteOptions | undefined)?.emailVerified ?? true;
+
+  if (emailVerified === false) {
+    return 'unverified_email';
+  }
+
   const normalized = typeof email === 'string' ? email.trim().toLowerCase() : '';
   if (!normalized) return 'unauthorized';
 

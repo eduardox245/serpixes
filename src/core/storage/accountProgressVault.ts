@@ -133,51 +133,63 @@ export async function getActiveProgressOwnerKey(): Promise<string> {
   return saved || 'guest';
 }
 
+let switchQueue: Promise<unknown> = Promise.resolve();
+
 /**
- * Switches local IndexedDB progress cleanly between accounts (`guest` or `uid:<firebaseUid>`):
+ * Switches local IndexedDB progress cleanly between accounts (`guest` or `uid:<firebaseUid>`).
+ * Serialized through an internal promise queue so concurrent calls NEVER interleave or read
+ * a stale `ACTIVE_OWNER_KEY`:
  * - Always saves the previous account's progress BEFORE switching (never deletes data on sign-out).
  * - Loads the target account's isolated snapshot if present, or starts a clean snapshot
  *   when switching between two distinct signed-in accounts so User B never inherits User A's progress.
  */
-export async function switchLocalProgressAccount(
+export function switchLocalProgressAccount(
   nextUid: string | null,
   options?: { preserveGuestProgressOnFirstLink?: boolean }
 ): Promise<{ previousOwner: string; nextOwner: string; restoredFromVault: boolean }> {
-  const prevOwner = await getActiveProgressOwnerKey();
-  const nextOwner = toProgressOwnerKey(nextUid);
+  const run = switchQueue.then(async () => {
+    const prevOwner = await getActiveProgressOwnerKey();
+    const nextOwner = toProgressOwnerKey(nextUid);
 
-  if (prevOwner === nextOwner) {
-    await saveProgressSnapshotForOwner(nextOwner, extractCurrentProgressSnapshot());
-    return { previousOwner: prevOwner, nextOwner, restoredFromVault: false };
-  }
+    if (prevOwner === nextOwner) {
+      await saveProgressSnapshotForOwner(nextOwner, extractCurrentProgressSnapshot());
+      return { previousOwner: prevOwner, nextOwner, restoredFromVault: false };
+    }
 
-  // 1. Always preserve outgoing account's progress in IndexedDB (non-destructive)
-  const outgoingSnap = extractCurrentProgressSnapshot();
-  await saveProgressSnapshotForOwner(prevOwner, outgoingSnap);
+    // 1. Always preserve outgoing account's progress in IndexedDB (non-destructive)
+    const outgoingSnap = extractCurrentProgressSnapshot();
+    await saveProgressSnapshotForOwner(prevOwner, outgoingSnap);
 
-  // 2. Load incoming account's isolated progress from IndexedDB
-  const existingNext = await loadProgressSnapshotForOwner(nextOwner);
-  if (existingNext) {
-    applyProgressSnapshot(existingNext);
+    // 2. Load incoming account's isolated progress from IndexedDB
+    const existingNext = await loadProgressSnapshotForOwner(nextOwner);
+    if (existingNext) {
+      applyProgressSnapshot(existingNext);
+      await indexedDBStorage.setItem(ACTIVE_OWNER_KEY, nextOwner);
+      return { previousOwner: prevOwner, nextOwner, restoredFromVault: true };
+    }
+
+    // 3. First-time link from guest -> uid can optionally keep guest progress for merge modal
+    if (
+      prevOwner === 'guest' &&
+      nextOwner.startsWith('uid:') &&
+      options?.preserveGuestProgressOnFirstLink
+    ) {
+      await saveProgressSnapshotForOwner(nextOwner, outgoingSnap);
+      await indexedDBStorage.setItem(ACTIVE_OWNER_KEY, nextOwner);
+      return { previousOwner: prevOwner, nextOwner, restoredFromVault: false };
+    }
+
+    // 4. Switching to a brand-new account: clean isolated slate (previous owner stays safely in vault)
+    const fresh = createEmptyProgressSnapshot();
+    applyProgressSnapshot(fresh);
+    await saveProgressSnapshotForOwner(nextOwner, fresh);
     await indexedDBStorage.setItem(ACTIVE_OWNER_KEY, nextOwner);
-    return { previousOwner: prevOwner, nextOwner, restoredFromVault: true };
-  }
-
-  // 3. First-time link from guest -> uid can optionally keep guest progress for merge modal
-  if (
-    prevOwner === 'guest' &&
-    nextOwner.startsWith('uid:') &&
-    options?.preserveGuestProgressOnFirstLink
-  ) {
-    await saveProgressSnapshotForOwner(nextOwner, outgoingSnap);
-    await indexedDBStorage.setItem(ACTIVE_OWNER_KEY, nextOwner);
     return { previousOwner: prevOwner, nextOwner, restoredFromVault: false };
-  }
+  });
 
-  // 4. Switching to a brand-new account: clean isolated slate (previous owner stays safely in vault)
-  const fresh = createEmptyProgressSnapshot();
-  applyProgressSnapshot(fresh);
-  await saveProgressSnapshotForOwner(nextOwner, fresh);
-  await indexedDBStorage.setItem(ACTIVE_OWNER_KEY, nextOwner);
-  return { previousOwner: prevOwner, nextOwner, restoredFromVault: false };
+  switchQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
 }
