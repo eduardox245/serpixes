@@ -1,4 +1,6 @@
 import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAppCheck } from 'firebase-admin/app-check';
+import { getAuth } from 'firebase-admin/auth';
 import { onRequest } from 'firebase-functions/v2/https';
 import {
   MERCADOPAGO_ACCESS_TOKEN,
@@ -14,6 +16,7 @@ import {
 } from './providers/revenueCat';
 import {
   createMercadoPagoApiClient,
+  handleCreateMercadoPagoCheckout,
   handleMercadoPagoWebhook,
   type MercadoPagoWebhookBody,
 } from './providers/mercadoPago';
@@ -89,6 +92,73 @@ export const mercadoPagoWebhook = onRequest(
       queryDataId,
       body: (req.body ?? {}) as MercadoPagoWebhookBody,
       webhookSecret: MERCADOPAGO_WEBHOOK_SECRET.value(),
+      apiClient,
+      persistence,
+    });
+
+    res.status(result.statusCode).json(result.body);
+  }
+);
+
+/**
+ * Authenticated Checkout Creation Endpoint for Windows (Mercado Pago `/preapproval`).
+ * Requires BOTH valid Firebase ID Token (`Authorization: Bearer <token>`)
+ * AND valid Firebase App Check token (`X-Firebase-AppCheck`).
+ * Creates `checkout_sessions/{orderId}`, invokes Mercado Pago `/preapproval`,
+ * and returns the hosted checkout URL without activating Pro.
+ */
+export const createMercadoPagoCheckout = onRequest(
+  {
+    region: FUNCTIONS_REGION,
+    secrets: [MERCADOPAGO_ACCESS_TOKEN],
+    cors: true,
+    maxInstances: 10,
+  },
+  async (req, res) => {
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method Not Allowed' });
+      return;
+    }
+
+    // 1. Verify Firebase App Check
+    const appCheckToken = req.header('x-firebase-appcheck') ?? '';
+    let appCheckVerified = false;
+    if (appCheckToken) {
+      try {
+        await getAppCheck().verifyToken(appCheckToken);
+        appCheckVerified = true;
+      } catch {
+        appCheckVerified = false;
+      }
+    }
+
+    // 2. Verify Firebase Authentication ID Token
+    const authHeader = req.header('authorization') ?? '';
+    const idToken = authHeader.startsWith('Bearer ')
+      ? authHeader.slice('Bearer '.length).trim()
+      : '';
+    let authenticatedUid: string | null = null;
+    let payerEmail: string | null = null;
+    if (idToken) {
+      try {
+        const decoded = await getAuth().verifyIdToken(idToken);
+        authenticatedUid = decoded.uid;
+        payerEmail = decoded.email ?? null;
+      } catch {
+        authenticatedUid = null;
+      }
+    }
+
+    const body = (req.body ?? {}) as { productId?: string; backUrl?: string };
+    const persistence = createFirestoreBillingPersistence();
+    const apiClient = createMercadoPagoApiClient(MERCADOPAGO_ACCESS_TOKEN.value());
+
+    const result = await handleCreateMercadoPagoCheckout({
+      authenticatedUid,
+      payerEmail,
+      appCheckVerified,
+      productId: body.productId,
+      backUrl: body.backUrl,
       apiClient,
       persistence,
     });

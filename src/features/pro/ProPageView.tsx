@@ -18,17 +18,22 @@ import {
   X,
 } from 'lucide-react';
 import {
+  APPLE_SUBSCRIPTIONS_URL,
   computeAnnualSavingsPercent,
   GOOGLE_PLAY_SUBSCRIPTIONS_URL,
+  isRealBillingEnabled,
+  MERCADOPAGO_SUBSCRIPTIONS_URL,
   PRO_FEATURES,
   type ProFeatureId,
 } from '@/config/proConfig';
+import { subscriptionManager } from '@/core/billing';
 import {
   fetchStoreOfferings,
   getBillingPlatformMode,
   getFallbackOfferings,
   type StoreOfferingProduct,
 } from '@/core/entitlements/revenueCatService';
+import { useAuthStore } from '@/core/store/useAuthStore';
 import {
   isEntitlementProActive,
   useEntitlementStore,
@@ -66,12 +71,51 @@ function formatDateEs(ms: number | null): string {
   });
 }
 
+function getManagementPortal(provider: string | undefined): {
+  url: string;
+  label: string;
+} {
+  switch (provider) {
+    case 'app_store':
+      return {
+        url: APPLE_SUBSCRIPTIONS_URL,
+        label: 'Administrar en App Store',
+      };
+    case 'mercadopago':
+      return {
+        url: MERCADOPAGO_SUBSCRIPTIONS_URL,
+        label: 'Administrar en Mercado Pago',
+      };
+    case 'google_play':
+    default:
+      return {
+        url: GOOGLE_PLAY_SUBSCRIPTIONS_URL,
+        label: 'Administrar en Google Play',
+      };
+  }
+}
+
+function getStatusBadgeLabel(status: string): string {
+  switch (status) {
+    case 'trialing':
+      return 'Prueba activa';
+    case 'grace_period':
+      return 'Periodo de gracia';
+    case 'canceled':
+    case 'cancelled':
+      return 'Cancelado (activo)';
+    default:
+      return 'Activo';
+  }
+}
+
 /**
  * High-fidelity Serpixes Pro view matching desktop-pro and mobile-pro references.
  * Uses real offerings, real savings calculation, real feature flags and entitlement state.
  */
 export function ProPageView({ onBack }: ProPageViewProps) {
   const entitlement = useEntitlementStore();
+  const authUser = useAuthStore((s) => s.user);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
   const pushToast = useToastStore((s) => s.push);
 
@@ -82,11 +126,20 @@ export function ProPageView({ onBack }: ProPageViewProps) {
   const [justPurchased, setJustPurchased] = useState(false);
 
   const platformMode = getBillingPlatformMode();
+  const realBilling = isRealBillingEnabled();
   const isPro = isEntitlementProActive(entitlement);
+  const isMobilePlatform =
+    platformMode === 'android_live' ||
+    platformMode === 'ios_live' ||
+    platformMode === 'android_test' ||
+    platformMode === 'ios_test';
+  const isWindowsPlatform =
+    platformMode === 'windows_live' || platformMode === 'windows_test';
+  const managementPortal = getManagementPortal(entitlement.provider);
 
   useEffect(() => {
-    void fetchStoreOfferings().then(setOfferings);
-  }, []);
+    void fetchStoreOfferings(authUser?.uid ?? null).then(setOfferings);
+  }, [authUser?.uid]);
 
   const annual = offerings.find((p) => p.id === 'pro_anual') ?? offerings[0];
   const monthly = offerings.find((p) => p.id === 'pro_mensual') ?? offerings[1];
@@ -129,6 +182,17 @@ export function ProPageView({ onBack }: ProPageViewProps) {
         }
       }
       pushToast('¡Bienvenido a Serpixes Pro!', 'success');
+      return;
+    }
+
+    const latest = useEntitlementStore.getState();
+    if (latest.purchaseStatus === 'pending_verification' && latest.statusMessage) {
+      pushToast(latest.statusMessage, 'info');
+      void subscriptionManager.refreshEntitlement();
+    } else if (latest.purchaseStatus === 'cancelled' && latest.statusMessage) {
+      pushToast(latest.statusMessage, 'info');
+    } else if (latest.error) {
+      pushToast(latest.error, 'error');
     }
   };
 
@@ -136,9 +200,24 @@ export function ProPageView({ onBack }: ProPageViewProps) {
     soundEngine.tap();
     const ok = await entitlement.restorePurchases();
     if (ok) {
-      pushToast('¡Suscripción Pro restaurada correctamente!', 'success');
+      void subscriptionManager.refreshEntitlement();
+      pushToast('Verificando tus compras restauradas con el servidor...', 'info');
     } else {
-      pushToast('No se encontraron compras previas activas.', 'info');
+      const latest = useEntitlementStore.getState();
+      pushToast(
+        latest.error ?? latest.statusMessage ?? 'No se encontraron compras previas activas.',
+        latest.error ? 'error' : 'info'
+      );
+    }
+  };
+
+  const handleRefreshCloud = async () => {
+    soundEngine.tap();
+    const doc = await subscriptionManager.refreshEntitlement();
+    if (doc && doc.plan === 'pro') {
+      pushToast('¡Tu suscripción Serpixes Pro está activa!', 'success');
+    } else {
+      pushToast('Estado de suscripción actualizado.', 'info');
     }
   };
 
@@ -243,7 +322,7 @@ export function ProPageView({ onBack }: ProPageViewProps) {
                   </h2>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-[#1FD2B2] text-[#06211C] text-xs font-black">
-                  {entitlement.status === 'cancelled' ? 'Cancelado (activo)' : 'Activo'}
+                  {getStatusBadgeLabel(entitlement.status)}
                 </span>
               </div>
 
@@ -254,15 +333,15 @@ export function ProPageView({ onBack }: ProPageViewProps) {
 
               <div className="flex flex-wrap gap-3 pt-1">
                 <a
-                  href={GOOGLE_PLAY_SUBSCRIPTIONS_URL}
+                  href={managementPortal.url}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[14px] bg-[#111A2E] border border-[#283B5E] text-xs font-extrabold text-white hover:border-[#F3B93B]"
                 >
                   <ExternalLink className="w-4 h-4" />
-                  <span>Administrar en Google Play</span>
+                  <span>{managementPortal.label}</span>
                 </a>
-                {entitlement.mode === 'test' && (
+                {!realBilling && entitlement.mode === 'test' && (
                   <button
                     type="button"
                     onClick={() => entitlement.resetToFree()}
@@ -325,51 +404,91 @@ export function ProPageView({ onBack }: ProPageViewProps) {
                 })}
               </div>
 
-              {/* CTA Area (Platform compliant) */}
-              {platformMode === 'desktop_readonly' ? (
-                <div className="p-4 rounded-[16px] bg-[#111A2E] border border-[#283B5E] text-xs text-[#C7D4EC] space-y-1">
-                  <p className="font-extrabold text-white">
-                    Actívalo desde la app de Android
-                  </p>
-                  <p>
-                    En Windows no procesamos cobros dentro de la app. Al suscribirte en Android con tu misma cuenta de Google, tu plan Pro se sincroniza aquí automáticamente.
-                  </p>
-                </div>
-              ) : platformMode === 'ios_disabled' ? (
-                <div className="p-4 rounded-[16px] bg-[#111A2E] border border-[#283B5E] text-xs text-[#C7D4EC]">
-                  Las suscripciones en iOS se habilitarán en App Store. Si tienes Pro en Android con la misma cuenta de Google, se sincroniza automáticamente.
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    disabled={entitlement.busy}
-                    onClick={() => void handlePurchase()}
-                    className="w-full py-4 px-5 rounded-[16px] bg-[#F3B93B] hover:brightness-105 border-b-[4px] border-[#BD8511] active:translate-y-[2px] active:border-b-[2px] text-[#1A1205] font-display font-black text-base shadow-[0_10px_24px_rgba(243,185,59,0.28)] transition-all cursor-pointer disabled:opacity-60"
+              {/* Feedback / Pending Verification / Error Banner */}
+              {entitlement.purchaseStatus === 'pending_verification' &&
+                entitlement.statusMessage && (
+                  <div
+                    role="status"
+                    className="p-3.5 rounded-[14px] bg-[#111A2E] border border-[#1FD2B2]/45 text-xs text-[#DCE6F7] flex items-center justify-between gap-3"
                   >
-                    {entitlement.busy
-                      ? 'Procesando...'
-                      : selectedProduct?.freeTrialDays
-                      ? `Prueba ${selectedProduct.freeTrialDays} Días Gratis`
-                      : `Suscribirse a Pro · ${selectedProduct?.priceString ?? ''}`}
-                  </button>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#C7D4EC] px-1">
-                    <span className="inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#1FD2B2]" />
-                      Cancela cuando quieras · Sin compromisos
-                    </span>
+                    <span>{entitlement.statusMessage}</span>
                     <button
                       type="button"
+                      onClick={() => void handleRefreshCloud()}
+                      className="shrink-0 px-3 py-1.5 rounded-[10px] bg-[#192642] text-[#1FD2B2] font-extrabold hover:brightness-110 cursor-pointer"
+                    >
+                      Verificar
+                    </button>
+                  </div>
+                )}
+
+              {entitlement.error && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-[14px] bg-[#2D1420] border border-[#FF5A6E]/50 text-xs text-[#FFD6DC] flex items-center justify-between gap-3"
+                >
+                  <span>{entitlement.error}</span>
+                  <button
+                    type="button"
+                    onClick={() => entitlement.clearPurchaseFeedback()}
+                    className="shrink-0 font-extrabold text-white/80 hover:text-white cursor-pointer"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              )}
+
+              {/* CTA Area (Multiplatform: Android, iOS, Windows) */}
+              <div className="space-y-3">
+                {realBilling && !authUser && (
+                  <div className="p-3 rounded-[14px] bg-[#111A2E] border border-[#283B5E] text-xs text-[#C7D4EC]">
+                    Inicia sesión con tu cuenta de Google en <strong>Perfil</strong> para vincular tu suscripción Serpixes Pro en Windows, Android e iOS.
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  disabled={entitlement.busy || (realBilling && !authUser)}
+                  onClick={() => void handlePurchase()}
+                  className="w-full py-4 px-5 rounded-[16px] bg-[#F3B93B] hover:brightness-105 border-b-[4px] border-[#BD8511] active:translate-y-[2px] active:border-b-[2px] text-[#1A1205] font-display font-black text-base shadow-[0_10px_24px_rgba(243,185,59,0.28)] transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {entitlement.busy
+                    ? 'Procesando...'
+                    : isWindowsPlatform && realBilling
+                    ? `Suscribirse con Mercado Pago · ${selectedProduct?.priceString ?? ''}`
+                    : selectedProduct?.freeTrialDays
+                    ? `Prueba ${selectedProduct.freeTrialDays} Días Gratis`
+                    : `Suscribirse a Pro · ${selectedProduct?.priceString ?? ''}`}
+                </button>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#C7D4EC] px-1">
+                  <span className="inline-flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#1FD2B2]" />
+                    Cancela cuando quieras · Sincronizado en todos tus dispositivos
+                  </span>
+                  {isMobilePlatform ? (
+                    <button
+                      type="button"
+                      disabled={entitlement.busy}
                       onClick={() => void handleRestore()}
-                      className="inline-flex items-center gap-1 font-bold text-[#F3B93B] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 font-bold text-[#F3B93B] hover:underline cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className="w-3 h-3" />
                       Restaurar compras
                     </button>
-                  </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={entitlement.busy}
+                      onClick={() => void handleRefreshCloud()}
+                      className="inline-flex items-center gap-1 font-bold text-[#F3B93B] hover:underline cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Actualizar estado
+                    </button>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           )}
         </div>

@@ -16,11 +16,13 @@ import type {
 } from '@/core/billing/types';
 import {
   getBillingPlatformMode,
+  isNativeStoreMode,
   purchaseLiveProduct,
   restoreLivePurchases,
   type BillingSyncResult,
   type StoreOfferingProduct,
 } from '@/core/entitlements/revenueCatService';
+import { startWindowsMercadoPagoCheckout } from '@/core/billing/mercadoPagoCheckoutService';
 import { indexedDBStorage } from '@/core/storage/indexedDbStorage';
 import { useAuthStore } from './useAuthStore';
 
@@ -37,16 +39,25 @@ export interface EntitlementSnapshot {
   mode: 'test' | 'live';
 }
 
+export type PurchaseFlowUiStatus =
+  | 'idle'
+  | 'pending_verification'
+  | 'cancelled'
+  | 'error';
+
 interface EntitlementStoreState extends EntitlementSnapshot {
   uid: string | null;
   provider: BillingProviderId;
   updatedAt: number | null;
   busy: boolean;
   error: string | null;
+  purchaseStatus: PurchaseFlowUiStatus;
+  statusMessage: string | null;
 
   applyServerEntitlement: (result: BillingSyncResult, now?: number) => void;
   applyCloudEntitlement: (uid: string, doc: FirestoreEntitlementDoc, now?: number) => void;
   clearForUserSwitch: (nextUid: string | null) => void;
+  clearPurchaseFeedback: () => void;
   purchaseProduct: (product: StoreOfferingProduct) => Promise<boolean>;
   restorePurchases: () => Promise<boolean>;
 
@@ -119,20 +130,25 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
       mode: isRealBillingEnabled() ? 'live' : 'test',
       busy: false,
       error: null,
+      purchaseStatus: 'idle',
+      statusMessage: null,
 
       applyServerEntitlement(result, now = Date.now()) {
+        // Security: when real billing is enabled, NEVER allow client-side store hints to grant Pro.
+        // Only Firestore server truth (`applyCloudEntitlement`) is authoritative.
+        if (isRealBillingEnabled()) return;
         const currentUid = useAuthStore.getState().user?.uid ?? get().uid;
         set({
           uid: currentUid,
           plan: result.plan,
           status: result.status,
-          provider: isRealBillingEnabled() ? 'revenuecat' : 'test',
+          provider: 'test',
           activeProductId: result.activeProductId,
           expiresAt: result.expiresAt,
           willRenew: result.willRenew,
           lastVerifiedAt: now,
           updatedAt: now,
-          mode: isRealBillingEnabled() ? 'live' : 'test',
+          mode: 'test',
           error: null,
         });
       },
@@ -151,6 +167,8 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
           updatedAt: doc.updatedAt,
           mode: 'live',
           error: null,
+          purchaseStatus: doc.plan === 'pro' ? 'idle' : get().purchaseStatus,
+          statusMessage: doc.plan === 'pro' ? null : get().statusMessage,
         });
       },
 
@@ -170,41 +188,88 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
             updatedAt: null,
             mode: isRealBillingEnabled() ? 'live' : 'test',
             error: null,
+            purchaseStatus: 'idle',
+            statusMessage: null,
           });
         }
       },
 
+      clearPurchaseFeedback() {
+        set({ error: null, purchaseStatus: 'idle', statusMessage: null });
+      },
+
       async purchaseProduct(product) {
         const platformMode = getBillingPlatformMode();
-        if (platformMode === 'desktop_readonly') {
-          set({ error: 'Gestiona tu plan Pro desde la app de Android.' });
-          return false;
-        }
-        if (platformMode === 'ios_disabled') {
-          set({
-            error:
-              'Las suscripciones en iOS estarán disponibles cuando Serpixes se publique en la App Store.',
-          });
-          return false;
-        }
+        const uid = useAuthStore.getState().user?.uid ?? null;
 
-        set({ busy: true, error: null });
+        set({ busy: true, error: null, statusMessage: null });
         try {
-          if (platformMode === 'android_live') {
-            const uid = useAuthStore.getState().user?.uid ?? null;
-            const res = await purchaseLiveProduct(product, uid);
-            get().applyServerEntitlement(res);
-            set({ busy: false });
-            return res.plan === 'pro';
+          if (isNativeStoreMode(platformMode)) {
+            const res = await purchaseLiveProduct(product, uid, platformMode);
+            if (res.outcome === 'submitted' || res.outcome === 'pending') {
+              // NEVER activate Pro locally: wait for server webhook -> Firestore onSnapshot
+              set({
+                busy: false,
+                purchaseStatus: 'pending_verification',
+                statusMessage: res.message,
+                error: null,
+              });
+              return false;
+            }
+            if (res.outcome === 'cancelled') {
+              set({
+                busy: false,
+                purchaseStatus: 'cancelled',
+                statusMessage: res.message,
+                error: null,
+              });
+              return false;
+            }
+            set({
+              busy: false,
+              purchaseStatus: 'error',
+              error: res.message,
+            });
+            return false;
           }
 
-          // Test mode simulation (no real charges)
+          if (platformMode === 'windows_live') {
+            const res = await startWindowsMercadoPagoCheckout(product.id);
+            if (res.outcome === 'checkout_opened') {
+              // NEVER activate Pro locally from browser checkout; wait for Mercado Pago webhook
+              set({
+                busy: false,
+                purchaseStatus: 'pending_verification',
+                statusMessage: res.message,
+                error: null,
+              });
+              return false;
+            }
+            set({
+              busy: false,
+              purchaseStatus: 'error',
+              error: res.message,
+            });
+            return false;
+          }
+
+          // Test mode simulation (only when real billing is disabled — zero real charges)
+          if (isRealBillingEnabled()) {
+            set({
+              busy: false,
+              purchaseStatus: 'error',
+              error: 'Las compras reales requieren la app nativa de Android, iOS o Windows.',
+            });
+            return false;
+          }
+
           get().simulatePurchase(product.id);
-          set({ busy: false });
+          set({ busy: false, purchaseStatus: 'idle', statusMessage: null });
           return true;
         } catch (err) {
           set({
             busy: false,
+            purchaseStatus: 'error',
             error:
               err instanceof Error
                 ? err.message
@@ -216,20 +281,43 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
 
       async restorePurchases() {
         const platformMode = getBillingPlatformMode();
-        set({ busy: true, error: null });
+        const uid = useAuthStore.getState().user?.uid ?? null;
+        set({ busy: true, error: null, statusMessage: null });
         try {
-          if (platformMode === 'android_live') {
-            const uid = useAuthStore.getState().user?.uid ?? null;
-            const res = await restoreLivePurchases(uid);
-            get().applyServerEntitlement(res);
-            set({ busy: false });
-            return res.plan === 'pro';
+          if (isNativeStoreMode(platformMode)) {
+            const res = await restoreLivePurchases(uid, platformMode);
+            if (res.outcome === 'submitted') {
+              set({
+                busy: false,
+                purchaseStatus: 'pending_verification',
+                statusMessage: res.message,
+                error: null,
+              });
+              return true;
+            }
+            if (res.outcome === 'cancelled') {
+              set({
+                busy: false,
+                purchaseStatus: 'idle',
+                statusMessage: res.message,
+                error: null,
+              });
+              return false;
+            }
+            set({
+              busy: false,
+              purchaseStatus: 'error',
+              error: res.message,
+            });
+            return false;
           }
+
           set({ busy: false });
           return isEntitlementProActive(get());
         } catch {
           set({
             busy: false,
+            purchaseStatus: 'error',
             error: 'No se encontraron compras previas para restaurar.',
           });
           return false;
@@ -237,6 +325,7 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
       },
 
       simulatePurchase(productId, now = Date.now()) {
+        if (isRealBillingEnabled()) return;
         const durationMs =
           productId === 'pro_anual'
             ? 365 * 24 * 60 * 60 * 1000
@@ -256,6 +345,7 @@ export const useEntitlementStore = create<EntitlementStoreState>()(
       },
 
       simulateCancel(now = Date.now()) {
+        if (isRealBillingEnabled()) return;
         const current = get();
         const fallbackEnd = now + 15 * 24 * 60 * 60 * 1000;
         set({

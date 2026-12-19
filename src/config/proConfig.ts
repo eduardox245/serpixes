@@ -35,6 +35,12 @@ export const OFFLINE_GRACE_PERIOD_MS = 72 * 60 * 60 * 1000;
 export const GOOGLE_PLAY_SUBSCRIPTIONS_URL =
   'https://play.google.com/store/account/subscriptions?package=com.serpixes.app';
 
+export const APPLE_SUBSCRIPTIONS_URL =
+  'https://apps.apple.com/account/subscriptions';
+
+export const MERCADOPAGO_SUBSCRIPTIONS_URL =
+  'https://www.mercadopago.com.pe/subscriptions';
+
 export const PRO_PRODUCTS: Record<'pro_mensual' | 'pro_anual', ProProductConfig> = {
   pro_mensual: {
     id: 'pro_mensual',
@@ -124,14 +130,34 @@ export function computeAnnualSavingsPercent(
   return Math.round(((fullYear - annualPrice) / fullYear) * 100);
 }
 
+export function getRevenueCatAndroidApiKey(): string {
+  return String(import.meta.env.VITE_REVENUECAT_ANDROID_API_KEY ?? '').trim();
+}
+
+export function getRevenueCatIosApiKey(): string {
+  return String(import.meta.env.VITE_REVENUECAT_IOS_API_KEY ?? '').trim();
+}
+
+export function getAppCheckSiteKey(): string {
+  return String(import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY ?? '').trim();
+}
+
+export function getFirebaseFunctionsBaseUrl(): string {
+  const explicit = String(import.meta.env.VITE_FIREBASE_FUNCTIONS_URL ?? '').trim();
+  if (explicit) return explicit.replace(/\/+$/, '');
+  const projectId = String(import.meta.env.VITE_FIREBASE_PROJECT_ID ?? '').trim();
+  if (!projectId) return '';
+  return `https://us-central1-${projectId}.cloudfunctions.net`;
+}
+
 export function isRealBillingEnabled(): boolean {
   const flag = String(import.meta.env.VITE_ENABLE_REAL_BILLING ?? 'false')
     .trim()
     .toLowerCase();
-  const key = String(import.meta.env.VITE_REVENUECAT_ANDROID_API_KEY ?? '').trim();
-  return flag === 'true' && key.length > 0;
-}
-
-export function getRevenueCatAndroidApiKey(): string {
-  return String(import.meta.env.VITE_REVENUECAT_ANDROID_API_KEY ?? '').trim();
+  if (flag !== 'true') return false;
+  return (
+    getRevenueCatAndroidApiKey().length > 0 ||
+    getRevenueCatIosApiKey().length > 0 ||
+    getFirebaseFunctionsBaseUrl().length > 0
+  );
 }

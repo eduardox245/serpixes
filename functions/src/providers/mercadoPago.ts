@@ -65,9 +65,31 @@ export interface MercadoPagoPreapprovalDetails {
   date_created?: string | null;
 }
 
+export interface MercadoPagoCreatePreapprovalInput {
+  reason: string;
+  external_reference: string;
+  payer_email?: string;
+  back_url: string;
+  auto_recurring: {
+    frequency: number;
+    frequency_type: 'months';
+    transaction_amount: number;
+    currency_id: string;
+  };
+}
+
+export interface MercadoPagoCreatePreapprovalResponse {
+  id: string;
+  init_point: string;
+  status: string;
+}
+
 export interface MercadoPagoApiClient {
   fetchPayment(paymentId: string): Promise<MercadoPagoPaymentDetails>;
   fetchPreapproval?(preapprovalId: string): Promise<MercadoPagoPreapprovalDetails>;
+  createPreapproval?(
+    input: MercadoPagoCreatePreapprovalInput
+  ): Promise<MercadoPagoCreatePreapprovalResponse>;
 }
 
 /**
@@ -228,6 +250,176 @@ export function createMercadoPagoApiClient(accessToken: string): MercadoPagoApiC
         last_modified: typeof raw.last_modified === 'string' ? raw.last_modified : null,
         date_created: typeof raw.date_created === 'string' ? raw.date_created : null,
       };
+    },
+
+    async createPreapproval(
+      input: MercadoPagoCreatePreapprovalInput
+    ): Promise<MercadoPagoCreatePreapprovalResponse> {
+      const resp = await fetch('https://api.mercadopago.com/preapproval', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(input),
+      });
+      if (!resp.ok) {
+        throw new Error(`Mercado Pago Create Preapproval API HTTP ${resp.status}`);
+      }
+      const raw = (await resp.json()) as Record<string, unknown>;
+      const id = String(raw.id ?? '').trim();
+      const initPoint = String(raw.init_point ?? '').trim();
+      if (!id || !initPoint) {
+        throw new Error('Mercado Pago /preapproval response missing id or init_point');
+      }
+      return {
+        id,
+        init_point: initPoint,
+        status: String(raw.status ?? 'pending'),
+      };
+    },
+  };
+}
+
+const DEFAULT_CHECKOUT_BACK_URL = 'https://serpixes.app/pro/checkout-return';
+
+/**
+ * Stage 3 — Windows Checkout Creation (`/preapproval`).
+ * Security guarantees:
+ * - Requires verified Firebase Authentication (`uid`).
+ * - Requires verified Firebase App Check (`appCheckVerified === true`).
+ * - Ignores any client-sent amount/currency; always uses centralized server config (`ALLOWED_PRO_PRODUCTS`).
+ * - Creates immutable `checkout_sessions/{orderId}`, calls Mercado Pago `/preapproval`,
+ *   and associates `externalSubscriptionId` to the order and UID.
+ * - NEVER grants Pro here; Pro is granted exclusively by verified webhooks.
+ */
+export async function handleCreateMercadoPagoCheckout(params: {
+  authenticatedUid: string | null | undefined;
+  payerEmail?: string | null;
+  appCheckVerified: boolean;
+  productId: string | undefined;
+  backUrl?: string;
+  apiClient: MercadoPagoApiClient;
+  persistence: BillingPersistence;
+  now?: number;
+}): Promise<WebhookHttpResult> {
+  const now = params.now ?? Date.now();
+
+  if (!params.appCheckVerified) {
+    return {
+      statusCode: 401,
+      body: {
+        error: 'Invalid or missing Firebase App Check token.',
+        code: 'app_check_invalid',
+      },
+    };
+  }
+
+  const uid = String(params.authenticatedUid ?? '').trim();
+  if (!uid) {
+    return {
+      statusCode: 401,
+      body: {
+        error: 'Firebase Authentication is required to start checkout.',
+        code: 'unauthenticated',
+      },
+    };
+  }
+
+  const requestedProduct = String(params.productId ?? '').trim();
+  const productMeta = ALLOWED_PRO_PRODUCTS[requestedProduct];
+  if (!productMeta) {
+    return {
+      statusCode: 400,
+      body: {
+        error: `Unsupported subscription product: ${requestedProduct || 'missing'}`,
+        code: 'invalid_product',
+      },
+    };
+  }
+
+  if (!params.apiClient.createPreapproval) {
+    return {
+      statusCode: 503,
+      body: {
+        error: 'Mercado Pago /preapproval client is not configured.',
+        code: 'provider_unavailable',
+      },
+    };
+  }
+
+  // Create server-owned checkout order with centralized price (pending commercial approval)
+  const order = await createServerCheckoutSession({
+    uid,
+    productId: productMeta.canonicalId,
+    persistence: params.persistence,
+    now,
+  });
+
+  const frequencyMonths = productMeta.canonicalId === 'pro_anual' ? 12 : 1;
+  const reason =
+    productMeta.canonicalId === 'pro_anual'
+      ? 'Serpixes Pro — Plan Anual'
+      : 'Serpixes Pro — Plan Mensual';
+
+  let preapproval: MercadoPagoCreatePreapprovalResponse;
+  try {
+    preapproval = await params.apiClient.createPreapproval({
+      reason,
+      external_reference: `serpixes_order:${order.orderId}`,
+      payer_email: params.payerEmail?.trim() || undefined,
+      back_url: params.backUrl?.trim() || DEFAULT_CHECKOUT_BACK_URL,
+      auto_recurring: {
+        frequency: frequencyMonths,
+        frequency_type: 'months',
+        transaction_amount: order.expectedAmount,
+        currency_id: order.currency,
+      },
+    });
+  } catch (err) {
+    // Mark order as failed atomically so it cannot be reused
+    await params.persistence.runAtomic(async (tx) => {
+      const existing = await tx.getCheckoutSession(order.orderId);
+      if (existing) {
+        tx.setCheckoutSession({
+          ...existing,
+          status: 'failed',
+        });
+      }
+    });
+    return {
+      statusCode: 502,
+      body: {
+        error: 'Mercado Pago rejected or failed to create recurring subscription.',
+        code: 'mercadopago_error',
+        detail: err instanceof Error ? err.message : 'Unknown error',
+      },
+    };
+  }
+
+  // Link preapproval ID to the server checkout order atomically
+  await params.persistence.runAtomic(async (tx) => {
+    const existing = await tx.getCheckoutSession(order.orderId);
+    if (existing) {
+      tx.setCheckoutSession({
+        ...existing,
+        externalSubscriptionId: preapproval.id,
+      });
+    }
+  });
+
+  return {
+    statusCode: 200,
+    body: {
+      ok: true,
+      orderId: order.orderId,
+      preapprovalId: preapproval.id,
+      checkoutUrl: preapproval.init_point,
+      status: 'pending',
+      productId: order.productId,
+      amount: order.expectedAmount,
+      currency: order.currency,
     },
   };
 }

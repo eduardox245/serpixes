@@ -9,6 +9,7 @@ import {
 } from '../providers/revenueCat';
 import {
   createServerCheckoutSession,
+  handleCreateMercadoPagoCheckout,
   handleMercadoPagoWebhook,
   type MercadoPagoApiClient,
   type MercadoPagoPaymentDetails,
@@ -1273,5 +1274,130 @@ describe('Etapa 2 — Serpixes Pro Backend & Correcciones de Auditoría de Segur
       errorMessage: 'Late failure from lost worker',
     });
     expect(store.events.get('rc_evt-race-30')?.status).toBe('processed');
+  });
+
+  // =========================================================================
+  // ETAPA 3 — CHECKOUT DE WINDOWS (MERCADO PAGO /preapproval + APP CHECK)
+  // =========================================================================
+
+  it('31. Etapa 3 — Checkout de Windows crea checkout_sessions, genera /preapproval, vincula suscripción y NO activa Pro', async () => {
+    let capturedAmount = 0;
+    let capturedRef = '';
+
+    const mpClient: MercadoPagoApiClient = {
+      fetchPayment: async () => {
+        throw new Error('Not called during checkout creation');
+      },
+      createPreapproval: async (input) => {
+        capturedAmount = input.auto_recurring.transaction_amount;
+        capturedRef = input.external_reference;
+        return {
+          id: 'preapproval-win-31',
+          init_point: 'https://www.mercadopago.com.pe/subscriptions/checkout?preapproval_id=preapproval-win-31',
+          status: 'pending',
+        };
+      },
+    };
+
+    const res = await handleCreateMercadoPagoCheckout({
+      authenticatedUid: 'uid-eduardo',
+      payerEmail: 'eduardo@example.com',
+      appCheckVerified: true,
+      productId: 'pro_anual',
+      apiClient: mpClient,
+      persistence: store,
+      now: NOW,
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.preapprovalId).toBe('preapproval-win-31');
+    expect(res.body.checkoutUrl).toContain('mercadopago.com.pe');
+    expect(res.body.status).toBe('pending');
+    expect(capturedAmount).toBe(119.0); // Centralized reference config (pending commercial approval)
+    expect(capturedRef).toMatch(/^serpixes_order:ord_/);
+
+    const orderId = String(res.body.orderId);
+    const savedOrder = store.checkoutSessions.get(orderId);
+    expect(savedOrder?.uid).toBe('uid-eduardo');
+    expect(savedOrder?.externalSubscriptionId).toBe('preapproval-win-31');
+    expect(savedOrder?.status).toBe('pending');
+
+    // Pro MUST NOT be granted until Mercado Pago sends the verified webhook
+    expect(store.entitlements.get('uid-eduardo')).toBeUndefined();
+  });
+
+  it('32. Etapa 3 — Checkout de Windows con App Check inválido devuelve 401 y bloquea la operación', async () => {
+    const mpClient: MercadoPagoApiClient = {
+      fetchPayment: async () => {
+        throw new Error('Must not be called');
+      },
+      createPreapproval: async () => {
+        throw new Error('Must not call Mercado Pago when App Check is invalid');
+      },
+    };
+
+    const res = await handleCreateMercadoPagoCheckout({
+      authenticatedUid: 'uid-eduardo',
+      appCheckVerified: false,
+      productId: 'pro_mensual',
+      apiClient: mpClient,
+      persistence: store,
+      now: NOW,
+    });
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body.code).toBe('app_check_invalid');
+    expect(store.checkoutSessions.size).toBe(0);
+  });
+
+  it('33. Etapa 3 — Checkout de Windows sin Firebase Auth devuelve 401', async () => {
+    const mpClient: MercadoPagoApiClient = {
+      fetchPayment: async () => {
+        throw new Error('Must not be called');
+      },
+      createPreapproval: async () => {
+        throw new Error('Must not call Mercado Pago when unauthenticated');
+      },
+    };
+
+    const res = await handleCreateMercadoPagoCheckout({
+      authenticatedUid: null,
+      appCheckVerified: true,
+      productId: 'pro_mensual',
+      apiClient: mpClient,
+      persistence: store,
+      now: NOW,
+    });
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body.code).toBe('unauthenticated');
+    expect(store.checkoutSessions.size).toBe(0);
+  });
+
+  it('34. Etapa 3 — Error de Mercado Pago en /preapproval devuelve 502, marca orden failed y no activa Pro', async () => {
+    const mpClient: MercadoPagoApiClient = {
+      fetchPayment: async () => {
+        throw new Error('Not called');
+      },
+      createPreapproval: async () => {
+        throw new Error('Mercado Pago Create Preapproval API HTTP 500');
+      },
+    };
+
+    const res = await handleCreateMercadoPagoCheckout({
+      authenticatedUid: 'uid-eduardo',
+      appCheckVerified: true,
+      productId: 'pro_mensual',
+      apiClient: mpClient,
+      persistence: store,
+      now: NOW,
+    });
+
+    expect(res.statusCode).toBe(502);
+    expect(res.body.code).toBe('mercadopago_error');
+    const orders = Array.from(store.checkoutSessions.values());
+    expect(orders).toHaveLength(1);
+    expect(orders[0].status).toBe('failed');
+    expect(store.entitlements.get('uid-eduardo')).toBeUndefined();
   });
 });

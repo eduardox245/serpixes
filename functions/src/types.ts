@@ -64,7 +64,7 @@ export interface CheckoutSessionRecord {
   productId: ProProductId;
   expectedAmount: number;
   currency: string;
-  status: 'pending' | 'completed' | 'expired' | 'canceled';
+  status: 'pending' | 'completed' | 'expired' | 'canceled' | 'failed';
   createdAt: number;
   expiresAt: number;
   completedAt?: number | null;

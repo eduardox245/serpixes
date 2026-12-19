@@ -1,4 +1,5 @@
 import { PRO_FEATURES, type ProFeatureId } from '@/config/proConfig';
+import { configureRevenueCatForUser } from '@/core/entitlements/revenueCatService';
 import {
   isEntitlementProActive,
   useEntitlementStore,
@@ -34,6 +35,7 @@ export class SubscriptionManager implements SubscriptionManagerContract {
   private unsubscribeSnapshot: (() => void) | null = null;
   private unsubscribeStore: (() => void) | null = null;
   private onlineHandler: (() => void) | null = null;
+  private focusHandler: (() => void) | null = null;
   private listeners = new Set<SubscriptionChangeListener>();
   private adapters = new Map<BillingProviderId, BillingProviderAdapter>();
 
@@ -56,6 +58,9 @@ export class SubscriptionManager implements SubscriptionManagerContract {
     // Clear previous account's entitlement when switching accounts or signing out
     useEntitlementStore.getState().clearForUserSwitch(uid);
 
+    // Keep native RevenueCat SDK bound to the authenticated Firebase UID (or logged out on sign-out)
+    void configureRevenueCatForUser(uid).catch(() => undefined);
+
     if (!uid) {
       this.notifyListeners();
       return;
@@ -74,12 +79,18 @@ export class SubscriptionManager implements SubscriptionManagerContract {
       }
     );
 
-    // Revalidate automatically when device returns online
+    // Revalidate automatically when device returns online or returns from external checkout browser
     if (typeof window !== 'undefined') {
       this.onlineHandler = () => {
         void this.refreshEntitlement();
       };
+      this.focusHandler = () => {
+        if (useEntitlementStore.getState().purchaseStatus === 'pending_verification') {
+          void this.refreshEntitlement();
+        }
+      };
       window.addEventListener('online', this.onlineHandler);
+      window.addEventListener('focus', this.focusHandler);
     }
 
     this.notifyListeners();
@@ -98,6 +109,10 @@ export class SubscriptionManager implements SubscriptionManagerContract {
     if (this.onlineHandler && typeof window !== 'undefined') {
       window.removeEventListener('online', this.onlineHandler);
       this.onlineHandler = null;
+    }
+    if (this.focusHandler && typeof window !== 'undefined') {
+      window.removeEventListener('focus', this.focusHandler);
+      this.focusHandler = null;
     }
   }
 
