@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 1200,
       launchAutoHide: true,
-      backgroundColor: '#12152A',
+      backgroundColor: '#151817',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
       splashFullScreen: false,
@@ -20,7 +20,7 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: false,
       style: 'DARK',
-      backgroundColor: '#12152A',
+      backgroundColor: '#151817',
     },
     Keyboard: {
       resize: 'body',
@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_byte',
-      iconColor: '#3DDC97',
+      iconColor: '#32D69D',
     },
     FirebaseAuthentication: {
       skipNativeAuth: false,
