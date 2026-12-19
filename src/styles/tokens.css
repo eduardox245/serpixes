@@ -1,71 +1,82 @@
 /*
- * Serpixes Minimalist Design Tokens — Palette C (Cream, Mint & Coral)
- * Warm cream canvas in light mode, warm charcoal in dark mode.
- * No neon glows, no gradients, separation via whitespace and surface tone.
+ * Serpixes Design Tokens — "Cerámica Botánica"
+ * Fusion of Serpiente de Cerámica (modular matte ceramic scales)
+ * + Cuaderno Botánico (warm cotton-cream paper & emerald ink).
+ * Light: #FAF5EC cotton paper | Dark: #151817 warm moss slate.
  */
 :root {
-  --bg-canvas: #FFF8EE;
-  --bg-sidebar: #F6EDE0;
+  --bg-canvas: #FAF5EC;
+  --bg-sidebar: #F3EBDD;
   --bg-surface: #FFFDF8;
-  --bg-surface-muted: #F3E9D8;
+  --bg-surface-muted: #EFE6D6;
   --bg-surface-elevated: #FFFFFF;
-  --border-subtle: #E8DEC9;
+  --border-subtle: #E3D8C5;
 
-  --trail-empty: #EADFCB;
-  --trail-progress: #2FC88A;
-  --trail-progress-depth: #1E9E69;
-  --trail-locked: #D9CCB4;
+  --trail-empty: #E5DCCB;
+  --trail-empty-depth: #CFC3AE;
+  --trail-progress: #169E74;
+  --trail-progress-depth: #0F7A59;
+  --trail-progress-inlay: #29B88B;
+  --trail-locked: #D7CCB8;
 
-  --text-primary: #2A2438;
-  --text-secondary: #6E6459;
-  --text-muted: #8A7F72;
+  --text-primary: #1E2220;
+  --text-secondary: #5B625D;
+  --text-muted: #7A807B;
 
-  --action-primary: #FF6B57;
-  --action-primary-hover: #F25B47;
-  --action-primary-depth: #D44735;
+  --action-primary: #E85D3B;
+  --action-primary-hover: #DC502E;
+  --action-primary-depth: #BD4225;
   --action-primary-text: #FFFFFF;
 
-  --accent-warm: #F2B544;
-  --accent-warm-depth: #C98E1F;
-  --accent-warm-text: #2A2008;
+  --accent-warm: #EBB134;
+  --accent-warm-depth: #BD8719;
+  --accent-warm-text: #2A1E05;
+
+  --botanical-leaf: #5CA47E;
+  --botanical-gold: #D9A136;
 
   /* Fixed functional colors */
-  --color-success: #2FC88A;
-  --color-error: #E8434F;
-  --color-streak: #FF8A24;
-  --color-gems: #3D8BFF;
-  --color-hearts: #FF5A6E;
+  --color-success: #169E74;
+  --color-error: #DF434F;
+  --color-streak: #F07C22;
+  --color-gems: #2F86EB;
+  --color-hearts: #E85468;
 }
 
 :root[data-theme="dark"] {
-  --bg-canvas: #1B1A1F;
-  --bg-sidebar: #16151A;
-  --bg-surface: #232228;
-  --bg-surface-muted: #2A2830;
-  --bg-surface-elevated: #2D2B34;
-  --border-subtle: #34323A;
+  --bg-canvas: #151817;
+  --bg-sidebar: #101312;
+  --bg-surface: #1E2220;
+  --bg-surface-muted: #262B28;
+  --bg-surface-elevated: #282E2B;
+  --border-subtle: #303733;
 
-  --trail-empty: #34323A;
-  --trail-progress: #3DDC97;
-  --trail-progress-depth: #24A970;
-  --trail-locked: #45424D;
+  --trail-empty: #2C322F;
+  --trail-empty-depth: #1F2422;
+  --trail-progress: #32D69D;
+  --trail-progress-depth: #1FA375;
+  --trail-progress-inlay: #5CE4B4;
+  --trail-locked: #3B423E;
 
-  --text-primary: #FFF4E6;
-  --text-secondary: #A8A1B0;
-  --text-muted: #8E8796;
+  --text-primary: #F4EFE6;
+  --text-secondary: #A4ADA7;
+  --text-muted: #848E88;
 
-  --action-primary: #FF7A66;
-  --action-primary-hover: #FF8D7B;
-  --action-primary-depth: #D45340;
-  --action-primary-text: #2A1010;
+  --action-primary: #F57352;
+  --action-primary-hover: #FF8566;
+  --action-primary-depth: #C74D30;
+  --action-primary-text: #240C06;
 
-  --accent-warm: #F2B544;
-  --accent-warm-depth: #C28A20;
-  --accent-warm-text: #2A1E05;
+  --accent-warm: #F2BE49;
+  --accent-warm-depth: #BD8C1E;
+  --accent-warm-text: #241904;
 
-  --color-success: #3DDC97;
-  --color-error: #E8434F;
-  --color-streak: #FF8A24;
-  --color-gems: #3D8BFF;
-  --color-hearts: #FF5A6E;
+  --botanical-leaf: #4BB88A;
+  --botanical-gold: #E8B84B;
+
+  --color-success: #32D69D;
+  --color-error: #EF5864;
+  --color-streak: #FF8E33;
+  --color-gems: #4D9BF5;
+  --color-hearts: #FF667A;
 }

@@ -9,81 +9,81 @@
 :root {
   color-scheme: light;
 
-  --bg-canvas: #FFF8EE;
-  --bg-sidebar: #F6EDE0;
+  --bg-canvas: #FAF5EC;
+  --bg-sidebar: #F3EBDD;
   --bg-surface: #FFFDF8;
-  --bg-surface-muted: #F3E9D8;
+  --bg-surface-muted: #EFE6D6;
   --bg-surface-elevated: #FFFFFF;
-  --bg-cream: #FFF8EE;
-  --bg-code: #23202E;
-  --bg-overlay: rgba(42, 36, 56, 0.52);
+  --bg-cream: #FAF5EC;
+  --bg-code: #1E2220;
+  --bg-overlay: rgba(30, 34, 32, 0.52);
 
-  --bg-disabled: #EADFCB;
-  --text-disabled: #8A7F72;
-  --border-disabled: #D9CCB4;
-  --progress-track: #EADFCB;
+  --bg-disabled: #E5DCCB;
+  --text-disabled: #7A807B;
+  --border-disabled: #D7CCB8;
+  --progress-track: #E5DCCB;
 
-  --border-subtle: #E8DEC9;
-  --border-strong: #D9CCB4;
+  --border-subtle: #E3D8C5;
+  --border-strong: #CFC3AE;
 
-  --text-primary: #2A2438;
-  --text-secondary: #6E6459;
-  --text-muted: #8A7F72;
+  --text-primary: #1E2220;
+  --text-secondary: #5B625D;
+  --text-muted: #7A807B;
   --text-inverse: #FFFFFF;
-  --text-code: #FFF4E6;
+  --text-code: #F4EFE6;
 
-  /* Primary Progress & Mint */
-  --brand-primary: #2FC88A;
-  --brand-primary-hover: #27B47B;
-  --brand-primary-depth: #1E9E69;
-  --brand-primary-soft: #E5F8EF;
+  /* Primary Progress & Ceramic Emerald */
+  --brand-primary: #169E74;
+  --brand-primary-hover: #128964;
+  --brand-primary-depth: #0F7A59;
+  --brand-primary-soft: #E1F5EE;
   --brand-primary-text: #FFFFFF;
 
-  /* Warm Gold Accent */
-  --brand-secondary: #F2B544;
-  --brand-secondary-hover: #E5A631;
-  --brand-secondary-depth: #C48A1E;
-  --brand-secondary-soft: #FDF3DC;
-  --brand-secondary-text: #2A2008;
+  /* Warm Honey Gold Accent */
+  --brand-secondary: #EBB134;
+  --brand-secondary-hover: #DDA222;
+  --brand-secondary-depth: #BD8719;
+  --brand-secondary-soft: #FCF2D8;
+  --brand-secondary-text: #2A1E05;
 
-  /* Primary Action Coral */
-  --action-primary: #FF6B57;
-  --action-primary-hover: #F25B47;
-  --action-primary-depth: #D44735;
-  --action-primary-soft: #FFE9E5;
+  /* Primary Action Terracotta-Tangerine */
+  --action-primary: #E85D3B;
+  --action-primary-hover: #DC502E;
+  --action-primary-depth: #BD4225;
+  --action-primary-soft: #FCE6E0;
   --action-primary-text: #FFFFFF;
 
   /* Functional colors */
-  --accent-streak: #FF8A24;
-  --accent-streak-depth: #CC6A12;
-  --accent-streak-soft: #FFF0DF;
-  --accent-streak-text: #2A1600;
+  --accent-streak: #F07C22;
+  --accent-streak-depth: #C45F12;
+  --accent-streak-soft: #FCECD9;
+  --accent-streak-text: #2A1402;
 
-  --accent-xp: #F2B544;
-  --accent-xp-soft: #FDF3DC;
+  --accent-xp: #EBB134;
+  --accent-xp-soft: #FCF2D8;
 
-  --accent-gems: #3D8BFF;
-  --accent-gems-soft: #E5F0FF;
+  --accent-gems: #2F86EB;
+  --accent-gems-soft: #E2EEFC;
 
-  --accent-hearts: #FF5A6E;
-  --semantic-danger: #E8434F;
-  --semantic-danger-depth: #BA2D38;
-  --semantic-danger-soft: #FDE7E9;
+  --accent-hearts: #E85468;
+  --semantic-danger: #DF434F;
+  --semantic-danger-depth: #B32B36;
+  --semantic-danger-soft: #FDE6E8;
   --semantic-danger-text: #FFFFFF;
 
-  --semantic-success: #2FC88A;
-  --semantic-success-depth: #1E9E69;
-  --semantic-success-soft: #E5F8EF;
+  --semantic-success: #169E74;
+  --semantic-success-depth: #0F7A59;
+  --semantic-success-soft: #E1F5EE;
   --semantic-success-text: #FFFFFF;
 
-  --semantic-warning: #F2B544;
-  --semantic-warning-soft: #FDF3DC;
+  --semantic-warning: #EBB134;
+  --semantic-warning-soft: #FCF2D8;
 
-  /* Unit Flat Tones (harmonized with Palette C) */
-  --unit-1: #2FC88A;
-  --unit-2: #E89A2C;
-  --unit-3: #3D8BFF;
-  --unit-4: #FF6B57;
+  /* Unit Ceramic Glaze Tones */
+  --unit-1: #169E74;
+  --unit-2: #D98A2B;
+  --unit-3: #2F86EB;
+  --unit-4: #E85D3B;
 
   /* Typography (100% local woff2) */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -124,92 +124,94 @@
   --duration-slow: 420ms;
 }
 
-/* Dark Mode — Palette C Warm Charcoal (#1B1A1F) */
+/* Dark Mode — Cerámica Botánica Warm Moss Slate (#151817) */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #1B1A1F;
-  --bg-sidebar: #16151A;
-  --bg-surface: #232228;
-  --bg-surface-muted: #2A2830;
-  --bg-surface-elevated: #2D2B34;
-  --bg-cream: #25232B;
-  --bg-code: #121116;
-  --bg-overlay: rgba(12, 11, 16, 0.78);
+  --bg-canvas: #151817;
+  --bg-sidebar: #101312;
+  --bg-surface: #1E2220;
+  --bg-surface-muted: #262B28;
+  --bg-surface-elevated: #282E2B;
+  --bg-cream: #1E2220;
+  --bg-code: #0E1110;
+  --bg-overlay: rgba(10, 12, 11, 0.78);
 
-  --bg-disabled: #34323A;
-  --text-disabled: #7F798A;
-  --border-disabled: #45424D;
-  --progress-track: #34323A;
+  --bg-disabled: #2C322F;
+  --text-disabled: #737D77;
+  --border-disabled: #3B423E;
+  --progress-track: #2C322F;
 
-  --border-subtle: #34323A;
-  --border-strong: #45424D;
+  --border-subtle: #303733;
+  --border-strong: #434C47;
 
-  --text-primary: #FFF4E6;
-  --text-secondary: #A8A1B0;
-  --text-muted: #8E8796;
-  --text-inverse: #1B1A1F;
-  --text-code: #FFF4E6;
+  --text-primary: #F4EFE6;
+  --text-secondary: #A4ADA7;
+  --text-muted: #848E88;
+  --text-inverse: #151817;
+  --text-code: #F4EFE6;
 
-  --brand-primary: #3DDC97;
-  --brand-primary-hover: #53E5A6;
-  --brand-primary-depth: #24A970;
-  --brand-primary-soft: #1E332B;
-  --brand-primary-text: #10261C;
+  --brand-primary: #32D69D;
+  --brand-primary-hover: #4BE0AC;
+  --brand-primary-depth: #1FA375;
+  --brand-primary-soft: #183028;
+  --brand-primary-text: #0C241B;
 
-  --brand-secondary: #F2B544;
-  --brand-secondary-hover: #F5C25E;
-  --brand-secondary-depth: #C28A20;
-  --brand-secondary-soft: #332B1B;
-  --brand-secondary-text: #2A1E05;
+  --brand-secondary: #F2BE49;
+  --brand-secondary-hover: #F5CA63;
+  --brand-secondary-depth: #BD8C1E;
+  --brand-secondary-soft: #302816;
+  --brand-secondary-text: #241904;
 
-  --action-primary: #FF7A66;
-  --action-primary-hover: #FF8D7B;
-  --action-primary-depth: #D45340;
-  --action-primary-soft: #3B2320;
-  --action-primary-text: #2A1010;
+  --action-primary: #F57352;
+  --action-primary-hover: #FF8566;
+  --action-primary-depth: #C74D30;
+  --action-primary-soft: #38201B;
+  --action-primary-text: #240C06;
 
-  --accent-streak: #FF8A24;
-  --accent-streak-depth: #CC6A12;
-  --accent-streak-soft: #332619;
-  --accent-streak-text: #2A1600;
+  --accent-streak: #FF8E33;
+  --accent-streak-depth: #C96414;
+  --accent-streak-soft: #332316;
+  --accent-streak-text: #241203;
 
-  --accent-xp: #F2B544;
-  --accent-xp-soft: #332B1B;
+  --accent-xp: #F2BE49;
+  --accent-xp-soft: #302816;
 
-  --accent-gems: #3D8BFF;
-  --accent-gems-soft: #1D2A3F;
+  --accent-gems: #4D9BF5;
+  --accent-gems-soft: #1A293D;
 
-  --accent-hearts: #FF5A6E;
-  --semantic-danger: #E8434F;
-  --semantic-danger-depth: #B32B35;
-  --semantic-danger-soft: #3B1E23;
+  --accent-hearts: #FF667A;
+  --semantic-danger: #EF5864;
+  --semantic-danger-depth: #B8313D;
+  --semantic-danger-soft: #381C20;
   --semantic-danger-text: #FFFFFF;
 
-  --semantic-success: #3DDC97;
-  --semantic-success-depth: #24A970;
-  --semantic-success-soft: #1E332B;
-  --semantic-success-text: #10261C;
+  --semantic-success: #32D69D;
+  --semantic-success-depth: #1FA375;
+  --semantic-success-soft: #183028;
+  --semantic-success-text: #0C241B;
 
-  --semantic-warning: #F2B544;
-  --semantic-warning-soft: #332B1B;
+  --semantic-warning: #F2BE49;
+  --semantic-warning-soft: #302816;
 
-  --unit-1: #3DDC97;
-  --unit-2: #F2B544;
-  --unit-3: #3D8BFF;
-  --unit-4: #FF7A66;
+  --unit-1: #32D69D;
+  --unit-2: #F2BE49;
+  --unit-3: #4D9BF5;
+  --unit-4: #F57352;
 
   --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.25);
   --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.28);
   --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.38);
 }
 
-/* Subtle organic scale texture at very low opacity for El Rastro de Byte background */
+/* Subtle cotton-paper micro-grain texture (never competes with the ceramic snake scales) */
 .bg-byte-scales {
-  background-image: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 4 L30 14 L22 24 L14 14 Z' fill='none' stroke='%238A7F72' stroke-opacity='0.06' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-image: radial-gradient(rgba(91, 98, 93, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 :root[data-theme="dark"] .bg-byte-scales {
-  background-image: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 4 L30 14 L22 24 L14 14 Z' fill='none' stroke='%23FFF4E6' stroke-opacity='0.035' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-image: radial-gradient(rgba(244, 239, 230, 0.035) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 @layer base {

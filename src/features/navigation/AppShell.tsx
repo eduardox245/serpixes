@@ -266,8 +266,8 @@ export function AppShell({
         </div>
       </aside>
 
-      {/* MOBILE TOP BAR: Compact Course Button + Clean Small Streak / Gems / Hearts */}
-      <header className="lg:hidden sticky top-0 z-20 flex items-center justify-between gap-2 px-4 pt-[calc(0.6rem+env(safe-area-inset-top,0px))] pb-2.5 bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
+      {/* MOBILE TOP BAR: Compact Ceramic Course Pill + Clean Small Streak / Gems / Hearts */}
+      <header className="lg:hidden sticky top-0 z-20 flex items-center justify-between gap-2 px-4 pt-[calc(0.6rem+env(safe-area-inset-top,0px))] pb-2.5 bg-[var(--bg-canvas)]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]/75">
         <button
           type="button"
           onClick={() => {
@@ -278,7 +278,7 @@ export function AppShell({
             onOpenCoursePicker?.();
           }}
           aria-label={`Curso actual: ${activeCourse.title}. Cambiar curso`}
-          className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-[14px] bg-[var(--bg-surface-muted)] text-[var(--text-primary)] text-sm font-bold max-w-[54%] cursor-pointer active:scale-[0.98] transition-transform"
+          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-1.5 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-strong)] text-[var(--text-primary)] text-sm font-extrabold max-w-[54%] cursor-pointer active:translate-y-[1px] transition-transform"
         >
           <CourseIcon className="w-4 h-4 shrink-0 text-[var(--trail-progress)]" aria-hidden="true" />
           <span className="truncate">{activeCourse.shortTitle}</span>
@@ -342,7 +342,7 @@ export function AppShell({
                 </div>
 
                 {/* Meta del día */}
-                <section className="rounded-[18px] bg-[var(--bg-surface)] p-5 space-y-3">
+                <section className="rounded-[20px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-strong)] p-5 space-y-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="font-display text-base font-extrabold text-[var(--text-primary)]">
                       Meta del día
@@ -374,7 +374,7 @@ export function AppShell({
                 </section>
 
                 {/* Racha */}
-                <section className="rounded-[18px] bg-[var(--bg-surface)] p-5 flex items-center gap-3.5">
+                <section className="rounded-[20px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-b-[3px] border-b-[var(--border-strong)] p-5 flex items-center gap-3.5">
                   <div className="w-11 h-11 rounded-[14px] bg-[var(--accent-streak-soft)] flex items-center justify-center shrink-0">
                     <Flame className="w-6 h-6 text-[var(--color-streak)] fill-current" aria-hidden="true" />
                   </div>

@@ -8,6 +8,7 @@ import { useSettingsStore } from '@/core/store/useSettingsStore';
 import { AchievementsView } from '@/features/achievements/AchievementsView';
 import { AccountMergeModal } from '@/features/auth/AccountMergeModal';
 import { ByteLabView } from '@/features/byte-lab/ByteLabView';
+import { DesignLabView } from '@/features/design-lab/DesignLabView';
 import { LessonPlayer } from '@/features/exercises/LessonPlayer';
 import type { Lesson } from '@/features/exercises/schema';
 import { LearningPathView } from '@/features/learning-path/LearningPathView';
@@ -40,6 +41,12 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
       import.meta.env.DEV &&
       typeof window !== 'undefined' &&
       (window.location.pathname === '/byte-lab' || window.location.hash === '#/byte-lab')
+  );
+  const [showDesignLab, setShowDesignLab] = useState(
+    () =>
+      import.meta.env.DEV &&
+      typeof window !== 'undefined' &&
+      (window.location.pathname === '/design-lab' || window.location.hash === '#/design-lab')
   );
   const [activeTab, setActiveTab] = useState<NavTab>('learn');
   const [coursePickerRequest, setCoursePickerRequest] = useState(0);
@@ -81,7 +88,7 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
     void syncNativeStatusBar(resolved);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', resolved === 'dark' ? '#1B1A1F' : '#FFF8EE');
+      meta.setAttribute('content', resolved === 'dark' ? '#151817' : '#FAF5EC');
     }
   }, [theme]);
 
@@ -135,6 +142,21 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   const handleStartLesson = (lesson: Lesson, isPracticeMode = false) => {
     setActiveSession({ lesson, isPracticeMode });
   };
+
+  if (showDesignLab && import.meta.env.DEV) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <DesignLabView
+          onBack={() => {
+            setShowDesignLab(false);
+            if (typeof window !== 'undefined') {
+              window.history.replaceState(null, '', '/');
+            }
+          }}
+        />
+      </MotionConfig>
+    );
+  }
 
   if (showByteLab && import.meta.env.DEV) {
     return (
