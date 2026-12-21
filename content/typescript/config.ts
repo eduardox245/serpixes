@@ -6,12 +6,12 @@ export const COURSE_CONFIG: CourseConfig = {
   "shortTitle": "TypeScript",
   "description": "Agrega tipos claros a JavaScript para atrapar errores antes de ejecutar tu código.",
   "category": "frontend",
-  "color": "#2672F0",
-  "depth": "#174EB0",
+  "color": "#1E64B7",
+  "depth": "#134480",
   "icon": "shield-check",
   "regionId": "dunas",
   "order": 6,
-  "status": "proximamente",
+  "status": "disponible",
   "prerequisites": [
     "javascript"
   ],

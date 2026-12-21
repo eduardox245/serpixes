@@ -96,9 +96,25 @@ interface ErrorConstructor {
 }
 declare var Error: ErrorConstructor;
 
+interface SymbolConstructor {
+  readonly iterator: unique symbol;
+}
+declare var Symbol: SymbolConstructor;
+
+interface IteratorResult<T> {
+  done?: boolean;
+  value: T;
+}
+
+interface IterableIterator<T> {
+  next(): IteratorResult<T>;
+  [Symbol.iterator](): IterableIterator<T>;
+}
+
 interface ReadonlyArray<T> {
   readonly length: number;
   readonly [n: number]: T;
+  [Symbol.iterator](): IterableIterator<T>;
   join(separator?: string): string;
   slice(start?: number, end?: number): T[];
   includes(searchElement: T, fromIndex?: number): boolean;
@@ -117,6 +133,7 @@ interface ReadonlyArray<T> {
 interface Array<T> {
   length: number;
   [n: number]: T;
+  [Symbol.iterator](): IterableIterator<T>;
   push(...items: T[]): number;
   pop(): T | undefined;
   shift(): T | undefined;

@@ -134,6 +134,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Cuidemos la privacidad y el criterio humano con IA!',
     worldTone: '#6B3FA0',
   },
+  typescript: {
+    coverBg: '#1E64B7',
+    coverDepth: '#134480',
+    spineBg: '#185399',
+    accentLight: '#BDE0FF',
+    badgeText: '#FFFFFF',
+    level: 'Intermedio',
+    badge: 'Nuevo',
+    byteGreeting: '¡Blindemos tu JavaScript con tipos claros!',
+    worldTone: '#1E64B7',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -335,6 +346,24 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <circle cx="64" cy="45" r="4" fill="#FAF5EC" />
           <path d="M45 51 L39 67 H51 Z" fill="#FAF5EC" fillOpacity="0.22" stroke="#FAF5EC" strokeWidth="1.9" strokeLinejoin="round" />
           <path d="M83 51 L77 67 H89 Z" fill={accent} fillOpacity="0.35" stroke={accent} strokeWidth="1.9" strokeLinejoin="round" />
+        </g>
+      );
+
+    case 'typescript':
+      // Original ceramic shield with geometric angle-brackets & check seal (NOT official TS logo)
+      return (
+        <g>
+          <path
+            d="M64 39 L86 48 V64 C86 76 76.5 85 64 89 C51.5 85 42 76 42 64 V48 L64 39 Z"
+            fill="#FAF5EC"
+            fillOpacity="0.16"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M53 58 L48 63 L53 68" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M75 58 L80 63 L75 68" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M58 64 L62.5 68.5 L71 58.5" stroke="#FAF5EC" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       );
 

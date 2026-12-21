@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti' | 'course_ts';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -106,6 +106,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 12,
     metric: 'course_eti',
   },
+  {
+    id: 'ts_guardian',
+    title: 'Escudo de tipos',
+    description: 'Completa las 12 lecciones de TypeScript Práctico.',
+    target: 12,
+    metric: 'course_ts',
+  },
 ];
 
 export function AchievementsView() {
@@ -124,6 +131,7 @@ export function AchievementsView() {
   const modLessonsCount = completedList.filter(([id]) => id.startsWith('mod-')).length;
   const prmLessonsCount = completedList.filter(([id]) => id.startsWith('prm-')).length;
   const etiLessonsCount = completedList.filter(([id]) => id.startsWith('eti-')).length;
+  const tsLessonsCount = completedList.filter(([id]) => id.startsWith('ts-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -175,6 +183,8 @@ export function AchievementsView() {
               ? prmLessonsCount
               : item.metric === 'course_eti'
               ? etiLessonsCount
+              : item.metric === 'course_ts'
+              ? tsLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

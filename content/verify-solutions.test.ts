@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadAllCourses } from './catalog';
 import { runCode } from '@/core/runners';
+import { checkAndTranspileTypeScript } from '@/core/runners/tsTypeChecker';
 import {
   validateLessonClarity,
   validateLessonPedagogy,
@@ -31,6 +32,8 @@ const UPGRADED_UNITS = new Set([
   'prm-u2',
   'eti-u1',
   'eti-u2',
+  'ts-u1',
+  'ts-u2',
 ]);
 const CLARITY_UPGRADED_LESSONS = new Set([
   'fund-u1-l1',
@@ -153,6 +156,18 @@ const CLARITY_UPGRADED_LESSONS = new Set([
   'eti-u2-l4',
   'eti-u2-l5',
   'eti-u2-l6',
+  'ts-u1-l1',
+  'ts-u1-l2',
+  'ts-u1-l3',
+  'ts-u1-l4',
+  'ts-u1-l5',
+  'ts-u1-l6',
+  'ts-u2-l1',
+  'ts-u2-l2',
+  'ts-u2-l3',
+  'ts-u2-l4',
+  'ts-u2-l5',
+  'ts-u2-l6',
 ]);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {
@@ -271,6 +286,40 @@ describe('Curriculum Content Verification (npm run test:content)', () => {
           `Reference solution failed validation for ${lesson.id}/${ex.id}: ${result.message}`
         ).toBe(true);
       }
+    }
+  });
+
+  it('verifies every TypeScript find_bug exercise fails on buggy code and compiles cleanly with fixedLine', async () => {
+    const courses = await loadAllCourses();
+    const tsCourse = courses.find((c) => c.id === 'typescript');
+    expect(tsCourse).toBeDefined();
+
+    const findBugExercises = (tsCourse?.units ?? []).flatMap((u) =>
+      u.lessons.flatMap((l) =>
+        l.exercises
+          .filter((ex) => ex.type === 'find_bug')
+          .map((ex) => ({ lessonId: l.id, ex }))
+      )
+    );
+    expect(findBugExercises.length).toBeGreaterThanOrEqual(10);
+
+    for (const { lessonId, ex } of findBugExercises) {
+      if (ex.type !== 'find_bug') continue;
+      const buggyCode = ex.lines.join('\n');
+      const buggyCheck = await checkAndTranspileTypeScript(buggyCode);
+      expect(
+        buggyCheck.ok,
+        `Expected real TS compiler error for buggy code in ${lessonId}/${ex.id}, but it compiled cleanly!`
+      ).toBe(false);
+
+      const fixedLines = [...ex.lines];
+      fixedLines[ex.bugLineIndex] = ex.fixedLine;
+      const fixedCode = fixedLines.join('\n');
+      const fixedCheck = await checkAndTranspileTypeScript(fixedCode);
+      expect(
+        fixedCheck.ok,
+        `Expected fixedLine to compile cleanly in ${lessonId}/${ex.id}, got: ${fixedCheck.rawError}`
+      ).toBe(true);
     }
   });
 });

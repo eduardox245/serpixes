@@ -92,6 +92,7 @@ const UNIT_LOADERS: Record<string, () => Promise<Unit[]>> = {
     (await import('./como-funciona-internet/units')).INTERNET_UNITS,
   'html-css': async () => (await import('./html-css/units')).HTML_CSS_UNITS,
   javascript: async () => (await import('./javascript/units')).JAVASCRIPT_UNITS,
+  typescript: async () => (await import('./typescript/units')).TYPESCRIPT_UNITS,
   sql: async () => (await import('./sql/units')).SQL_UNITS,
   'ia-principiantes': async () =>
     (await import('./ia-principiantes/units')).IA_PRINCIPIANTES_UNITS,
