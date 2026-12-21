@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Clock, Play, Sparkles, X } from 'lucide-react';
 import {
@@ -19,7 +19,10 @@ import { useToastStore } from '@/shared/components/useToastStore';
 import { soundEngine } from '@/shared/audio/soundEngine';
 import { ByteTrailPath } from './ByteTrailPath';
 import { getCourseVisual } from './CourseCoverArt';
-import { CourseSelectorModal } from './CourseSelectorModal';
+
+const CourseSelectorModal = lazy(() =>
+  import('./CourseSelectorModal').then((m) => ({ default: m.CourseSelectorModal }))
+);
 
 interface LearningPathViewProps {
   openCoursePickerSignal?: number;
@@ -280,13 +283,23 @@ export function LearningPathView({
       )}
 
       {/* VARIANT A: GALERÍA DE PORTADAS COURSE SELECTOR MODAL */}
-      <CourseSelectorModal
-        open={showCoursePicker}
-        activeCourseId={activeCourseId}
-        completedLessons={completedLessons}
-        onClose={() => setShowCoursePicker(false)}
-        onSelectCourse={handleSelectCourse}
-      />
+      {showCoursePicker && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-sm flex items-center justify-center">
+              <div className="w-72 h-24 rounded-[20px] bg-[var(--bg-surface)] animate-pulse" />
+            </div>
+          }
+        >
+          <CourseSelectorModal
+            open={showCoursePicker}
+            activeCourseId={activeCourseId}
+            completedLessons={completedLessons}
+            onClose={() => setShowCoursePicker(false)}
+            onSelectCourse={handleSelectCourse}
+          />
+        </Suspense>
+      )}
 
       {/* LESSON START / REVIEW MODAL */}
       <Modal

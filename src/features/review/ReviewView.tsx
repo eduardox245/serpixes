@@ -1,14 +1,34 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { BookOpen, Layers, Play, ShieldCheck } from 'lucide-react';
 import { COURSES, getAllLessons } from '@content/catalog';
 import type { Lesson } from '@/features/exercises/schema';
 import { useProgressStore } from '@/core/store/useProgressStore';
-import { ByteCompanionView } from '@/features/byte-companion/ByteCompanionView';
-import { GlossaryView } from '@/features/glossary/GlossaryView';
-import { SandboxView } from '@/features/sandbox/SandboxView';
 import { Button } from '@/shared/components/Button';
 import { Mascot } from '@/shared/components/Mascot';
 import { Tabs } from '@/shared/components/Tabs';
+
+const ByteCompanionView = lazy(() =>
+  import('@/features/byte-companion/ByteCompanionView').then((m) => ({
+    default: m.ByteCompanionView,
+  }))
+);
+const GlossaryView = lazy(() =>
+  import('@/features/glossary/GlossaryView').then((m) => ({
+    default: m.GlossaryView,
+  }))
+);
+const SandboxView = lazy(() =>
+  import('@/features/sandbox/SandboxView').then((m) => ({ default: m.SandboxView }))
+);
+
+function SubTabSkeleton() {
+  return (
+    <div className="space-y-3 animate-pulse" role="status" aria-label="Cargando sección">
+      <div className="h-24 rounded-[20px] bg-[var(--bg-surface-muted)]" />
+      <div className="h-32 rounded-[20px] bg-[var(--bg-surface-muted)]" />
+    </div>
+  );
+}
 
 type PracticeSubTab = 'review' | 'byte' | 'glossary' | 'sandbox';
 
@@ -120,9 +140,13 @@ export function ReviewView({ onStartLesson }: ReviewViewProps = {}) {
       </header>
 
       {subTab === 'byte' ? (
-        <ByteCompanionView />
+        <Suspense fallback={<SubTabSkeleton />}>
+          <ByteCompanionView />
+        </Suspense>
       ) : subTab === 'glossary' ? (
-        <GlossaryView />
+        <Suspense fallback={<SubTabSkeleton />}>
+          <GlossaryView />
+        </Suspense>
       ) : subTab === 'review' ? (
         <div className="space-y-8">
           {/* Single Primary Action: Repasar tus errores */}
@@ -214,7 +238,9 @@ export function ReviewView({ onStartLesson }: ReviewViewProps = {}) {
           </section>
         </div>
       ) : (
-        <SandboxView />
+        <Suspense fallback={<SubTabSkeleton />}>
+          <SandboxView />
+        </Suspense>
       )}
     </div>
   );

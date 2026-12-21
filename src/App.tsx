@@ -1,23 +1,59 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
 import { useSyncStore } from '@/core/store/useSyncStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
-import { AchievementsView } from '@/features/achievements/AchievementsView';
 import { AccountMergeModal } from '@/features/auth/AccountMergeModal';
-import { ByteLabView } from '@/features/byte-lab/ByteLabView';
-import { DesignLabView } from '@/features/design-lab/DesignLabView';
-import { LessonPlayer } from '@/features/exercises/LessonPlayer';
 import type { Lesson } from '@/features/exercises/schema';
 import { LearningPathView } from '@/features/learning-path/LearningPathView';
 import { AppShell, type NavTab } from '@/features/navigation/AppShell';
 import { LocalAuthView } from '@/features/onboarding/LocalAuthView';
 import { OnboardingFlow } from '@/features/onboarding/OnboardingFlow';
-import { ProfileView } from '@/features/profile/ProfileView';
-import { ReviewView } from '@/features/review/ReviewView';
 import { ambientMusic } from '@/shared/audio/ambientMusic';
+
+const AchievementsView = lazy(() =>
+  import('@/features/achievements/AchievementsView').then((m) => ({
+    default: m.AchievementsView,
+  }))
+);
+const ByteLabView = lazy(() =>
+  import('@/features/byte-lab/ByteLabView').then((m) => ({ default: m.ByteLabView }))
+);
+const DesignLabView = lazy(() =>
+  import('@/features/design-lab/DesignLabView').then((m) => ({
+    default: m.DesignLabView,
+  }))
+);
+const LessonPlayer = lazy(() =>
+  import('@/features/exercises/LessonPlayer').then((m) => ({
+    default: m.LessonPlayer,
+  }))
+);
+const ProfileView = lazy(() =>
+  import('@/features/profile/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const ReviewView = lazy(() =>
+  import('@/features/review/ReviewView').then((m) => ({ default: m.ReviewView }))
+);
+
+function ViewLoadingSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando vista"
+      className="max-w-[760px] mx-auto px-4 py-8 space-y-4 animate-pulse"
+    >
+      <div className="h-8 w-44 rounded-xl bg-[var(--bg-surface-muted)]" />
+      <div className="h-28 w-full rounded-[20px] bg-[var(--bg-surface-muted)]" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="h-24 rounded-[20px] bg-[var(--bg-surface-muted)]" />
+        <div className="h-24 rounded-[20px] bg-[var(--bg-surface-muted)]" />
+      </div>
+    </div>
+  );
+}
 import { preloadByteSpriteSheets } from '@/shared/byte/byteSpriteManifest';
 import { ByteStageOverlay } from '@/shared/byte/ByteStageOverlay';
 import { SplashScreen } from '@/shared/components/SplashScreen';
@@ -146,14 +182,16 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   if (showDesignLab && import.meta.env.DEV) {
     return (
       <MotionConfig reducedMotion="user">
-        <DesignLabView
-          onBack={() => {
-            setShowDesignLab(false);
-            if (typeof window !== 'undefined') {
-              window.history.replaceState(null, '', '/');
-            }
-          }}
-        />
+        <Suspense fallback={<ViewLoadingSkeleton />}>
+          <DesignLabView
+            onBack={() => {
+              setShowDesignLab(false);
+              if (typeof window !== 'undefined') {
+                window.history.replaceState(null, '', '/');
+              }
+            }}
+          />
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -161,14 +199,16 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   if (showByteLab && import.meta.env.DEV) {
     return (
       <MotionConfig reducedMotion="user">
-        <ByteLabView
-          onBack={() => {
-            setShowByteLab(false);
-            if (typeof window !== 'undefined') {
-              window.history.replaceState(null, '', '/');
-            }
-          }}
-        />
+        <Suspense fallback={<ViewLoadingSkeleton />}>
+          <ByteLabView
+            onBack={() => {
+              setShowByteLab(false);
+              if (typeof window !== 'undefined') {
+                window.history.replaceState(null, '', '/');
+              }
+            }}
+          />
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -211,11 +251,13 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
           )}
         </AnimatePresence>
       ) : activeSession ? (
-        <LessonPlayer
-          lesson={activeSession.lesson}
-          isPracticeMode={activeSession.isPracticeMode}
-          onExit={() => setActiveSession(null)}
-        />
+        <Suspense fallback={<ViewLoadingSkeleton />}>
+          <LessonPlayer
+            lesson={activeSession.lesson}
+            isPracticeMode={activeSession.isPracticeMode}
+            onExit={() => setActiveSession(null)}
+          />
+        </Suspense>
       ) : (
         <AppShell
           activeTab={activeTab}
@@ -237,10 +279,20 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
                 />
               )}
               {activeTab === 'practice' && (
-                <ReviewView onStartLesson={handleStartLesson} />
+                <Suspense fallback={<ViewLoadingSkeleton />}>
+                  <ReviewView onStartLesson={handleStartLesson} />
+                </Suspense>
               )}
-              {activeTab === 'achievements' && <AchievementsView />}
-              {activeTab === 'profile' && <ProfileView />}
+              {activeTab === 'achievements' && (
+                <Suspense fallback={<ViewLoadingSkeleton />}>
+                  <AchievementsView />
+                </Suspense>
+              )}
+              {activeTab === 'profile' && (
+                <Suspense fallback={<ViewLoadingSkeleton />}>
+                  <ProfileView />
+                </Suspense>
+              )}
             </motion.div>
           </AnimatePresence>
         </AppShell>
