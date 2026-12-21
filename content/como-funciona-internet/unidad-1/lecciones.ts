@@ -16,9 +16,9 @@ export const INTERNET_UNIT1_LESSONS: Lesson[] = [
     paraQue:
       'Esto sirve para entender cómo se conectan tu celular, tu router y las computadoras del mundo.',
     conceptAnalogy:
-      'Internet es una gran red de carreteras conectadas entre sí. Tu celular es una casa. El router es la salida de tu barrio.',
+      'Internet es una gran red de carreteras conectadas entre sí. Tu celular es una casa. El router es la puerta de tu casa hacia la calle.',
     dondeDejaDeParecerse:
-      'Ojo: por internet no viajan autos ni papel. Viajan pulsos de luz y señales eléctricas muy rápidas por cables y antenas.',
+      'Ojo: por internet no viajan autos ni papel. Viajan pulsos de luz por cables y ondas de radio por Wi-Fi o datos móviles.',
     analogiaAlternativa:
       'Piensa en el sistema postal mundial. Cada casa tiene salida a una avenida. Las oficinas reparten cartas hasta llegar al destino.',
     contextoLocal: 'Enviar una foto por WhatsApp desde casa usando el Wi-Fi de la sala',
@@ -207,7 +207,7 @@ export const INTERNET_UNIT1_LESSONS: Lesson[] = [
         prompt: 'Une cada pieza de internet con su equivalente en la analogía de las carreteras:',
         pairs: [
           { id: 'p1', left: 'Tu celular', right: 'Tu casa' },
-          { id: 'p2', left: 'Router de casa', right: 'Puerta de salida al barrio' },
+          { id: 'p2', left: 'Router de casa', right: 'Puerta de tu casa hacia la calle' },
           { id: 'p3', left: 'Fibra y cables', right: 'Carreteras entre ciudades' },
         ],
         hints: [
@@ -268,7 +268,7 @@ export const INTERNET_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'net-u1-l1-e8',
         type: 'multiple_choice',
-        prompt: 'Un amigo te pregunta qué es un router. ¿Cuál explicación es la más clara y correcta?',
+        prompt: '¿Qué trabajo cumple el router de tu casa dentro de la red?',
         options: [
           {
             id: 'a',
@@ -1607,7 +1607,7 @@ export const INTERNET_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'net-u1-l6-e6',
         type: 'multiple_choice',
-        prompt: 'Paso 6: tu amigo dice "No carga bodega-don-pepe.pe, pero sí me abre YouTube". ¿Qué es lo más probable?',
+        prompt: 'Paso 6: YouTube sí abre, pero bodega-don-pepe.pe no carga. ¿Qué confirma esto sobre tu conexión?',
         options: [
           {
             id: 'a',
@@ -1657,7 +1657,7 @@ export const INTERNET_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'net-u1-l6-e8',
         type: 'multiple_choice',
-        prompt: 'Cierre de proyecto: ¿cuál frase resume mejor toda la Unidad 1?',
+        prompt: 'Cierre de proyecto: ¿cuál afirmación describe el recorrido correcto de un pedido en internet?',
         options: [
           {
             id: 'a',

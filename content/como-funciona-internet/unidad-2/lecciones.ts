@@ -377,7 +377,7 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
         id: 'net-u2-l2-e4',
         type: 'predict_output',
         language: 'http',
-        prompt: 'Tu navegador envía "GET /ofertas". ¿Qué debería hacer el servidor?',
+        prompt: 'Tu navegador envía "GET /ofertas". Según las reglas de HTTP, ¿qué hace el servidor?',
         code: 'GET /ofertas',
         options: [
           'Devolver la lista de ofertas sin borrar nada',
@@ -446,7 +446,7 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'net-u2-l2-e7',
         type: 'multiple_choice',
-        prompt: 'Tocas "Pagar pedido" en una app de delivery. ¿Qué verbo HTTP representa mejor esa acción?',
+        prompt: 'Tocas "Pagar pedido" para enviar una orden nueva al servidor. ¿Qué verbo HTTP corresponde usar?',
         options: [
           { id: 'a', label: 'POST, porque envías un pedido nuevo al servidor', explanation: 'Correcto: estás creando un registro nuevo.' },
           { id: 'b', label: 'GET, porque solo estás mirando fotos', explanation: 'Confirmar un pago envía información nueva.' },
@@ -764,7 +764,7 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
     conceptAnalogy:
       'HTTP es mandar una postal abierta: cualquiera en el camino la lee. HTTPS es meterla en un sobre sellado con candado que solo abre el destino.',
     dondeDejaDeParecerse:
-      'Ojo: el candado HTTPS protege el viaje del mensaje, pero no garantiza que la tienda sea honesta. Siempre revisa también el dominio.',
+      'Ojo: HTTPS cifra lo que escribes, pero alguien en tu red aún ve qué sitio visitas. Además, el candado no garantiza que la tienda sea honesta.',
     analogiaAlternativa:
       'Es como hablar en un código secreto que solo tú y tu banco entienden, incluso si alguien escucha cerca.',
     contextoLocal: 'Revisar el candado antes de pagar o poner tu clave en un Wi-Fi público',
@@ -868,22 +868,22 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
         id: 'net-u2-l4-e3',
         type: 'predict_output',
         language: 'http',
-        prompt: 'Envías tu clave por "https://mi-bodega.pe" desde un Wi-Fi público. ¿Qué ve un curioso en la misma red?',
-        code: 'HTTPS -> clave = "sol2026"',
+        prompt: 'Envías tu clave por "https://mi-bodega.pe" desde un Wi-Fi público. ¿Qué puede ver un curioso en la misma red?',
+        code: 'HTTPS -> dominio: mi-bodega.pe | clave = "sol2026"',
         options: [
-          'Símbolos cifrados ilegibles (ej. 9f#k2!xQ8@)',
-          'La palabra exacta sol2026',
-          'Tu foto de perfil de WhatsApp',
+          'Puede ver que visitas mi-bodega.pe, pero tu clave viaja cifrada e ilegible',
+          'Lee la palabra exacta sol2026 sin ningún problema',
+          'No ve el dominio y además borra tu clave del servidor',
         ],
-        correctOutput: 'Símbolos cifrados ilegibles (ej. 9f#k2!xQ8@)',
+        correctOutput: 'Puede ver que visitas mi-bodega.pe, pero tu clave viaja cifrada e ilegible',
         hints: [
-          'Recuerda lo que viste en la demo interactiva con el candado activo.',
-          'El cifrado revuelve los caracteres antes de salir de tu equipo.',
-          'Solo verá símbolos cifrados ilegibles.',
+          'Recuerda el recuadro "Ojo": el contenido se cifra, pero el destino sigue visible en la red.',
+          'El curioso sabe a qué sitio entraste, pero no qué escribiste adentro.',
+          'La opción correcta es que ve mi-bodega.pe, pero la clave va cifrada e ilegible.',
         ],
-        feedbackCorrect: '¡Exacto! Así te protege HTTPS incluso en redes compartidas.',
+        feedbackCorrect: '¡Exacto! HTTPS oculta lo que escribes, aunque el dominio visitado siga visible en la red.',
         feedbackWrong:
-          'Con HTTPS el mensaje viaja cifrado, así que un curioso solo ve símbolos ilegibles.',
+          'Con HTTPS el curioso puede ver qué sitio visitas (mi-bodega.pe), pero nunca leer tu clave cifrada.',
         xp: 15,
       },
       {
@@ -1168,7 +1168,7 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'net-u2-l5-e5',
         type: 'multiple_choice',
-        prompt: 'Tu amiga actualizó una foto en su web, pero tú sigues viendo la foto vieja. ¿Cuál suele ser la causa?',
+        prompt: 'Tu amiga actualizó una foto en su web, pero tu navegador muestra la copia local anterior. ¿De dónde sale esa imagen vieja?',
         options: [
           { id: 'a', label: 'Tu navegador está mostrando la copia guardada en caché', explanation: 'Correcto: recargar la página trae la foto nueva.' },
           { id: 'b', label: 'Se rompió el protocolo HTTPS', explanation: 'HTTPS no guarda fotos viejas.' },
@@ -1236,7 +1236,7 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'net-u2-l5-e8',
         type: 'multiple_choice',
-        prompt: 'Usaste una computadora prestada en una cabina para entrar a tu correo. ¿Qué conviene hacer al terminar?',
+        prompt: 'Usaste una computadora prestada en una cabina para entrar a tu correo. ¿Qué acción borra tu sesión activa en ese navegador?',
         options: [
           { id: 'a', label: 'Cerrar sesión (y borrar cookies) para que nadie entre a tu cuenta', explanation: 'Correcto: así quitas la pulsera que recordaba tu sesión.' },
           { id: 'b', label: 'Dejar la pestaña abierta para ayudar al siguiente usuario', explanation: 'Eso dejaría tu correo expuesto.' },
@@ -1441,7 +1441,7 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'net-u2-l6-e6',
         type: 'match_pairs',
-        prompt: 'Caso 6: une cada síntoma con su causa más probable:',
+        prompt: 'Caso 6: une cada síntoma de red con su causa técnica directa:',
         pairs: [
           { id: 'p1', left: 'No abre ninguna web', right: 'Router o proveedor sin salida' },
           { id: 'p2', left: 'Error 404 en un enlace', right: 'Ruta borrada o mal escrita' },
@@ -1462,7 +1462,7 @@ export const INTERNET_UNIT2_LESSONS: Lesson[] = [
         id: 'net-u2-l6-e7',
         type: 'reorder',
         language: 'http',
-        prompt: 'Ordena los pasos recomendados antes de pagar un recibo en una web nueva:',
+        prompt: 'Ordena la secuencia correcta al pagar un recibo en una web nueva:',
         items: [
           '3. Confirmar que el pedido devolvió un recibo claro (200)',
           '1. Revisar que la URL tenga https:// y el dominio oficial',
