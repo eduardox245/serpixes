@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -85,6 +85,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 12,
     metric: 'course_ia',
   },
+  {
+    id: 'data_architect',
+    title: 'Arquitecto de datos',
+    description: 'Completa las 12 lecciones de Modelado de bases de datos.',
+    target: 12,
+    metric: 'course_mod',
+  },
 ];
 
 export function AchievementsView() {
@@ -100,6 +107,7 @@ export function AchievementsView() {
   const coursesCount = new Set(completedList.map(([id]) => id.split('-')[0])).size;
   const netLessonsCount = completedList.filter(([id]) => id.startsWith('net-')).length;
   const iaLessonsCount = completedList.filter(([id]) => id.startsWith('ia-')).length;
+  const modLessonsCount = completedList.filter(([id]) => id.startsWith('mod-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -145,6 +153,8 @@ export function AchievementsView() {
               ? netLessonsCount
               : item.metric === 'course_ia'
               ? iaLessonsCount
+              : item.metric === 'course_mod'
+              ? modLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

@@ -25,6 +25,8 @@ const UPGRADED_UNITS = new Set([
   'net-u2',
   'ia-u1',
   'ia-u2',
+  'mod-u1',
+  'mod-u2',
 ]);
 const CLARITY_UPGRADED_LESSONS = new Set([
   'fund-u1-l1',
@@ -111,6 +113,18 @@ const CLARITY_UPGRADED_LESSONS = new Set([
   'ia-u2-l4',
   'ia-u2-l5',
   'ia-u2-l6',
+  'mod-u1-l1',
+  'mod-u1-l2',
+  'mod-u1-l3',
+  'mod-u1-l4',
+  'mod-u1-l5',
+  'mod-u1-l6',
+  'mod-u2-l1',
+  'mod-u2-l2',
+  'mod-u2-l3',
+  'mod-u2-l4',
+  'mod-u2-l5',
+  'mod-u2-l6',
 ]);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {

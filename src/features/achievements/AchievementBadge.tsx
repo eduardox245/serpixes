@@ -8,7 +8,8 @@ export type BadgeArtworkId =
   | 'first_review'
   | 'explorer'
   | 'internet_navigator'
-  | 'ia_thinker';
+  | 'ia_thinker'
+  | 'data_architect';
 
 interface AchievementBadgeProps {
   artwork: BadgeArtworkId;
@@ -27,6 +28,7 @@ const PALETTE: Record<BadgeArtworkId, { outer: string; inner: string; accent: st
   explorer: { outer: '#3D8BFF', inner: '#E5F0FF', accent: '#2563EB' },
   internet_navigator: { outer: '#0E8BB0', inner: '#E1F6FC', accent: '#08607A' },
   ia_thinker: { outer: '#7C4DFF', inner: '#F1EBFF', accent: '#5529CC' },
+  data_architect: { outer: '#3B5BDB', inner: '#E8EEFF', accent: '#253D9E' },
 };
 
 export function AchievementBadge({
@@ -137,6 +139,14 @@ export function AchievementBadge({
             strokeLinejoin="round"
           />
           <circle cx="32" cy="32" r="4.2" fill={colors.accent} />
+        </>
+      )}
+
+      {artwork === 'data_architect' && (
+        <>
+          <rect x="20" y="21" width="11" height="10" rx="2" stroke={colors.outer} strokeWidth="2.2" />
+          <rect x="33" y="33" width="11" height="10" rx="2" stroke={colors.outer} strokeWidth="2.2" />
+          <path d="M31 26 H38 V33" stroke={colors.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
     </svg>

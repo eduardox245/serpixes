@@ -101,6 +101,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Entendamos la IA con claridad y criterio!',
     worldTone: '#7C4DFF',
   },
+  'modelado-bd': {
+    coverBg: '#3B5BDB',
+    coverDepth: '#253D9E',
+    spineBg: '#2F4BC2',
+    accentLight: '#C5D5FF',
+    badgeText: '#FFFFFF',
+    level: 'Intermedio',
+    badge: 'Nuevo',
+    byteGreeting: '¡Diseñemos bases de datos limpias y sólidas!',
+    worldTone: '#3B5BDB',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -255,6 +266,21 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <circle cx="78" cy="55" r="4.2" fill={accent} />
           <circle cx="64" cy="80" r="4.2" fill={accent} />
           <path d="M54 55 L60 61 M74 57 L69 61 M64 71 L64 76" stroke="#FAF5EC" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      );
+
+    case 'modelado-bd':
+      // Original linked ceramic blueprint tables (1:N relational connector, distinct from SQL crystal vault)
+      return (
+        <g>
+          <rect x="37" y="42" width="24" height="22" rx="4.5" fill="#FAF5EC" fillOpacity="0.18" stroke="#FAF5EC" strokeWidth="2.1" />
+          <line x1="37" y1="50" x2="61" y2="50" stroke="#FAF5EC" strokeWidth="1.8" />
+          <circle cx="44" cy="57" r="2.6" fill={accent} />
+          <rect x="67" y="66" width="24" height="22" rx="4.5" fill="#FAF5EC" fillOpacity="0.18" stroke="#FAF5EC" strokeWidth="2.1" />
+          <line x1="67" y1="74" x2="91" y2="74" stroke="#FAF5EC" strokeWidth="1.8" />
+          <circle cx="74" cy="81" r="2.6" fill={accent} />
+          <path d="M61 53 H78 V66" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="78" cy="66" r="3" fill="#FAF5EC" />
         </g>
       );
 
