@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -99,6 +99,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 12,
     metric: 'course_prm',
   },
+  {
+    id: 'ia_guardian',
+    title: 'Guardián ético de IA',
+    description: 'Completa las 12 lecciones de Ética y límites de la IA.',
+    target: 12,
+    metric: 'course_eti',
+  },
 ];
 
 export function AchievementsView() {
@@ -116,6 +123,7 @@ export function AchievementsView() {
   const iaLessonsCount = completedList.filter(([id]) => id.startsWith('ia-')).length;
   const modLessonsCount = completedList.filter(([id]) => id.startsWith('mod-')).length;
   const prmLessonsCount = completedList.filter(([id]) => id.startsWith('prm-')).length;
+  const etiLessonsCount = completedList.filter(([id]) => id.startsWith('eti-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -165,6 +173,8 @@ export function AchievementsView() {
               ? modLessonsCount
               : item.metric === 'course_prm'
               ? prmLessonsCount
+              : item.metric === 'course_eti'
+              ? etiLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

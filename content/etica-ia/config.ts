@@ -6,12 +6,12 @@ export const COURSE_CONFIG: CourseConfig = {
   "shortTitle": "Ética IA",
   "description": "Privacidad, sesgos, alucinaciones y criterio humano al trabajar con herramientas de IA.",
   "category": "ia",
-  "color": "#6D28D9",
-  "depth": "#4C1D95",
+  "color": "#6B3FA0",
+  "depth": "#4A2675",
   "icon": "scale",
   "regionId": "bovedas",
   "order": 18,
-  "status": "proximamente",
+  "status": "disponible",
   "prerequisites": [
     "ia-principiantes"
   ],

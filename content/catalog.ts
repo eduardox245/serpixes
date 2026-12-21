@@ -98,6 +98,7 @@ const UNIT_LOADERS: Record<string, () => Promise<Unit[]>> = {
   'modelado-bd': async () => (await import('./modelado-bd/units')).MODELADO_BD_UNITS,
   'prompts-efectivos': async () =>
     (await import('./prompts-efectivos/units')).PROMPTS_EFECTIVOS_UNITS,
+  'etica-ia': async () => (await import('./etica-ia/units')).ETICA_IA_UNITS,
 };
 
 function buildCourseFromConfig(cfg: CourseConfig, units: Unit[]): Course {

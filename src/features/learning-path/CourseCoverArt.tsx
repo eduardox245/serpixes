@@ -123,6 +123,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Aprendamos a pedir con claridad en 4 bloques!',
     worldTone: '#A842C4',
   },
+  'etica-ia': {
+    coverBg: '#6B3FA0',
+    coverDepth: '#4A2675',
+    spineBg: '#5A328B',
+    accentLight: '#E8D6FF',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    badge: 'Nuevo',
+    byteGreeting: '¡Cuidemos la privacidad y el criterio humano con IA!',
+    worldTone: '#6B3FA0',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -311,6 +322,19 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <rect x="47" y="55" width="32" height="4" rx="2" fill={accent} />
           <rect x="47" y="63" width="24" height="4" rx="2" fill="#FAF5EC" fillOpacity="0.85" />
           <circle cx="78" cy="49" r="3" fill={accent} />
+        </g>
+      );
+
+    case 'etica-ia':
+      // Original ceramic balance scale emblem (ethics & human oversight)
+      return (
+        <g>
+          <line x1="64" y1="41" x2="64" y2="85" stroke="#FAF5EC" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="51" y1="85" x2="77" y2="85" stroke="#FAF5EC" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="43" y1="51" x2="85" y2="51" stroke={accent} strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="64" cy="45" r="4" fill="#FAF5EC" />
+          <path d="M45 51 L39 67 H51 Z" fill="#FAF5EC" fillOpacity="0.22" stroke="#FAF5EC" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M83 51 L77 67 H89 Z" fill={accent} fillOpacity="0.35" stroke={accent} strokeWidth="1.9" strokeLinejoin="round" />
         </g>
       );
 
