@@ -126,4 +126,18 @@ const d: number = false;
       'Línea 7: Error de tipos (TS99999) — Some uncommon compiler diagnostic.'
     );
   });
+
+  it('explains without blaming the student when using unsupported globals like Map, Date, Promise, or fetch', async () => {
+    for (const sample of [
+      'const m = new Map();',
+      'const hoy = new Date();',
+      'const p = Promise.resolve(1);',
+      'fetch("https://ejemplo.com");',
+    ]) {
+      const check = await checkAndTranspileTypeScript(sample);
+      expect(check.ok).toBe(false);
+      expect(check.friendlyError).toContain('no está disponible en este editor offline');
+      expect(check.friendlyError).not.toContain('olvidaste declararlo');
+    }
+  });
 });

@@ -19,6 +19,49 @@ export interface RawTsDiagnostic {
 
 export const MAX_VISIBLE_TS_ERRORS = 2;
 
+/**
+ * Standard JS/Web globals intentionally omitted from `tsMinimalLib.ts` to keep
+ * the offline TypeScript compiler fast and lightweight. When a student uses one
+ * of these, we explain clearly that it is not available in this editor instead
+ * of blaming them for forgetting `let`/`const`.
+ */
+export const UNSUPPORTED_TS_GLOBALS = new Set<string>([
+  'Map',
+  'Set',
+  'WeakMap',
+  'WeakSet',
+  'Promise',
+  'Date',
+  'Intl',
+  'BigInt',
+  'Proxy',
+  'Reflect',
+  'URL',
+  'URLSearchParams',
+  'fetch',
+  'Request',
+  'Response',
+  'Headers',
+  'AbortController',
+  'window',
+  'document',
+  'navigator',
+  'location',
+  'localStorage',
+  'sessionStorage',
+  'setTimeout',
+  'setInterval',
+  'clearTimeout',
+  'clearInterval',
+  'TextEncoder',
+  'TextDecoder',
+  'crypto',
+  'structuredClone',
+  'queueMicrotask',
+  'Buffer',
+  'process',
+]);
+
 type TranslatorFn = (msg: string) => string;
 
 function extractQuoted(msg: string): string[] {
@@ -69,10 +112,28 @@ export const TS_ERROR_TRANSLATORS: Record<number, TranslatorFn> = {
   // 5. Cannot find name 'X'
   2304: (msg) => {
     const [name] = extractQuoted(msg);
+    if (name && UNSUPPORTED_TS_GLOBALS.has(name)) {
+      return `"${name}" no está disponible en este editor offline de TypeScript. No es un error tuyo: este editor incluye solo los tipos básicos, arreglos, funciones e interfaces del curso.`;
+    }
     return name
       ? `No encuentro "${name}". Revisa si olvidaste declararlo con let/const o si tiene una letra mal escrita.`
       : 'Usaste un nombre que todavía no fue declarado en este archivo.';
   },
+
+  // 5b. Cannot find name 'X'. Do you need to change your target library? (e.g. Map/Set/Promise)
+  2583: (msg) => {
+    const [name] = extractQuoted(msg);
+    if (name) {
+      return `"${name}" no está disponible en este editor offline de TypeScript. No es un error tuyo: este editor usa un conjunto ligero enfocado en el contenido del curso.`;
+    }
+    return 'Esta función estándar no está disponible en este editor offline de TypeScript.';
+  },
+
+  // 5c. Async functions require Promise (not in minimal lib)
+  2705: () =>
+    'Las funciones "async" y "Promise" no están disponibles en este editor offline de TypeScript. No es un error tuyo: en este curso practicamos código síncrono paso a paso.',
+  1055: () =>
+    'Las funciones "async" y "Promise" no están disponibles en este editor offline de TypeScript. No es un error tuyo: en este curso practicamos código síncrono paso a paso.',
 
   // 6. Cannot find name 'X'. Did you mean 'Y'?
   2552: (msg) => {
