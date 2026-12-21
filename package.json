@@ -87,6 +87,11 @@
     "copyright": "Copyright © 2026 Serpixes",
     "compression": "maximum",
     "asar": true,
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
     "afterPack": "scripts/after-pack.cjs",
     "directories": {
       "output": "release",
@@ -94,7 +99,9 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
     ],
     "extraResources": [
       {

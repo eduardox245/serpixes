@@ -32,4 +32,18 @@ exports.default = async function afterPack(context) {
   });
 
   console.log('[afterPack] Embedded build/icon.ico and Serpixes metadata into Serpixes.exe');
+
+  // Prune Chromium locales to es, es-419, and en-US to reduce installer & disk size
+  const localesDir = path.join(context.appOutDir, 'locales');
+  const keepLocales = new Set(['es.pak', 'es-419.pak', 'en-US.pak']);
+  if (fs.existsSync(localesDir)) {
+    let removed = 0;
+    for (const file of fs.readdirSync(localesDir)) {
+      if (!keepLocales.has(file)) {
+        fs.rmSync(path.join(localesDir, file), { force: true });
+        removed++;
+      }
+    }
+    console.log(`[afterPack] Pruned ${removed} unused Chromium locale files (kept es, es-419, en-US)`);
+  }
 };
