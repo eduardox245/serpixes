@@ -13,7 +13,6 @@ import {
 import { switchLocalProgressAccount } from '@/core/storage/accountProgressVault';
 import { useProfileStore } from './useProfileStore';
 import { useProgressStore } from './useProgressStore';
-import { fetchCloudBundle } from '@/core/sync/firestoreSyncService';
 
 export interface PendingAccountMerge {
   user: AuthUser;
@@ -127,6 +126,7 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
       let cloudSummary = cloudSummaryOverride;
       if (cloudSummary === null) {
         try {
+          const { fetchCloudBundle } = await import('@/core/sync/firestoreSyncService');
           const bundle = await fetchCloudBundle(user.uid);
           if (bundle?.progress) {
             cloudSummary = {

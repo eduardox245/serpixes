@@ -1,11 +1,4 @@
-import {
-  deleteDoc,
-  doc,
-  getDoc,
-  getFirestore,
-  setDoc,
-  type Firestore,
-} from 'firebase/firestore';
+import type { Firestore } from 'firebase/firestore';
 import { getFirebaseAppInstance } from '@/core/auth/firebaseConfig';
 import type {
   CloudProfileDoc,
@@ -16,26 +9,24 @@ import type {
 
 let cachedDb: Firestore | null = null;
 
-function getDb(): Firestore | null {
+async function getDb(): Promise<Firestore | null> {
   if (cachedDb) return cachedDb;
-  const app = getFirebaseAppInstance();
+  const app = await getFirebaseAppInstance();
   if (!app) return null;
+  const { getFirestore } = await import('firebase/firestore');
   cachedDb = getFirestore(app);
   return cachedDb;
 }
 
-function userDocRef(db: Firestore, uid: string, section: 'profile' | 'progress' | 'settings') {
-  return doc(db, 'users', uid, section, 'main');
-}
-
 export async function fetchCloudBundle(uid: string): Promise<CloudUserBundle | null> {
-  const db = getDb();
+  const db = await getDb();
   if (!db) return null;
+  const { doc, getDoc } = await import('firebase/firestore');
 
   const [profileSnap, progressSnap, settingsSnap] = await Promise.all([
-    getDoc(userDocRef(db, uid, 'profile')),
-    getDoc(userDocRef(db, uid, 'progress')),
-    getDoc(userDocRef(db, uid, 'settings')),
+    getDoc(doc(db, 'users', uid, 'profile', 'main')),
+    getDoc(doc(db, 'users', uid, 'progress', 'main')),
+    getDoc(doc(db, 'users', uid, 'settings', 'main')),
   ]);
 
   return {
@@ -56,13 +47,14 @@ export async function pushCloudBundle(
     settings: CloudSettingsDoc;
   }
 ): Promise<void> {
-  const db = getDb();
+  const db = await getDb();
   if (!db) return;
+  const { doc, setDoc } = await import('firebase/firestore');
 
   await Promise.all([
-    setDoc(userDocRef(db, uid, 'profile'), payload.profile, { merge: true }),
-    setDoc(userDocRef(db, uid, 'progress'), payload.progress, { merge: true }),
-    setDoc(userDocRef(db, uid, 'settings'), payload.settings, { merge: true }),
+    setDoc(doc(db, 'users', uid, 'profile', 'main'), payload.profile, { merge: true }),
+    setDoc(doc(db, 'users', uid, 'progress', 'main'), payload.progress, { merge: true }),
+    setDoc(doc(db, 'users', uid, 'settings', 'main'), payload.settings, { merge: true }),
   ]);
 }
 
@@ -70,12 +62,13 @@ export async function pushCloudBundle(
  * Removes all client-owned Firestore documents for account deletion (Etapa 3).
  */
 export async function deleteUserCloudData(uid: string): Promise<void> {
-  const db = getDb();
+  const db = await getDb();
   if (!db) return;
+  const { deleteDoc, doc } = await import('firebase/firestore');
 
   await Promise.all([
-    deleteDoc(userDocRef(db, uid, 'profile')).catch(() => {}),
-    deleteDoc(userDocRef(db, uid, 'progress')).catch(() => {}),
-    deleteDoc(userDocRef(db, uid, 'settings')).catch(() => {}),
+    deleteDoc(doc(db, 'users', uid, 'profile', 'main')).catch(() => {}),
+    deleteDoc(doc(db, 'users', uid, 'progress', 'main')).catch(() => {}),
+    deleteDoc(doc(db, 'users', uid, 'settings', 'main')).catch(() => {}),
   ]);
 }

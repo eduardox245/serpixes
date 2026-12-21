@@ -1,10 +1,5 @@
-import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import {
-  browserLocalPersistence,
-  getAuth,
-  setPersistence,
-  type Auth,
-} from 'firebase/auth';
+import type { FirebaseApp } from 'firebase/app';
+import type { Auth } from 'firebase/auth';
 
 export interface FirebaseEnvConfig {
   apiKey: string;
@@ -46,17 +41,19 @@ export function isFirebaseConfigured(): boolean {
 let cachedApp: FirebaseApp | null = null;
 let cachedAuth: Auth | null = null;
 
-export function getFirebaseAppInstance(): FirebaseApp | null {
+export async function getFirebaseAppInstance(): Promise<FirebaseApp | null> {
   if (!isFirebaseConfigured()) return null;
   if (cachedApp) return cachedApp;
+  const { getApp, getApps, initializeApp } = await import('firebase/app');
   cachedApp = getApps().length > 0 ? getApp() : initializeApp(getFirebaseEnvConfig());
   return cachedApp;
 }
 
-export function getFirebaseAuthInstance(): Auth | null {
+export async function getFirebaseAuthInstance(): Promise<Auth | null> {
   if (cachedAuth) return cachedAuth;
-  const app = getFirebaseAppInstance();
+  const app = await getFirebaseAppInstance();
   if (!app) return null;
+  const { browserLocalPersistence, getAuth, setPersistence } = await import('firebase/auth');
   const auth = getAuth(app);
   void setPersistence(auth, browserLocalPersistence).catch(() => {
     // Fallback to default persistence if browser storage is restricted

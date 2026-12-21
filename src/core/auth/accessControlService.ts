@@ -1,4 +1,3 @@
-import { doc, getDoc, getFirestore } from 'firebase/firestore';
 import { getFirebaseAppInstance } from './firebaseConfig';
 
 export type InviteAccessStatus =
@@ -20,8 +19,9 @@ export interface CheckInviteOptions {
 
 const defaultChecker: InviteDocChecker = {
   async fetchInviteDoc(emailLower: string) {
-    const app = getFirebaseAppInstance();
+    const app = await getFirebaseAppInstance();
     if (!app) return null;
+    const { doc, getDoc, getFirestore } = await import('firebase/firestore');
     const db = getFirestore(app);
     const snap = await getDoc(doc(db, 'authorized_users', emailLower));
     if (!snap.exists()) return null;
