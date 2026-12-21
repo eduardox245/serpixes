@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import {
@@ -27,6 +27,10 @@ import { InlineCodeText } from './components/InlineCodeText';
 import { CodeTranslationPanel } from './components/CodeTranslationPanel';
 import { GlossaryHighlightText } from './components/GlossaryHighlightText';
 import { SlowMotionCodeViewer } from './components/SlowMotionCodeViewer';
+
+const InternetInteractiveDemo = lazy(
+  () => import('./components/InternetInteractiveDemo')
+);
 import { TapFillExerciseView } from './components/TapFillExerciseView';
 import { MultipleChoiceExerciseView } from './components/MultipleChoiceExerciseView';
 import { ReorderExerciseView } from './components/ReorderExerciseView';
@@ -628,6 +632,17 @@ export function LessonPlayer({
                       steps={lesson.camaraLenta}
                       accentHex={unitTheme.accent}
                     />
+                  )}
+                  {lesson.interactiveDemo && (
+                    <Suspense
+                      fallback={
+                        <div className="p-4 rounded-2xl bg-[var(--bg-surface-muted)] text-xs font-bold text-[var(--text-secondary)]">
+                          Cargando demo interactiva...
+                        </div>
+                      }
+                    >
+                      <InternetInteractiveDemo demoId={lesson.interactiveDemo} />
+                    </Suspense>
                   )}
                 </div>
               )}

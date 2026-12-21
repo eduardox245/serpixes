@@ -6,7 +6,8 @@ export type BadgeArtworkId =
   | 'streak_7'
   | 'xp_250'
   | 'first_review'
-  | 'explorer';
+  | 'explorer'
+  | 'internet_navigator';
 
 interface AchievementBadgeProps {
   artwork: BadgeArtworkId;
@@ -23,6 +24,7 @@ const PALETTE: Record<BadgeArtworkId, { outer: string; inner: string; accent: st
   xp_250: { outer: '#F2B544', inner: '#FDF3DC', accent: '#C48A1E' },
   first_review: { outer: '#3D8BFF', inner: '#E5F0FF', accent: '#2563EB' },
   explorer: { outer: '#3D8BFF', inner: '#E5F0FF', accent: '#2563EB' },
+  internet_navigator: { outer: '#0E8BB0', inner: '#E1F6FC', accent: '#08607A' },
 };
 
 export function AchievementBadge({
@@ -111,6 +113,14 @@ export function AchievementBadge({
         <>
           <circle cx="32" cy="32" r="11" stroke={colors.outer} strokeWidth="2.8" />
           <path d="M36.5 27.5L33.5 35.5L27.5 36.5L30.5 28.5L36.5 27.5Z" fill={colors.outer} />
+        </>
+      )}
+
+      {artwork === 'internet_navigator' && (
+        <>
+          <circle cx="32" cy="32" r="11" stroke={colors.outer} strokeWidth="2.5" />
+          <ellipse cx="32" cy="32" rx="5.5" ry="11" stroke={colors.accent} strokeWidth="2" />
+          <line x1="21" y1="32" x2="43" y2="32" stroke={colors.accent} strokeWidth="2" />
         </>
       )}
     </svg>

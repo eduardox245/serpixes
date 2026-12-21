@@ -25,4 +25,5 @@ export interface CourseConfig {
     | 'lenguajes';
   language: SupportedLanguage;
   lessonCountHint: number;
+  plan: 'free' | 'pro';
 }

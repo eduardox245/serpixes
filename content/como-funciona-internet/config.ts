@@ -6,15 +6,16 @@ export const COURSE_CONFIG: CourseConfig = {
   "shortTitle": "Internet",
   "description": "Entiende direcciones IP, dominios, navegadores y servidores sin tecnicismos confusos.",
   "category": "herramientas",
-  "color": "#0EA5A4",
-  "depth": "#0A7473",
+  "color": "#0E8BB0",
+  "depth": "#08607A",
   "icon": "globe",
   "regionId": "puertos",
   "order": 3,
-  "status": "proximamente",
+  "status": "disponible",
   "prerequisites": [],
   "isGuidedOnly": true,
   "track": "herramientas",
   "language": "http",
-  "lessonCountHint": 12
+  "lessonCountHint": 12,
+  "plan": "free"
 };

@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -71,6 +71,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 2,
     metric: 'courses',
   },
+  {
+    id: 'internet_navigator',
+    title: 'Navegante de la red',
+    description: 'Completa las 12 lecciones de Cómo funciona internet.',
+    target: 12,
+    metric: 'course_net',
+  },
 ];
 
 export function AchievementsView() {
@@ -84,6 +91,7 @@ export function AchievementsView() {
   const completedCount = completedList.length;
   const crownsCount = completedList.filter(([, rec]) => rec.masteryLevel === 2).length;
   const coursesCount = new Set(completedList.map(([id]) => id.split('-')[0])).size;
+  const netLessonsCount = completedList.filter(([id]) => id.startsWith('net-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -125,6 +133,8 @@ export function AchievementsView() {
               ? reviewsCompletedCount
               : item.metric === 'courses'
               ? coursesCount
+              : item.metric === 'course_net'
+              ? netLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

@@ -180,6 +180,14 @@ export const SlowMoStepSchema = z.object({
 
 export type SlowMoStep = z.infer<typeof SlowMoStepSchema>;
 
+export const InteractiveDemoIdSchema = z.enum([
+  'internet_packets',
+  'internet_dns',
+  'internet_https',
+]);
+
+export type InteractiveDemoId = z.infer<typeof InteractiveDemoIdSchema>;
+
 export const LessonSchema = z.object({
   id: z.string().min(3),
   courseId: z.string().min(2),
@@ -195,6 +203,7 @@ export const LessonSchema = z.object({
   contextoLocal: z.string().min(5).optional(),
   ejemploComentado: CommentedExampleSchema.optional(),
   camaraLenta: z.array(SlowMoStepSchema).optional(),
+  interactiveDemo: InteractiveDemoIdSchema.optional(),
   erroresComunes: z.array(z.string().min(5)).optional(),
   terminosGlosario: z.array(GlossaryTermSchema).optional(),
   resumen: LessonSummaryInfoSchema.optional(),
@@ -256,6 +265,7 @@ export const CourseSchema = z.object({
     'lenguajes',
   ]),
   language: SupportedLanguageSchema,
+  plan: z.enum(['free', 'pro']).default('free'),
   isPremium: z.boolean().default(false),
   available: z.boolean().default(true),
   units: z.array(UnitSchema),

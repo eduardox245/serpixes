@@ -18,5 +18,6 @@ export const COURSE_CONFIG: CourseConfig = {
   "isGuidedOnly": true,
   "track": "bases_de_datos",
   "language": "sql",
-  "lessonCountHint": 12
+  "lessonCountHint": 12,
+  "plan": "free"
 };

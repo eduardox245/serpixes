@@ -18,5 +18,6 @@ export const COURSE_CONFIG: CourseConfig = {
   "isGuidedOnly": false,
   "track": "frontend",
   "language": "html",
-  "lessonCountHint": 8
+  "lessonCountHint": 8,
+  "plan": "free"
 };

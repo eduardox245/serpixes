@@ -90,7 +90,15 @@ export const LEARNING_ROUTES: LearningRoute[] = [
     title: 'Desarrollador web',
     description: 'De cero a crear sitios y aplicaciones interactivas.',
     color: '#E86F0C',
-    courseIds: ['fundamentos', 'terminal-git', 'html-css', 'javascript', 'typescript', 'react'],
+    courseIds: [
+      'fundamentos',
+      'como-funciona-internet',
+      'terminal-git',
+      'html-css',
+      'javascript',
+      'typescript',
+      'react',
+    ],
   },
   {
     id: 'backend',

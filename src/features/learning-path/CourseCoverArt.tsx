@@ -38,6 +38,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Dominemos la Terminal y Git!',
     worldTone: '#159088',
   },
+  'como-funciona-internet': {
+    coverBg: '#0E8BB0',
+    coverDepth: '#08607A',
+    spineBg: '#0B7291',
+    accentLight: '#B4ECFF',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    badge: 'Nuevo',
+    byteGreeting: '¡Descubramos cómo viaja cada mensaje por internet!',
+    worldTone: '#0E8BB0',
+  },
   'html-css': {
     coverBg: '#E05A3F',
     coverDepth: '#B23E27',
@@ -196,6 +207,21 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <circle cx="64" cy="52" r="5" fill={accent} />
           <path d="M72 72 L78 77 L72 82" stroke="#FAF5EC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           <line x1="81" y1="82" x2="88" y2="82" stroke={accent} strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+      );
+
+    case 'como-funciona-internet':
+      // Original ceramic globe + orbiting signal nodes & packet route arcs
+      return (
+        <g>
+          <circle cx="64" cy="65" r="24" fill="#FAF5EC" fillOpacity="0.16" stroke="#FAF5EC" strokeWidth="2.2" />
+          <ellipse cx="64" cy="65" rx="11" ry="24" stroke="#FAF5EC" strokeOpacity="0.85" strokeWidth="1.9" />
+          <line x1="41" y1="65" x2="87" y2="65" stroke="#FAF5EC" strokeOpacity="0.85" strokeWidth="1.9" />
+          <path d="M46 53 C55 57 73 57 82 53" stroke={accent} strokeWidth="1.8" fill="none" />
+          <path d="M46 77 C55 73 73 73 82 77" stroke={accent} strokeWidth="1.8" fill="none" />
+          <circle cx="42" cy="45" r="5.5" fill={accent} stroke="#08607A" strokeWidth="1.6" />
+          <circle cx="86" cy="84" r="5.5" fill="#FAF5EC" stroke="#08607A" strokeWidth="1.6" />
+          <path d="M46 43 C60 34 78 40 86 52" stroke={accent} strokeWidth="2" strokeDasharray="3 3" strokeLinecap="round" fill="none" />
         </g>
       );
 

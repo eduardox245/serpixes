@@ -16,5 +16,6 @@ export const COURSE_CONFIG: CourseConfig = {
   "isGuidedOnly": true,
   "track": "ia",
   "language": "pseudocode",
-  "lessonCountHint": 12
+  "lessonCountHint": 12,
+  "plan": "free"
 };
