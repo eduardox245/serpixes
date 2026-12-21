@@ -990,7 +990,7 @@ export const PROMPTS_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'prm-u1-l4-e7',
         type: 'multiple_choice',
-        prompt: 'Necesitas transformar 15 notas desordenadas al mismo formato exacto de ficha. ¿Qué recurso te ahorra más tiempo?',
+        prompt: 'Necesitas transformar 15 notas desordenadas al mismo formato exacto de ficha. ¿Qué técnica fija el patrón mostrando un ejemplo resuelto?',
         options: [
           { id: 'a', label: 'Mostrar 1 o 2 fichas ya convertidas como ejemplo (few-shot)', explanation: 'Correcto: el asistente replica el formato al instante.' },
           { id: 'b', label: 'Escribir 3 páginas explicando reglas de puntuación sin ningún ejemplo', explanation: 'Un solo ejemplo es más claro y corto.' },
@@ -1170,7 +1170,7 @@ export const PROMPTS_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'prm-u1-l5-e4',
         type: 'multiple_choice',
-        prompt: 'Llevas 6 rondas corrigiendo en el mismo chat y las respuestas salen cada vez más confusas. ¿Qué conviene hacer?',
+        prompt: 'Llevas 6 rondas corrigiendo en el mismo chat y el contexto ya se enredó. ¿Qué acción despeja el historial y reinicia con tus reglas limpias?',
         options: [
           {
             id: 'a',

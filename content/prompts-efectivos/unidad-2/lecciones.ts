@@ -127,7 +127,7 @@ export const PROMPTS_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'prm-u2-l1-e3',
         type: 'match_pairs',
-        prompt: 'Une cada objetivo de estudio con el prompt que mejor lo logra:',
+        prompt: 'Une cada objetivo de estudio con el prompt que corresponde a cada caso:',
         pairs: [
           { id: 'p1', left: 'Entender una idea difícil', right: '"Explícalo con una analogía de cocina"' },
           { id: 'p2', left: 'Comprobar si entendí', right: '"Voy a explicártelo con mis palabras; corrígeme"' },
@@ -1268,7 +1268,7 @@ export const PROMPTS_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'prm-u2-l5-e8',
         type: 'multiple_choice',
-        prompt: '¿Cuándo conviene convertir un prompt en plantilla reutilizable?',
+        prompt: '¿En qué caso aporta utilidad crear una plantilla de prompt con corchetes `[ ]`?',
         options: [
           { id: 'a', label: 'Cuando repites la misma tarea cada semana o mes (ej. avisos, resúmenes, depuración)', explanation: 'Correcto: ahorra tiempo y mantiene calidad constante.' },
           { id: 'b', label: 'Cuando es una pregunta única que jamás volverás a hacer', explanation: 'Para preguntas únicas no hace falta plantilla.' },

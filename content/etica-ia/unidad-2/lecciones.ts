@@ -227,7 +227,7 @@ export const ETICA_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'eti-u2-l1-e8',
         type: 'multiple_choice',
-        prompt: '¿Qué buena práctica conviene seguir cuando la IA te ayuda a resumir un artículo de un autor?',
+        prompt: 'Cuando compartes el resumen de un artículo escrito por otra persona, ¿qué acción respeta su autoría?',
         options: [
           { id: 'a', label: 'Mencionar al autor original del artículo si compartes el resumen', explanation: 'Correcto: da crédito honesto a quien investigó y escribió la obra.' },
           { id: 'b', label: 'Borrar el nombre del autor y poner solo el tuyo', explanation: 'Eso oculta el trabajo del autor original.' },
@@ -322,7 +322,7 @@ export const ETICA_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'eti-u2-l2-e1',
         type: 'multiple_choice',
-        prompt: 'Vendes tortas caseras por WhatsApp. ¿Por qué conviene usar fotos reales de tus tortas en vez de imágenes generadas por IA sin avisar?',
+        prompt: 'Vendes tortas caseras por WhatsApp. ¿Qué riesgo concreto evitas al usar fotos reales de tus tortas en vez de imágenes generadas sin aviso?',
         options: [
           { id: 'a', label: 'Porque una imagen generada puede engañar al cliente y provocar reclamos al recibir el producto real', explanation: 'Correcto: la transparencia cuida tu reputación.' },
           { id: 'b', label: 'Porque las fotos reales no se pueden enviar por WhatsApp', explanation: 'WhatsApp envía fotos reales sin problema.' },
@@ -715,7 +715,7 @@ export const ETICA_UNIT2_LESSONS: Lesson[] = [
       {
         id: 'eti-u2-l3-e8',
         type: 'multiple_choice',
-        prompt: '¿Cuál tarea conviene delegar primero a la IA cuando ya dominas tu oficio?',
+        prompt: '¿Cuál de estas tareas puedes delegar a la IA manteniendo control porque sabes verificarla en segundos?',
         options: [
           { id: 'a', label: 'Tareas repetitivas de formato o borradores rápidos que sabes verificar en segundos', explanation: 'Correcto: ahorra tiempo manteniendo control total.' },
           { id: 'b', label: 'Todas las decisiones difíciles sin revisarlas jamás', explanation: 'Nunca delegues decisiones críticas sin revisión.' },

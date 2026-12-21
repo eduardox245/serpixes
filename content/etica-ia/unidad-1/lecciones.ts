@@ -818,7 +818,7 @@ export const ETICA_UNIT1_LESSONS: Lesson[] = [
         'Usa la IA para preparar preguntas claras, nunca para sustituir al especialista.',
       ],
       nextLessonTeaser:
-        'En la próxima lección aprenderás señales prácticas para detectar imágenes o audios falsos.',
+        'En la próxima lección aprenderás hábitos de verificación ante audios e imágenes posiblemente falsos.',
     },
     estimatedMinutes: 4,
     xpReward: 25,
@@ -1079,7 +1079,7 @@ export const ETICA_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'eti-u1-l5-e1',
         type: 'multiple_choice',
-        prompt: 'Recibes un audio urgente de un número desconocido con voz parecida a un familiar pidiendo dinero ya. ¿Cuál es la acción más segura?',
+        prompt: 'Recibes un audio urgente de un número desconocido con voz parecida a un familiar pidiendo dinero ya. ¿Qué acción verifica la identidad real antes de mover dinero?',
         options: [
           { id: 'a', label: 'No enviar dinero y llamar tú mismo al número habitual de ese familiar', explanation: 'Correcto: verificar por otro canal desarma la clonación de voz.' },
           { id: 'b', label: 'Transferir de inmediato porque la voz suena muy parecida', explanation: 'La voz puede haber sido imitada con IA.' },
@@ -1357,7 +1357,7 @@ export const ETICA_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'eti-u1-l6-e2',
         type: 'multiple_choice',
-        prompt: 'Caso 2: una app de dictado por voz entiende muy bien un acento, pero falla casi siempre con el acento de tu región. ¿Cuál es la causa técnica más directa?',
+        prompt: 'Caso 2: una app de dictado por voz entiende muy bien un acento, pero falla casi siempre con el acento de tu región. ¿Cuál es la causa técnica de ese fallo desigual?',
         options: [
           { id: 'a', label: 'Sesgo por datos de entrenamiento poco variados para ese acento', explanation: 'Correcto: faltaron ejemplos de tu región al entrenarla.' },
           { id: 'b', label: 'El micrófono tiene alergia al acento', explanation: 'El problema está en los datos con que se entrenó.' },
