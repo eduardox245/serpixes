@@ -1,10 +1,12 @@
-SERPIXES — AVISOS DE LICENCIAS DE CÓDIGO ABIERTO
-=================================================
-Generado automáticamente desde package.json (38 paquetes).
-Serpixes incorpora software de terceros bajo sus respectivas licencias de código abierto.
+SERPIXES — AVISOS DE LICENCIAS DE CÓDIGO ABIERTO, TIPOGRAFÍAS Y RECURSOS
+========================================================================
+Generado automáticamente desde package.json y el inventario de recursos (44 entradas).
+Serpixes incorpora software y tipografías de terceros bajo sus respectivas licencias,
+además de recursos visuales y sonoros propios documentados al final de este archivo.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor-firebase/authentication@9.0.0
+Elemento:  @capacitor-firebase/authentication@9.0.0
+Categoría: Código / Biblioteca
 Licencia:  Apache-2.0
 Sitio web: https://capawesome.io/docs/sdks/capacitor/firebase/authentication/
 
@@ -211,7 +213,8 @@ Apache License
    limitations under the License.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/android@9.2.0
+Elemento:  @capacitor/android@9.2.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://capacitorjs.com
 
@@ -238,7 +241,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/app@9.0.2
+Elemento:  @capacitor/app@9.0.2
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/ionic-team/capacitor-plugins
 
@@ -267,7 +271,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/core@9.2.0
+Elemento:  @capacitor/core@9.2.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://capacitorjs.com
 
@@ -294,7 +299,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/haptics@9.0.0
+Elemento:  @capacitor/haptics@9.0.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/ionic-team/capacitor-haptics
 
@@ -323,7 +329,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/ios@9.2.0
+Elemento:  @capacitor/ios@9.2.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://capacitorjs.com
 
@@ -350,7 +357,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/keyboard@9.0.0
+Elemento:  @capacitor/keyboard@9.0.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/ionic-team/capacitor-keyboard
 
@@ -379,7 +387,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/local-notifications@9.0.0
+Elemento:  @capacitor/local-notifications@9.0.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/ionic-team/capacitor-local-notifications
 
@@ -408,7 +417,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/splash-screen@9.0.2
+Elemento:  @capacitor/splash-screen@9.0.2
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/ionic-team/capacitor-plugins
 
@@ -437,7 +447,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @capacitor/status-bar@9.0.2
+Elemento:  @capacitor/status-bar@9.0.2
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/ionic-team/capacitor-plugins
 
@@ -466,7 +477,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/commands@6.11.2
+Elemento:  @codemirror/commands@6.11.2
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://code.haverbeke.berlin/codemirror/commands
 
@@ -493,7 +505,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/lang-html@6.4.12
+Elemento:  @codemirror/lang-html@6.4.12
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://code.haverbeke.berlin/codemirror/lang-html
 
@@ -520,7 +533,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/lang-javascript@6.2.5
+Elemento:  @codemirror/lang-javascript@6.2.5
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/codemirror/lang-javascript
 
@@ -547,7 +561,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/lang-python@6.2.1
+Elemento:  @codemirror/lang-python@6.2.1
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/codemirror/lang-python
 
@@ -574,7 +589,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/lang-sql@6.10.0
+Elemento:  @codemirror/lang-sql@6.10.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/codemirror/lang-sql
 
@@ -601,7 +617,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/language@6.13.1
+Elemento:  @codemirror/language@6.13.1
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://code.haverbeke.berlin/codemirror/language
 
@@ -628,7 +645,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/state@6.7.6
+Elemento:  @codemirror/state@6.7.6
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://code.haverbeke.berlin/codemirror/state
 
@@ -655,7 +673,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @codemirror/view@6.44.3
+Elemento:  @codemirror/view@6.44.3
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://code.haverbeke.berlin/codemirror/view
 
@@ -682,7 +701,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @fontsource-variable/bricolage-grotesque@5.3.2
+Elemento:  @fontsource-variable/bricolage-grotesque@5.3.2
+Categoría: Tipografía
 Licencia:  OFL-1.1
 Sitio web: https://fontsource.org/fonts/bricolage-grotesque
 
@@ -781,7 +801,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @fontsource-variable/figtree@5.3.1
+Elemento:  @fontsource-variable/figtree@5.3.1
+Categoría: Tipografía
 Licencia:  OFL-1.1
 Sitio web: https://fontsource.org/fonts/figtree
 
@@ -880,7 +901,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @fontsource-variable/jetbrains-mono@5.3.1
+Elemento:  @fontsource-variable/jetbrains-mono@5.3.1
+Categoría: Tipografía
 Licencia:  OFL-1.1
 Sitio web: https://fontsource.org/fonts/jetbrains-mono
 
@@ -979,7 +1001,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   @lezer/highlight@1.2.5
+Elemento:  @lezer/highlight@1.2.5
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://code.haverbeke.berlin/lezer/highlight
 
@@ -1006,7 +1029,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   canvas-confetti@1.9.4
+Elemento:  canvas-confetti@1.9.4
+Categoría: Código / Biblioteca
 Licencia:  ISC
 Sitio web: https://github.com/catdad/canvas-confetti#readme
 
@@ -1027,7 +1051,8 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   electron@35.7.5
+Elemento:  electron@35.7.5
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/electron/electron
 
@@ -1054,14 +1079,16 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   firebase@13.5.1
+Elemento:  firebase@13.5.1
+Categoría: Código / Biblioteca
 Licencia:  Apache-2.0
 Sitio web: https://firebase.google.com/
 
 Licencia declarada en package.json: Apache-2.0.
 
 --------------------------------------------------------------------------------
-Paquete:   framer-motion@15.0.3
+Elemento:  framer-motion@15.0.3
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/motiondivision/motion/
 
@@ -1088,14 +1115,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   idb-keyval@6.3.0
+Elemento:  idb-keyval@6.3.0
+Categoría: Código / Biblioteca
 Licencia:  Apache-2.0
 Sitio web: https://github.com/jakearchibald/idb-keyval#readme
 
 Licencia declarada en package.json: Apache-2.0.
 
 --------------------------------------------------------------------------------
-Paquete:   lottie-react@3.1.2
+Elemento:  lottie-react@3.1.2
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://lottiereact.com
 
@@ -1110,7 +1139,8 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   lucide-react@0.475.0
+Elemento:  lucide-react@0.475.0
+Categoría: Código / Biblioteca
 Licencia:  ISC
 Sitio web: https://lucide.dev
 
@@ -1131,14 +1161,16 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   pyodide@314.0.8
+Elemento:  pyodide@314.0.8
+Categoría: Código / Biblioteca
 Licencia:  MPL-2.0
 Sitio web: https://github.com/pyodide/pyodide
 
 Licencia declarada en package.json: MPL-2.0.
 
 --------------------------------------------------------------------------------
-Paquete:   react@18.3.1
+Elemento:  react@18.3.1
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://reactjs.org/
 
@@ -1165,7 +1197,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   react-dom@18.3.1
+Elemento:  react-dom@18.3.1
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://reactjs.org/
 
@@ -1192,7 +1225,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   sql.js@1.17.0
+Elemento:  sql.js@1.17.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: http://github.com/sql-js/sql.js
 
@@ -1242,7 +1276,8 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   sucrase@3.35.1
+Elemento:  sucrase@3.35.1
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/alangpierce/sucrase
 
@@ -1269,7 +1304,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   tailwindcss@4.3.5
+Elemento:  tailwindcss@4.3.5
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://tailwindcss.com
 
@@ -1296,7 +1332,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   typescript@5.9.3
+Elemento:  typescript@5.9.3
+Categoría: Código / Biblioteca
 Licencia:  Apache-2.0
 Sitio web: https://www.typescriptlang.org/
 
@@ -1357,7 +1394,8 @@ If the Work includes a "NOTICE" text file as part of its distribution, then any 
 END OF TERMS AND CONDITIONS
 
 --------------------------------------------------------------------------------
-Paquete:   zod@4.6.7
+Elemento:  zod@4.6.7
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://zod.dev
 
@@ -1384,7 +1422,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Paquete:   zustand@5.1.0
+Elemento:  zustand@5.1.0
+Categoría: Código / Biblioteca
 Licencia:  MIT
 Sitio web: https://github.com/pmndrs/zustand
 
@@ -1409,3 +1448,47 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+Elemento:  Python Standard Library (python_stdlib.zip en Pyodide)@3.x
+Categoría: Código / Biblioteca
+Licencia:  PSF-2.0
+Sitio web: https://docs.python.org/3/license.html
+
+Empaquetada localmente en public/pyodide/python_stdlib.zip como parte de Pyodide bajo la licencia Python Software Foundation License Version 2 (PSF-2.0).
+
+--------------------------------------------------------------------------------
+Elemento:  SQLite (motor embebido en sql-wasm.wasm)@3.x
+Categoría: Código / Biblioteca
+Licencia:  Public Domain
+Sitio web: https://www.sqlite.org/copyright.html
+
+El motor SQLite compilado a WebAssembly en public/sql-wasm.wasm (vía sql.js) está dedicado al dominio público por sus autores.
+
+--------------------------------------------------------------------------------
+Elemento:  Iconos de marca, portadas cerámicas e insignias (Serpixes)@1.0.0
+Categoría: Recurso visual o sonoro
+Licencia:  Propio (Serpixes)
+
+Iconos de aplicación (public/icons/*, public/favicon.*), portadas vectoriales de cursos (CourseCoverArt.tsx), insignias (AchievementBadge.tsx) y piezas cerámicas (CeramicAssets.tsx) diseñados originalmente para Serpixes. No utilizan logos ni mascotas registradas de terceros.
+
+--------------------------------------------------------------------------------
+Elemento:  Sprites 2D de la mascota Byte (public/assets/byte/sheets/*)@1.0.0
+Categoría: Recurso visual o sonoro
+Licencia:  Propio (Serpixes)
+
+Las 8 hojas de sprites PNG transparentes de Byte (idle, happy, celebrate, greeting, sad, sleep, surprised, thinking) y sprites.json se generan de forma determinista mediante scripts/generate-byte-sprites.mjs como recurso original de Serpixes.
+
+--------------------------------------------------------------------------------
+Elemento:  Efectos de sonido y audio (src/shared/audio/soundEngine.ts)@1.0.0
+Categoría: Recurso visual o sonoro
+Licencia:  Propio (Web Audio API)
+
+Todos los sonidos de interfaz y de Byte se sintetizan localmente en tiempo real mediante la Web Audio API del navegador. No se redistribuyen archivos MP3, WAV ni bibliotecas de audio de terceros.
+
+--------------------------------------------------------------------------------
+Elemento:  Ilustraciones de regiones del Mundo de Byte (public/scenes/*)@1.0.0
+Categoría: Recurso visual o sonoro
+Licencia:  Propio / Generado para Serpixes
+
+Las 16 imágenes WebP de fondo en public/scenes/ (bovedas, dunas, el-nido, puertos, selva, villa) fueron creadas específicamente para Serpixes y no proceden de bancos de terceros con atribución obligatoria.

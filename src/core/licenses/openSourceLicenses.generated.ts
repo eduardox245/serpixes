@@ -1,9 +1,12 @@
 // Archivo generado automáticamente por scripts/generate-licenses.mjs
 // No editar a mano; ejecutar: npm run licenses:generate
 
+export type LicenseCategory = 'codigo' | 'tipografia' | 'asset';
+
 export interface OpenSourceLicenseEntry {
   name: string;
   version: string;
+  category: LicenseCategory;
   license: string;
   url: string;
   copyright: string;
@@ -14,6 +17,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor-firebase/authentication",
     "version": "9.0.0",
+    "category": "codigo",
     "license": "Apache-2.0",
     "url": "https://capawesome.io/docs/sdks/capacitor/firebase/authentication/",
     "copyright": "\"Licensor\" shall mean the copyright owner or entity authorized by",
@@ -22,6 +26,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/android",
     "version": "9.2.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://capacitorjs.com",
     "copyright": "Copyright (c) 2017-present Drifty Co.",
@@ -30,6 +35,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/app",
     "version": "9.0.2",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/ionic-team/capacitor-plugins",
     "copyright": "Copyright 2020-present Ionic",
@@ -38,6 +44,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/core",
     "version": "9.2.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://capacitorjs.com",
     "copyright": "Copyright (c) 2017-present Drifty Co.",
@@ -46,6 +53,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/haptics",
     "version": "9.0.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/ionic-team/capacitor-haptics",
     "copyright": "Copyright 2020-present Ionic",
@@ -54,6 +62,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/ios",
     "version": "9.2.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://capacitorjs.com",
     "copyright": "Copyright (c) 2017-present Drifty Co.",
@@ -62,6 +71,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/keyboard",
     "version": "9.0.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/ionic-team/capacitor-keyboard",
     "copyright": "Copyright 2020-present Ionic",
@@ -70,6 +80,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/local-notifications",
     "version": "9.0.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/ionic-team/capacitor-local-notifications",
     "copyright": "Copyright 2020-present Ionic",
@@ -78,6 +89,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/splash-screen",
     "version": "9.0.2",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/ionic-team/capacitor-plugins",
     "copyright": "Copyright 2020-present Ionic",
@@ -86,6 +98,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@capacitor/status-bar",
     "version": "9.0.2",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/ionic-team/capacitor-plugins",
     "copyright": "Copyright 2020-present Ionic",
@@ -94,6 +107,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/commands",
     "version": "6.11.2",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://code.haverbeke.berlin/codemirror/commands",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -102,6 +116,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/lang-html",
     "version": "6.4.12",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://code.haverbeke.berlin/codemirror/lang-html",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -110,6 +125,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/lang-javascript",
     "version": "6.2.5",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/codemirror/lang-javascript",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -118,6 +134,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/lang-python",
     "version": "6.2.1",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/codemirror/lang-python",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -126,6 +143,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/lang-sql",
     "version": "6.10.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/codemirror/lang-sql",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -134,6 +152,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/language",
     "version": "6.13.1",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://code.haverbeke.berlin/codemirror/language",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -142,6 +161,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/state",
     "version": "6.7.6",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://code.haverbeke.berlin/codemirror/state",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -150,6 +170,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@codemirror/view",
     "version": "6.44.3",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://code.haverbeke.berlin/codemirror/view",
     "copyright": "Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -158,6 +179,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@fontsource-variable/bricolage-grotesque",
     "version": "5.3.2",
+    "category": "tipografia",
     "license": "OFL-1.1",
     "url": "https://fontsource.org/fonts/bricolage-grotesque",
     "copyright": "Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)",
@@ -166,6 +188,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@fontsource-variable/figtree",
     "version": "5.3.1",
+    "category": "tipografia",
     "license": "OFL-1.1",
     "url": "https://fontsource.org/fonts/figtree",
     "copyright": "Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree) Figtree-Italic[wght].ttf: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)",
@@ -174,6 +197,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@fontsource-variable/jetbrains-mono",
     "version": "5.3.1",
+    "category": "tipografia",
     "license": "OFL-1.1",
     "url": "https://fontsource.org/fonts/jetbrains-mono",
     "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
@@ -182,6 +206,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "@lezer/highlight",
     "version": "1.2.5",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://code.haverbeke.berlin/lezer/highlight",
     "copyright": "Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others",
@@ -190,6 +215,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "canvas-confetti",
     "version": "1.9.4",
+    "category": "codigo",
     "license": "ISC",
     "url": "https://github.com/catdad/canvas-confetti#readme",
     "copyright": "Copyright (c) 2020, Kiril Vatev",
@@ -198,6 +224,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "electron",
     "version": "35.7.5",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/electron/electron",
     "copyright": "Copyright (c) Electron contributors",
@@ -206,6 +233,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "firebase",
     "version": "13.5.1",
+    "category": "codigo",
     "license": "Apache-2.0",
     "url": "https://firebase.google.com/",
     "copyright": "Firebase <firebase-support@google.com> (https://firebase.google.com/)",
@@ -214,6 +242,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "framer-motion",
     "version": "15.0.3",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/motiondivision/motion/",
     "copyright": "Copyright (c) 2018 Framer B.V.",
@@ -222,6 +251,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "idb-keyval",
     "version": "6.3.0",
+    "category": "codigo",
     "license": "Apache-2.0",
     "url": "https://github.com/jakearchibald/idb-keyval#readme",
     "copyright": "Jake Archibald",
@@ -230,6 +260,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "lottie-react",
     "version": "3.1.2",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://lottiereact.com",
     "copyright": "Copyright © 2022 David Gamote",
@@ -238,6 +269,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "lucide-react",
     "version": "0.475.0",
+    "category": "codigo",
     "license": "ISC",
     "url": "https://lucide.dev",
     "copyright": "Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.",
@@ -246,6 +278,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "pyodide",
     "version": "314.0.8",
+    "category": "codigo",
     "license": "MPL-2.0",
     "url": "https://github.com/pyodide/pyodide",
     "copyright": "",
@@ -254,6 +287,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "react",
     "version": "18.3.1",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://reactjs.org/",
     "copyright": "Copyright (c) Facebook, Inc. and its affiliates.",
@@ -262,6 +296,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "react-dom",
     "version": "18.3.1",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://reactjs.org/",
     "copyright": "Copyright (c) Facebook, Inc. and its affiliates.",
@@ -270,6 +305,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "sql.js",
     "version": "1.17.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "http://github.com/sql-js/sql.js",
     "copyright": "Copyright (c) 2017 sql.js authors (see AUTHORS)",
@@ -278,6 +314,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "sucrase",
     "version": "3.35.1",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/alangpierce/sucrase",
     "copyright": "Copyright (c) 2012-2018 various contributors (see AUTHORS)",
@@ -286,6 +323,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "tailwindcss",
     "version": "4.3.5",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://tailwindcss.com",
     "copyright": "Copyright (c) Tailwind Labs, Inc.",
@@ -294,6 +332,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "typescript",
     "version": "5.9.3",
+    "category": "codigo",
     "license": "Apache-2.0",
     "url": "https://www.typescriptlang.org/",
     "copyright": "\"Licensor\" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.",
@@ -302,6 +341,7 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "zod",
     "version": "4.6.7",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://zod.dev",
     "copyright": "Copyright (c) 2025 Colin McDonnell",
@@ -310,9 +350,64 @@ export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = [
   {
     "name": "zustand",
     "version": "5.1.0",
+    "category": "codigo",
     "license": "MIT",
     "url": "https://github.com/pmndrs/zustand",
     "copyright": "Copyright (c) 2019 Paul Henschel",
     "licenseText": "MIT License\n\nCopyright (c) 2019 Paul Henschel\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+  },
+  {
+    "name": "Python Standard Library (python_stdlib.zip en Pyodide)",
+    "version": "3.x",
+    "category": "codigo",
+    "license": "PSF-2.0",
+    "url": "https://docs.python.org/3/license.html",
+    "copyright": "Copyright © Python Software Foundation",
+    "licenseText": "Empaquetada localmente en public/pyodide/python_stdlib.zip como parte de Pyodide bajo la licencia Python Software Foundation License Version 2 (PSF-2.0)."
+  },
+  {
+    "name": "SQLite (motor embebido en sql-wasm.wasm)",
+    "version": "3.x",
+    "category": "codigo",
+    "license": "Public Domain",
+    "url": "https://www.sqlite.org/copyright.html",
+    "copyright": "SQLite — Dominio público",
+    "licenseText": "El motor SQLite compilado a WebAssembly en public/sql-wasm.wasm (vía sql.js) está dedicado al dominio público por sus autores."
+  },
+  {
+    "name": "Iconos de marca, portadas cerámicas e insignias (Serpixes)",
+    "version": "1.0.0",
+    "category": "asset",
+    "license": "Propio (Serpixes)",
+    "url": "",
+    "copyright": "Copyright © 2026 Serpixes",
+    "licenseText": "Iconos de aplicación (public/icons/*, public/favicon.*), portadas vectoriales de cursos (CourseCoverArt.tsx), insignias (AchievementBadge.tsx) y piezas cerámicas (CeramicAssets.tsx) diseñados originalmente para Serpixes. No utilizan logos ni mascotas registradas de terceros."
+  },
+  {
+    "name": "Sprites 2D de la mascota Byte (public/assets/byte/sheets/*)",
+    "version": "1.0.0",
+    "category": "asset",
+    "license": "Propio (Serpixes)",
+    "url": "",
+    "copyright": "Copyright © 2026 Serpixes",
+    "licenseText": "Las 8 hojas de sprites PNG transparentes de Byte (idle, happy, celebrate, greeting, sad, sleep, surprised, thinking) y sprites.json se generan de forma determinista mediante scripts/generate-byte-sprites.mjs como recurso original de Serpixes."
+  },
+  {
+    "name": "Efectos de sonido y audio (src/shared/audio/soundEngine.ts)",
+    "version": "1.0.0",
+    "category": "asset",
+    "license": "Propio (Web Audio API)",
+    "url": "",
+    "copyright": "Copyright © 2026 Serpixes",
+    "licenseText": "Todos los sonidos de interfaz y de Byte se sintetizan localmente en tiempo real mediante la Web Audio API del navegador. No se redistribuyen archivos MP3, WAV ni bibliotecas de audio de terceros."
+  },
+  {
+    "name": "Ilustraciones de regiones del Mundo de Byte (public/scenes/*)",
+    "version": "1.0.0",
+    "category": "asset",
+    "license": "Propio / Generado para Serpixes",
+    "url": "",
+    "copyright": "Serpixes (16 fondos WebP día/noche)",
+    "licenseText": "Las 16 imágenes WebP de fondo en public/scenes/ (bovedas, dunas, el-nido, puertos, selva, villa) fueron creadas específicamente para Serpixes y no proceden de bancos de terceros con atribución obligatoria."
   }
 ];

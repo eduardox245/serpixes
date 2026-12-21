@@ -4,7 +4,9 @@
  *  - public/LICENSES.txt (packaged in dist/, Windows installer, and Android APK)
  *  - src/core/licenses/openSourceLicenses.generated.ts (lazy-loaded by Profile UI)
  *
- * Reads dependencies directly from package.json and node_modules.
+ * Reads dependencies directly from package.json & node_modules, and appends
+ * explicit notices for bundled fonts, WebAssembly runtimes, icons, sounds,
+ * sprites, and illustrations.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +34,7 @@ const LICENSE_FILE_CANDIDATES = [
   'LICENSE.md',
   'LICENSE.MIT',
   'LICENSE-MIT',
+  'OFL.txt',
   'License.txt',
   'license',
   'license.txt',
@@ -97,12 +100,12 @@ for (const name of packageNames) {
   const url = extractUrl(meta);
   const rawText = readLicenseText(pkgDir);
   const copyright = extractFirstCopyrightLine(rawText, meta);
+  const isFont = name.startsWith('@fontsource');
 
-  // Truncate extremely long boilerplate texts only in the TS UI file if needed,
-  // while keeping full notices in LICENSES.txt.
   entries.push({
     name,
     version: meta.version || '0.0.0',
+    category: isFont ? 'tipografia' : 'codigo',
     license,
     url,
     copyright,
@@ -110,20 +113,94 @@ for (const name of packageNames) {
   });
 }
 
+// Explicit notices for bundled runtimes & visual/audio assets
+const ASSET_NOTICES = [
+  {
+    name: 'Python Standard Library (python_stdlib.zip en Pyodide)',
+    version: '3.x',
+    category: 'codigo',
+    license: 'PSF-2.0',
+    url: 'https://docs.python.org/3/license.html',
+    copyright: 'Copyright © Python Software Foundation',
+    licenseText:
+      'Empaquetada localmente en public/pyodide/python_stdlib.zip como parte de Pyodide bajo la licencia Python Software Foundation License Version 2 (PSF-2.0).',
+  },
+  {
+    name: 'SQLite (motor embebido en sql-wasm.wasm)',
+    version: '3.x',
+    category: 'codigo',
+    license: 'Public Domain',
+    url: 'https://www.sqlite.org/copyright.html',
+    copyright: 'SQLite — Dominio público',
+    licenseText:
+      'El motor SQLite compilado a WebAssembly en public/sql-wasm.wasm (vía sql.js) está dedicado al dominio público por sus autores.',
+  },
+  {
+    name: 'Iconos de marca, portadas cerámicas e insignias (Serpixes)',
+    version: '1.0.0',
+    category: 'asset',
+    license: 'Propio (Serpixes)',
+    url: '',
+    copyright: 'Copyright © 2026 Serpixes',
+    licenseText:
+      'Iconos de aplicación (public/icons/*, public/favicon.*), portadas vectoriales de cursos (CourseCoverArt.tsx), insignias (AchievementBadge.tsx) y piezas cerámicas (CeramicAssets.tsx) diseñados originalmente para Serpixes. No utilizan logos ni mascotas registradas de terceros.',
+  },
+  {
+    name: 'Sprites 2D de la mascota Byte (public/assets/byte/sheets/*)',
+    version: '1.0.0',
+    category: 'asset',
+    license: 'Propio (Serpixes)',
+    url: '',
+    copyright: 'Copyright © 2026 Serpixes',
+    licenseText:
+      'Las 8 hojas de sprites PNG transparentes de Byte (idle, happy, celebrate, greeting, sad, sleep, surprised, thinking) y sprites.json se generan de forma determinista mediante scripts/generate-byte-sprites.mjs como recurso original de Serpixes.',
+  },
+  {
+    name: 'Efectos de sonido y audio (src/shared/audio/soundEngine.ts)',
+    version: '1.0.0',
+    category: 'asset',
+    license: 'Propio (Web Audio API)',
+    url: '',
+    copyright: 'Copyright © 2026 Serpixes',
+    licenseText:
+      'Todos los sonidos de interfaz y de Byte se sintetizan localmente en tiempo real mediante la Web Audio API del navegador. No se redistribuyen archivos MP3, WAV ni bibliotecas de audio de terceros.',
+  },
+  {
+    name: 'Ilustraciones de regiones del Mundo de Byte (public/scenes/*)',
+    version: '1.0.0',
+    category: 'asset',
+    license: 'Propio / Generado para Serpixes',
+    url: '',
+    copyright: 'Serpixes (16 fondos WebP día/noche)',
+    licenseText:
+      'Las 16 imágenes WebP de fondo en public/scenes/ (bovedas, dunas, el-nido, puertos, selva, villa) fueron creadas específicamente para Serpixes y no proceden de bancos de terceros con atribución obligatoria.',
+  },
+];
+
+const allEntries = [...entries, ...ASSET_NOTICES];
+
 // 1. Write public/LICENSES.txt
 const header = [
-  'SERPIXES — AVISOS DE LICENCIAS DE CÓDIGO ABIERTO',
-  '=================================================',
-  `Generado automáticamente desde package.json (${entries.length} paquetes).`,
-  'Serpixes incorpora software de terceros bajo sus respectivas licencias de código abierto.',
+  'SERPIXES — AVISOS DE LICENCIAS DE CÓDIGO ABIERTO, TIPOGRAFÍAS Y RECURSOS',
+  '========================================================================',
+  `Generado automáticamente desde package.json y el inventario de recursos (${allEntries.length} entradas).`,
+  'Serpixes incorpora software y tipografías de terceros bajo sus respectivas licencias,',
+  'además de recursos visuales y sonoros propios documentados al final de este archivo.',
   '',
 ].join('\n');
 
-const body = entries
+const CATEGORY_LABELS = {
+  codigo: 'Código / Biblioteca',
+  tipografia: 'Tipografía',
+  asset: 'Recurso visual o sonoro',
+};
+
+const body = allEntries
   .map((e) => {
     const lines = [
       '--------------------------------------------------------------------------------',
-      `Paquete:   ${e.name}@${e.version}`,
+      `Elemento:  ${e.name}@${e.version}`,
+      `Categoría: ${CATEGORY_LABELS[e.category] || e.category}`,
       `Licencia:  ${e.license}`,
     ];
     if (e.url) lines.push(`Sitio web: ${e.url}`);
@@ -143,20 +220,23 @@ fs.mkdirSync(outDir, { recursive: true });
 const tsContent = `// Archivo generado automáticamente por scripts/generate-licenses.mjs
 // No editar a mano; ejecutar: npm run licenses:generate
 
+export type LicenseCategory = 'codigo' | 'tipografia' | 'asset';
+
 export interface OpenSourceLicenseEntry {
   name: string;
   version: string;
+  category: LicenseCategory;
   license: string;
   url: string;
   copyright: string;
   licenseText: string;
 }
 
-export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = ${JSON.stringify(entries, null, 2)};
+export const OPEN_SOURCE_LICENSES: OpenSourceLicenseEntry[] = ${JSON.stringify(allEntries, null, 2)};
 `;
 
 fs.writeFileSync(path.join(outDir, 'openSourceLicenses.generated.ts'), tsContent, 'utf8');
 
 console.log(
-  `Generated LICENSES.txt (${(Buffer.byteLength(header + body) / 1024).toFixed(1)} KB) and openSourceLicenses.generated.ts for ${entries.length} packages.`
+  `Generated LICENSES.txt (${(Buffer.byteLength(header + body) / 1024).toFixed(1)} KB) and openSourceLicenses.generated.ts for ${allEntries.length} entries.`
 );

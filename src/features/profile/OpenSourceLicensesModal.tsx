@@ -1,39 +1,52 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, FileText, Search } from 'lucide-react';
 import { Modal } from '@/shared/components/Modal';
-import { OPEN_SOURCE_LICENSES } from '@/core/licenses/openSourceLicenses.generated';
+import {
+  OPEN_SOURCE_LICENSES,
+  type LicenseCategory,
+} from '@/core/licenses/openSourceLicenses.generated';
 
 interface OpenSourceLicensesModalProps {
   open: boolean;
   onClose: () => void;
 }
 
+const CATEGORY_TABS: { id: 'all' | LicenseCategory; label: string }[] = [
+  { id: 'all', label: 'Todos' },
+  { id: 'codigo', label: 'Código' },
+  { id: 'tipografia', label: 'Tipografías' },
+  { id: 'asset', label: 'Recursos y assets' },
+];
+
 export function OpenSourceLicensesModal({
   open,
   onClose,
 }: OpenSourceLicensesModalProps) {
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<'all' | LicenseCategory>('all');
   const [expandedName, setExpandedName] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return OPEN_SOURCE_LICENSES;
-    return OPEN_SOURCE_LICENSES.filter(
-      (entry) =>
+    return OPEN_SOURCE_LICENSES.filter((entry) => {
+      if (category !== 'all' && entry.category !== category) return false;
+      if (!q) return true;
+      return (
         entry.name.toLowerCase().includes(q) ||
         entry.license.toLowerCase().includes(q)
-    );
-  }, [query]);
+      );
+    });
+  }, [query, category]);
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Licencias de código abierto"
+      title="Licencias de código abierto y recursos"
     >
       <div className="space-y-4">
         <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          Serpixes utiliza {OPEN_SOURCE_LICENSES.length} bibliotecas de código abierto (incluyendo TypeScript, Pyodide, sql.js, CodeMirror, Firebase, Capacitor y Electron). El archivo completo también se incluye en{' '}
+          Serpixes incluye {OPEN_SOURCE_LICENSES.length} avisos de bibliotecas de código abierto, tipografías (SIL OFL 1.1) y recursos visuales/sonoros. El archivo completo también se distribuye en{' '}
           <a
             href="./LICENSES.txt"
             target="_blank"
@@ -45,6 +58,27 @@ export function OpenSourceLicensesModal({
           .
         </p>
 
+        <div className="flex flex-wrap gap-1.5">
+          {CATEGORY_TABS.map((tab) => {
+            const active = category === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setCategory(tab.id)}
+                className={[
+                  'px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-colors',
+                  active
+                    ? 'bg-[var(--brand-primary)] text-[var(--brand-primary-text)]'
+                    : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                ].join(' ')}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="relative">
           <Search
             className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -54,13 +88,13 @@ export function OpenSourceLicensesModal({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar paquete o licencia (ej. typescript, MIT)..."
+            placeholder="Buscar paquete, tipografía o licencia..."
             aria-label="Buscar licencia de código abierto"
             className="w-full pl-9 pr-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
           />
         </div>
 
-        <div className="max-h-[52vh] overflow-y-auto space-y-2 pr-1">
+        <div className="max-h-[48vh] overflow-y-auto space-y-2 pr-1">
           {filtered.map((entry) => {
             const isOpen = expandedName === entry.name;
             return (
@@ -131,7 +165,7 @@ export function OpenSourceLicensesModal({
 
           {filtered.length === 0 && (
             <p className="text-xs text-center text-[var(--text-muted)] py-6">
-              No se encontraron paquetes que coincidan con "{query}".
+              No se encontraron elementos que coincidan con "{query}".
             </p>
           )}
         </div>
