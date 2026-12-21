@@ -11,13 +11,17 @@ import {
 } from 'lucide-react';
 import { runCode, type CodeRunResult } from '@/core/runners';
 import type { SupportedLanguage } from '@/features/exercises/schema';
-import { CodeMirrorEditor } from '@/features/exercises/components/CodeMirrorEditor';
 import { InlineCodeText } from '@/features/exercises/components/InlineCodeText';
 import { EditorSkeleton } from '@/shared/components/Skeleton';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 
 const DesktopMonacoEditor = lazy(() => import('./DesktopMonacoEditor'));
+const CodeMirrorEditor = lazy(() =>
+  import('@/features/exercises/components/CodeMirrorEditor').then((m) => ({
+    default: m.CodeMirrorEditor,
+  }))
+);
 
 type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html';
 
@@ -156,12 +160,14 @@ export function SandboxView() {
             />
           </Suspense>
         ) : (
-          <CodeMirrorEditor
-            value={currentCode}
-            onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
-            language={lang}
-            minHeight="220px"
-          />
+          <Suspense fallback={<EditorSkeleton />}>
+            <CodeMirrorEditor
+              value={currentCode}
+              onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
+              language={lang}
+              minHeight="220px"
+            />
+          </Suspense>
         )}
       </div>
 

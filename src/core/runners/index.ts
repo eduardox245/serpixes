@@ -1,31 +1,68 @@
 import type { SupportedLanguage } from '@/features/exercises/schema';
-import { HtmlCssCodeRunner } from './htmlRunner';
-import { JsTsCodeRunner } from './jsRunner';
-import { PyodidePythonRunner } from './pythonRunner';
-import { RemoteCodeRunner } from './remoteRunner';
-import { SqlCodeRunner } from './sqlRunner';
 import type { CodeRunner, CodeRunRequest, CodeRunResult } from './types';
 
-const jsRunner = new JsTsCodeRunner();
-const pythonRunner = new PyodidePythonRunner();
-const sqlRunner = new SqlCodeRunner();
-const htmlRunner = new HtmlCssCodeRunner();
-const remoteRunner = new RemoteCodeRunner();
+const runnerCache = new Map<string, Promise<CodeRunner>>();
 
-const ALL_RUNNERS: CodeRunner[] = [
-  jsRunner,
-  pythonRunner,
-  sqlRunner,
-  htmlRunner,
-  remoteRunner,
-];
+async function loadRunnerForLanguage(
+  language: SupportedLanguage
+): Promise<CodeRunner | undefined> {
+  if (language === 'javascript' || language === 'typescript') {
+    if (!runnerCache.has('js')) {
+      runnerCache.set(
+        'js',
+        import('./jsRunner').then((m) => new m.JsTsCodeRunner())
+      );
+    }
+    return runnerCache.get('js');
+  }
+  if (language === 'python') {
+    if (!runnerCache.has('python')) {
+      runnerCache.set(
+        'python',
+        import('./pythonRunner').then((m) => new m.PyodidePythonRunner())
+      );
+    }
+    return runnerCache.get('python');
+  }
+  if (language === 'sql') {
+    if (!runnerCache.has('sql')) {
+      runnerCache.set(
+        'sql',
+        import('./sqlRunner').then((m) => new m.SqlCodeRunner())
+      );
+    }
+    return runnerCache.get('sql');
+  }
+  if (language === 'html' || language === 'css') {
+    if (!runnerCache.has('html')) {
+      runnerCache.set(
+        'html',
+        import('./htmlRunner').then((m) => new m.HtmlCssCodeRunner())
+      );
+    }
+    return runnerCache.get('html');
+  }
+  if (['java', 'csharp', 'cpp', 'php', 'go', 'kotlin', 'swift', 'rust'].includes(language)) {
+    if (!runnerCache.has('remote')) {
+      runnerCache.set(
+        'remote',
+        import('./remoteRunner').then((m) => new m.RemoteCodeRunner())
+      );
+    }
+    return runnerCache.get('remote');
+  }
+  return undefined;
+}
 
-export function getRunnerForLanguage(language: SupportedLanguage): CodeRunner | undefined {
-  return ALL_RUNNERS.find((r) => r.languages.includes(language));
+export async function getRunnerForLanguage(
+  language: SupportedLanguage
+): Promise<CodeRunner | undefined> {
+  return loadRunnerForLanguage(language);
 }
 
 export async function runCode(request: CodeRunRequest): Promise<CodeRunResult> {
-  const runner = getRunnerForLanguage(request.language);
+  request.onStatusChange?.('loading', 'Preparando el editor...');
+  const runner = await loadRunnerForLanguage(request.language);
   if (!runner) {
     return {
       ok: false,

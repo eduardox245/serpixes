@@ -1,7 +1,11 @@
-import { CheckSquare, Rocket, Square } from 'lucide-react';
+import { Suspense, lazy } from 'react';
+import { CheckSquare, Loader2, Rocket, Square } from 'lucide-react';
 import type { MiniProjectExercise } from '../schema';
-import { CodeMirrorEditor } from './CodeMirrorEditor';
 import { soundEngine } from '@/shared/audio/soundEngine';
+
+const CodeMirrorEditor = lazy(() =>
+  import('./CodeMirrorEditor').then((m) => ({ default: m.CodeMirrorEditor }))
+);
 
 interface MiniProjectExerciseViewProps {
   exercise: MiniProjectExercise;
@@ -32,13 +36,22 @@ export function MiniProjectExerciseView({
         </p>
       </div>
 
-      <CodeMirrorEditor
-        value={code}
-        onChange={onChangeCode}
-        language={exercise.language}
-        readOnly={disabled}
-        minHeight="160px"
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-[160px] rounded-[var(--radius-md)] bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-xs font-extrabold text-[var(--text-secondary)]">
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            <span>Preparando el editor...</span>
+          </div>
+        }
+      >
+        <CodeMirrorEditor
+          value={code}
+          onChange={onChangeCode}
+          language={exercise.language}
+          readOnly={disabled}
+          minHeight="160px"
+        />
+      </Suspense>
 
       <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3.5 space-y-2">
         <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
