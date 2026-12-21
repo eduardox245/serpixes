@@ -112,6 +112,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Diseñemos bases de datos limpias y sólidas!',
     worldTone: '#3B5BDB',
   },
+  'prompts-efectivos': {
+    coverBg: '#A842C4',
+    coverDepth: '#7B2594',
+    spineBg: '#9132AB',
+    accentLight: '#F3D4FF',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    badge: 'Nuevo',
+    byteGreeting: '¡Aprendamos a pedir con claridad en 4 bloques!',
+    worldTone: '#A842C4',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -281,6 +292,25 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <circle cx="74" cy="81" r="2.6" fill={accent} />
           <path d="M61 53 H78 V66" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="78" cy="66" r="3" fill="#FAF5EC" />
+        </g>
+      );
+
+    case 'prompts-efectivos':
+      // Original ceramic dialogue card with 4 structured prompt-block bars
+      return (
+        <g>
+          <path
+            d="M39 45 C39 41.7 41.7 39 45 39 H83 C86.3 39 89 41.7 89 45 V71 C89 74.3 86.3 77 83 77 H57 L45 87 V77 H45 C41.7 77 39 74.3 39 71 Z"
+            fill="#FAF5EC"
+            fillOpacity="0.16"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <rect x="47" y="47" width="18" height="4" rx="2" fill="#FAF5EC" />
+          <rect x="47" y="55" width="32" height="4" rx="2" fill={accent} />
+          <rect x="47" y="63" width="24" height="4" rx="2" fill="#FAF5EC" fillOpacity="0.85" />
+          <circle cx="78" cy="49" r="3" fill={accent} />
         </g>
       );
 

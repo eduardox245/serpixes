@@ -9,7 +9,8 @@ export type BadgeArtworkId =
   | 'explorer'
   | 'internet_navigator'
   | 'ia_thinker'
-  | 'data_architect';
+  | 'data_architect'
+  | 'prompt_crafter';
 
 interface AchievementBadgeProps {
   artwork: BadgeArtworkId;
@@ -29,6 +30,7 @@ const PALETTE: Record<BadgeArtworkId, { outer: string; inner: string; accent: st
   internet_navigator: { outer: '#0E8BB0', inner: '#E1F6FC', accent: '#08607A' },
   ia_thinker: { outer: '#7C4DFF', inner: '#F1EBFF', accent: '#5529CC' },
   data_architect: { outer: '#3B5BDB', inner: '#E8EEFF', accent: '#253D9E' },
+  prompt_crafter: { outer: '#A842C4', inner: '#F9EBFF', accent: '#7B2594' },
 };
 
 export function AchievementBadge({
@@ -147,6 +149,14 @@ export function AchievementBadge({
           <rect x="20" y="21" width="11" height="10" rx="2" stroke={colors.outer} strokeWidth="2.2" />
           <rect x="33" y="33" width="11" height="10" rx="2" stroke={colors.outer} strokeWidth="2.2" />
           <path d="M31 26 H38 V33" stroke={colors.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+
+      {artwork === 'prompt_crafter' && (
+        <>
+          <rect x="20" y="22" width="24" height="18" rx="4" stroke={colors.outer} strokeWidth="2.4" />
+          <line x1="25" y1="28" x2="39" y2="28" stroke={colors.accent} strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="25" y1="34" x2="34" y2="34" stroke={colors.outer} strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
     </svg>

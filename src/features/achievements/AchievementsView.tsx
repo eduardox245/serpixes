@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -92,6 +92,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 12,
     metric: 'course_mod',
   },
+  {
+    id: 'prompt_crafter',
+    title: 'Maestro de prompts',
+    description: 'Completa las 12 lecciones de Prompts efectivos.',
+    target: 12,
+    metric: 'course_prm',
+  },
 ];
 
 export function AchievementsView() {
@@ -108,6 +115,7 @@ export function AchievementsView() {
   const netLessonsCount = completedList.filter(([id]) => id.startsWith('net-')).length;
   const iaLessonsCount = completedList.filter(([id]) => id.startsWith('ia-')).length;
   const modLessonsCount = completedList.filter(([id]) => id.startsWith('mod-')).length;
+  const prmLessonsCount = completedList.filter(([id]) => id.startsWith('prm-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -155,6 +163,8 @@ export function AchievementsView() {
               ? iaLessonsCount
               : item.metric === 'course_mod'
               ? modLessonsCount
+              : item.metric === 'course_prm'
+              ? prmLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

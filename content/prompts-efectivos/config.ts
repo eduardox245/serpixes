@@ -6,12 +6,12 @@ export const COURSE_CONFIG: CourseConfig = {
   "shortTitle": "Prompts",
   "description": "Cómo pedir ayuda clara a una IA, verificar sus respuestas y usarla sin dejar de aprender.",
   "category": "ia",
-  "color": "#A855F7",
-  "depth": "#7E22CE",
+  "color": "#A842C4",
+  "depth": "#7B2594",
   "icon": "message-square",
   "regionId": "bovedas",
   "order": 16,
-  "status": "proximamente",
+  "status": "disponible",
   "prerequisites": [
     "ia-principiantes"
   ],
