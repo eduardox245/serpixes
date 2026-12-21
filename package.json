@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:content": "vitest run content/verify-solutions.test.ts",
     "content:new": "node scripts/new-lesson.mjs",
+    "licenses:generate": "node scripts/generate-licenses.mjs",
     "test:watch": "vitest",
     "cap:sync": "node scripts/sync-pyodide.mjs && vite build && cap sync",
     "build:apk": "node scripts/build-android.mjs debug",
@@ -107,6 +108,10 @@
       {
         "from": "build/icon.ico",
         "to": "icon.ico"
+      },
+      {
+        "from": "public/LICENSES.txt",
+        "to": "LICENSES.txt"
       }
     ],
     "win": {

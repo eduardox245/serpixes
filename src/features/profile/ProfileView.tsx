@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Award,
   Bell,
@@ -50,6 +50,12 @@ import { DeleteAccountModal } from '@/features/auth/DeleteAccountModal';
 import { SaveProgressScreen } from '@/features/auth/SaveProgressScreen';
 import { SyncStatusBadge } from '@/features/sync/SyncStatusBadge';
 import { StreakCalendar } from './StreakCalendar';
+
+const OpenSourceLicensesModal = lazy(() =>
+  import('./OpenSourceLicensesModal').then((m) => ({
+    default: m.OpenSourceLicensesModal,
+  }))
+);
 
 const GOAL_PRESETS = [20, 50, 100, 150];
 
@@ -112,6 +118,7 @@ export function ProfileView() {
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [showSignOutGoogleModal, setShowSignOutGoogleModal] = useState(false);
+  const [showLicensesModal, setShowLicensesModal] = useState(false);
   const [nextHeartSec, setNextHeartSec] = useState<number | null>(null);
 
   useEffect(() => {
@@ -933,6 +940,13 @@ export function ProfileView() {
           >
             Solicitud web de borrado
           </a>
+          <button
+            type="button"
+            onClick={() => setShowLicensesModal(true)}
+            className="underline hover:opacity-80 cursor-pointer font-extrabold text-[var(--brand-primary)]"
+          >
+            Licencias de código abierto
+          </button>
         </div>
       </Card>
 
@@ -973,6 +987,15 @@ export function ProfileView() {
         open={showDeleteAccountModal}
         onClose={() => setShowDeleteAccountModal(false)}
       />
+
+      {showLicensesModal && (
+        <Suspense fallback={null}>
+          <OpenSourceLicensesModal
+            open={showLicensesModal}
+            onClose={() => setShowLicensesModal(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Wipe Confirmation Modal */}
       <Modal
