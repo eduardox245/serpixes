@@ -93,6 +93,8 @@ const UNIT_LOADERS: Record<string, () => Promise<Unit[]>> = {
   'html-css': async () => (await import('./html-css/units')).HTML_CSS_UNITS,
   javascript: async () => (await import('./javascript/units')).JAVASCRIPT_UNITS,
   sql: async () => (await import('./sql/units')).SQL_UNITS,
+  'ia-principiantes': async () =>
+    (await import('./ia-principiantes/units')).IA_PRINCIPIANTES_UNITS,
 };
 
 function buildCourseFromConfig(cfg: CourseConfig, units: Unit[]): Course {

@@ -90,6 +90,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Exploremos datos con SQL!',
     worldTone: '#8B55C4',
   },
+  'ia-principiantes': {
+    coverBg: '#7C4DFF',
+    coverDepth: '#5529CC',
+    spineBg: '#663AE0',
+    accentLight: '#E0D1FF',
+    badgeText: '#FFFFFF',
+    level: 'Principiante',
+    badge: 'Nuevo',
+    byteGreeting: '¡Entendamos la IA con claridad y criterio!',
+    worldTone: '#7C4DFF',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -222,6 +233,28 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <circle cx="42" cy="45" r="5.5" fill={accent} stroke="#08607A" strokeWidth="1.6" />
           <circle cx="86" cy="84" r="5.5" fill="#FAF5EC" stroke="#08607A" strokeWidth="1.6" />
           <path d="M46 43 C60 34 78 40 86 52" stroke={accent} strokeWidth="2" strokeDasharray="3 3" strokeLinecap="round" fill="none" />
+        </g>
+      );
+
+    case 'ia-principiantes':
+      // Original faceted ceramic prism + 3 connected pattern nodes (zero third-party logos)
+      return (
+        <g>
+          <polygon
+            points="64,39 87,64 64,89 41,64"
+            fill="#FAF5EC"
+            fillOpacity="0.16"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <line x1="64" y1="39" x2="64" y2="89" stroke={accent} strokeWidth="1.6" strokeOpacity="0.7" />
+          <line x1="41" y1="64" x2="87" y2="64" stroke={accent} strokeWidth="1.6" strokeOpacity="0.7" />
+          <circle cx="64" cy="64" r="7.5" fill="#FAF5EC" />
+          <circle cx="51" cy="53" r="4.2" fill={accent} />
+          <circle cx="78" cy="55" r="4.2" fill={accent} />
+          <circle cx="64" cy="80" r="4.2" fill={accent} />
+          <path d="M54 55 L60 61 M74 57 L69 61 M64 71 L64 76" stroke="#FAF5EC" strokeWidth="2" strokeLinecap="round" />
         </g>
       );
 

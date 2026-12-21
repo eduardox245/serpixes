@@ -42,6 +42,7 @@ const CATEGORY_GROUPS: { id: string; label: string; categories: CourseCategory[]
   { id: 'base-tools', label: 'Base y herramientas', categories: ['base', 'herramientas'] },
   { id: 'frontend', label: 'Frontend', categories: ['frontend'] },
   { id: 'backend-data', label: 'Backend y datos', categories: ['backend', 'datos'] },
+  { id: 'ia', label: 'Inteligencia Artificial', categories: ['ia'] },
 ];
 
 const SUGGESTED_ROUTE_IDS = ['fundamentos', 'html-css', 'javascript', 'python'];

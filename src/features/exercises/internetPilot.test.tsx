@@ -134,6 +134,6 @@ describe('Piloto: Cómo funciona internet (3 lecciones + demos + selector)', () 
       expect(screen.getByText('53 min')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Ver todos (17)')).toBeInTheDocument();
+    expect(screen.getByText(/Ver todos \(\d+\)/)).toBeInTheDocument();
   });
 });

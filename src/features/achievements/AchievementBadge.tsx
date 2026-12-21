@@ -7,7 +7,8 @@ export type BadgeArtworkId =
   | 'xp_250'
   | 'first_review'
   | 'explorer'
-  | 'internet_navigator';
+  | 'internet_navigator'
+  | 'ia_thinker';
 
 interface AchievementBadgeProps {
   artwork: BadgeArtworkId;
@@ -25,6 +26,7 @@ const PALETTE: Record<BadgeArtworkId, { outer: string; inner: string; accent: st
   first_review: { outer: '#3D8BFF', inner: '#E5F0FF', accent: '#2563EB' },
   explorer: { outer: '#3D8BFF', inner: '#E5F0FF', accent: '#2563EB' },
   internet_navigator: { outer: '#0E8BB0', inner: '#E1F6FC', accent: '#08607A' },
+  ia_thinker: { outer: '#7C4DFF', inner: '#F1EBFF', accent: '#5529CC' },
 };
 
 export function AchievementBadge({
@@ -121,6 +123,20 @@ export function AchievementBadge({
           <circle cx="32" cy="32" r="11" stroke={colors.outer} strokeWidth="2.5" />
           <ellipse cx="32" cy="32" rx="5.5" ry="11" stroke={colors.accent} strokeWidth="2" />
           <line x1="21" y1="32" x2="43" y2="32" stroke={colors.accent} strokeWidth="2" />
+        </>
+      )}
+
+      {artwork === 'ia_thinker' && (
+        <>
+          <polygon
+            points="32,19 44,32 32,45 20,32"
+            fill={colors.outer}
+            fillOpacity="0.22"
+            stroke={colors.outer}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          <circle cx="32" cy="32" r="4.2" fill={colors.accent} />
         </>
       )}
     </svg>
