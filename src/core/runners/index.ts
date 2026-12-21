@@ -6,7 +6,7 @@ const runnerCache = new Map<string, Promise<CodeRunner>>();
 async function loadRunnerForLanguage(
   language: SupportedLanguage
 ): Promise<CodeRunner | undefined> {
-  if (language === 'javascript' || language === 'typescript') {
+  if (language === 'javascript') {
     if (!runnerCache.has('js')) {
       runnerCache.set(
         'js',
@@ -14,6 +14,15 @@ async function loadRunnerForLanguage(
       );
     }
     return runnerCache.get('js');
+  }
+  if (language === 'typescript') {
+    if (!runnerCache.has('ts')) {
+      runnerCache.set(
+        'ts',
+        import('./tsRunner').then((m) => new m.TsCodeRunner())
+      );
+    }
+    return runnerCache.get('ts');
   }
   if (language === 'python') {
     if (!runnerCache.has('python')) {
