@@ -7,6 +7,7 @@ import {
   Loader2,
   Play,
   RotateCcw,
+  Send,
   Terminal,
 } from 'lucide-react';
 import { runCode, type CodeRunResult } from '@/core/runners';
@@ -22,8 +23,13 @@ const CodeMirrorEditor = lazy(() =>
     default: m.CodeMirrorEditor,
   }))
 );
+const HttpRequestPlayground = lazy(() =>
+  import('@/features/exercises/components/HttpRequestPlayground').then((m) => ({
+    default: m.HttpRequestPlayground,
+  }))
+);
 
-type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html';
+type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html' | 'http';
 
 const SANDBOX_LANGS: {
   id: SandboxLang;
@@ -61,6 +67,12 @@ const SANDBOX_LANGS: {
     icon: Globe,
     starter: '<style>\n  .tarjeta { padding: 16px; border-radius: 12px; background: #eff6ff; color: #1e3a8a; }\n</style>\n<div class="tarjeta">\n  <h2>Mi primera tarjeta</h2>\n  <p>Edita este HTML y presiona Ejecutar para verlo en vivo.</p>\n</div>\n',
   },
+  {
+    id: 'http',
+    label: 'API REST (Mock)',
+    icon: Send,
+    starter: '',
+  },
 ];
 
 export function SandboxView() {
@@ -71,6 +83,7 @@ export function SandboxView() {
     typescript: SANDBOX_LANGS[2].starter,
     sql: SANDBOX_LANGS[3].starter,
     html: SANDBOX_LANGS[4].starter,
+    http: '',
   }));
   const [isRunning, setIsRunning] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -142,62 +155,71 @@ export function SandboxView() {
         })}
       </div>
 
-      {/* Editor: Monaco lazy ONLY on desktop (>=1024px), CodeMirror 6 on mobile/tablet */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
-          <span>
-            Editor: {isDesktopViewport ? 'Monaco (escritorio)' : 'CodeMirror 6 (móvil)'}
-          </span>
-          <span>Aislado · Límite 4 s · Sin red</span>
-        </div>
+      {/* Visual HTTP Mock Client tab */}
+      {lang === 'http' ? (
+        <Suspense fallback={<EditorSkeleton />}>
+          <HttpRequestPlayground />
+        </Suspense>
+      ) : (
+        <>
+          {/* Editor: Monaco lazy ONLY on desktop (>=1024px), CodeMirror 6 on mobile/tablet */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
+              <span>
+                Editor: {isDesktopViewport ? 'Monaco (escritorio)' : 'CodeMirror 6 (móvil)'}
+              </span>
+              <span>Aislado · Límite 4 s · Sin red</span>
+            </div>
 
-        {isDesktopViewport ? (
-          <Suspense fallback={<EditorSkeleton />}>
-            <DesktopMonacoEditor
-              value={currentCode}
-              onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
-              language={lang}
-            />
-          </Suspense>
-        ) : (
-          <Suspense fallback={<EditorSkeleton />}>
-            <CodeMirrorEditor
-              value={currentCode}
-              onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
-              language={lang}
-              minHeight="220px"
-            />
-          </Suspense>
-        )}
-      </div>
+            {isDesktopViewport ? (
+              <Suspense fallback={<EditorSkeleton />}>
+                <DesktopMonacoEditor
+                  value={currentCode}
+                  onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
+                  language={lang}
+                />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<EditorSkeleton />}>
+                <CodeMirrorEditor
+                  value={currentCode}
+                  onChange={(val) => setCodeByLang((prev) => ({ ...prev, [lang]: val }))}
+                  language={lang}
+                  minHeight="220px"
+                />
+              </Suspense>
+            )}
+          </div>
 
-      {/* Action bar */}
-      <div className="flex items-center gap-3">
-        <Button
-          variant="primary"
-          disabled={isRunning}
-          onClick={() => {
-            void handleRun();
-          }}
-        >
-          {isRunning ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              <span>{statusMessage ?? 'Ejecutando...'}</span>
-            </>
-          ) : (
-            <>
-              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-              <span>Ejecutar</span>
-            </>
-          )}
-        </Button>
+          {/* Action bar */}
+          <div className="flex items-center gap-3">
+            <Button
+              variant="primary"
+              disabled={isRunning}
+              onClick={() => {
+                void handleRun();
+              }}
+            >
+              {isRunning ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>{statusMessage ?? 'Ejecutando...'}</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                  <span>Ejecutar</span>
+                </>
+              )}
+            </Button>
 
-        <Button variant="secondary" onClick={handleReset} disabled={isRunning}>
-          <RotateCcw className="w-4 h-4" aria-hidden="true" />
-          <span>Restablecer</span>
-        </Button>
-      </div>
+            <Button variant="secondary" onClick={handleReset} disabled={isRunning}>
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <span>Restablecer</span>
+            </Button>
+          </div>
+        </>
+      )}
 
       {/* Output / Error / HTML Preview */}
       {result && (
