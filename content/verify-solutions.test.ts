@@ -183,6 +183,10 @@ const CLARITY_UPGRADED_LESSONS = new Set([
   'api-u2-l4',
   'api-u2-l5',
   'api-u2-l6',
+  'api-u2-l7',
+  'api-u2-l8',
+  'api-u2-l9',
+  'api-u2-l10',
 ]);
 
 describe('Curriculum Content Verification (npm run test:content)', () => {

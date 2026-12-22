@@ -83,7 +83,7 @@ run('node', ['scripts/sync-pyodide.mjs']);
 run('npm', ['run', 'build']);
 run('npx', ['cap', 'sync', 'android']);
 
-const gradleCmd = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
+const gradleCmd = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';
 const gradleTask =
   mode === 'debug'
     ? 'assembleDebug'
