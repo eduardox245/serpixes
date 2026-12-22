@@ -1,4 +1,4 @@
-import { APIS_REST_UNIT2_PART2_LESSONS } from './lecciones-parte2';
+import { APIS_REST_UNIT2_MINI_PROJECT } from './mini-proyecto';
 import type { Lesson } from '@/features/exercises/schema';
 
 export const APIS_REST_UNIT2_LESSONS: Lesson[] = [
@@ -810,5 +810,5 @@ export const APIS_REST_UNIT2_LESSONS: Lesson[] = [
     ],
   },
 
-  ...APIS_REST_UNIT2_PART2_LESSONS,
+  ...APIS_REST_UNIT2_MINI_PROJECT,
 ];

@@ -18,6 +18,6 @@ export const COURSE_CONFIG: CourseConfig = {
   "isGuidedOnly": false,
   "track": "apis_rest",
   "language": "http",
-  "lessonCountHint": 16,
+  "lessonCountHint": 17,
   "plan": "free"
 };

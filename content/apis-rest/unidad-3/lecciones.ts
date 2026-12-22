@@ -1,14 +1,15 @@
 import type { Lesson } from '@/features/exercises/schema';
+import { APIS_REST_UNIT3_MINI_PROJECT } from './mini-proyecto';
 
-export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
+export const APIS_REST_UNIT3_LESSONS: Lesson[] = [
   // =========================================================================
   // LECCIÓN 4 (U2): Códigos 2xx y 4xx básicos (200, 201, 204, 400, 404, 405)
   // =========================================================================
   {
-    id: 'api-u2-l4',
+    id: 'api-u3-l1',
     courseId: 'apis-rest',
-    unitId: 'api-u2',
-    order: 4,
+    unitId: 'api-u3',
+    order: 1,
     title: 'Códigos 2xx y 4xx básicos',
     subtitle: 'Distingue con el primer dígito si el pedido salió bien (2xx) o si falta corregirlo (4xx).',
     gancho:
@@ -83,7 +84,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
     isMiniProject: false,
     exercises: [
       {
-        id: 'api-u2-l4-e1',
+        id: 'api-u3-l1-e1',
         type: 'match_pairs',
         prompt: 'Une cada código `2xx` con su significado exacto:',
         pairs: [
@@ -102,7 +103,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l4-e2',
+        id: 'api-u3-l1-e2',
         type: 'http_request',
         language: 'http',
         prompt: 'Comprueba un `404 Not Found` real enviando `GET /api/ruta-que-no-existe`.',
@@ -127,7 +128,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l4-e3',
+        id: 'api-u3-l1-e3',
         type: 'http_request',
         language: 'http',
         prompt: 'Comprueba un `405 Method Not Allowed`: envía `POST /api/estado` (esa ruta solo permite `GET`).',
@@ -152,7 +153,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l4-e4',
+        id: 'api-u3-l1-e4',
         type: 'multiple_choice',
         prompt: '¿Qué diferencia existe entre `404` y `405`?',
         options: [
@@ -176,7 +177,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l4-e5',
+        id: 'api-u3-l1-e5',
         type: 'tap_fill',
         language: 'http',
         prompt: 'Completa el primer dígito de cada familia HTTP:',
@@ -194,7 +195,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l4-e6',
+        id: 'api-u3-l1-e6',
         type: 'find_bug',
         language: 'http',
         prompt: 'Toca la línea que describe mal un código básico:',
@@ -217,7 +218,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l4-e7',
+        id: 'api-u3-l1-e7',
         type: 'predict_output',
         language: 'http',
         prompt: 'Envías `POST /api/productos` con cuerpo vacío `""` y cabecera JSON. ¿Qué código devuelve el servidor?',
@@ -235,7 +236,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l4-e8',
+        id: 'api-u3-l1-e8',
         type: 'multiple_choice',
         prompt: 'Si recibes `400 Bad Request` al enviar datos, ¿dónde debes mirar primero?',
         options: [
@@ -261,10 +262,10 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
   // LECCIÓN 5 (U2): Cabeceras de identidad y permisos (401 vs 403)
   // =========================================================================
   {
-    id: 'api-u2-l5',
+    id: 'api-u3-l2',
     courseId: 'apis-rest',
-    unitId: 'api-u2',
-    order: 5,
+    unitId: 'api-u3',
+    order: 2,
     title: 'Cabeceras de identidad: 401 vs 403',
     subtitle: 'Usa Authorization en rutas protegidas y distingue falta de pase (401) de falta de permiso (403).',
     gancho:
@@ -339,7 +340,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
     isMiniProject: false,
     exercises: [
       {
-        id: 'api-u2-l5-e1',
+        id: 'api-u3-l2-e1',
         type: 'http_request',
         language: 'http',
         prompt: 'Accede a tus pedidos enviando `GET /api/pedidos` con el botón `+ Token demo` (`Authorization: Bearer serpixes-demo-token`).',
@@ -367,7 +368,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l5-e2',
+        id: 'api-u3-l2-e2',
         type: 'http_request',
         language: 'http',
         prompt: 'Ahora prueba `403 Forbidden`: envía `GET /api/admin/caja` con el token normal (`Bearer serpixes-demo-token`).',
@@ -394,7 +395,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l5-e3',
+        id: 'api-u3-l2-e3',
         type: 'multiple_choice',
         prompt: '¿Qué diferencia exacta hay entre `401 Unauthorized` y `403 Forbidden`?',
         options: [
@@ -418,7 +419,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l5-e4',
+        id: 'api-u3-l2-e4',
         type: 'multiple_choice',
         prompt: '¿Por qué `serpixes-demo-token` aparece escrito en estas lecciones y qué regla rige en proyectos reales?',
         options: [
@@ -442,7 +443,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l5-e5',
+        id: 'api-u3-l2-e5',
         type: 'tap_fill',
         language: 'http',
         prompt: 'Completa la cabecera estándar para enviar un token de acceso:',
@@ -460,7 +461,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l5-e6',
+        id: 'api-u3-l2-e6',
         type: 'match_pairs',
         prompt: 'Une cada caso en `/api/admin/caja` con el código que devuelve:',
         pairs: [
@@ -479,7 +480,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l5-e7',
+        id: 'api-u3-l2-e7',
         type: 'find_bug',
         language: 'javascript',
         prompt: 'Toca la línea que comete un fallo grave de seguridad en un proyecto real:',
@@ -502,7 +503,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l5-e8',
+        id: 'api-u3-l2-e8',
         type: 'predict_output',
         language: 'http',
         prompt: 'Envías `GET /api/pedidos` sin ninguna cabecera `Authorization`. ¿Qué código devuelve el servidor?',
@@ -526,10 +527,10 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
   // LECCIÓN 6 (U2): Conflictos, reglas y límites (409, 422 y 429)
   // =========================================================================
   {
-    id: 'api-u2-l6',
+    id: 'api-u3-l3',
     courseId: 'apis-rest',
-    unitId: 'api-u2',
-    order: 6,
+    unitId: 'api-u3',
+    order: 3,
     title: 'Conflictos, reglas y límites: 409, 422 y 429',
     subtitle: 'Reconoce duplicados (409), datos de negocio inválidos (422) y exceso de peticiones (429).',
     gancho:
@@ -604,7 +605,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
     isMiniProject: false,
     exercises: [
       {
-        id: 'api-u2-l6-e1',
+        id: 'api-u3-l3-e1',
         type: 'http_request',
         language: 'http',
         prompt: 'Provoca un `409 Conflict`: envía `POST /api/productos` con `{"nombre": "Pan francés", "precio": 0.5}` y cabecera JSON.',
@@ -634,7 +635,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l6-e2',
+        id: 'api-u3-l3-e2',
         type: 'http_request',
         language: 'http',
         prompt: 'Provoca un `422 Unprocessable Entity`: envía `POST /api/productos` con `{"nombre": "Avena", "precio": -4}` y cabecera JSON.',
@@ -664,7 +665,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l6-e3',
+        id: 'api-u3-l3-e3',
         type: 'http_request',
         language: 'http',
         prompt: 'Prueba el límite de peticiones (`429`): envía `GET /api/limite-demo` y revisa la cabecera `Retry-After`.',
@@ -689,7 +690,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l6-e4',
+        id: 'api-u3-l3-e4',
         type: 'match_pairs',
         prompt: 'Une cada código con su causa exacta:',
         pairs: [
@@ -708,7 +709,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l6-e5',
+        id: 'api-u3-l3-e5',
         type: 'tap_fill',
         language: 'http',
         prompt: 'Completa cómo reaccionar ante un error de límite de peticiones:',
@@ -726,7 +727,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l6-e6',
+        id: 'api-u3-l3-e6',
         type: 'find_bug',
         language: 'http',
         prompt: 'Toca la línea que causará un error `422` por regla de negocio:',
@@ -749,7 +750,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l6-e7',
+        id: 'api-u3-l3-e7',
         type: 'predict_output',
         language: 'http',
         prompt: 'Recibes `429 Too Many Requests` con `Retry-After: 5`. ¿Qué corresponde hacer en tu aplicación?',
@@ -771,7 +772,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l6-e8',
+        id: 'api-u3-l3-e8',
         type: 'multiple_choice',
         prompt: '¿Qué código avisa que el JSON está bien escrito, pero el valor enviado incumple una regla (como `cantidad: 0`)?',
         options: [
@@ -797,10 +798,10 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
   // LECCIÓN 7 (U2): Errores de servidor (500) y timeouts
   // =========================================================================
   {
-    id: 'api-u2-l7',
+    id: 'api-u3-l4',
     courseId: 'apis-rest',
-    unitId: 'api-u2',
-    order: 7,
+    unitId: 'api-u3',
+    order: 4,
     title: 'Errores de servidor (500) y timeouts',
     subtitle: 'Reconoce cuándo falló la cocina (5xx) o cuándo la conexión tardó demasiado sin responder.',
     gancho:
@@ -866,7 +867,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
     isMiniProject: false,
     exercises: [
       {
-        id: 'api-u2-l7-e1',
+        id: 'api-u3-l4-e1',
         type: 'http_request',
         language: 'http',
         prompt: 'Comprueba un fallo interno del servidor: envía `GET /api/error-demo` y observa el código `500`.',
@@ -891,7 +892,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l7-e2',
+        id: 'api-u3-l4-e2',
         type: 'http_request',
         language: 'http',
         prompt: 'Ahora comprueba un timeout simulado: envía `GET /api/timeout-demo` y lee el mensaje en español.',
@@ -916,7 +917,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l7-e3',
+        id: 'api-u3-l4-e3',
         type: 'multiple_choice',
         prompt: '¿Qué indica un código de la familia `5xx` (como `500`)?',
         options: [
@@ -936,7 +937,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l7-e4',
+        id: 'api-u3-l4-e4',
         type: 'match_pairs',
         prompt: 'Une cada situación con su causa:',
         pairs: [
@@ -955,7 +956,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l7-e5',
+        id: 'api-u3-l4-e5',
         type: 'tap_fill',
         language: 'http',
         prompt: 'Completa por qué sirve fijar un timeout en toda app:',
@@ -973,7 +974,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l7-e6',
+        id: 'api-u3-l4-e6',
         type: 'find_bug',
         language: 'http',
         prompt: 'Toca la afirmación falsa sobre errores `500` y timeouts:',
@@ -996,7 +997,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l7-e7',
+        id: 'api-u3-l4-e7',
         type: 'predict_output',
         language: 'http',
         prompt: 'Un usuario llena un formulario y al enviar ocurre un `timeout`. ¿Qué respuesta de tu app conserva sus datos y evita confundirlo?',
@@ -1018,7 +1019,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l7-e8',
+        id: 'api-u3-l4-e8',
         type: 'multiple_choice',
         prompt: 'Recibes `200 OK` desde `/api/lento` tras 800 ms. ¿Es un error o una respuesta válida con demora?',
         options: [
@@ -1044,10 +1045,10 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
   // LECCIÓN 8 (U2): Paginación con ?page= y ?limit=
   // =========================================================================
   {
-    id: 'api-u2-l8',
+    id: 'api-u3-l5',
     courseId: 'apis-rest',
-    unitId: 'api-u2',
-    order: 8,
+    unitId: 'api-u3',
+    order: 5,
     title: 'Paginación: pedir datos por bloques',
     subtitle: 'Divide colecciones grandes en páginas pequeñas usando `?page=` y `?limit=`.',
     gancho:
@@ -1122,7 +1123,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
     isMiniProject: false,
     exercises: [
       {
-        id: 'api-u2-l8-e1',
+        id: 'api-u3-l5-e1',
         type: 'http_request',
         language: 'http',
         prompt: 'Pide la página 1 con 2 productos enviando `GET /api/productos?page=1&limit=2`.',
@@ -1148,7 +1149,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l8-e2',
+        id: 'api-u3-l5-e2',
         type: 'http_request',
         language: 'http',
         prompt: 'Ahora pide la página 2 de 2 en 2: `GET /api/productos?page=2&limit=2`.',
@@ -1174,7 +1175,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         },
       },
       {
-        id: 'api-u2-l8-e3',
+        id: 'api-u3-l5-e3',
         type: 'multiple_choice',
         prompt: 'En `GET /api/productos?page=3&limit=10`, ¿qué controla `limit=10`?',
         options: [
@@ -1194,7 +1195,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l8-e4',
+        id: 'api-u3-l5-e4',
         type: 'tap_fill',
         language: 'http',
         prompt: 'Completa los parámetros para pedir la página 2 de 5 en 5:',
@@ -1212,7 +1213,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l8-e5',
+        id: 'api-u3-l5-e5',
         type: 'predict_output',
         language: 'http',
         prompt: 'Hay 4 productos en la bodega y pides `GET /api/productos?page=5&limit=2`. ¿Qué devuelve `items`?',
@@ -1230,7 +1231,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l8-e6',
+        id: 'api-u3-l5-e6',
         type: 'match_pairs',
         prompt: 'Une cada campo de la respuesta paginada con su papel:',
         pairs: [
@@ -1249,7 +1250,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l8-e7',
+        id: 'api-u3-l5-e7',
         type: 'find_bug',
         language: 'http',
         prompt: 'Toca la URL paginada que tiene un error de escritura:',
@@ -1272,7 +1273,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l8-e8',
+        id: 'api-u3-l5-e8',
         type: 'multiple_choice',
         prompt: '¿Para qué incluye la API el campo `total: 4` si esta página solo devolvió 2 productos?',
         options: [
@@ -1298,10 +1299,10 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
   // LECCIÓN 9 (U2): Primer vistazo a fetch (con respuestas del mock)
   // =========================================================================
   {
-    id: 'api-u2-l9',
+    id: 'api-u3-l6',
     courseId: 'apis-rest',
-    unitId: 'api-u2',
-    order: 9,
+    unitId: 'api-u3',
+    order: 6,
     title: 'Primer vistazo a fetch en JavaScript',
     subtitle: 'Traduce las peticiones visuales que ya dominas a 3 líneas de código JavaScript con fetch.',
     gancho:
@@ -1368,15 +1369,14 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         '`res.ok` es `true` solo para códigos `2xx`; compruébalo siempre.',
         '`await res.json()` convierte la respuesta JSON en datos listos para usar.',
       ],
-      nextLessonTeaser:
-        'Llegaste al mini proyecto final: haz el ciclo CRUD completo de un pedido de mototaxi.',
+      nextLessonTeaser: 'Llegaste al mini proyecto final: diagnostica códigos, cabeceras y fallos reales.',
     },
     estimatedMinutes: 4,
     xpReward: 25,
     isMiniProject: false,
     exercises: [
       {
-        id: 'api-u2-l9-e1',
+        id: 'api-u3-l6-e1',
         type: 'multiple_choice',
         prompt: '¿Qué verbo HTTP usa `fetch("/api/productos")` cuando no le indicas ningún método extra?',
         options: [
@@ -1396,7 +1396,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l9-e2',
+        id: 'api-u3-l6-e2',
         type: 'tap_fill',
         language: 'javascript',
         prompt: 'Completa las dos llamadas para consultar `/api/estado` y leer su JSON:',
@@ -1414,7 +1414,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l9-e3',
+        id: 'api-u3-l6-e3',
         type: 'predict_output',
         language: 'javascript',
         prompt: 'Con nuestra respuesta mock de `/api/productos?page=2&limit=2`, ¿qué imprime este código?',
@@ -1432,7 +1432,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l9-e4',
+        id: 'api-u3-l6-e4',
         type: 'reorder',
         language: 'javascript',
         prompt: 'Ordena los 3 pasos al usar `fetch` de forma segura:',
@@ -1457,7 +1457,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l9-e5',
+        id: 'api-u3-l6-e5',
         type: 'match_pairs',
         prompt: 'Une cada expresión de `fetch` con su papel:',
         pairs: [
@@ -1476,7 +1476,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l9-e6',
+        id: 'api-u3-l6-e6',
         type: 'find_bug',
         language: 'javascript',
         prompt: 'Toca la línea que falta `await` al enviar la petición `fetch`:',
@@ -1500,7 +1500,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 15,
       },
       {
-        id: 'api-u2-l9-e7',
+        id: 'api-u3-l6-e7',
         type: 'multiple_choice',
         prompt: '¿Qué valor tiene `res.ok` cuando `fetch("/api/productos/99")` recibe un `404 Not Found`?',
         options: [
@@ -1520,7 +1520,7 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
         xp: 10,
       },
       {
-        id: 'api-u2-l9-e8',
+        id: 'api-u3-l6-e8',
         type: 'predict_output',
         language: 'javascript',
         prompt: 'Con el mock de `/api/productos/1`, ¿qué imprime este código `fetch`?',
@@ -1540,296 +1540,5 @@ export const APIS_REST_UNIT2_PART2_LESSONS: Lesson[] = [
     ],
   },
 
-  // =========================================================================
-  // LECCIÓN 10 (MINI PROYECTO U2): CRUD completo de un pedido de mototaxi
-  // =========================================================================
-  {
-    id: 'api-u2-l10',
-    courseId: 'apis-rest',
-    unitId: 'api-u2',
-    order: 10,
-    title: 'Mini proyecto: pedido de mototaxi CRUD',
-    subtitle: 'Ejecuta el ciclo completo Crear, Leer, Actualizar y Cancelar sobre /api/mototaxi/pedidos.',
-    gancho:
-      'Pides una mototaxi en tu barrio. Creas el viaje, pasa a "en_camino" y luego puedes cancelarlo.',
-    paraQue:
-      'Esto sirve para dominar el ciclo CRUD completo de una app con API REST.',
-    conceptAnalogy:
-      'Cuatro pedidos al mesero. `POST` pide mototaxi, `GET` consulta, `PATCH` actualiza estado y `DELETE` cancela.',
-    dondeDejaDeParecerse:
-      'Ojo: cada ejercicio reinicia el servidor local con el viaje #1 de Rosa. Así siempre partes limpio.',
-    analogiaAlternativa:
-      'Crear (201) -> Leer (200) -> Actualizar (200) -> Cancelar (204): los cuatro pilares de toda API REST.',
-    contextoLocal: 'Gestionar viajes de mototaxi en tu barrio usando CRUD HTTP real',
-    ejemploComentado: {
-      title: 'Ciclo CRUD de un viaje de mototaxi',
-      language: 'http',
-      lines: [
-        {
-          code: 'POST /api/mototaxi/pedidos -> 201 Created',
-          explanation: 'Crea un viaje nuevo con pasajero, origen, destino y tarifa.',
-        },
-        {
-          code: 'GET /api/mototaxi/pedidos/1 -> 200 OK',
-          explanation: 'Consulta los detalles del viaje #1.',
-        },
-        {
-          code: 'PATCH /api/mototaxi/pedidos/1 -> { "estado": "en_camino" }',
-          explanation: 'Actualiza solo el estado del viaje sin reescribir todo.',
-        },
-        {
-          code: 'DELETE /api/mototaxi/pedidos/1 -> 204 No Content',
-          explanation: 'Cancela y da de baja el viaje #1.',
-        },
-      ],
-    },
-    camaraLenta: [
-      {
-        lineIndex: 0,
-        explanation: 'POST registra el viaje con tarifa válida y devuelve 201.',
-        output: '201 Created (id: 2)',
-      },
-      {
-        lineIndex: 2,
-        explanation: 'PATCH actualiza solo `estado` a `"en_camino"`.',
-        output: '200 OK (estado: en_camino)',
-      },
-      {
-        lineIndex: 3,
-        explanation: 'DELETE cancela el viaje con 204 sin cuerpo.',
-        output: '204 No Content',
-      },
-    ],
-    erroresComunes: [
-      'Enviar un estado fuera de `"pendiente"`, `"en_camino"` o `"completado"` (dispara `422`).',
-      'Olvidar `Content-Type: application/json` en `POST` o `PATCH` (dispara `415`).',
-    ],
-    terminosGlosario: [
-      {
-        term: 'CRUD',
-        simpleDefinition:
-          'Sigla en inglés de las cuatro operaciones básicas sobre datos: Crear (POST), Leer (GET), Actualizar (PUT/PATCH) y Borrar (DELETE).',
-        example: 'POST, GET, PATCH y DELETE sobre /api/mototaxi/pedidos',
-      },
-    ],
-    resumen: {
-      learnedPoints: [
-        'Completaste el ciclo CRUD entero (POST, GET, PATCH, DELETE) contra un servidor REST real offline.',
-        'Validaste códigos `200`, `201`, `204`, `401`, `403`, `404`, `409`, `415`, `422`, `429` y `500`.',
-        'Ya tienes la base sólida para pasar a NoSQL, Node y Express o Seguridad.',
-      ],
-      nextLessonTeaser:
-        '¡Completaste APIs REST y HTTP! Tu próximo paso natural es NoSQL o Node y Express.',
-    },
-    estimatedMinutes: 6,
-    xpReward: 50,
-    isMiniProject: true,
-    exercises: [
-      {
-        id: 'api-u2-l10-e1',
-        type: 'http_request',
-        language: 'http',
-        prompt: 'Paso 1 (Leer): consulta los viajes de mototaxi activos enviando `GET /api/mototaxi/pedidos`.',
-        initialMethod: 'GET',
-        initialPath: '/api/mototaxi/pedidos',
-        initialHeaders: {},
-        expectedMethod: 'GET',
-        expectedPath: '/api/mototaxi/pedidos',
-        expectedStatus: 200,
-        expectedJsonIncludes: ['Rosa', 'Mercado Central'],
-        hints: [
-          'El método GET y la ruta `/api/mototaxi/pedidos` ya están puestos.',
-          'Pulsa Enviar y revisa el viaje #1 de Rosa.',
-          'Pulsa Comprobar.',
-        ],
-        feedbackCorrect: '¡Paso 1 listo! Viaje #1 de Rosa consultado.',
-        feedbackWrong:
-          'Envía `GET /api/mototaxi/pedidos` para listar los viajes activos.',
-        xp: 15,
-        solutionRequest: {
-          method: 'GET',
-          path: '/api/mototaxi/pedidos',
-        },
-      },
-      {
-        id: 'api-u2-l10-e2',
-        type: 'http_request',
-        language: 'http',
-        prompt: 'Paso 2 (Crear): pide una mototaxi nueva enviando `POST /api/mototaxi/pedidos` con cabecera JSON y cuerpo `{"pasajero": "Luis", "origen": "Bodega", "destino": "Estación", "tarifa": 5}`.',
-        initialMethod: 'POST',
-        initialPath: '/api/mototaxi/pedidos',
-        initialHeaders: { 'Content-Type': 'application/json' },
-        initialBody: '{\n  "pasajero": "Luis",\n  "origen": "Bodega",\n  "destino": "Estación",\n  "tarifa": 5\n}',
-        expectedMethod: 'POST',
-        expectedPath: '/api/mototaxi/pedidos',
-        requiredHeaders: { 'Content-Type': 'application/json' },
-        requiredBodyFields: ['pasajero', 'origen', 'destino', 'tarifa'],
-        expectedStatus: 201,
-        expectedJsonIncludes: ['Luis', 'pendiente'],
-        hints: [
-          'Verifica método POST, cabecera JSON y los 4 campos.',
-          'Pulsa Enviar para recibir `201 Created` con id 2.',
-          'Pulsa Comprobar.',
-        ],
-        feedbackCorrect: '¡Paso 2 listo! Viaje #2 creado en estado pendiente (201).',
-        feedbackWrong:
-          'Envía `POST /api/mototaxi/pedidos` con cabecera JSON y los 4 campos del viaje.',
-        xp: 15,
-        solutionRequest: {
-          method: 'POST',
-          path: '/api/mototaxi/pedidos',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{"pasajero": "Luis", "origen": "Bodega", "destino": "Estación", "tarifa": 5}',
-        },
-      },
-      {
-        id: 'api-u2-l10-e3',
-        type: 'http_request',
-        language: 'http',
-        prompt: 'Paso 3 (Actualizar): cambia el estado del viaje #1 a `"en_camino"` usando `PATCH /api/mototaxi/pedidos/1` con cabecera JSON.',
-        initialMethod: 'PATCH',
-        initialPath: '/api/mototaxi/pedidos/1',
-        initialHeaders: { 'Content-Type': 'application/json' },
-        initialBody: '{\n  "estado": "en_camino"\n}',
-        expectedMethod: 'PATCH',
-        expectedPath: '/api/mototaxi/pedidos/1',
-        requiredHeaders: { 'Content-Type': 'application/json' },
-        requiredBodyFields: ['estado'],
-        expectedStatus: 200,
-        expectedJsonIncludes: ['en_camino'],
-        hints: [
-          'Verifica método PATCH y ruta `/api/mototaxi/pedidos/1`.',
-          'Mantén `{"estado": "en_camino"}` y cabecera JSON.',
-          'Pulsa Enviar y luego Comprobar.',
-        ],
-        feedbackCorrect: '¡Paso 3 listo! La mototaxi #1 ya está en camino (200 OK).',
-        feedbackWrong:
-          'Envía `PATCH /api/mototaxi/pedidos/1` con `{"estado": "en_camino"}` y cabecera JSON.',
-        xp: 15,
-        solutionRequest: {
-          method: 'PATCH',
-          path: '/api/mototaxi/pedidos/1',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{"estado": "en_camino"}',
-        },
-      },
-      {
-        id: 'api-u2-l10-e4',
-        type: 'http_request',
-        language: 'http',
-        prompt: 'Paso 4 (Cancelar): elimina el viaje #1 enviando `DELETE /api/mototaxi/pedidos/1`.',
-        initialMethod: 'GET',
-        initialPath: '/api/mototaxi/pedidos/1',
-        initialHeaders: {},
-        expectedMethod: 'DELETE',
-        expectedPath: '/api/mototaxi/pedidos/1',
-        expectedStatus: 204,
-        hints: [
-          'Cambia el método a DELETE.',
-          'Mantén la ruta `/api/mototaxi/pedidos/1`.',
-          'Pulsa Enviar (verás 204 No Content) y luego Comprobar.',
-        ],
-        feedbackCorrect: '¡Paso 4 listo! Ciclo CRUD completo ejecutado.',
-        feedbackWrong:
-          'Cambia el método a DELETE en `/api/mototaxi/pedidos/1` y pulsa Enviar.',
-        xp: 15,
-        solutionRequest: {
-          method: 'DELETE',
-          path: '/api/mototaxi/pedidos/1',
-        },
-      },
-      {
-        id: 'api-u2-l10-e5',
-        type: 'predict_output',
-        language: 'javascript',
-        prompt: 'Paso 5 (`fetch` con respuesta mock): ¿qué imprime este código al consultar el viaje #1?',
-        code: 'const res = await fetch("/api/mototaxi/pedidos/1");\nconst viaje = await res.json();\nconsole.log(viaje.pasajero, viaje.tarifa);',
-        options: ['Rosa 6', 'Luis 5', 'Error 404'],
-        correctOutput: 'Rosa 6',
-        hints: [
-          'El viaje #1 inicial pertenece a Rosa con tarifa de 6 soles.',
-          'Imprime pasajero y tarifa separados por espacio.',
-          'Resultado: `Rosa 6`.',
-        ],
-        feedbackCorrect: '¡Exacto! `Rosa 6`.',
-        feedbackWrong:
-          'El viaje #1 tiene `pasajero: "Rosa"` y `tarifa: 6`, así que imprime `Rosa 6`.',
-        xp: 10,
-      },
-      {
-        id: 'api-u2-l10-e6',
-        type: 'find_bug',
-        language: 'http',
-        prompt: 'Paso 6: toca la petición de mototaxi que devolverá `422` por tarifa inválida:',
-        lines: [
-          '1. POST /api/mototaxi/pedidos -> {"pasajero":"Ana","origen":"A","destino":"B","tarifa":6}',
-          '2. PATCH /api/mototaxi/pedidos/1 -> {"estado":"en_camino"}',
-          '3. POST /api/mototaxi/pedidos -> {"pasajero":"Ana","origen":"A","destino":"B","tarifa":-3}',
-          '4. DELETE /api/mototaxi/pedidos/1',
-        ],
-        bugLineIndex: 2,
-        fixedLine: '3. POST /api/mototaxi/pedidos -> {"pasajero":"Ana","origen":"A","destino":"B","tarifa":5}',
-        hints: [
-          'Revisa las tarifas numéricas.',
-          'Mira la línea 3.',
-          'Una tarifa de `-3` soles viola la regla de negocio (422).',
-        ],
-        feedbackCorrect: '¡Bien visto! Tarifa negativa -> 422.',
-        feedbackWrong:
-          'En la línea 3, `"tarifa": -3` es inválida y provoca `422 Unprocessable Entity`.',
-        xp: 15,
-      },
-      {
-        id: 'api-u2-l10-e7',
-        type: 'reorder',
-        language: 'http',
-        prompt: 'Paso 7: ordena el ciclo CRUD de un pedido de mototaxi de inicio a fin:',
-        items: [
-          '4. DELETE /api/mototaxi/pedidos/2 (cancelar)',
-          '2. GET /api/mototaxi/pedidos/2 (consultar)',
-          '1. POST /api/mototaxi/pedidos (crear)',
-          '3. PATCH /api/mototaxi/pedidos/2 (cambiar estado)',
-        ],
-        correctOrder: [
-          '1. POST /api/mototaxi/pedidos (crear)',
-          '2. GET /api/mototaxi/pedidos/2 (consultar)',
-          '3. PATCH /api/mototaxi/pedidos/2 (cambiar estado)',
-          '4. DELETE /api/mototaxi/pedidos/2 (cancelar)',
-        ],
-        hints: [
-          'Primero creas (POST), luego lees (GET).',
-          'Después actualizas (PATCH) y al final cancelas (DELETE).',
-          'Orden: 1, 2, 3, 4.',
-        ],
-        feedbackCorrect: '¡Orden CRUD impecable!',
-        feedbackWrong:
-          'El ciclo es: POST (crear) -> GET (leer) -> PATCH (actualizar) -> DELETE (cancelar).',
-        xp: 10,
-      },
-      {
-        id: 'api-u2-l10-e8',
-        type: 'multiple_choice',
-        prompt: 'Cierre del curso: ¿qué combinación resume el uso correcto de una API REST?',
-        options: [
-          {
-            id: 'a',
-            label: 'Rutas en plural, verbo HTTP adecuado, JSON válido, cabeceras necesarias y lectura del código de estado',
-            explanation: 'Correcto: reúne todo lo practicado en ambas unidades.',
-          },
-          { id: 'b', label: 'Usar siempre GET para todo y poner claves reales en el código', explanation: 'Incumple REST y seguridad básica.' },
-          { id: 'c', label: 'Ignorar códigos 4xx y 5xx sin revisarlos', explanation: 'Los códigos explican exactamente qué corregir.' },
-        ],
-        correctOptionId: 'a',
-        hints: [
-          'Reúne los pilares de todo el curso.',
-          'Descarta usar GET para todo o ignorar códigos.',
-          'La primera opción es correcta.',
-        ],
-        feedbackCorrect: '¡Felicidades! Completaste las 16 lecciones de APIs REST y HTTP.',
-        feedbackWrong:
-          'La opción A resume REST: rutas en plural, verbo correcto, JSON válido, cabeceras y lectura de códigos.',
-        xp: 15,
-      },
-    ],
-  },
+  APIS_REST_UNIT3_MINI_PROJECT,
 ];

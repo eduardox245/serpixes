@@ -382,6 +382,41 @@ export const useProgressStore = create<ProgressState>()(
     {
       name: `${BRAND.storagePrefix}:progress`,
       storage: createJSONStorage(() => indexedDBStorage),
+      version: 2,
+      migrate: (persistedState: unknown, version: number) => {
+        if (!persistedState || typeof persistedState !== 'object') {
+          return persistedState as ProgressState;
+        }
+        const state = persistedState as Partial<ProgressState>;
+        if (version < 2 && state.completedLessons) {
+          // Migrate legacy 2-unit apis-rest lesson IDs (v1) to 3-unit IDs (v2) without losing progress
+          const LEGACY_API_MAP: Record<string, string> = {
+            'api-u2-l4': 'api-u3-l1',
+            'api-u2-l5': 'api-u3-l2',
+            'api-u2-l6': 'api-u3-l3',
+            'api-u2-l7': 'api-u3-l4',
+            'api-u2-l8': 'api-u3-l5',
+            'api-u2-l9': 'api-u3-l6',
+            'api-u2-l10': 'api-u2-l4',
+          };
+          const migratedCompleted: Record<string, CompletedLessonRecord> = {};
+          for (const [id, rec] of Object.entries(state.completedLessons)) {
+            const nextId = LEGACY_API_MAP[id] ?? id;
+            migratedCompleted[nextId] = rec;
+          }
+          state.completedLessons = migratedCompleted;
+
+          if (state.reviewQueue) {
+            const migratedReview: Record<string, ReviewItem> = {};
+            for (const [exId, item] of Object.entries(state.reviewQueue)) {
+              const nextLessonId = LEGACY_API_MAP[item.lessonId] ?? item.lessonId;
+              migratedReview[exId] = { ...item, lessonId: nextLessonId };
+            }
+            state.reviewQueue = migratedReview;
+          }
+        }
+        return state as ProgressState;
+      },
     }
   )
 );

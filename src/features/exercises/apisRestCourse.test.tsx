@@ -50,8 +50,8 @@ describe('Curso APIs REST y HTTP — verificación de 3 lecciones (acierto y fal
     expect(await screen.findByText(/registró Queso fresco/i)).toBeInTheDocument();
   });
 
-  it('Lección 16 (api-u2-l10): mini proyecto mototaxi ejecuta GET /api/mototaxi/pedidos', async () => {
-    const lesson = APIS_REST_UNIT2_LESSONS[9];
+  it('Lección 10 (api-u2-l4): mini proyecto mototaxi ejecuta GET /api/mototaxi/pedidos', async () => {
+    const lesson = APIS_REST_UNIT2_LESSONS[3];
     render(<LessonPlayer lesson={lesson} isPracticeMode onExit={() => {}} />);
 
     // Exercise 1: GET /api/mototaxi/pedidos

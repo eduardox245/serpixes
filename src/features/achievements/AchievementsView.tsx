@@ -116,8 +116,8 @@ const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'api_architect',
     title: 'Conector de APIs',
-    description: 'Completa las 16 lecciones de APIs REST y HTTP.',
-    target: 16,
+    description: 'Completa las 17 lecciones de APIs REST y HTTP.',
+    target: 17,
     metric: 'course_api',
   },
 ];
