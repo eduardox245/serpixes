@@ -28,8 +28,13 @@ const HttpRequestPlayground = lazy(() =>
     default: m.HttpRequestPlayground,
   }))
 );
+const NoSqlPlayground = lazy(() =>
+  import('@/features/exercises/components/NoSqlPlayground').then((m) => ({
+    default: m.NoSqlPlayground,
+  }))
+);
 
-type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html' | 'http';
+type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html' | 'http' | 'nosql';
 
 const SANDBOX_LANGS: {
   id: SandboxLang;
@@ -73,6 +78,12 @@ const SANDBOX_LANGS: {
     icon: Send,
     starter: '',
   },
+  {
+    id: 'nosql',
+    label: 'NoSQL (Mock)',
+    icon: Database,
+    starter: '',
+  },
 ];
 
 export function SandboxView() {
@@ -84,6 +95,7 @@ export function SandboxView() {
     sql: SANDBOX_LANGS[3].starter,
     html: SANDBOX_LANGS[4].starter,
     http: '',
+    nosql: '',
   }));
   const [isRunning, setIsRunning] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -155,10 +167,14 @@ export function SandboxView() {
         })}
       </div>
 
-      {/* Visual HTTP Mock Client tab */}
+      {/* Visual HTTP & NoSQL Mock Client tabs */}
       {lang === 'http' ? (
         <Suspense fallback={<EditorSkeleton />}>
           <HttpRequestPlayground />
+        </Suspense>
+      ) : lang === 'nosql' ? (
+        <Suspense fallback={<EditorSkeleton />}>
+          <NoSqlPlayground />
         </Suspense>
       ) : (
         <>
