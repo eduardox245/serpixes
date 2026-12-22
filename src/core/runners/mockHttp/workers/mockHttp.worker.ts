@@ -21,7 +21,26 @@ self.onmessage = (event: MessageEvent<WorkerInMessage>) => {
     return;
   }
 
-  const response = server.handle(msg.request);
-  const out: WorkerOutMessage = { id: msg.id, action: 'request', response };
-  self.postMessage(out);
+  const req = msg.request;
+  const rawPath = (req.path ?? '').trim();
+  const isSlowRoute = rawPath.startsWith('/api/lento');
+  const delayMs = Math.min(
+    3000,
+    Math.max(0, req.delayMs ?? (isSlowRoute ? 800 : 0))
+  );
+
+  const respond = () => {
+    const response = server.handle(req);
+    if (delayMs > 0 && !response.timedOut) {
+      response.durationMs = Math.max(response.durationMs, delayMs);
+    }
+    const out: WorkerOutMessage = { id: msg.id, action: 'request', response };
+    self.postMessage(out);
+  };
+
+  if (delayMs > 0) {
+    setTimeout(respond, delayMs);
+  } else {
+    respond();
+  }
 };

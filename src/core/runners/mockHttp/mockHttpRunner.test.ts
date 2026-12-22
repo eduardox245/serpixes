@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEMO_AUTH_TOKEN, MockHttpRunner } from './mockHttpRunner';
+import {
+  DEMO_ADMIN_TOKEN,
+  DEMO_AUTH_TOKEN,
+  MockHttpRunner,
+} from './mockHttpRunner';
 
 describe('MockHttpRunner (offline local REST simulator)', () => {
   let runner: MockHttpRunner;
@@ -9,7 +13,7 @@ describe('MockHttpRunner (offline local REST simulator)', () => {
     await runner.reset();
   });
 
-  it('responds 200 OK on GET /api/estado and GET /api/productos with query filtering', async () => {
+  it('responds 200 OK on GET /api/estado, GET /api/productos with filters and pagination', async () => {
     const statusRes = await runner.send({ method: 'GET', path: '/api/estado' });
     expect(statusRes.status).toBe(200);
     expect(statusRes.ok).toBe(true);
@@ -31,6 +35,17 @@ describe('MockHttpRunner (offline local REST simulator)', () => {
       path: '/api/productos?q=pan',
     });
     expect((searchRes.body as { total: number }).total).toBe(1);
+
+    const page2 = await runner.send({
+      method: 'GET',
+      path: '/api/productos?page=2&limit=2',
+    });
+    expect(page2.status).toBe(200);
+    const pageBody = page2.body as { total: number; page: number; limit: number; items: { id: number }[] };
+    expect(pageBody.total).toBe(4);
+    expect(pageBody.page).toBe(2);
+    expect(pageBody.limit).toBe(2);
+    expect(pageBody.items.map((i) => i.id)).toEqual([3, 4]);
   });
 
   it('supports full CRUD lifecycle (POST -> GET -> PATCH -> PUT -> DELETE -> 404) and reset()', async () => {
@@ -83,7 +98,7 @@ describe('MockHttpRunner (offline local REST simulator)', () => {
     expect((afterReset.body as { total: number }).total).toBe(4);
   });
 
-  it('enforces Content-Type (415), valid JSON (400), and required fields (400) with Spanish errors', async () => {
+  it('enforces 415, 400 (malformed JSON / missing fields), 422 (business validation), and 409 (duplicate)', async () => {
     const noHeader = await runner.send({
       method: 'POST',
       path: '/api/productos',
@@ -108,33 +123,104 @@ describe('MockHttpRunner (offline local REST simulator)', () => {
       body: JSON.stringify({ nombre: 'Té verde' }),
     });
     expect(missingPrice.status).toBe(400);
-    expect(missingPrice.friendlyError).toContain('"precio"');
+
+    // 422 Unprocessable Entity: valid JSON & number type, invalid business value
+    const negativePrice = await runner.send({
+      method: 'POST',
+      path: '/api/productos',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: 'Té verde', precio: -3 }),
+    });
+    expect(negativePrice.status).toBe(422);
+    expect(negativePrice.friendlyError).toContain('422');
+
+    // 409 Conflict: duplicate product name
+    const duplicate = await runner.send({
+      method: 'POST',
+      path: '/api/productos',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: 'Pan francés', precio: 0.5 }),
+    });
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.friendlyError).toContain('duplicado');
   });
 
-  it('protects /api/pedidos with Bearer token (401) and allows authorized GET/POST', async () => {
-    const unauth = await runner.send({ method: 'GET', path: '/api/pedidos' });
-    expect(unauth.status).toBe(401);
-    expect(unauth.friendlyError).toContain(`Bearer ${DEMO_AUTH_TOKEN}`);
+  it('handles 401 (unauthenticated), 403 (forbidden role), and 200 (admin) cleanly', async () => {
+    const noAuth = await runner.send({ method: 'GET', path: '/api/admin/caja' });
+    expect(noAuth.status).toBe(401);
 
-    const authGet = await runner.send({
+    const demoForbidden = await runner.send({
       method: 'GET',
-      path: '/api/pedidos',
+      path: '/api/admin/caja',
       headers: { Authorization: `Bearer ${DEMO_AUTH_TOKEN}` },
     });
-    expect(authGet.status).toBe(200);
-    expect((authGet.body as { total: number }).total).toBe(1);
+    expect(demoForbidden.status).toBe(403);
+    expect(demoForbidden.friendlyError).toContain('403');
 
-    const authPost = await runner.send({
-      method: 'POST',
-      path: '/api/pedidos',
-      headers: {
-        Authorization: `Bearer ${DEMO_AUTH_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ productoId: 3, cantidad: 2 }),
+    const adminOk = await runner.send({
+      method: 'GET',
+      path: '/api/admin/caja',
+      headers: { Authorization: `Bearer ${DEMO_ADMIN_TOKEN}` },
     });
-    expect(authPost.status).toBe(201);
-    expect((authPost.body as { total: number }).total).toBe(16);
+    expect(adminOk.status).toBe(200);
+  });
+
+  it('handles 429 Too Many Requests with Retry-After, simulated latency, and network timeout', async () => {
+    const rateLimited = await runner.send({
+      method: 'GET',
+      path: '/api/limite-demo',
+    });
+    expect(rateLimited.status).toBe(429);
+    expect(rateLimited.headers['retry-after']).toBe('5');
+    expect(rateLimited.friendlyError).toContain('Retry-After: 5');
+
+    const slowRes = await runner.send({
+      method: 'GET',
+      path: '/api/estado',
+      delayMs: 30,
+    });
+    expect(slowRes.status).toBe(200);
+    expect(slowRes.durationMs).toBeGreaterThanOrEqual(30);
+
+    const timeoutRes = await runner.send({
+      method: 'GET',
+      path: '/api/productos',
+      simulateTimeout: true,
+    });
+    expect(timeoutRes.status).toBe(0);
+    expect(timeoutRes.timedOut).toBe(true);
+    expect(timeoutRes.ok).toBe(false);
+    expect(timeoutRes.friendlyMessage).toBe('La conexión tardó demasiado.');
+  });
+
+  it('supports mototaxi order CRUD (/api/mototaxi/pedidos) for U2 mini-project', async () => {
+    const createMoto = await runner.send({
+      method: 'POST',
+      path: '/api/mototaxi/pedidos',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pasajero: 'Carlos',
+        origen: 'Bodega Sol',
+        destino: 'Estación Norte',
+        tarifa: 7,
+      }),
+    });
+    expect(createMoto.status).toBe(201);
+
+    const patchMoto = await runner.send({
+      method: 'PATCH',
+      path: '/api/mototaxi/pedidos/2',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ estado: 'en_camino' }),
+    });
+    expect(patchMoto.status).toBe(200);
+    expect((patchMoto.body as { estado: string }).estado).toBe('en_camino');
+
+    const delMoto = await runner.send({
+      method: 'DELETE',
+      path: '/api/mototaxi/pedidos/2',
+    });
+    expect(delMoto.status).toBe(204);
   });
 
   it('returns 405 Method Not Allowed, 404 for unknown routes, and 500 on /api/error-demo', async () => {

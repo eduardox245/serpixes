@@ -3,8 +3,8 @@ import type { MockHttpRequest, MockHttpResponse } from './mockHttpTypes';
 
 /**
  * Offline HTTP runner backed by a lightweight Web Worker in browser/Electron/WebView,
- * with a synchronous in-memory fallback in headless test environments (Vitest/jsdom).
- * Zero network calls ever leave the device.
+ * with an in-memory fallback in headless test environments (Vitest/jsdom).
+ * Supports configurable simulated latency and network timeouts. Zero network calls.
  */
 export class MockHttpRunner {
   private worker: Worker | null = null;
@@ -30,7 +30,20 @@ export class MockHttpRunner {
 
   async send(request: MockHttpRequest): Promise<MockHttpResponse> {
     if (typeof Worker === 'undefined') {
-      return this.ensureFallback().handle(request);
+      const rawPath = (request.path ?? '').trim();
+      const isSlowRoute = rawPath.startsWith('/api/lento');
+      const delayMs = Math.min(
+        3000,
+        Math.max(0, request.delayMs ?? (isSlowRoute ? 20 : 0))
+      );
+      if (delayMs > 0) {
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
+      const res = this.ensureFallback().handle(request);
+      if (delayMs > 0 && !res.timedOut) {
+        res.durationMs = Math.max(res.durationMs, delayMs);
+      }
+      return res;
     }
 
     const worker = this.ensureWorker();
@@ -81,4 +94,4 @@ export class MockHttpRunner {
 }
 
 export * from './mockHttpTypes';
-export { DEMO_AUTH_TOKEN } from './mockHttpServer';
+export { DEMO_AUTH_TOKEN, DEMO_ADMIN_TOKEN } from './mockHttpServer';

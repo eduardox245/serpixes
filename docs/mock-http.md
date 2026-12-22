@@ -2,7 +2,7 @@
 
 El `MockHttpRunner` ([src/core/runners/mockHttp/](../src/core/runners/mockHttp/)) es un servidor REST local 100 % offline que corre dentro de un Web Worker ([workers/mockHttp.worker.ts](../src/core/runners/mockHttp/workers/mockHttp.worker.ts)) con estado reiniciable en memoria. Permite practicar APIs REST y peticiones HTTP reales sin internet, sin puertos abiertos y sin servidores externos.
 
-También incluye una **herramienta visual interactiva de peticiones** ([HttpRequestPlayground.tsx](../src/features/exercises/components/HttpRequestPlayground.tsx)), disponible desde hoy para pruebas en **Práctica → Sandbox → API REST (Mock)**, y reutilizable en las lecciones del curso `apis-rest`.
+Incluye la herramienta visual interactiva [HttpRequestPlayground.tsx](../src/features/exercises/components/HttpRequestPlayground.tsx) (disponible en **Práctica → Sandbox → API REST (Mock)** y en modo compacto dentro de los ejercicios `http_request`).
 
 ---
 
@@ -13,83 +13,63 @@ Cualquier otro verbo (o vacío) devuelve `405 Method Not Allowed` con la cabecer
 
 ---
 
-## 2. Rutas soportadas ("Bodega Serpixes API")
+## 2. Rutas soportadas ("Bodega y Mototaxi Serpixes API")
 
-El servidor arranca con un catálogo inicial de **4 productos** (`id: 1..4`) y **1 pedido** (`id: 101`). Los cambios de `POST`, `PUT`, `PATCH` y `DELETE` persisten durante la sesión y se restauran en cualquier momento con `reset()` (o el botón *"Reiniciar datos del servidor"*).
+El servidor arranca con **4 productos** (`id: 1..4`), **1 pedido de bodega** (`id: 101`) y **1 viaje de mototaxi** (`id: 1`). Las mutaciones persisten en memoria durante la sesión y se restauran con `reset()` o el botón *"Reiniciar datos del servidor"*.
 
 | Método | Ruta | Cabeceras requeridas | Qué hace | Códigos posibles |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/estado` | Ninguna | Devuelve estado del servidor y contadores actuales | `200`, `405` |
-| `GET` | `/api/productos` | Ninguna | Lista productos. Soporta filtros por query: `?categoria=bebidas` y/o `?q=pan` | `200` |
-| `POST` | `/api/productos` | `Content-Type: application/json` | Crea un producto nuevo (`nombre` texto obligatorio, `precio` número > 0 obligatorio; `categoria` y `stock` opcionales) | `201`, `400`, `415` |
+| `GET` | `/api/estado` | Ninguna | Devuelve estado y contadores actuales | `200`, `405` |
+| `GET` | `/api/productos` | Ninguna | Lista productos. Soporta `?categoria=bebidas`, `?q=pan`, y paginación `?page=1&limit=2` | `200` |
+| `POST` | `/api/productos` | `Content-Type: application/json` | Crea producto (`nombre` texto, `precio` número > 0; `categoria` y `stock >= 0` opcionales). Rechaza duplicados (`409`) y valores de negocio inválidos (`422`) | `201`, `400`, `409`, `415`, `422` |
 | `GET` | `/api/productos/:id` | Ninguna | Obtiene un producto por `id` entero positivo | `200`, `400`, `404` |
-| `PUT` | `/api/productos/:id` | `Content-Type: application/json` | Reemplaza el producto completo (exige `nombre`, `categoria`, `precio` y `stock`) | `200`, `400`, `404`, `415` |
-| `PATCH` | `/api/productos/:id` | `Content-Type: application/json` | Actualiza parcialmente 1 o más campos válidos (`nombre`, `precio`, `categoria`, `stock`) | `200`, `400`, `404`, `415` |
+| `PUT` | `/api/productos/:id` | `Content-Type: application/json` | Reemplaza el producto completo (`nombre`, `categoria`, `precio`, `stock`) | `200`, `400`, `404`, `415`, `422` |
+| `PATCH` | `/api/productos/:id` | `Content-Type: application/json` | Actualiza parcialmente 1 o más campos válidos | `200`, `400`, `404`, `415`, `422` |
 | `DELETE` | `/api/productos/:id` | Ninguna | Elimina el producto indicado | `204`, `400`, `404` |
-| `GET` | `/api/pedidos` | `Authorization: Bearer serpixes-demo-token` | Lista pedidos registrados (ruta protegida) | `200`, `401` |
-| `POST` | `/api/pedidos` | `Authorization: Bearer serpixes-demo-token` + `Content-Type: application/json` | Crea un pedido (`productoId` entero existente y `cantidad` entero > 0) y calcula el `total` | `201`, `400`, `401`, `404`, `415` |
-| `GET` | `/api/error-demo` | Ninguna | Simula un fallo interno del servidor para practicar errores `5xx` | `500` |
-| Cualquiera | Cualquier otra ruta | — | Ruta inexistente | `404` |
+| `GET` / `POST` | `/api/pedidos` | `Authorization: Bearer serpixes-demo-token` (+ `Content-Type` en `POST`) | Lista o crea pedidos de bodega (`productoId`, `cantidad > 0`) | `200`, `201`, `400`, `401`, `404`, `415`, `422` |
+| `GET` / `POST` | `/api/mototaxi/pedidos` | `Content-Type: application/json` en `POST` | Lista o crea viajes de mototaxi (`pasajero`, `origen`, `destino`, `tarifa > 0`) | `200`, `201`, `400`, `415`, `422` |
+| `GET` / `PATCH` / `DELETE` | `/api/mototaxi/pedidos/:id` | `Content-Type: application/json` en `PATCH` | Consulta, actualiza `estado` (`"pendiente"`, `"en_camino"`, `"completado"`) o `destino`, o cancela un viaje | `200`, `204`, `400`, `404`, `415`, `422` |
+| `GET` | `/api/admin/caja` | `Authorization: Bearer serpixes-admin-token` | Demuestra la diferencia entre `401` (sin token) y `403` (token normal sin permiso de admin) | `200`, `401`, `403` |
+| `GET` | `/api/limite-demo` | Ninguna (o cabecera `X-Simular-Limite: 1` en cualquier ruta) | Simula límite de peticiones con `Retry-After: 5` | `429` |
+| `GET` | `/api/lento` | Ninguna | Simula una espera larga (por defecto `800 ms`, configurable con `delayMs`) | `200` |
+| `GET` | `/api/timeout-demo` | Ninguna (o opción `simulateTimeout: true`) | Simula fallo de red por tiempo agotado (`status: 0`, `timedOut: true`) | `0 (Timeout)` |
+| `GET` | `/api/error-demo` | Ninguna | Simula un fallo interno del servidor | `500` |
+
+> **Nota importante de seguridad:** `serpixes-demo-token` y `serpixes-admin-token` son **tokens falsos locales** creados solo para practicar sin internet. En proyectos reales jamás se escriben claves ni tokens verdaderos dentro del código o ejemplos.
 
 ---
 
-## 3. Cabeceras y cuerpos
+## 3. Simulación de latencia y fallo de red (timeout)
 
-- **Cabeceras de entrada:** insensibles a mayúsculas/minúsculas (`Content-Type` y `content-type` funcionan igual).
-  - `Content-Type: application/json`: obligatoria en `POST`, `PUT` y `PATCH`. Si falta, responde `415 Unsupported Media Type`.
-  - `Authorization: Bearer serpixes-demo-token`: obligatoria en `/api/pedidos`. Si falta o es distinta, responde `401 Unauthorized` con `www-authenticate`.
-- **Cabeceras de respuesta:** siempre incluye `x-powered-by: Serpixes-MockHTTP`, `x-request-id: mock-0001` y `content-type: application/json; charset=utf-8` (excepto en `204 No Content`). En `201 Created` añade `location: /api/.../:id`; en `405` añade `allow`.
-- **Cuerpos:** se envían como texto JSON en `POST`, `PUT` y `PATCH`. El servidor valida JSON bien formado, que sea un objeto `{ ... }` y que cada campo tenga el tipo correcto.
+- **Espera larga (`delayMs`):** puede activarse pasando `delayMs` en `MockHttpRequest` (hasta 3 000 ms), llamando a `/api/lento`, o activando el interruptor **Simular demora (800 ms)** en `HttpRequestPlayground`.
+- **Timeout (`simulateTimeout`):** puede activarse pasando `simulateTimeout: true`, llamando a `/api/timeout-demo`, o activando el interruptor **Simular timeout** en `HttpRequestPlayground`. Devuelve `status: 0`, `timedOut: true` y el mensaje claro: *"La conexión tardó demasiado."*
 
 ---
 
-## 4. Cómo se escribe cada respuesta (`MockHttpResponse`)
+## 4. Códigos de estado y mensajes de error en español
 
-Cada llamada a `runner.send(request)` devuelve un objeto estructurado:
-
-```ts
-{
-  status: 201,
-  statusText: "Created",
-  ok: true,
-  headers: {
-    "x-powered-by": "Serpixes-MockHTTP",
-    "x-request-id": "mock-0003",
-    "content-type": "application/json; charset=utf-8",
-    "location": "/api/productos/5"
-  },
-  body: { id: 5, nombre: "Queso fresco", categoria: "lacteos", precio: 9.5, stock: 12 },
-  rawBody: "{\n  \"id\": 5,\n  ...\n}",
-  durationMs: 1,
-  friendlyMessage: "Recurso creado con éxito: \"Queso fresco\" recibió id 5 (201 Created).",
-  friendlyError: undefined
-}
-```
-
----
-
-## 5. Códigos de estado y mensajes de error en español
-
-Todos los errores `4xx` y `5xx` devuelven un `friendlyError` claro que explica **por qué falló** y **cómo corregirlo**:
-
-| Código | Causa | Mensaje en español al alumno |
+| Código | Significado | Mensaje en español al alumno |
 | :--- | :--- | :--- |
-| `400` | Cuerpo vacío o JSON mal formado | *"No se pudo leer tu JSON. Revisa que todas las claves y textos usen comillas dobles (" ") y no falten comas ni llaves."* |
-| `400` | Falta campo o tipo incorrecto (`nombre`, `precio`, `PUT` incompleto, `id` no entero) | Explica exactamente qué campo falta o qué tipo se espera (y recuerda usar `PATCH` si solo quiere cambiar un campo). |
-| `401` | Falta o es incorrecto `Authorization` en `/api/pedidos` | *"Esta ruta está protegida. Agrega la cabecera "Authorization: Bearer serpixes-demo-token" para identificarte."* |
-| `404` | Ruta o `id` no existe | *"No se encontró el producto #X. Haz GET /api/productos para ver qué ids existen actualmente."* |
-| `405` | Verbo no permitido en esa ruta | Indica qué verbos sí acepta esa ruta (por ejemplo `GET, POST` en `/api/productos`). |
-| `415` | Falta `Content-Type: application/json` | *"Falta la cabecera "Content-Type: application/json". Agrégala en Cabeceras para avisar al servidor que envías JSON."* |
-| `500` | Ruta `/api/error-demo` | *"Un código 500 indica un fallo dentro del servidor, no en tu petición."* |
+| `200` / `201` / `204` | Éxito / Creado / Sin contenido | Explica el resultado (cuántos ítems, id asignado o recurso eliminado). |
+| `400` | Petición mal formada | *"No se pudo leer tu comanda JSON. Revisa que todas las claves y textos usen comillas dobles (" ") y no falten comas ni llaves."* o indica el campo faltante. |
+| `401` | Sin identificación | *"Esta ruta está protegida. Agrega la cabecera "Authorization: Bearer serpixes-demo-token" (token falso de demostración) para identificarte."* |
+| `403` | Sin permiso | *"El mesero reconoció tu pase (401 superado), pero esta zona es solo para administradores (403)."* |
+| `404` | No encontrado | *"No se encontró el producto #X. Haz GET /api/productos para ver qué ids existen actualmente."* |
+| `405` | Método no permitido | Indica exactamente qué verbos acepta esa ruta (cabecera `allow`). |
+| `409` | Conflicto (duplicado) | *"No se puede crear un producto duplicado (409 Conflict). Cambia el nombre o actualiza el existente con PATCH."* |
+| `415` | Tipo de contenido no soportado | *"Falta la cabecera "Content-Type: application/json"."* |
+| `422` | Regla de negocio inválida | *"Tu JSON está bien escrito, pero un producto no puede costar 0 ni un precio negativo (422)."* |
+| `429` | Demasiadas peticiones | *"La cocina está saturada por tantos pedidos seguidos. Lee la cabecera "Retry-After: 5" y espera 5 segundos."* |
+| `500` | Error interno del servidor | *"Un código 500 indica un fallo dentro de la cocina (servidor), no en tu pedido."* |
+| `0 (Timeout)` | Tiempo agotado | *"La conexión tardó demasiado y el mesero volvió sin respuesta de la cocina (timeout)."* |
 
 ---
 
-## 6. Límites: qué NO simula `MockHttpRunner`
+## 5. Límites: qué NO simula `MockHttpRunner`
 
-Para mantenerlo ligero, seguro y 100 % offline, **NO simula**:
-- Conexiones de red reales, DNS, TCP ni certificados TLS/HTTPS.
+- Conexiones reales de red, DNS, TCP ni certificados TLS/HTTPS.
 - Política CORS ni peticiones `OPTIONS` preflight.
-- Cookies (`Set-Cookie`), sesiones de servidor ni OAuth real.
-- Subida de archivos binarios (`multipart/form-data`), imágenes o streaming (`SSE` / `WebSockets`).
-- Latencia de red artificial variable, timeouts de red, caché HTTP (`ETag`/`304`) ni límites de tasa (`429`).
-- Persistencia entre recargas de la app: al reiniciar la app o pulsar *"Reiniciar datos"*, los datos vuelven al catálogo inicial.
+- Cookies (`Set-Cookie`), sesiones de servidor ni flujos OAuth reales.
+- Subida de archivos binarios (`multipart/form-data`), streaming (`SSE`) ni `WebSockets`.
+- Caché HTTP (`ETag` / `304 Not Modified`) ni compresión HTTP (`gzip`/`br`).
+- Persistencia entre reinicios de la app: al cerrar o pulsar *"Reiniciar datos"*, los datos vuelven al estado inicial.

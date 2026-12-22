@@ -3,21 +3,28 @@ import {
   type HttpMethod,
   type MockHttpRequest,
   type MockHttpResponse,
+  type MockMototaxiOrder,
   type MockOrder,
   type MockProduct,
 } from './mockHttpTypes';
 
 export const DEMO_AUTH_TOKEN = 'serpixes-demo-token';
+export const DEMO_ADMIN_TOKEN = 'serpixes-admin-token';
 
 const STATUS_TEXT: Record<number, string> = {
+  0: 'Timeout',
   200: 'OK',
   201: 'Created',
   204: 'No Content',
   400: 'Bad Request',
   401: 'Unauthorized',
+  403: 'Forbidden',
   404: 'Not Found',
   405: 'Method Not Allowed',
+  409: 'Conflict',
   415: 'Unsupported Media Type',
+  422: 'Unprocessable Entity',
+  429: 'Too Many Requests',
   500: 'Internal Server Error',
 };
 
@@ -43,6 +50,19 @@ function createInitialOrders(): MockOrder[] {
   ];
 }
 
+function createInitialMototaxiOrders(): MockMototaxiOrder[] {
+  return [
+    {
+      id: 1,
+      pasajero: 'Rosa',
+      origen: 'Mercado Central',
+      destino: 'Plaza Mayor',
+      tarifa: 6,
+      estado: 'pendiente',
+    },
+  ];
+}
+
 function normalizeHeaders(headers?: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};
   if (!headers) return out;
@@ -58,7 +78,6 @@ function parsePathAndQuery(rawPath: string): {
   query: Record<string, string>;
 } {
   const trimmed = rawPath.trim();
-  // Strip optional mock origin if a student pastes http://localhost:3000/api/...
   const withoutOrigin = trimmed.replace(/^https?:\/\/[^/]+/i, '');
   const withLeadingSlash = withoutOrigin.startsWith('/')
     ? withoutOrigin
@@ -87,21 +106,45 @@ function parsePathAndQuery(rawPath: string): {
 }
 
 /**
- * Pure offline simulated REST server ("Bodega Serpixes API").
+ * Pure offline simulated REST server ("Bodega & Mototaxi Serpixes API").
  * Deterministic, zero network access, resettable in-memory state.
  */
 export class MockHttpServer {
   private products: MockProduct[] = createInitialProducts();
   private orders: MockOrder[] = createInitialOrders();
+  private mototaxiOrders: MockMototaxiOrder[] = createInitialMototaxiOrders();
   private nextProductId = 5;
   private nextOrderId = 102;
+  private nextMototaxiId = 2;
   private requestCounter = 1;
 
   reset(): void {
     this.products = createInitialProducts();
     this.orders = createInitialOrders();
+    this.mototaxiOrders = createInitialMototaxiOrders();
     this.nextProductId = 5;
     this.nextOrderId = 102;
+    this.nextMototaxiId = 2;
+  }
+
+  buildTimeoutResponse(durationMs = 4000): MockHttpResponse {
+    const requestId = `mock-${String(this.requestCounter++).padStart(4, '0')}`;
+    return {
+      status: 0,
+      statusText: STATUS_TEXT[0],
+      ok: false,
+      timedOut: true,
+      headers: {
+        'x-powered-by': 'Serpixes-MockHTTP',
+        'x-request-id': requestId,
+      },
+      body: null,
+      rawBody: '',
+      durationMs,
+      friendlyMessage: 'La conexión tardó demasiado.',
+      friendlyError:
+        'La conexión tardó demasiado y el mesero volvió sin respuesta de la cocina (timeout). Revisa tu señal o intenta de nuevo.',
+    };
   }
 
   private buildResponse(
@@ -151,7 +194,7 @@ export class MockHttpServer {
           415,
           { error: 'Content-Type debe ser application/json' },
           'El servidor rechazó el formato del cuerpo (415).',
-          'Falta la cabecera "Content-Type: application/json". Agrégala en Cabeceras para avisar al servidor que envías JSON.',
+          'Falta la cabecera "Content-Type: application/json". Agrégala en Cabeceras para avisar a la cocina que envías JSON.',
           undefined,
           startedAt
         ),
@@ -195,7 +238,7 @@ export class MockHttpServer {
           400,
           { error: 'JSON mal formado' },
           'El cuerpo tiene un error de escritura JSON (400).',
-          'No se pudo leer tu JSON. Revisa que todas las claves y textos usen comillas dobles (" ") y no falten comas ni llaves.',
+          'No se pudo leer tu comanda JSON. Revisa que todas las claves y textos usen comillas dobles (" ") y no falten comas ni llaves.',
           undefined,
           startedAt
         ),
@@ -205,24 +248,46 @@ export class MockHttpServer {
 
   private requireAuth(
     headers: Record<string, string>,
-    startedAt: number
+    startedAt: number,
+    requireAdmin = false
   ): MockHttpResponse | null {
     const auth = headers['authorization'] ?? '';
-    if (auth !== `Bearer ${DEMO_AUTH_TOKEN}`) {
+    const isDemo = auth === `Bearer ${DEMO_AUTH_TOKEN}`;
+    const isAdmin = auth === `Bearer ${DEMO_ADMIN_TOKEN}`;
+
+    if (!isDemo && !isAdmin) {
       return this.buildResponse(
         401,
         { error: 'Token de autorización ausente o inválido' },
-        'Acceso denegado: falta autorización (401).',
-        `Esta ruta está protegida. Agrega la cabecera "Authorization: Bearer ${DEMO_AUTH_TOKEN}" para identificarte.`,
+        'Acceso denegado: falta identificación (401).',
+        `Esta ruta está protegida. Agrega la cabecera "Authorization: Bearer ${DEMO_AUTH_TOKEN}" (token falso de demostración) para identificarte.`,
         { 'www-authenticate': 'Bearer realm="Serpixes-MockHTTP"' },
         startedAt
       );
     }
+
+    if (requireAdmin && !isAdmin) {
+      return this.buildResponse(
+        403,
+        { error: 'Permisos insuficientes: se requiere rol administrador' },
+        'Sin permiso para esta acción (403 Forbidden).',
+        'El mesero reconoció tu pase (401 superado), pero esta zona es solo para administradores (403). Necesitas un permiso superior.',
+        undefined,
+        startedAt
+      );
+    }
+
     return null;
   }
 
   handle(request: MockHttpRequest): MockHttpResponse {
     const startedAt = performance.now();
+    const { pathname, query } = parsePathAndQuery(request.path ?? '');
+
+    if (request.simulateTimeout || pathname === '/api/timeout-demo') {
+      return this.buildTimeoutResponse(request.delayMs ?? 4000);
+    }
+
     const method = String(request.method ?? '').trim().toUpperCase() as HttpMethod;
 
     if (!SUPPORTED_HTTP_METHODS.includes(method)) {
@@ -237,7 +302,18 @@ export class MockHttpServer {
     }
 
     const headers = normalizeHeaders(request.headers);
-    const { pathname, query } = parsePathAndQuery(request.path ?? '');
+
+    // Simulated rate limiting (429 Too Many Requests)
+    if (pathname === '/api/limite-demo' || headers['x-simular-limite'] === '1') {
+      return this.buildResponse(
+        429,
+        { error: 'Demasiadas peticiones en poco tiempo', retryAfterSeconds: 5 },
+        'Demasiadas peticiones seguidas (429 Too Many Requests).',
+        'La cocina está saturada por tantos pedidos seguidos. Lee la cabecera "Retry-After: 5" y espera 5 segundos antes de volver a intentar.',
+        { 'retry-after': '5' },
+        startedAt
+      );
+    }
 
     // 1. GET /api/estado
     if (pathname === '/api/estado') {
@@ -258,6 +334,7 @@ export class MockHttpServer {
           estado: 'activo',
           productos: this.products.length,
           pedidos: this.orders.length,
+          mototaxis: this.mototaxiOrders.length,
         },
         'Servidor simulado activo y respondiendo correctamente (200 OK).',
         undefined,
@@ -266,19 +343,45 @@ export class MockHttpServer {
       );
     }
 
-    // 2. GET /api/error-demo (simulated 500 for teaching server errors)
-    if (pathname === '/api/error-demo') {
+    // 2. GET /api/lento (simulates slow kitchen response)
+    if (pathname === '/api/lento') {
       return this.buildResponse(
-        500,
-        { error: 'Fallo interno simulado en el servidor' },
-        'Error interno del servidor simulado (500).',
-        'Un código 500 indica un fallo dentro del servidor, no en tu petición. Esta ruta existe para practicar cómo reconocer errores 5xx.',
+        200,
+        { mensaje: 'Respuesta recibida tras espera larga', demoraSimuladaMs: request.delayMs ?? 800 },
+        'La cocina tardó más de lo normal, pero respondió con éxito (200 OK).',
+        undefined,
         undefined,
         startedAt
       );
     }
 
-    // 3. /api/productos (collection)
+    // 3. GET /api/error-demo (simulated 500)
+    if (pathname === '/api/error-demo') {
+      return this.buildResponse(
+        500,
+        { error: 'Fallo interno simulado en el servidor' },
+        'Error interno del servidor simulado (500).',
+        'Un código 500 indica un fallo dentro de la cocina (servidor), no en tu pedido. Esta ruta sirve para reconocer errores 5xx.',
+        undefined,
+        startedAt
+      );
+    }
+
+    // 4. GET /api/admin/caja (401 without token, 403 with demo token, 200 with admin token)
+    if (pathname === '/api/admin/caja') {
+      const authError = this.requireAuth(headers, startedAt, true);
+      if (authError) return authError;
+      return this.buildResponse(
+        200,
+        { cajaAbierta: true, ventasHoySoles: 245.5 },
+        'Acceso de administrador concedido (200 OK).',
+        undefined,
+        undefined,
+        startedAt
+      );
+    }
+
+    // 5. /api/productos (collection with filters + optional pagination)
     if (pathname === '/api/productos') {
       if (method === 'GET') {
         let items = [...this.products];
@@ -290,10 +393,28 @@ export class MockHttpServer {
           const q = query.q.toLowerCase();
           items = items.filter((p) => p.nombre.toLowerCase().includes(q));
         }
+
+        const total = items.length;
+        const hasPagination = Boolean(query.page || query.limit);
+        if (hasPagination) {
+          const page = Math.max(1, Number.parseInt(query.page ?? '1', 10) || 1);
+          const limit = Math.max(1, Math.min(20, Number.parseInt(query.limit ?? '2', 10) || 2));
+          const start = (page - 1) * limit;
+          const sliced = items.slice(start, start + limit);
+          return this.buildResponse(
+            200,
+            { total, page, limit, items: sliced },
+            `Página ${page} devuelta con ${sliced.length} de ${total} producto(s) (200 OK).`,
+            undefined,
+            undefined,
+            startedAt
+          );
+        }
+
         return this.buildResponse(
           200,
-          { total: items.length, items },
-          `Consulta exitosa: se devolvieron ${items.length} producto(s) (200 OK).`,
+          { total, items },
+          `Consulta exitosa: se devolvieron ${total} producto(s) (200 OK).`,
           undefined,
           undefined,
           startedAt
@@ -315,12 +436,49 @@ export class MockHttpServer {
             startedAt
           );
         }
-        if (typeof precio !== 'number' || Number.isNaN(precio) || precio <= 0) {
+        if (typeof precio !== 'number' || Number.isNaN(precio)) {
           return this.buildResponse(
             400,
-            { error: 'El campo "precio" es obligatorio y debe ser un número mayor que 0' },
-            'El campo "precio" falta o no es un número válido (400).',
-            'Incluye `"precio"` como número mayor que 0 (sin comillas), por ejemplo: `"precio": 9.5`.',
+            { error: 'El campo "precio" es obligatorio y debe ser un número' },
+            'El campo "precio" falta o no es un número (400).',
+            'Incluye `"precio"` como número (sin comillas), por ejemplo: `"precio": 9.5`.',
+            undefined,
+            startedAt
+          );
+        }
+
+        // 422 Unprocessable Entity: valid JSON & types, invalid business rules
+        if (precio <= 0) {
+          return this.buildResponse(
+            422,
+            { error: 'El precio debe ser mayor que 0', campo: 'precio' },
+            'Datos bien escritos pero inválidos por regla de negocio (422).',
+            'Tu JSON está bien escrito, pero un producto no puede costar 0 ni un precio negativo (422). Envía un precio mayor que 0.',
+            undefined,
+            startedAt
+          );
+        }
+        if (stock !== undefined && (typeof stock !== 'number' || stock < 0)) {
+          return this.buildResponse(
+            422,
+            { error: 'El stock no puede ser negativo', campo: 'stock' },
+            'Regla de negocio incumplida en "stock" (422).',
+            'El formato JSON es correcto, pero el stock no puede ser negativo (422). Usa 0 o un número positivo.',
+            undefined,
+            startedAt
+          );
+        }
+
+        // 409 Conflict: duplicate product name
+        const duplicate = this.products.find(
+          (p) => p.nombre.toLowerCase() === nombre.trim().toLowerCase()
+        );
+        if (duplicate) {
+          return this.buildResponse(
+            409,
+            { error: `Ya existe el producto "${duplicate.nombre}"`, existingId: duplicate.id },
+            `Conflicto: "${duplicate.nombre}" ya existe en el catálogo (409).`,
+            `No se puede crear un producto duplicado (409 Conflict). Cambia el nombre o actualiza el #${duplicate.id} con PATCH.`,
             undefined,
             startedAt
           );
@@ -334,7 +492,7 @@ export class MockHttpServer {
               ? categoria.trim().toLowerCase()
               : 'general',
           precio,
-          stock: typeof stock === 'number' && stock >= 0 ? Math.floor(stock) : 10,
+          stock: typeof stock === 'number' ? Math.floor(stock) : 10,
         };
         this.products.push(created);
 
@@ -358,7 +516,7 @@ export class MockHttpServer {
       );
     }
 
-    // 4. /api/productos/:id (single item)
+    // 6. /api/productos/:id (single item)
     const productMatch = pathname.match(/^\/api\/productos\/([^/]+)$/);
     if (productMatch) {
       const id = Number(productMatch[1]);
@@ -405,20 +563,29 @@ export class MockHttpServer {
           typeof nombre !== 'string' ||
           !nombre.trim() ||
           typeof precio !== 'number' ||
-          precio <= 0 ||
           typeof categoria !== 'string' ||
           !categoria.trim() ||
-          typeof stock !== 'number' ||
-          stock < 0
+          typeof stock !== 'number'
         ) {
           return this.buildResponse(
             400,
             {
               error:
-                'PUT requiere el objeto completo: nombre (texto), categoria (texto), precio (>0) y stock (>=0)',
+                'PUT requiere el objeto completo: nombre (texto), categoria (texto), precio (número) y stock (número)',
             },
             'PUT requiere enviar todos los campos del producto (400).',
-            'PUT reemplaza el recurso completo, así que debes enviar nombre, categoria, precio y stock. Si solo quieres cambiar un campo, usa PATCH.',
+            'PUT reemplaza la ficha completa, así que debes enviar nombre, categoria, precio y stock. Si solo quieres cambiar un campo, usa PATCH.',
+            undefined,
+            startedAt
+          );
+        }
+
+        if (precio <= 0 || stock < 0) {
+          return this.buildResponse(
+            422,
+            { error: 'precio debe ser mayor que 0 y stock mayor o igual a 0' },
+            'Valores de negocio inválidos en PUT (422).',
+            'El JSON está completo, pero precio debe ser > 0 y stock >= 0 (422 Unprocessable Entity).',
             undefined,
             startedAt
           );
@@ -454,9 +621,9 @@ export class MockHttpServer {
         if ('nombre' in parsed.data) {
           if (typeof parsed.data.nombre !== 'string' || !parsed.data.nombre.trim()) {
             return this.buildResponse(
-              400,
+              422,
               { error: 'nombre debe ser texto no vacío' },
-              'Valor inválido para "nombre" (400).',
+              'Valor inválido para "nombre" (422).',
               'El campo "nombre" debe ser un texto no vacío.',
               undefined,
               startedAt
@@ -468,10 +635,10 @@ export class MockHttpServer {
         if ('precio' in parsed.data) {
           if (typeof parsed.data.precio !== 'number' || parsed.data.precio <= 0) {
             return this.buildResponse(
-              400,
+              422,
               { error: 'precio debe ser número mayor que 0' },
-              'Valor inválido para "precio" (400).',
-              'El campo "precio" debe ser un número mayor que 0.',
+              'Valor inválido para "precio" (422).',
+              'El campo "precio" debe ser un número mayor que 0 (422).',
               undefined,
               startedAt
             );
@@ -482,9 +649,9 @@ export class MockHttpServer {
         if ('categoria' in parsed.data) {
           if (typeof parsed.data.categoria !== 'string' || !parsed.data.categoria.trim()) {
             return this.buildResponse(
-              400,
+              422,
               { error: 'categoria debe ser texto no vacío' },
-              'Valor inválido para "categoria" (400).',
+              'Valor inválido para "categoria" (422).',
               'El campo "categoria" debe ser un texto no vacío.',
               undefined,
               startedAt
@@ -496,10 +663,10 @@ export class MockHttpServer {
         if ('stock' in parsed.data) {
           if (typeof parsed.data.stock !== 'number' || parsed.data.stock < 0) {
             return this.buildResponse(
-              400,
+              422,
               { error: 'stock debe ser número mayor o igual a 0' },
-              'Valor inválido para "stock" (400).',
-              'El campo "stock" debe ser un número mayor o igual a 0.',
+              'Valor inválido para "stock" (422).',
+              'El campo "stock" debe ser un número mayor o igual a 0 (422).',
               undefined,
               startedAt
             );
@@ -552,7 +719,7 @@ export class MockHttpServer {
       );
     }
 
-    // 5. /api/pedidos (protected with Bearer token)
+    // 7. /api/pedidos (protected with Bearer token)
     if (pathname === '/api/pedidos') {
       const authError = this.requireAuth(headers, startedAt);
       if (authError) return authError;
@@ -583,12 +750,22 @@ export class MockHttpServer {
             startedAt
           );
         }
-        if (typeof cantidad !== 'number' || !Number.isInteger(cantidad) || cantidad <= 0) {
+        if (typeof cantidad !== 'number' || !Number.isInteger(cantidad)) {
           return this.buildResponse(
             400,
-            { error: 'cantidad es obligatoria y debe ser un entero mayor que 0' },
-            'El campo "cantidad" debe ser un entero positivo (400).',
-            'Indica cuántas unidades pides con un número entero mayor que 0, por ejemplo `"cantidad": 2`.',
+            { error: 'cantidad es obligatoria y debe ser un número entero' },
+            'Falta el campo numérico "cantidad" (400).',
+            'Indica cuántas unidades pides con un número entero, por ejemplo `"cantidad": 2`.',
+            undefined,
+            startedAt
+          );
+        }
+        if (cantidad <= 0) {
+          return this.buildResponse(
+            422,
+            { error: 'cantidad debe ser mayor que 0', campo: 'cantidad' },
+            'Cantidad inválida por regla de negocio (422).',
+            'Tu JSON está bien formado, pero no puedes pedir 0 ni una cantidad negativa (422). Envía `"cantidad": 1` o mayor.',
             undefined,
             startedAt
           );
@@ -636,12 +813,195 @@ export class MockHttpServer {
       );
     }
 
-    // 6. Unknown route -> 404
+    // 8. /api/mototaxi/pedidos (collection for U2 CRUD mini-project)
+    if (pathname === '/api/mototaxi/pedidos') {
+      if (method === 'GET') {
+        return this.buildResponse(
+          200,
+          { total: this.mototaxiOrders.length, items: [...this.mototaxiOrders] },
+          `Se listaron ${this.mototaxiOrders.length} pedido(s) de mototaxi (200 OK).`,
+          undefined,
+          undefined,
+          startedAt
+        );
+      }
+
+      if (method === 'POST') {
+        const parsed = this.requireJsonBody(headers, request.body, startedAt);
+        if (!parsed.ok) return parsed.response;
+
+        const { pasajero, origen, destino, tarifa } = parsed.data;
+        if (
+          typeof pasajero !== 'string' ||
+          !pasajero.trim() ||
+          typeof origen !== 'string' ||
+          !origen.trim() ||
+          typeof destino !== 'string' ||
+          !destino.trim() ||
+          typeof tarifa !== 'number'
+        ) {
+          return this.buildResponse(
+            400,
+            { error: 'Envía pasajero, origen, destino (texto) y tarifa (número)' },
+            'Faltan campos obligatorios del viaje de mototaxi (400).',
+            'Envía `{"pasajero": "Luis", "origen": "Bodega", "destino": "Estación", "tarifa": 5}`.',
+            undefined,
+            startedAt
+          );
+        }
+
+        if (tarifa <= 0) {
+          return this.buildResponse(
+            422,
+            { error: 'La tarifa debe ser mayor que 0', campo: 'tarifa' },
+            'Tarifa inválida (422).',
+            'La tarifa debe ser un número mayor que 0 soles (422).',
+            undefined,
+            startedAt
+          );
+        }
+
+        const created: MockMototaxiOrder = {
+          id: this.nextMototaxiId++,
+          pasajero: pasajero.trim(),
+          origen: origen.trim(),
+          destino: destino.trim(),
+          tarifa,
+          estado: 'pendiente',
+        };
+        this.mototaxiOrders.push(created);
+
+        return this.buildResponse(
+          201,
+          created,
+          `Viaje de mototaxi #${created.id} creado para ${created.pasajero} (201 Created).`,
+          undefined,
+          { location: `/api/mototaxi/pedidos/${created.id}` },
+          startedAt
+        );
+      }
+
+      return this.buildResponse(
+        405,
+        { error: `Método ${method} no permitido en /api/mototaxi/pedidos` },
+        `Método ${method} no permitido en /api/mototaxi/pedidos (405).`,
+        'Usa GET para listar viajes o POST para pedir una mototaxi.',
+        { allow: 'GET, POST' },
+        startedAt
+      );
+    }
+
+    // 9. /api/mototaxi/pedidos/:id
+    const motoMatch = pathname.match(/^\/api\/mototaxi\/pedidos\/([^/]+)$/);
+    if (motoMatch) {
+      const id = Number(motoMatch[1]);
+      if (!Number.isInteger(id) || id <= 0) {
+        return this.buildResponse(
+          400,
+          { error: 'El id del viaje debe ser un número entero positivo' },
+          'Identificador inválido en /api/mototaxi/pedidos (400).',
+          `Usa un número entero como /api/mototaxi/pedidos/1.`,
+          undefined,
+          startedAt
+        );
+      }
+      const idx = this.mototaxiOrders.findIndex((m) => m.id === id);
+      if (idx === -1) {
+        return this.buildResponse(
+          404,
+          { error: `Viaje #${id} no encontrado` },
+          `No existe el viaje de mototaxi #${id} (404 Not Found).`,
+          `Haz GET /api/mototaxi/pedidos para ver los viajes activos.`,
+          undefined,
+          startedAt
+        );
+      }
+
+      if (method === 'GET') {
+        return this.buildResponse(
+          200,
+          this.mototaxiOrders[idx],
+          `Viaje de mototaxi #${id} encontrado (200 OK).`,
+          undefined,
+          undefined,
+          startedAt
+        );
+      }
+
+      if (method === 'PATCH') {
+        const parsed = this.requireJsonBody(headers, request.body, startedAt);
+        if (!parsed.ok) return parsed.response;
+
+        const next = { ...this.mototaxiOrders[idx] };
+        let changed = false;
+        if ('estado' in parsed.data) {
+          const est = parsed.data.estado;
+          if (est !== 'pendiente' && est !== 'en_camino' && est !== 'completado') {
+            return this.buildResponse(
+              422,
+              { error: 'estado debe ser "pendiente", "en_camino" o "completado"' },
+              'Estado de viaje no válido (422).',
+              'Los estados válidos son "pendiente", "en_camino" o "completado".',
+              undefined,
+              startedAt
+            );
+          }
+          next.estado = est;
+          changed = true;
+        }
+        if ('destino' in parsed.data && typeof parsed.data.destino === 'string' && parsed.data.destino.trim()) {
+          next.destino = parsed.data.destino.trim();
+          changed = true;
+        }
+        if (!changed) {
+          return this.buildResponse(
+            400,
+            { error: 'Envía "estado" o "destino" para actualizar' },
+            'No enviaste campos válidos para actualizar (400).',
+            'Envía por ejemplo `{"estado": "en_camino"}`.',
+            undefined,
+            startedAt
+          );
+        }
+        this.mototaxiOrders[idx] = next;
+        return this.buildResponse(
+          200,
+          next,
+          `Viaje #${id} actualizado con PATCH (200 OK).`,
+          undefined,
+          undefined,
+          startedAt
+        );
+      }
+
+      if (method === 'DELETE') {
+        this.mototaxiOrders.splice(idx, 1);
+        return this.buildResponse(
+          204,
+          null,
+          `Viaje #${id} cancelado y eliminado (204 No Content).`,
+          undefined,
+          undefined,
+          startedAt
+        );
+      }
+
+      return this.buildResponse(
+        405,
+        { error: `Método ${method} no permitido en /api/mototaxi/pedidos/${id}` },
+        `Método ${method} no permitido (405).`,
+        'Usa GET, PATCH o DELETE sobre un viaje específico.',
+        { allow: 'GET, PATCH, DELETE' },
+        startedAt
+      );
+    }
+
+    // 10. Unknown route -> 404
     return this.buildResponse(
       404,
       { error: `Ruta no encontrada: ${pathname}` },
       `La ruta "${pathname}" no existe en este servidor simulado (404 Not Found).`,
-      `No existe la ruta "${pathname}". Rutas disponibles: /api/estado, /api/productos, /api/productos/:id, /api/pedidos y /api/error-demo.`,
+      `No existe la ruta "${pathname}". Rutas disponibles: /api/estado, /api/productos, /api/productos/:id, /api/pedidos, /api/mototaxi/pedidos, /api/admin/caja, /api/limite-demo, /api/lento, /api/timeout-demo y /api/error-demo.`,
       undefined,
       startedAt
     );
