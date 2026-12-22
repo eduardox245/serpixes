@@ -63,24 +63,54 @@ describe('MockNoSqlRunner (offline NoSQL collection simulator)', () => {
     expect(afterReset.data).toBe(5);
   });
 
-  it('returns clear Spanish error messages for unsupported methods, operators, and bad syntax', async () => {
+  it('returns clear Spanish error messages telling what to use instead for unsupported methods, operators, and bad syntax', async () => {
     const badStart = await runner.execute('SELECT * FROM productos');
     expect(badStart.ok).toBe(false);
     expect(badStart.friendlyError).toContain('db.');
 
     const badMethod = await runner.execute('db.productos.borrar({ _id: 1 })');
     expect(badMethod.ok).toBe(false);
-    expect(badMethod.friendlyError).toContain('no está disponible');
+    expect(badMethod.friendlyError).toContain('no incluye borrar()');
+    expect(badMethod.friendlyError).toContain('usa insertOne');
 
-    const badFilterOp = await runner.execute('db.productos.find({ nombre: { $regex: "Pan" } })');
-    expect(badFilterOp.ok).toBe(false);
-    expect(badFilterOp.friendlyError).toContain('$regex');
+    const badRegex = await runner.execute('db.productos.find({ nombre: { $regex: "Pan" } })');
+    expect(badRegex.ok).toBe(false);
+    expect(badRegex.friendlyError).toContain('no incluye $regex');
+    expect(badRegex.friendlyError).toContain('usa un filtro de igualdad exacta');
 
-    const badUpdateOp = await runner.execute(
+    const badOr = await runner.execute('db.productos.find({ $or: [{ precio: 5 }, { precio: 8 }] })');
+    expect(badOr.ok).toBe(false);
+    expect(badOr.friendlyError).toContain('no incluye $or');
+    expect(badOr.friendlyError).toContain('usa $in');
+
+    const badPush = await runner.execute(
       'db.productos.updateOne({ _id: 1 }, { $push: { etiquetas: "nuevo" } })'
     );
-    expect(badUpdateOp.ok).toBe(false);
-    expect(badUpdateOp.friendlyError).toContain('$push');
+    expect(badPush.ok).toBe(false);
+    expect(badPush.friendlyError).toContain('no incluye $push');
+    expect(badPush.friendlyError).toContain('usa $set');
+
+    const badAggregate = await runner.execute('db.productos.aggregate([{ $match: {} }])');
+    expect(badAggregate.ok).toBe(false);
+    expect(badAggregate.friendlyError).toContain('no incluye aggregate()');
+    expect(badAggregate.friendlyError).toContain('usa find(');
+
+    const badUpdateMany = await runner.execute(
+      'db.productos.updateMany({ categoria: "bebidas" }, { $set: { stock: 10 } })'
+    );
+    expect(badUpdateMany.ok).toBe(false);
+    expect(badUpdateMany.friendlyError).toContain('no incluye updateMany()');
+    expect(badUpdateMany.friendlyError).toContain('usa updateOne');
+
+    const badDeleteMany = await runner.execute('db.productos.deleteMany({ categoria: "bebidas" })');
+    expect(badDeleteMany.ok).toBe(false);
+    expect(badDeleteMany.friendlyError).toContain('no incluye deleteMany()');
+    expect(badDeleteMany.friendlyError).toContain('usa deleteOne');
+
+    const badFindOne = await runner.execute('db.productos.findOne({ _id: 1 })');
+    expect(badFindOne.ok).toBe(false);
+    expect(badFindOne.friendlyError).toContain('no incluye findOne()');
+    expect(badFindOne.friendlyError).toContain('usa find(');
 
     const badSyntax = await runner.execute('db.productos.find({ nombre: "Pan"');
     expect(badSyntax.ok).toBe(false);

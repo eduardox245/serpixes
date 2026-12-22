@@ -112,14 +112,60 @@ function setNestedValue(doc: NoSqlDocument, keyPath: string, value: unknown): vo
   current[parts[parts.length - 1]] = value;
 }
 
+function describeUnsupportedFilterOp(op: string): string {
+  if (op === '$regex') {
+    return "Este simulador no incluye $regex; usa un filtro de igualdad exacta como { nombre: 'Pan francés' }.";
+  }
+  if (op === '$or' || op === '$and' || op === '$nor') {
+    return `Este simulador no incluye ${op}; combina condiciones en el mismo objeto como { categoria: 'bebidas', precio: { $lt: 10 } } o usa $in para varios valores.`;
+  }
+  if (op === '$exists') {
+    return "Este simulador no incluye $exists; usa una igualdad exacta o $ne: null, por ejemplo: { categoria: { $ne: null } }.";
+  }
+  if (op === '$elemMatch' || op === '$all' || op === '$size') {
+    return `Este simulador no incluye ${op}; para buscar dentro de un arreglo usa igualdad directa como { etiquetas: 'fresco' } o $in.`;
+  }
+  return `Este simulador no incluye ${op}; usa igualdad exacta o los operadores disponibles: $gt, $lt, $gte, $lte, $in, $ne.`;
+}
+
+function describeUnsupportedUpdateOp(op: string): string {
+  if (op === '$push' || op === '$addToSet' || op === '$pull') {
+    return `Este simulador no incluye ${op}; usa $set para reemplazar el campo completo, por ejemplo: { $set: { etiquetas: ['fresco', 'oferta'] } }.`;
+  }
+  if (op === '$unset') {
+    return 'Este simulador no incluye $unset; usa $set para asignar null o un nuevo valor, por ejemplo: { $set: { nota: null } }.';
+  }
+  if (op === '$mul') {
+    return 'Este simulador no incluye $mul; usa $inc para sumar o restar un número, por ejemplo: { $inc: { stock: -1 } }.';
+  }
+  return `Este simulador no incluye ${op}; usa $set para cambiar un valor o $inc para sumar o restar números.`;
+}
+
+function describeUnsupportedMethod(methodName: string): string {
+  if (methodName === 'findOne') {
+    return 'Este simulador no incluye findOne(); usa find({ ... }).limit(1) para obtener un solo documento.';
+  }
+  if (methodName === 'updateMany' || methodName === 'replaceOne') {
+    return `Este simulador no incluye ${methodName}(); usa updateOne(filtro, { $set: { ... } }) para actualizar un documento específico.`;
+  }
+  if (methodName === 'deleteMany') {
+    return 'Este simulador no incluye deleteMany(); usa deleteOne(filtro) para borrar un documento específico.';
+  }
+  if (methodName === 'aggregate') {
+    return 'Este simulador no incluye aggregate(); usa find(filtro, proyeccion).sort(...).limit(...) o countDocuments(filtro).';
+  }
+  if (methodName === 'createIndex' || methodName === 'drop') {
+    return `Este simulador no incluye ${methodName}(); practica consultas con find, insertOne, updateOne, deleteOne o countDocuments.`;
+  }
+  return `Este simulador no incluye ${methodName}(); usa insertOne, insertMany, find, updateOne, deleteOne o countDocuments.`;
+}
+
 function matchesFilter(doc: NoSqlDocument, filter?: NoSqlDocument): boolean {
   if (!filter || Object.keys(filter).length === 0) return true;
 
   for (const [field, expected] of Object.entries(filter)) {
     if (field.startsWith('$')) {
-      throw new Error(
-        `El operador de filtro "${field}" no está soportado en este simulador offline. Usa filtros directos o $gt, $lt, $in.`
-      );
+      throw new Error(describeUnsupportedFilterOp(field));
     }
 
     const actual = getNestedValue(doc, field);
@@ -134,9 +180,7 @@ function matchesFilter(doc: NoSqlDocument, filter?: NoSqlDocument): boolean {
       if (hasDollar) {
         for (const [op, opVal] of ops) {
           if (!SUPPORTED_FILTER_OPS.has(op)) {
-            throw new Error(
-              `El operador "${op}" no está soportado en este simulador offline. Operadores disponibles: $gt, $lt, $gte, $lte, $in, $ne.`
-            );
+            throw new Error(describeUnsupportedFilterOp(op));
           }
           if (op === '$gt') {
             if (typeof actual !== 'number' || typeof opVal !== 'number' || !(actual > opVal)) {
@@ -362,9 +406,7 @@ class MockNoSqlCollection {
     }
     for (const [op] of opEntries) {
       if (!SUPPORTED_UPDATE_OPS.has(op)) {
-        throw new Error(
-          `El operador de actualización "${op}" no está soportado en este simulador offline. Usa $set o $inc.`
-        );
+        throw new Error(describeUnsupportedUpdateOp(op));
       }
     }
 
@@ -458,9 +500,7 @@ export class MockNoSqlEngine {
               }
               if (typeof methodName === 'string') {
                 return () => {
-                  throw new Error(
-                    `El método "${methodName}" no está disponible en este simulador NoSQL. Usa: insertOne, insertMany, find, updateOne, deleteOne o countDocuments.`
-                  );
+                  throw new Error(describeUnsupportedMethod(methodName));
                 };
               }
               return undefined;

@@ -31,11 +31,11 @@ Al iniciar (o al pulsar *"Reiniciar colecciones"*), la base en memoria contiene:
 
 ---
 
-## 3. Mensajes de error en español
+## 3. Mensajes de error en español (con alternativa concreta)
 
 - **Consulta vacía o sin `db.`:** *"Toda consulta en este simulador empieza por `db.` seguido de la colección, por ejemplo: `db.productos.find({})`."*
-- **Método inexistente (ej. `db.productos.borrar()`):** *"El método 'borrar' no está disponible en este simulador NoSQL. Usa: insertOne, insertMany, find, updateOne, deleteOne o countDocuments."*
-- **Operador de filtro o actualización no soportado (ej. `$regex`, `$push`):** avisa sin culpar al alumno que ese operador no está soportado en el simulador offline y lista los operadores disponibles.
+- **Método no incluido (ej. `findOne()`, `aggregate()`, `updateMany()`, `deleteMany()`):** indica qué usar en su lugar (por ejemplo: *"Este simulador no incluye `findOne()`; usa `find({ ... }).limit(1)` para obtener un solo documento."*).
+- **Operador no incluido (ej. `$regex`, `$or`, `$push`, `$unset`):** avisa sin culpar al alumno e indica la alternativa exacta (por ejemplo: *"Este simulador no incluye `$regex`; usa un filtro de igualdad exacta como `{ nombre: 'Pan francés' }`."*).
 - **Error de escritura (llaves/comillas/paréntesis):** *"Error de escritura en la consulta. Revisa que todas las llaves `{ }`, corchetes `[ ]`, paréntesis `( )` y comillas estén bien cerrados."*
 
 ---
