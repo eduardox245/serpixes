@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadAllCourses } from './catalog';
 import { runCode } from '@/core/runners';
+import { MockHttpRunner } from '@/core/runners/mockHttp/mockHttpRunner';
 import { checkAndTranspileTypeScript } from '@/core/runners/tsTypeChecker';
 import {
   validateLessonClarity,
@@ -276,6 +277,22 @@ describe('Curriculum Content Verification (npm run test:content)', () => {
               checkedItems: ex.checklist.map((_, i) => i),
               runnerStdout: runRes.stdout,
             };
+            break;
+          }
+          case 'http_request': {
+            const mockRunner = new MockHttpRunner();
+            await mockRunner.reset();
+            const response = await mockRunner.send(ex.solutionRequest);
+            expect(
+              response.status,
+              `MockHttpRunner status mismatch for ${lesson.id}/${ex.id}: got ${response.status} (${response.rawBody})`
+            ).toBe(ex.expectedStatus);
+            submission = {
+              type: 'http_request',
+              request: ex.solutionRequest,
+              response,
+            };
+            mockRunner.dispose();
             break;
           }
         }

@@ -17,6 +17,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import { runCode } from '@/core/runners';
+import type {
+  MockHttpRequest,
+  MockHttpResponse,
+} from '@/core/runners/mockHttp/mockHttpTypes';
 import type { Exercise, Lesson } from './schema';
 import {
   validateExercise,
@@ -30,6 +34,11 @@ import { SlowMotionCodeViewer } from './components/SlowMotionCodeViewer';
 
 const InternetInteractiveDemo = lazy(
   () => import('./components/InternetInteractiveDemo')
+);
+const HttpRequestExerciseView = lazy(() =>
+  import('./components/HttpRequestExerciseView').then((m) => ({
+    default: m.HttpRequestExerciseView,
+  }))
 );
 import { TapFillExerciseView } from './components/TapFillExerciseView';
 import { MultipleChoiceExerciseView } from './components/MultipleChoiceExerciseView';
@@ -136,6 +145,10 @@ export function LessonPlayer({
   );
   const [matchedPairs, setMatchedPairs] = useState<Record<string, string>>({});
   const [projectChecklist, setProjectChecklist] = useState<number[]>([]);
+  const [httpAttempt, setHttpAttempt] = useState<{
+    request: MockHttpRequest;
+    response: MockHttpResponse;
+  } | null>(null);
 
   // Reset per-exercise state whenever currentIndex changes
   useEffect(() => {
@@ -154,6 +167,7 @@ export function LessonPlayer({
     );
     setMatchedPairs({});
     setProjectChecklist([]);
+    setHttpAttempt(null);
     setIdlePeekHint(false);
   }, [currentIndex, lesson.exercises]);
 
@@ -190,6 +204,8 @@ export function LessonPlayer({
         return Object.keys(matchedPairs).length === exercise.pairs.length;
       case 'mini_project':
         return typedCode.trim().length > 0;
+      case 'http_request':
+        return httpAttempt !== null;
     }
   }, [
     exercise,
@@ -200,6 +216,7 @@ export function LessonPlayer({
     selectedBugLine,
     typedCode,
     matchedPairs,
+    httpAttempt,
   ]);
 
   const buildSubmission = (): ExerciseSubmission => {
@@ -229,6 +246,21 @@ export function LessonPlayer({
           type: 'mini_project',
           code: typedCode,
           checkedItems: projectChecklist,
+        };
+      case 'http_request':
+        return {
+          type: 'http_request',
+          request: httpAttempt?.request ?? { method: 'GET', path: '' },
+          response: httpAttempt?.response ?? {
+            status: 0,
+            statusText: '',
+            ok: false,
+            headers: {},
+            body: null,
+            rawBody: '',
+            durationMs: 0,
+            friendlyMessage: '',
+          },
         };
     }
   };
@@ -879,6 +911,23 @@ export function LessonPlayer({
               }
               disabled={status !== 'idle'}
             />
+          )}
+
+          {exercise.type === 'http_request' && (
+            <Suspense
+              fallback={
+                <div className="p-4 rounded-[14px] bg-[var(--bg-surface-muted)] text-xs font-bold text-[var(--text-secondary)]">
+                  Preparando el cliente HTTP local...
+                </div>
+              }
+            >
+              <HttpRequestExerciseView
+                exercise={exercise}
+                disabled={status !== 'idle'}
+                hasSent={httpAttempt !== null}
+                onResult={(request, response) => setHttpAttempt({ request, response })}
+              />
+            </Suspense>
           )}
 
           {/* Output Panel: animates into view when checking */}

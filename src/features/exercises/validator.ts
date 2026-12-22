@@ -1,6 +1,11 @@
 import type {
+  MockHttpRequest,
+  MockHttpResponse,
+} from '@/core/runners/mockHttp/mockHttpTypes';
+import type {
   Exercise,
   FindBugExercise,
+  HttpRequestExercise,
   MatchPairsExercise,
   MiniProjectExercise,
   MultipleChoiceExercise,
@@ -18,7 +23,8 @@ export type ExerciseSubmission =
   | { type: 'find_bug'; selectedLineIndex: number }
   | { type: 'type_code'; code: string; runnerStdout?: string }
   | { type: 'match_pairs'; matchedPairs: Record<string, string> }
-  | { type: 'mini_project'; code: string; checkedItems: number[]; runnerStdout?: string };
+  | { type: 'mini_project'; code: string; checkedItems: number[]; runnerStdout?: string }
+  | { type: 'http_request'; request: MockHttpRequest; response: MockHttpResponse };
 
 export interface TestCheckResult {
   id: string;
@@ -317,6 +323,138 @@ export function validateMiniProject(
   };
 }
 
+function normalizeHttpPath(raw: string): string {
+  const trimmed = raw.trim().replace(/^https?:\/\/[^/]+/i, '');
+  const withSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  const [p, q] = withSlash.split('?');
+  const cleanPath = p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p;
+  if (!q) return cleanPath;
+  const sortedQuery = q
+    .split('&')
+    .filter(Boolean)
+    .sort()
+    .join('&');
+  return `${cleanPath}?${sortedQuery}`;
+}
+
+export function validateHttpRequest(
+  exercise: HttpRequestExercise,
+  request: MockHttpRequest,
+  response: MockHttpResponse
+): ValidationResult {
+  const fb = exercise.feedbackByFailure;
+  const actualMethod = String(request.method ?? '').trim().toUpperCase();
+
+  // 1. Check HTTP method
+  if (actualMethod !== exercise.expectedMethod) {
+    return {
+      isCorrect: false,
+      message:
+        fb?.wrongMethod ??
+        `Le diste al mesero el verbo ${actualMethod || '(vacío)'}, pero este pedido requiere ${exercise.expectedMethod}.`,
+    };
+  }
+
+  // 2. Check path + query
+  if (normalizeHttpPath(request.path) !== normalizeHttpPath(exercise.expectedPath)) {
+    return {
+      isCorrect: false,
+      message:
+        fb?.wrongPath ??
+        `El mesero llevó el pedido a "${request.path}", pero la ruta esperada en el menú es "${exercise.expectedPath}".`,
+    };
+  }
+
+  // 3. Check required headers (case-insensitive)
+  if (exercise.requiredHeaders) {
+    const normalizedActual: Record<string, string> = {};
+    for (const [k, v] of Object.entries(request.headers ?? {})) {
+      normalizedActual[k.trim().toLowerCase()] = v.trim();
+    }
+    for (const [reqKey, reqVal] of Object.entries(exercise.requiredHeaders)) {
+      const actualVal = normalizedActual[reqKey.toLowerCase()];
+      if (
+        !actualVal ||
+        !actualVal.toLowerCase().includes(reqVal.trim().toLowerCase())
+      ) {
+        return {
+          isCorrect: false,
+          message:
+            fb?.missingHeader ??
+            `El mesero necesita la cabecera "${reqKey}: ${reqVal}" para que la cocina acepte el pedido.`,
+        };
+      }
+    }
+  }
+
+  // 4. Check JSON body fields if required
+  if (exercise.requiredBodyFields && exercise.requiredBodyFields.length > 0) {
+    let parsedBody: Record<string, unknown> | null = null;
+    try {
+      const parsed = JSON.parse(request.body ?? '');
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+        parsedBody = parsed as Record<string, unknown>;
+      }
+    } catch {
+      return {
+        isCorrect: false,
+        message:
+          fb?.invalidJson ??
+          'La comanda JSON tiene un error de escritura. Revisa comillas dobles (" "), llaves y comas.',
+      };
+    }
+
+    if (!parsedBody) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.invalidJson ??
+          'Envía un objeto JSON válido entre llaves { ... } en el panel Cuerpo.',
+      };
+    }
+
+    const missing = exercise.requiredBodyFields.filter((field) => !(field in parsedBody!));
+    if (missing.length > 0) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.invalidJson ??
+          `A tu comanda JSON le falta(n) el campo obligatorio: ${missing.join(', ')}.`,
+      };
+    }
+  }
+
+  // 5. Check response status and expected JSON traits
+  if (response.status !== exercise.expectedStatus) {
+    return {
+      isCorrect: false,
+      message:
+        fb?.wrongResponse ??
+        `La cocina devolvió ${response.status} ${response.statusText}, pero se esperaba ${exercise.expectedStatus}. ${response.friendlyError ?? exercise.feedbackWrong}`,
+    };
+  }
+
+  if (exercise.expectedJsonIncludes && exercise.expectedJsonIncludes.length > 0) {
+    const raw = response.rawBody.toLowerCase();
+    const missingTrait = exercise.expectedJsonIncludes.find(
+      (needle) => !raw.includes(needle.toLowerCase())
+    );
+    if (missingTrait) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.wrongResponse ??
+          `La respuesta llegó con código ${response.status}, pero no contiene "${missingTrait}". ${exercise.feedbackWrong}`,
+      };
+    }
+  }
+
+  return {
+    isCorrect: true,
+    message: exercise.feedbackCorrect,
+  };
+}
+
 export function validateExercise(
   exercise: Exercise,
   submission: ExerciseSubmission
@@ -358,6 +496,10 @@ export function validateExercise(
             submission.checkedItems,
             submission.runnerStdout
           )
+        : { isCorrect: false, message: exercise.feedbackWrong };
+    case 'http_request':
+      return submission.type === 'http_request'
+        ? validateHttpRequest(exercise, submission.request, submission.response)
         : { isCorrect: false, message: exercise.feedbackWrong };
   }
 }

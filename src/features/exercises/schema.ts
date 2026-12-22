@@ -150,6 +150,40 @@ export const MiniProjectExerciseSchema = BaseExerciseSchema.extend({
   tests: z.array(CodeTestCaseSchema).optional(),
 });
 
+export const HttpMethodSchema = z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+
+export const HttpRequestSpecSchema = z.object({
+  method: HttpMethodSchema,
+  path: z.string().min(1),
+  headers: z.record(z.string(), z.string()).optional(),
+  body: z.string().optional(),
+});
+
+export const HttpRequestFeedbackMapSchema = z.object({
+  wrongMethod: z.string().min(5).optional(),
+  wrongPath: z.string().min(5).optional(),
+  missingHeader: z.string().min(5).optional(),
+  invalidJson: z.string().min(5).optional(),
+  wrongResponse: z.string().min(5).optional(),
+});
+
+export const HttpRequestExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('http_request'),
+  language: z.literal('http').default('http'),
+  initialMethod: HttpMethodSchema.default('GET'),
+  initialPath: z.string().default('/api/productos'),
+  initialHeaders: z.record(z.string(), z.string()).optional(),
+  initialBody: z.string().optional(),
+  expectedMethod: HttpMethodSchema,
+  expectedPath: z.string().min(1),
+  requiredHeaders: z.record(z.string(), z.string()).optional(),
+  requiredBodyFields: z.array(z.string().min(1)).optional(),
+  expectedStatus: z.number().int().min(0).max(599),
+  expectedJsonIncludes: z.array(z.string().min(1)).optional(),
+  feedbackByFailure: HttpRequestFeedbackMapSchema.optional(),
+  solutionRequest: HttpRequestSpecSchema,
+});
+
 export const ExerciseSchema = z.discriminatedUnion('type', [
   TapFillExerciseSchema,
   MultipleChoiceExerciseSchema,
@@ -159,6 +193,7 @@ export const ExerciseSchema = z.discriminatedUnion('type', [
   TypeCodeExerciseSchema,
   MatchPairsExerciseSchema,
   MiniProjectExerciseSchema,
+  HttpRequestExerciseSchema,
 ]);
 
 export type Exercise = z.infer<typeof ExerciseSchema>;
@@ -170,6 +205,7 @@ export type FindBugExercise = z.infer<typeof FindBugExerciseSchema>;
 export type TypeCodeExercise = z.infer<typeof TypeCodeExerciseSchema>;
 export type MatchPairsExercise = z.infer<typeof MatchPairsExerciseSchema>;
 export type MiniProjectExercise = z.infer<typeof MiniProjectExerciseSchema>;
+export type HttpRequestExercise = z.infer<typeof HttpRequestExerciseSchema>;
 
 export const SlowMoStepSchema = z.object({
   lineIndex: z.number().int().min(0),
