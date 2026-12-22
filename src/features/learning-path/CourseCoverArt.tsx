@@ -145,6 +145,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Blindemos tu JavaScript con tipos claros!',
     worldTone: '#1E64B7',
   },
+  'apis-rest': {
+    coverBg: '#2C6BED',
+    coverDepth: '#1C49A8',
+    spineBg: '#2259C7',
+    accentLight: '#C4DBFF',
+    badgeText: '#FFFFFF',
+    level: 'Intermedio',
+    badge: 'Nuevo',
+    byteGreeting: '¡Enviemos peticiones REST al mesero local!',
+    worldTone: '#2C6BED',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -364,6 +375,25 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <path d="M53 58 L48 63 L53 68" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M75 58 L80 63 L75 68" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M58 64 L62.5 68.5 L71 58.5" stroke="#FAF5EC" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      );
+
+    case 'apis-rest':
+      // Original ceramic waiter-cloche + bidirectional HTTP exchange arrows
+      return (
+        <g>
+          <path
+            d="M42 64 C42 51 52 43 64 43 C76 43 86 51 86 64 Z"
+            fill="#FAF5EC"
+            fillOpacity="0.18"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="64" cy="40" r="3.2" fill={accent} />
+          <line x1="37" y1="64" x2="91" y2="64" stroke="#FAF5EC" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M44 74 H80 M74 69 L80 74 L74 79" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M84 85 H48 M54 80 L48 85 L54 90" stroke="#FAF5EC" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       );
 

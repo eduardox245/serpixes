@@ -12,7 +12,8 @@ export type BadgeArtworkId =
   | 'data_architect'
   | 'prompt_crafter'
   | 'ia_guardian'
-  | 'ts_guardian';
+  | 'ts_guardian'
+  | 'api_architect';
 
 interface AchievementBadgeProps {
   artwork: BadgeArtworkId;
@@ -35,6 +36,7 @@ const PALETTE: Record<BadgeArtworkId, { outer: string; inner: string; accent: st
   prompt_crafter: { outer: '#A842C4', inner: '#F9EBFF', accent: '#7B2594' },
   ia_guardian: { outer: '#6B3FA0', inner: '#F1E8FF', accent: '#4A2675' },
   ts_guardian: { outer: '#1E64B7', inner: '#E5F2FF', accent: '#134480' },
+  api_architect: { outer: '#2C6BED', inner: '#E8F0FF', accent: '#1C49A8' },
 };
 
 export function AchievementBadge({
@@ -177,6 +179,13 @@ export function AchievementBadge({
           <path d="M24 27 L20 32 L24 37" stroke={colors.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M40 27 L44 32 L40 37" stroke={colors.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M27.5 32.5 L31 36 L37.5 28" stroke={colors.outer} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+
+      {artwork === 'api_architect' && (
+        <>
+          <path d="M20 28 H42 M37 24 L42 28 L37 32" stroke={colors.outer} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M44 37 H22 M27 33 L22 37 L27 41" stroke={colors.accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
     </svg>

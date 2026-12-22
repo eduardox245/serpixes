@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti' | 'course_ts';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti' | 'course_ts' | 'course_api';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -113,6 +113,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 12,
     metric: 'course_ts',
   },
+  {
+    id: 'api_architect',
+    title: 'Conector de APIs',
+    description: 'Completa las 12 lecciones de APIs REST y HTTP.',
+    target: 12,
+    metric: 'course_api',
+  },
 ];
 
 export function AchievementsView() {
@@ -132,6 +139,7 @@ export function AchievementsView() {
   const prmLessonsCount = completedList.filter(([id]) => id.startsWith('prm-')).length;
   const etiLessonsCount = completedList.filter(([id]) => id.startsWith('eti-')).length;
   const tsLessonsCount = completedList.filter(([id]) => id.startsWith('ts-')).length;
+  const apiLessonsCount = completedList.filter(([id]) => id.startsWith('api-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -185,6 +193,8 @@ export function AchievementsView() {
               ? etiLessonsCount
               : item.metric === 'course_ts'
               ? tsLessonsCount
+              : item.metric === 'course_api'
+              ? apiLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

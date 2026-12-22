@@ -45,7 +45,7 @@ const CATEGORY_GROUPS: { id: string; label: string; categories: CourseCategory[]
   { id: 'ia', label: 'Inteligencia Artificial', categories: ['ia'] },
 ];
 
-const SUGGESTED_ROUTE_IDS = ['fundamentos', 'html-css', 'javascript', 'python'];
+const SUGGESTED_ROUTE_IDS = ['fundamentos', 'html-css', 'javascript', 'python', 'apis-rest'];
 const NOTIFY_STORAGE_KEY = 'serpixes_upcoming_notify_v1';
 
 interface CourseMetrics {
