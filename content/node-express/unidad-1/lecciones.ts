@@ -912,9 +912,9 @@ export const NODE_EXPRESS_UNIT1_LESSONS: Lesson[] = [
     conceptAnalogy:
       '`res.status(404)` es el sello de color en el sobre. `res.set(...)` son etiquetas en la esquina superior.',
     dondeDejaDeParecerse:
-      'Ojo (CORS): si una web llama a tu API en otro dominio, el navegador puede bloquearla. El servidor debe enviar cabeceras CORS.',
+      'Ojo (CORS): CORS es una regla del navegador, no del servidor ni de la terminal. El servidor permite un origen, pero CORS no protege al servidor.',
     analogiaAlternativa:
-      'CORS es el portero del navegador. Solo deja leer respuestas de otro edificio si ese edificio envió permiso en sus cabeceras.',
+      'CORS solo frena páginas en un navegador. Herramientas de terminal ignoran CORS porque no es un candado del servidor.',
     contextoLocal: 'Responder 404 real y cabeceras personalizadas desde la bodega',
     ejemploComentado: {
       title: 'Encadenar res.status(), res.set() y res.json()',

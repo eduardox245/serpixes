@@ -1667,7 +1667,7 @@ export const NODE_EXPRESS_UNIT2_LESSONS: Lesson[] = [
         type: 'express_handler',
         language: 'express',
         prompt: 'Estación 5 (Errores): agrega el middleware de 4 argumentos al final para devolver `500` con `{ ok: false, error: err.message }`.',
-        starterCode: `const express = require('express');\nconst app = express();\n\napp.get('/api/fallo', (req, res, next) => {\n  next(new Error('Sin repartidores'));\n});\n\n// Middleware de error de 4 argumentos aquí\n`,
+        starterCode: `const express = require('express');\nconst app = express();\n\napp.get('/api/fallo', (req, res, next) => {\n  next(new Error('Sin repartidores'));\n});\n\napp.use((err, req, res, next) => {\n  // Responde 500 con { ok: false, error: err.message }\n});`,
         solutionCode: `const express = require('express');\nconst app = express();\n\napp.get('/api/fallo', (req, res, next) => {\n  next(new Error('Sin repartidores'));\n});\n\napp.use((err, req, res, next) => {\n  res.status(500).json({ ok: false, error: err.message });\n});`,
         requiredTokens: ['(err,req,res,next)', 'status(500)'],
         testCases: [
@@ -1743,7 +1743,7 @@ export const NODE_EXPRESS_UNIT2_LESSONS: Lesson[] = [
         type: 'express_handler',
         language: 'express',
         prompt: 'Reto final: arma en un solo bloque `express.json()`, un `Router` en `/api/delivery` con `POST /` (valida `cliente`, responde `201`) y middleware de error al final.',
-        starterCode: `const express = require('express');\nconst app = express();\napp.use(express.json());\n\nconst router = express.Router();\nrouter.post('/', (req, res, next) => {\n  if (!req.body || !req.body.cliente) {\n    return next(new Error('Falta cliente'));\n  }\n  res.status(201).json({ recibido: true, cliente: req.body.cliente });\n});\n\napp.use('/api/delivery', router);\n\napp.use((err, req, res, next) => {\n  res.status(400).json({ error: err.message });\n});`,
+        starterCode: `const express = require('express');\nconst app = express();\napp.use(express.json());\n\nconst router = express.Router();\nrouter.post('/', (req, res, next) => {\n  if (!req.body || !req.body.cliente) {\n    return next(new Error('Falta cliente'));\n  }\n  res.status(201).json({ recibido: true, cliente: req.body.cliente });\n});\n\n// 1. Monta router en /api/delivery\n\napp.use((err, req, res, next) => {\n  // 2. Responde 400 con { error: err.message }\n});`,
         solutionCode: `const express = require('express');\nconst app = express();\napp.use(express.json());\n\nconst router = express.Router();\nrouter.post('/', (req, res, next) => {\n  if (!req.body || !req.body.cliente) {\n    return next(new Error('Falta cliente'));\n  }\n  res.status(201).json({ recibido: true, cliente: req.body.cliente });\n});\n\napp.use('/api/delivery', router);\n\napp.use((err, req, res, next) => {\n  res.status(400).json({ error: err.message });\n});`,
         requiredTokens: ['express.json()', 'express.Router()', '(err,req,res,next)'],
         testCases: [
