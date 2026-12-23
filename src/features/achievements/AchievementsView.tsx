@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti' | 'course_ts' | 'course_api';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti' | 'course_ts' | 'course_api' | 'course_nosql';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -120,6 +120,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 17,
     metric: 'course_api',
   },
+  {
+    id: 'nosql_builder',
+    title: 'Maestro documental',
+    description: 'Completa las 12 lecciones de NoSQL y MongoDB.',
+    target: 12,
+    metric: 'course_nosql',
+  },
 ];
 
 export function AchievementsView() {
@@ -140,6 +147,7 @@ export function AchievementsView() {
   const etiLessonsCount = completedList.filter(([id]) => id.startsWith('eti-')).length;
   const tsLessonsCount = completedList.filter(([id]) => id.startsWith('ts-')).length;
   const apiLessonsCount = completedList.filter(([id]) => id.startsWith('api-')).length;
+  const nosqlLessonsCount = completedList.filter(([id]) => id.startsWith('nosql-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -195,6 +203,8 @@ export function AchievementsView() {
               ? tsLessonsCount
               : item.metric === 'course_api'
               ? apiLessonsCount
+              : item.metric === 'course_nosql'
+              ? nosqlLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

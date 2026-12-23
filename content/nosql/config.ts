@@ -11,13 +11,13 @@ export const COURSE_CONFIG: CourseConfig = {
   "icon": "folder-tree",
   "regionId": "bovedas",
   "order": 14,
-  "status": "proximamente",
+  "status": "disponible",
   "prerequisites": [
     "modelado-bd"
   ],
-  "isGuidedOnly": true,
+  "isGuidedOnly": false,
   "track": "bases_de_datos",
-  "language": "javascript",
+  "language": "nosql",
   "lessonCountHint": 12,
   "plan": "free"
 };

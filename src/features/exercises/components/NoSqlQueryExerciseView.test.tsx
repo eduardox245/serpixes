@@ -106,7 +106,9 @@ describe('nosql_query exercise type', () => {
     fireEvent.click(screen.getByRole('button', { name: /Ejecutar consulta/i }));
 
     await waitFor(() => {
-      expect(screen.getByTestId('nosql-result-panel').textContent).toContain('Queso andino');
+      expect(screen.getByTestId('nosql-result-panel').textContent).toContain(
+        'Se encontraron 3 documento(s)'
+      );
     });
 
     const checkBtn2 = await screen.findByRole('button', { name: /Comprobar/i });

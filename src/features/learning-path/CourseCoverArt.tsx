@@ -156,6 +156,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Enviemos peticiones REST al mesero local!',
     worldTone: '#2C6BED',
   },
+  nosql: {
+    coverBg: '#0E8A5F',
+    coverDepth: '#085C3F',
+    spineBg: '#0B704D',
+    accentLight: '#B4F5DC',
+    badgeText: '#FFFFFF',
+    level: 'Intermedio',
+    badge: 'Nuevo',
+    byteGreeting: '¡Organicemos fichas flexibles en el archivero NoSQL!',
+    worldTone: '#0E8A5F',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -394,6 +405,50 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <line x1="37" y1="64" x2="91" y2="64" stroke="#FAF5EC" strokeWidth="2.6" strokeLinecap="round" />
           <path d="M44 74 H80 M74 69 L80 74 L74 79" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M84 85 H48 M54 80 L48 85 L54 90" stroke="#FAF5EC" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      );
+
+    case 'nosql':
+      // Original ceramic filing folder + stacked flexible index cards { } (zero brand logos)
+      return (
+        <g>
+          <rect
+            x="44"
+            y="40"
+            width="40"
+            height="14"
+            rx="4"
+            fill={accent}
+            fillOpacity="0.35"
+            stroke="#FAF5EC"
+            strokeWidth="2"
+          />
+          <rect
+            x="40"
+            y="48"
+            width="48"
+            height="38"
+            rx="7"
+            fill="#FAF5EC"
+            fillOpacity="0.18"
+            stroke="#FAF5EC"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M57 59 C54 59 54 62 54 64 C54 66 52 67 51 67 C52 67 54 68 54 70 C54 72 54 75 57 75"
+            stroke={accent}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M71 59 C74 59 74 62 74 64 C74 66 76 67 77 67 C76 67 74 68 74 70 C74 72 74 75 71 75"
+            stroke={accent}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle cx="64" cy="67" r="3" fill="#FAF5EC" />
         </g>
       );
 

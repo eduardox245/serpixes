@@ -95,6 +95,7 @@ const UNIT_LOADERS: Record<string, () => Promise<Unit[]>> = {
   typescript: async () => (await import('./typescript/units')).TYPESCRIPT_UNITS,
   'apis-rest': async () => (await import('./apis-rest/units')).APIS_REST_UNITS,
   sql: async () => (await import('./sql/units')).SQL_UNITS,
+  nosql: async () => (await import('./nosql/units')).NOSQL_UNITS,
   'ia-principiantes': async () =>
     (await import('./ia-principiantes/units')).IA_PRINCIPIANTES_UNITS,
   'modelado-bd': async () => (await import('./modelado-bd/units')).MODELADO_BD_UNITS,
