@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <g transform="translate(512, 530) scale(0.64) translate(-512, -530)">
+    <!-- Beanie -->
+    <g transform="translate(496, 260) rotate(-14) translate(-496, -260)">
+      <path d="M294 274 C294 138 408 74 536 90 C648 106 704 186 704 274 Z" fill="#FFFFFF"/>
+      <path d="M270 258 C384 210 608 210 720 258 C736 290 720 330 688 330 C576 290 416 290 304 330 C272 330 256 290 270 258 Z" fill="#FFFFFF"/>
+    </g>
+    <!-- Head & Body silhouette -->
+    <path d="M332 392 C332 256 444 198 558 214 C670 230 734 320 726 424 C718 520 630 568 518 560 C398 552 332 496 332 392 Z" fill="#FFFFFF"/>
+    <path d="M430 520 C406 616 286 656 268 750 C252 840 364 888 510 888 C656 888 746 822 738 718 C730 622 648 582 632 512 Z" fill="#FFFFFF"/>
+    <path d="M432 848 C275 862 178 784 202 694 C224 612 346 616 408 672 C448 708 446 806 432 848 Z" fill="#FFFFFF"/>
+    <!-- Cutout eyes & smile -->
+    <ellipse cx="460" cy="404" rx="40" ry="52" fill="#000000"/>
+    <ellipse cx="612" cy="404" rx="40" ry="52" fill="#000000"/>
+    <path d="M510 468 Q544 498 578 466" stroke="#000000" stroke-width="20" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

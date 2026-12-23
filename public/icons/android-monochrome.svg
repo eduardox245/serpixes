@@ -1,15 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <!-- Android 13+ monochrome themed icon silhouette (pure white on transparent) -->
-  <g transform="translate(82, 82) scale(0.68)">
-    <path d="M214 134C214 102 192 92 172 92C192 92 214 80 214 54" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M298 134C298 102 320 92 340 92C320 92 298 80 298 54" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
-    <circle cx="256" cy="92" r="16" fill="#FFFFFF" />
-    <path
-      fill-rule="evenodd"
-      clip-rule="evenodd"
-      d="M212 138H300C370 138 426 194 426 264C426 334 370 390 300 390H212C142 390 86 334 86 264C86 194 142 138 212 138ZM186 292C210 292 230 272 230 248C230 224 210 204 186 204C162 204 142 224 142 248C142 272 162 292 186 292ZM326 292C350 292 370 272 370 248C370 224 350 204 326 204C302 204 282 224 282 248C282 272 302 292 326 292ZM206 312C228 342 284 342 306 312C310 306 302 298 296 304C278 324 234 324 216 304C210 298 202 306 206 312Z"
-      fill="#FFFFFF"
-    />
-    <path d="M138 408C184 392 328 392 374 408L386 446C334 466 178 466 126 446L138 408Z" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <g transform="translate(512, 530) scale(0.64) translate(-512, -530)">
+    <!-- Beanie -->
+    <g transform="translate(496, 260) rotate(-14) translate(-496, -260)">
+      <path d="M294 274 C294 138 408 74 536 90 C648 106 704 186 704 274 Z" fill="#FFFFFF"/>
+      <path d="M270 258 C384 210 608 210 720 258 C736 290 720 330 688 330 C576 290 416 290 304 330 C272 330 256 290 270 258 Z" fill="#FFFFFF"/>
+    </g>
+    <!-- Head & Body silhouette -->
+    <path d="M332 392 C332 256 444 198 558 214 C670 230 734 320 726 424 C718 520 630 568 518 560 C398 552 332 496 332 392 Z" fill="#FFFFFF"/>
+    <path d="M430 520 C406 616 286 656 268 750 C252 840 364 888 510 888 C656 888 746 822 738 718 C730 622 648 582 632 512 Z" fill="#FFFFFF"/>
+    <path d="M432 848 C275 862 178 784 202 694 C224 612 346 616 408 672 C448 708 446 806 432 848 Z" fill="#FFFFFF"/>
+    <!-- Cutout eyes & smile -->
+    <ellipse cx="460" cy="404" rx="40" ry="52" fill="#000000"/>
+    <ellipse cx="612" cy="404" rx="40" ry="52" fill="#000000"/>
+    <path d="M510 468 Q544 498 578 466" stroke="#000000" stroke-width="20" stroke-linecap="round" fill="none"/>
   </g>
 </svg>

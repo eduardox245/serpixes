@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
-  <!-- Monochrome pure-white silhouette for Android notification status bar -->
-  <path d="M41 22C41 17 38 15 35 15C38 15 41 13 41 9" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M55 22C55 17 58 15 61 15C58 15 55 13 55 9" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path fill-rule="evenodd" clip-rule="evenodd" d="M18 46C18 33.85 27.85 24 40 24H56C68.15 24 78 33.85 78 46C78 58.15 68.15 68 56 68H40C27.85 68 18 58.15 18 46ZM35 42C31.686 42 29 44.686 29 48C29 51.314 31.686 54 35 54C38.314 54 41 51.314 41 48C41 44.686 38.314 42 35 42ZM61 42C57.686 42 55 44.686 55 48C55 51.314 57.686 54 61 54C64.314 54 67 51.314 67 48C67 44.686 64.314 42 61 42Z" fill="#FFFFFF" />
-  <rect x="24" y="72" width="48" height="12" rx="6" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <g transform="translate(512, 530) scale(0.64) translate(-512, -530)">
+    <!-- Beanie -->
+    <g transform="translate(496, 260) rotate(-14) translate(-496, -260)">
+      <path d="M294 274 C294 138 408 74 536 90 C648 106 704 186 704 274 Z" fill="#FFFFFF"/>
+      <path d="M270 258 C384 210 608 210 720 258 C736 290 720 330 688 330 C576 290 416 290 304 330 C272 330 256 290 270 258 Z" fill="#FFFFFF"/>
+    </g>
+    <!-- Head & Body silhouette -->
+    <path d="M332 392 C332 256 444 198 558 214 C670 230 734 320 726 424 C718 520 630 568 518 560 C398 552 332 496 332 392 Z" fill="#FFFFFF"/>
+    <path d="M430 520 C406 616 286 656 268 750 C252 840 364 888 510 888 C656 888 746 822 738 718 C730 622 648 582 632 512 Z" fill="#FFFFFF"/>
+    <path d="M432 848 C275 862 178 784 202 694 C224 612 346 616 408 672 C448 708 446 806 432 848 Z" fill="#FFFFFF"/>
+    <!-- Cutout eyes & smile -->
+    <ellipse cx="460" cy="404" rx="40" ry="52" fill="#000000"/>
+    <ellipse cx="612" cy="404" rx="40" ry="52" fill="#000000"/>
+    <path d="M510 468 Q544 498 578 466" stroke="#000000" stroke-width="20" stroke-linecap="round" fill="none"/>
+  </g>
 </svg>
