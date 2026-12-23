@@ -3,8 +3,10 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { migrateLegacyProgressIfNeeded } from '@/core/storage/legacyMigration';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { useProfileStore } from '@/core/store/useProfileStore';
+import { useProgressStore } from '@/core/store/useProgressStore';
 import { useSyncStore } from '@/core/store/useSyncStore';
 import { useSettingsStore } from '@/core/store/useSettingsStore';
+import type { BadgeArtworkId } from '@/features/achievements/achievementsCatalog';
 import { AccountMergeModal } from '@/features/auth/AccountMergeModal';
 import type { Lesson } from '@/features/exercises/schema';
 import { LearningPathView } from '@/features/learning-path/LearningPathView';
@@ -16,6 +18,11 @@ import { ambientMusic } from '@/shared/audio/ambientMusic';
 const AchievementsView = lazy(() =>
   import('@/features/achievements/AchievementsView').then((m) => ({
     default: m.AchievementsView,
+  }))
+);
+const AchievementUnlockModal = lazy(() =>
+  import('@/features/achievements/AchievementUnlockModal').then((m) => ({
+    default: m.AchievementUnlockModal,
   }))
 );
 const ByteLabView = lazy(() =>
@@ -93,6 +100,8 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
   } | null>(null);
 
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
+  const pendingAchievementUnlocks = useProgressStore((s) => s.pendingAchievementUnlocks ?? []);
+  const consumeNextPendingAchievement = useProgressStore((s) => s.consumeNextPendingAchievement);
   const musicEnabled = useSettingsStore((s) => s.musicEnabled);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
   const theme = useSettingsStore((s) => s.theme);
@@ -296,6 +305,15 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
             </motion.div>
           </AnimatePresence>
         </AppShell>
+      )}
+
+      {!activeSession && !showSplash && pendingAchievementUnlocks.length > 0 && (
+        <Suspense fallback={null}>
+          <AchievementUnlockModal
+            achievementId={pendingAchievementUnlocks[0] as BadgeArtworkId}
+            onClose={consumeNextPendingAchievement}
+          />
+        </Suspense>
       )}
     </MotionConfig>
   );

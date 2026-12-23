@@ -40,10 +40,15 @@ export interface ProgressState {
   completedLessons: Record<string, CompletedLessonRecord>;
   claimedChests: string[];
   unlockedAchievements: string[];
+  achievementUnlockedAt: Record<string, string>;
+  equippedCardId: string | null;
+  pendingAchievementUnlocks: string[];
   reviewQueue: Record<string, ReviewItem>;
   reviewsCompletedCount: number;
 
   setActiveCourse: (courseId: string) => void;
+  equipProfileCard: (achievementId: string | null) => void;
+  consumeNextPendingAchievement: () => void;
   recordLessonCompleted: (params: {
     lessonId: string;
     earnedXp: number;
@@ -114,9 +119,31 @@ const initialProgressData = () => ({
   completedLessons: {} as Record<string, CompletedLessonRecord>,
   claimedChests: [] as string[],
   unlockedAchievements: [] as string[],
+  achievementUnlockedAt: {} as Record<string, string>,
+  equippedCardId: null as string | null,
+  pendingAchievementUnlocks: [] as string[],
   reviewQueue: {} as Record<string, ReviewItem>,
   reviewsCompletedCount: 0,
 });
+
+const COURSE_ACHIEVEMENT_TARGETS: Array<{ id: string; prefix: string; target: number }> = [
+  { id: 'course_logica', prefix: 'fund-', target: 12 },
+  { id: 'course_python', prefix: 'py-', target: 12 },
+  { id: 'course_js', prefix: 'js-', target: 8 },
+  { id: 'course_html', prefix: 'html-', target: 8 },
+  { id: 'course_sql', prefix: 'sql-', target: 8 },
+  { id: 'course_git', prefix: 'git-', target: 12 },
+  { id: 'internet_navigator', prefix: 'net-', target: 12 },
+  { id: 'ia_thinker', prefix: 'ia-', target: 12 },
+  { id: 'data_architect', prefix: 'mod-', target: 12 },
+  { id: 'prompt_crafter', prefix: 'prm-', target: 12 },
+  { id: 'ia_guardian', prefix: 'eti-', target: 12 },
+  { id: 'ts_guardian', prefix: 'ts-', target: 12 },
+  { id: 'api_architect', prefix: 'api-', target: 17 },
+  { id: 'nosql_builder', prefix: 'nosql-', target: 12 },
+  { id: 'express_host', prefix: 'exp-', target: 12 },
+  { id: 'sec_guardian', prefix: 'sec-', target: 12 },
+];
 
 export const useProgressStore = create<ProgressState>()(
   persist(
@@ -124,6 +151,13 @@ export const useProgressStore = create<ProgressState>()(
       ...initialProgressData(),
 
       setActiveCourse: (activeCourseId) => set({ activeCourseId }),
+
+      equipProfileCard: (achievementId) => set({ equippedCardId: achievementId }),
+
+      consumeNextPendingAchievement: () =>
+        set((state) => ({
+          pendingAchievementUnlocks: state.pendingAchievementUnlocks.slice(1),
+        })),
 
       recordLessonCompleted: ({
         lessonId,
@@ -199,15 +233,42 @@ export const useProgressStore = create<ProgressState>()(
         if (nextStreak >= 7) {
           nextAchievements.add('streak_7');
         }
+        if (nextStreak >= 14) {
+          nextAchievements.add('streak_14');
+        }
+        if (nextStreak >= 30) {
+          nextAchievements.add('streak_30');
+        }
         if (nextXp >= 250) {
           nextAchievements.add('xp_250');
         }
 
         // Check if lessons across 2+ distinct courses have been completed
-        const prefixes = new Set(Object.keys(nextCompletedLessons).map((id) => id.split('-')[0]));
+        const lessonKeys = Object.keys(nextCompletedLessons);
+        const prefixes = new Set(lessonKeys.map((id) => id.split('-')[0]));
         if (prefixes.size >= 2) {
           nextAchievements.add('explorer');
         }
+
+        for (const c of COURSE_ACHIEVEMENT_TARGETS) {
+          const count = lessonKeys.filter((id) => id.startsWith(c.prefix)).length;
+          if (count >= c.target) {
+            nextAchievements.add(c.id);
+          }
+        }
+
+        const prevUnlockedSet = new Set(state.unlockedAchievements);
+        const newlyUnlocked = Array.from(nextAchievements).filter((id) => !prevUnlockedSet.has(id));
+        const nextUnlockedAt = { ...(state.achievementUnlockedAt ?? {}) };
+        for (const id of newlyUnlocked) {
+          if (!nextUnlockedAt[id]) {
+            nextUnlockedAt[id] = now.toISOString();
+          }
+        }
+        const nextPending = [
+          ...(state.pendingAchievementUnlocks ?? []),
+          ...newlyUnlocked.filter((id) => !(state.pendingAchievementUnlocks ?? []).includes(id)),
+        ];
 
         set({
           xp: nextXp,
@@ -221,6 +282,8 @@ export const useProgressStore = create<ProgressState>()(
           gems: state.gems + earnedGems,
           completedLessons: nextCompletedLessons,
           unlockedAchievements: Array.from(nextAchievements),
+          achievementUnlockedAt: nextUnlockedAt,
+          pendingAchievementUnlocks: nextPending,
         });
       },
 
@@ -248,13 +311,24 @@ export const useProgressStore = create<ProgressState>()(
       recordReviewSuccess: (exerciseId, now = new Date()) => {
         const state = get();
         const existing = state.reviewQueue[exerciseId];
+        const wasUnlocked = state.unlockedAchievements.includes('first_review');
         const nextAchievements = new Set(state.unlockedAchievements);
         nextAchievements.add('first_review');
+        const nextUnlockedAt = { ...(state.achievementUnlockedAt ?? {}) };
+        if (!wasUnlocked && !nextUnlockedAt.first_review) {
+          nextUnlockedAt.first_review = now.toISOString();
+        }
+        const nextPending =
+          !wasUnlocked && !(state.pendingAchievementUnlocks ?? []).includes('first_review')
+            ? [...(state.pendingAchievementUnlocks ?? []), 'first_review']
+            : state.pendingAchievementUnlocks ?? [];
 
         if (!existing) {
           set({
             reviewsCompletedCount: state.reviewsCompletedCount + 1,
             unlockedAchievements: Array.from(nextAchievements),
+            achievementUnlockedAt: nextUnlockedAt,
+            pendingAchievementUnlocks: nextPending,
           });
           return;
         }
