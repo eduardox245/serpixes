@@ -3,8 +3,10 @@ import type {
   MockHttpResponse,
 } from '@/core/runners/mockHttp/mockHttpTypes';
 import type { NoSqlQueryResult } from '@/core/runners/mockNoSql/mockNoSqlTypes';
+import type { MockExpressRunResult } from '@/core/runners/mockExpress/mockExpressTypes';
 import type {
   Exercise,
+  ExpressHandlerExercise,
   FindBugExercise,
   HttpRequestExercise,
   MatchPairsExercise,
@@ -27,7 +29,8 @@ export type ExerciseSubmission =
   | { type: 'match_pairs'; matchedPairs: Record<string, string> }
   | { type: 'mini_project'; code: string; checkedItems: number[]; runnerStdout?: string }
   | { type: 'http_request'; request: MockHttpRequest; response: MockHttpResponse }
-  | { type: 'nosql_query'; query: string; result: NoSqlQueryResult };
+  | { type: 'nosql_query'; query: string; result: NoSqlQueryResult }
+  | { type: 'express_handler'; code: string; runResult: MockExpressRunResult };
 
 export interface TestCheckResult {
   id: string;
@@ -563,6 +566,92 @@ export function validateNoSqlQuery(
   };
 }
 
+export function validateExpressHandler(
+  exercise: ExpressHandlerExercise,
+  code: string,
+  runResult: MockExpressRunResult
+): ValidationResult {
+  const fb = exercise.feedbackByFailure;
+
+  if (!runResult.ok) {
+    return {
+      isCorrect: false,
+      message:
+        fb?.runtimeError ??
+        runResult.friendlyError ??
+        'Tu recepción de Express tuvo un error al arrancar. Revisa llaves, paréntesis y rutas.',
+      passedTests: exercise.testCases.map((tc) => ({
+        id: tc.id,
+        description: tc.description,
+        passed: false,
+      })),
+    };
+  }
+
+  if (exercise.requiredTokens && exercise.requiredTokens.length > 0) {
+    const compact = code.replace(/\s+/g, '');
+    const missing = exercise.requiredTokens.find(
+      (token) => !compact.includes(token.replace(/\s+/g, ''))
+    );
+    if (missing) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.missingToken ??
+          `Tu código corrió, pero le faltó usar "${missing}" en la recepción de Express. ${exercise.feedbackWrong}`,
+      };
+    }
+  }
+
+  const passedTests: TestCheckResult[] = exercise.testCases.map((tc, index) => {
+    const res = runResult.responses[index];
+    if (!res) {
+      return { id: tc.id, description: tc.description, passed: false };
+    }
+    if (res.status !== tc.expectedStatus) {
+      return { id: tc.id, description: tc.description, passed: false };
+    }
+    if (tc.expectedJsonIncludes && tc.expectedJsonIncludes.length > 0) {
+      const rawLower = (res.rawBody || '').toLowerCase();
+      const allFound = tc.expectedJsonIncludes.every((needle) =>
+        rawLower.includes(needle.toLowerCase())
+      );
+      if (!allFound) {
+        return { id: tc.id, description: tc.description, passed: false };
+      }
+    }
+    if (tc.expectedHeaderIncludes) {
+      for (const [hk, hv] of Object.entries(tc.expectedHeaderIncludes)) {
+        const actual = (res.headers[hk.toLowerCase()] ?? '').toLowerCase();
+        if (!actual.includes(hv.toLowerCase())) {
+          return { id: tc.id, description: tc.description, passed: false };
+        }
+      }
+    }
+    return { id: tc.id, description: tc.description, passed: true };
+  });
+
+  const failedIndex = passedTests.findIndex((t) => !t.passed);
+  if (failedIndex !== -1) {
+    const tc = exercise.testCases[failedIndex];
+    const got = runResult.responses[failedIndex];
+    const detail = got
+      ? `En "${tc.request.method} ${tc.request.path}" la recepción respondió ${got.status} (${got.rawBody.slice(0, 80)}) en vez de ${tc.expectedStatus}.`
+      : `No hubo respuesta para "${tc.request.method} ${tc.request.path}".`;
+    return {
+      isCorrect: false,
+      message: fb?.failedCases ?? `${detail} ${exercise.feedbackWrong}`,
+      passedTests,
+    };
+  }
+
+  return {
+    isCorrect: true,
+    message: exercise.feedbackCorrect,
+    passedTests,
+  };
+}
+
 export function validateExercise(
   exercise: Exercise,
   submission: ExerciseSubmission
@@ -612,6 +701,10 @@ export function validateExercise(
     case 'nosql_query':
       return submission.type === 'nosql_query'
         ? validateNoSqlQuery(exercise, submission.query, submission.result)
+        : { isCorrect: false, message: exercise.feedbackWrong };
+    case 'express_handler':
+      return submission.type === 'express_handler'
+        ? validateExpressHandler(exercise, submission.code, submission.runResult)
         : { isCorrect: false, message: exercise.feedbackWrong };
   }
 }

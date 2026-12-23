@@ -10,6 +10,7 @@ export const SupportedLanguageSchema = z.enum([
   'sql',
   'nosql',
   'http',
+  'express',
   'java',
   'csharp',
   'cpp',
@@ -207,6 +208,31 @@ export const NoSqlQueryExerciseSchema = BaseExerciseSchema.extend({
   solutionQuery: z.string().min(5),
 });
 
+export const ExpressTestCaseSchema = z.object({
+  id: z.string().min(1),
+  description: z.string().min(3),
+  request: HttpRequestSpecSchema,
+  expectedStatus: z.number().int().min(100).max(599),
+  expectedJsonIncludes: z.array(z.string().min(1)).optional(),
+  expectedHeaderIncludes: z.record(z.string(), z.string()).optional(),
+});
+
+export const ExpressHandlerFeedbackMapSchema = z.object({
+  runtimeError: z.string().min(5).optional(),
+  missingToken: z.string().min(5).optional(),
+  failedCases: z.string().min(5).optional(),
+});
+
+export const ExpressHandlerExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('express_handler'),
+  language: z.literal('express').default('express'),
+  starterCode: z.string(),
+  solutionCode: z.string().min(5),
+  testCases: z.array(ExpressTestCaseSchema).min(1),
+  requiredTokens: z.array(z.string().min(1)).optional(),
+  feedbackByFailure: ExpressHandlerFeedbackMapSchema.optional(),
+});
+
 export const ExerciseSchema = z.discriminatedUnion('type', [
   TapFillExerciseSchema,
   MultipleChoiceExerciseSchema,
@@ -218,6 +244,7 @@ export const ExerciseSchema = z.discriminatedUnion('type', [
   MiniProjectExerciseSchema,
   HttpRequestExerciseSchema,
   NoSqlQueryExerciseSchema,
+  ExpressHandlerExerciseSchema,
 ]);
 
 export type Exercise = z.infer<typeof ExerciseSchema>;
@@ -231,6 +258,7 @@ export type MatchPairsExercise = z.infer<typeof MatchPairsExerciseSchema>;
 export type MiniProjectExercise = z.infer<typeof MiniProjectExerciseSchema>;
 export type HttpRequestExercise = z.infer<typeof HttpRequestExerciseSchema>;
 export type NoSqlQueryExercise = z.infer<typeof NoSqlQueryExerciseSchema>;
+export type ExpressHandlerExercise = z.infer<typeof ExpressHandlerExerciseSchema>;
 
 export const SlowMoStepSchema = z.object({
   lineIndex: z.number().int().min(0),

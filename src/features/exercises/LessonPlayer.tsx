@@ -22,6 +22,7 @@ import type {
   MockHttpResponse,
 } from '@/core/runners/mockHttp/mockHttpTypes';
 import type { NoSqlQueryResult } from '@/core/runners/mockNoSql/mockNoSqlTypes';
+import type { MockExpressRunResult } from '@/core/runners/mockExpress/mockExpressTypes';
 import type { Exercise, Lesson } from './schema';
 import {
   validateExercise,
@@ -44,6 +45,11 @@ const HttpRequestExerciseView = lazy(() =>
 const NoSqlQueryExerciseView = lazy(() =>
   import('./components/NoSqlQueryExerciseView').then((m) => ({
     default: m.NoSqlQueryExerciseView,
+  }))
+);
+const ExpressHandlerExerciseView = lazy(() =>
+  import('./components/ExpressHandlerExerciseView').then((m) => ({
+    default: m.ExpressHandlerExerciseView,
   }))
 );
 import { TapFillExerciseView } from './components/TapFillExerciseView';
@@ -159,6 +165,10 @@ export function LessonPlayer({
     query: string;
     result: NoSqlQueryResult;
   } | null>(null);
+  const [expressAttempt, setExpressAttempt] = useState<{
+    code: string;
+    runResult: MockExpressRunResult;
+  } | null>(null);
 
   // Reset per-exercise state whenever currentIndex changes
   useEffect(() => {
@@ -179,6 +189,7 @@ export function LessonPlayer({
     setProjectChecklist([]);
     setHttpAttempt(null);
     setNosqlAttempt(null);
+    setExpressAttempt(null);
     setIdlePeekHint(false);
   }, [currentIndex, lesson.exercises]);
 
@@ -219,6 +230,8 @@ export function LessonPlayer({
         return httpAttempt !== null;
       case 'nosql_query':
         return nosqlAttempt !== null;
+      case 'express_handler':
+        return expressAttempt !== null;
     }
   }, [
     exercise,
@@ -231,6 +244,7 @@ export function LessonPlayer({
     matchedPairs,
     httpAttempt,
     nosqlAttempt,
+    expressAttempt,
   ]);
 
   const buildSubmission = (): ExerciseSubmission => {
@@ -284,6 +298,18 @@ export function LessonPlayer({
             ok: false,
             data: null,
             rawJson: '',
+            durationMs: 0,
+            friendlyMessage: '',
+          },
+        };
+      case 'express_handler':
+        return {
+          type: 'express_handler',
+          code: expressAttempt?.code ?? '',
+          runResult: expressAttempt?.runResult ?? {
+            ok: false,
+            responses: [],
+            logs: [],
             durationMs: 0,
             friendlyMessage: '',
           },
@@ -969,6 +995,24 @@ export function LessonPlayer({
                 disabled={status !== 'idle'}
                 hasExecuted={nosqlAttempt !== null}
                 onResult={(query, result) => setNosqlAttempt({ query, result })}
+              />
+            </Suspense>
+          )}
+
+          {exercise.type === 'express_handler' && (
+            <Suspense
+              fallback={
+                <div className="p-4 rounded-[14px] bg-[var(--bg-surface-muted)] text-xs font-bold text-[var(--text-secondary)]">
+                  Preparando el simulador de Express...
+                </div>
+              }
+            >
+              <ExpressHandlerExerciseView
+                exercise={exercise}
+                disabled={status !== 'idle'}
+                hasExecuted={expressAttempt !== null}
+                passedTests={validation?.passedTests}
+                onResult={(code, runResult) => setExpressAttempt({ code, runResult })}
               />
             </Suspense>
           )}

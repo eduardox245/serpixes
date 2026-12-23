@@ -8,6 +8,7 @@ import {
   Play,
   RotateCcw,
   Send,
+  Server,
   Terminal,
 } from 'lucide-react';
 import { runCode, type CodeRunResult } from '@/core/runners';
@@ -33,8 +34,13 @@ const NoSqlPlayground = lazy(() =>
     default: m.NoSqlPlayground,
   }))
 );
+const ExpressPlayground = lazy(() =>
+  import('@/features/exercises/components/ExpressPlayground').then((m) => ({
+    default: m.ExpressPlayground,
+  }))
+);
 
-type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html' | 'http' | 'nosql';
+type SandboxLang = 'python' | 'javascript' | 'typescript' | 'sql' | 'html' | 'http' | 'nosql' | 'express';
 
 const SANDBOX_LANGS: {
   id: SandboxLang;
@@ -84,6 +90,12 @@ const SANDBOX_LANGS: {
     icon: Database,
     starter: '',
   },
+  {
+    id: 'express',
+    label: 'Express (Mock)',
+    icon: Server,
+    starter: '',
+  },
 ];
 
 export function SandboxView() {
@@ -96,6 +108,7 @@ export function SandboxView() {
     html: SANDBOX_LANGS[4].starter,
     http: '',
     nosql: '',
+    express: '',
   }));
   const [isRunning, setIsRunning] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -175,6 +188,10 @@ export function SandboxView() {
       ) : lang === 'nosql' ? (
         <Suspense fallback={<EditorSkeleton />}>
           <NoSqlPlayground />
+        </Suspense>
+      ) : lang === 'express' ? (
+        <Suspense fallback={<EditorSkeleton />}>
+          <ExpressPlayground />
         </Suspense>
       ) : (
         <>

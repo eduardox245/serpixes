@@ -3,6 +3,7 @@ import { loadAllCourses } from './catalog';
 import { runCode } from '@/core/runners';
 import { MockHttpRunner } from '@/core/runners/mockHttp/mockHttpRunner';
 import { MockNoSqlRunner } from '@/core/runners/mockNoSql/mockNoSqlRunner';
+import { MockExpressRunner } from '@/core/runners/mockExpress/mockExpressRunner';
 import { checkAndTranspileTypeScript } from '@/core/runners/tsTypeChecker';
 import {
   validateLessonClarity,
@@ -344,6 +345,27 @@ describe('Curriculum Content Verification (npm run test:content)', () => {
               result: res,
             };
             nosqlRunner.dispose();
+            break;
+          }
+          case 'express_handler': {
+            const expressRunner = new MockExpressRunner();
+            const reqs = ex.testCases.map((tc) => ({
+              method: tc.request.method,
+              path: tc.request.path,
+              headers: tc.request.headers,
+              body: tc.request.body,
+            }));
+            const runResult = await expressRunner.run(ex.solutionCode, reqs);
+            expect(
+              runResult.ok,
+              `MockExpressRunner failed for ${lesson.id}/${ex.id}: ${runResult.friendlyError}`
+            ).toBe(true);
+            submission = {
+              type: 'express_handler',
+              code: ex.solutionCode,
+              runResult,
+            };
+            expressRunner.dispose();
             break;
           }
         }
