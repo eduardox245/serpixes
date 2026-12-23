@@ -158,4 +158,120 @@ describe('MockExpressRunner (offline Express simulator)', () => {
     expect(result.responses[0].status).toBe(500);
     expect(result.responses[0].rawBody).toContain('sin enviar respuesta');
   });
+
+  it('terminates the Worker on infinite loop without freezing UI and recovers on a fresh Worker', async () => {
+    const originalWorker = globalThis.Worker;
+    const spawnedWorkers: Array<{ terminated: boolean; id: number }> = [];
+
+    class FakeExpressWorker {
+      onmessage: ((ev: MessageEvent) => void) | null = null;
+      onerror: ((ev: ErrorEvent) => void) | null = null;
+      private record: { terminated: boolean; id: number };
+
+      constructor() {
+        this.record = { terminated: false, id: spawnedWorkers.length + 1 };
+        spawnedWorkers.push(this.record);
+      }
+
+      postMessage(msg: { id: number; code: string }) {
+        if (msg.code.includes('while (true)')) {
+          // Simulate hung infinite loop: worker never replies until terminated
+          return;
+        }
+        // Second call on fresh worker responds cleanly
+        setTimeout(() => {
+          if (this.record.terminated) return;
+          this.onmessage?.({
+            data: {
+              id: msg.id,
+              result: {
+                ok: true,
+                responses: [
+                  {
+                    status: 200,
+                    headers: { 'content-type': 'application/json' },
+                    body: { ok: true },
+                    rawBody: '{"ok":true}',
+                    durationMs: 2,
+                  },
+                ],
+                logs: [],
+                durationMs: 2,
+                friendlyMessage: 'Se probaron 1 petición(es).',
+              },
+            },
+          } as MessageEvent);
+        }, 5);
+      }
+
+      terminate() {
+        this.record.terminated = true;
+      }
+    }
+
+    (globalThis as unknown as { Worker: unknown }).Worker = FakeExpressWorker;
+    try {
+      const runner = new MockExpressRunner();
+
+      // 1. Infinite loop times out cleanly and terminates Worker #1
+      const t0 = Date.now();
+      const loopRes = await runner.run('while (true) {}', [{ method: 'GET', path: '/' }], 50);
+      const elapsed = Date.now() - t0;
+
+      expect(loopRes.ok).toBe(false);
+      expect(loopRes.friendlyError).toContain('bucle infinito');
+      expect(elapsed).toBeLessThan(500);
+      expect(spawnedWorkers).toHaveLength(1);
+      expect(spawnedWorkers[0].terminated).toBe(true);
+
+      // 2. Next request spawns a brand-new Worker #2 and succeeds
+      const nextRes = await runner.run(
+        `app.get('/ok', (req, res) => res.json({ ok: true }));`,
+        [{ method: 'GET', path: '/ok' }],
+        500
+      );
+      expect(spawnedWorkers).toHaveLength(2);
+      expect(spawnedWorkers[1].terminated).toBe(false);
+      expect(nextRes.ok).toBe(true);
+      expect(nextRes.responses[0].status).toBe(200);
+      runner.dispose();
+    } finally {
+      (globalThis as unknown as { Worker: unknown }).Worker = originalWorker;
+    }
+  });
+
+  it('disables fetch, XMLHttpRequest, importScripts, and WebSocket inside Worker and engine scope', async () => {
+    const { hardenExpressWorkerScope } = await import('./workers/mockExpress.worker');
+    const fakeSelf: Record<string, unknown> = {
+      fetch: () => 'real-fetch',
+      XMLHttpRequest: class {},
+      importScripts: () => {},
+      WebSocket: class {},
+    };
+    hardenExpressWorkerScope(fakeSelf);
+    expect(fakeSelf.fetch).toBeUndefined();
+    expect(fakeSelf.XMLHttpRequest).toBeUndefined();
+    expect(fakeSelf.importScripts).toBeUndefined();
+    expect(fakeSelf.WebSocket).toBeUndefined();
+
+    const runner = new MockExpressRunner();
+    const res = await runner.run(
+      `app.get('/check', (req, res) => {
+        res.json({
+          fetch: typeof fetch,
+          xhr: typeof XMLHttpRequest,
+          importScripts: typeof importScripts,
+          ws: typeof WebSocket,
+        });
+      });`,
+      [{ method: 'GET', path: '/check' }]
+    );
+    expect(res.ok).toBe(true);
+    expect(res.responses[0].body).toEqual({
+      fetch: 'undefined',
+      xhr: 'undefined',
+      importScripts: 'undefined',
+      ws: 'undefined',
+    });
+  });
 });
