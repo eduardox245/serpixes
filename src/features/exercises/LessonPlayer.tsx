@@ -21,6 +21,7 @@ import type {
   MockHttpRequest,
   MockHttpResponse,
 } from '@/core/runners/mockHttp/mockHttpTypes';
+import type { NoSqlQueryResult } from '@/core/runners/mockNoSql/mockNoSqlTypes';
 import type { Exercise, Lesson } from './schema';
 import {
   validateExercise,
@@ -38,6 +39,11 @@ const InternetInteractiveDemo = lazy(
 const HttpRequestExerciseView = lazy(() =>
   import('./components/HttpRequestExerciseView').then((m) => ({
     default: m.HttpRequestExerciseView,
+  }))
+);
+const NoSqlQueryExerciseView = lazy(() =>
+  import('./components/NoSqlQueryExerciseView').then((m) => ({
+    default: m.NoSqlQueryExerciseView,
   }))
 );
 import { TapFillExerciseView } from './components/TapFillExerciseView';
@@ -149,6 +155,10 @@ export function LessonPlayer({
     request: MockHttpRequest;
     response: MockHttpResponse;
   } | null>(null);
+  const [nosqlAttempt, setNosqlAttempt] = useState<{
+    query: string;
+    result: NoSqlQueryResult;
+  } | null>(null);
 
   // Reset per-exercise state whenever currentIndex changes
   useEffect(() => {
@@ -168,6 +178,7 @@ export function LessonPlayer({
     setMatchedPairs({});
     setProjectChecklist([]);
     setHttpAttempt(null);
+    setNosqlAttempt(null);
     setIdlePeekHint(false);
   }, [currentIndex, lesson.exercises]);
 
@@ -206,6 +217,8 @@ export function LessonPlayer({
         return typedCode.trim().length > 0;
       case 'http_request':
         return httpAttempt !== null;
+      case 'nosql_query':
+        return nosqlAttempt !== null;
     }
   }, [
     exercise,
@@ -217,6 +230,7 @@ export function LessonPlayer({
     typedCode,
     matchedPairs,
     httpAttempt,
+    nosqlAttempt,
   ]);
 
   const buildSubmission = (): ExerciseSubmission => {
@@ -258,6 +272,18 @@ export function LessonPlayer({
             headers: {},
             body: null,
             rawBody: '',
+            durationMs: 0,
+            friendlyMessage: '',
+          },
+        };
+      case 'nosql_query':
+        return {
+          type: 'nosql_query',
+          query: nosqlAttempt?.query ?? '',
+          result: nosqlAttempt?.result ?? {
+            ok: false,
+            data: null,
+            rawJson: '',
             durationMs: 0,
             friendlyMessage: '',
           },
@@ -926,6 +952,23 @@ export function LessonPlayer({
                 disabled={status !== 'idle'}
                 hasSent={httpAttempt !== null}
                 onResult={(request, response) => setHttpAttempt({ request, response })}
+              />
+            </Suspense>
+          )}
+
+          {exercise.type === 'nosql_query' && (
+            <Suspense
+              fallback={
+                <div className="p-4 rounded-[14px] bg-[var(--bg-surface-muted)] text-xs font-bold text-[var(--text-secondary)]">
+                  Preparando el simulador NoSQL local...
+                </div>
+              }
+            >
+              <NoSqlQueryExerciseView
+                exercise={exercise}
+                disabled={status !== 'idle'}
+                hasExecuted={nosqlAttempt !== null}
+                onResult={(query, result) => setNosqlAttempt({ query, result })}
               />
             </Suspense>
           )}

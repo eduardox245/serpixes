@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadAllCourses } from './catalog';
 import { runCode } from '@/core/runners';
 import { MockHttpRunner } from '@/core/runners/mockHttp/mockHttpRunner';
+import { MockNoSqlRunner } from '@/core/runners/mockNoSql/mockNoSqlRunner';
 import { checkAndTranspileTypeScript } from '@/core/runners/tsTypeChecker';
 import {
   validateLessonClarity,
@@ -313,6 +314,22 @@ describe('Curriculum Content Verification (npm run test:content)', () => {
               response,
             };
             mockRunner.dispose();
+            break;
+          }
+          case 'nosql_query': {
+            const nosqlRunner = new MockNoSqlRunner();
+            await nosqlRunner.reset();
+            const res = await nosqlRunner.execute(ex.solutionQuery);
+            expect(
+              res.ok,
+              `MockNoSqlRunner failed for ${lesson.id}/${ex.id}: ${res.friendlyError}`
+            ).toBe(true);
+            submission = {
+              type: 'nosql_query',
+              query: ex.solutionQuery,
+              result: res,
+            };
+            nosqlRunner.dispose();
             break;
           }
         }

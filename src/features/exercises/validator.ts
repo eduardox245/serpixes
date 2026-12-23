@@ -2,6 +2,7 @@ import type {
   MockHttpRequest,
   MockHttpResponse,
 } from '@/core/runners/mockHttp/mockHttpTypes';
+import type { NoSqlQueryResult } from '@/core/runners/mockNoSql/mockNoSqlTypes';
 import type {
   Exercise,
   FindBugExercise,
@@ -9,6 +10,7 @@ import type {
   MatchPairsExercise,
   MiniProjectExercise,
   MultipleChoiceExercise,
+  NoSqlQueryExercise,
   PredictOutputExercise,
   ReorderExercise,
   TapFillExercise,
@@ -24,7 +26,8 @@ export type ExerciseSubmission =
   | { type: 'type_code'; code: string; runnerStdout?: string }
   | { type: 'match_pairs'; matchedPairs: Record<string, string> }
   | { type: 'mini_project'; code: string; checkedItems: number[]; runnerStdout?: string }
-  | { type: 'http_request'; request: MockHttpRequest; response: MockHttpResponse };
+  | { type: 'http_request'; request: MockHttpRequest; response: MockHttpResponse }
+  | { type: 'nosql_query'; query: string; result: NoSqlQueryResult };
 
 export interface TestCheckResult {
   id: string;
@@ -455,6 +458,111 @@ export function validateHttpRequest(
   };
 }
 
+export function validateNoSqlQuery(
+  exercise: NoSqlQueryExercise,
+  query: string,
+  result: NoSqlQueryResult
+): ValidationResult {
+  const fb = exercise.feedbackByFailure;
+
+  if (!result.ok) {
+    return {
+      isCorrect: false,
+      message:
+        fb?.queryError ??
+        result.friendlyError ??
+        'Tu consulta no pudo abrir el archivero. Revisa que empiece con db., las llaves { } y las comillas.',
+    };
+  }
+
+  if (exercise.requiredTokens && exercise.requiredTokens.length > 0) {
+    const compactQuery = query.replace(/\s+/g, '');
+    const missing = exercise.requiredTokens.find(
+      (token) => !compactQuery.includes(token.replace(/\s+/g, ''))
+    );
+    if (missing) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.missingToken ??
+          `Tu consulta corrió, pero le faltó usar "${missing}" para pedirle lo correcto al archivero. ${exercise.feedbackWrong}`,
+      };
+    }
+  }
+
+  if (exercise.expectedExactNumber !== undefined) {
+    if (result.data !== exercise.expectedExactNumber) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.wrongResult ??
+          `El conteo devolvió ${String(result.data)}, pero se esperaba ${exercise.expectedExactNumber}. ${exercise.feedbackWrong}`,
+      };
+    }
+  }
+
+  if (exercise.expectedArrayLength !== undefined) {
+    if (!Array.isArray(result.data) || result.data.length !== exercise.expectedArrayLength) {
+      const actualLen = Array.isArray(result.data) ? result.data.length : 0;
+      return {
+        isCorrect: false,
+        message:
+          fb?.wrongResult ??
+          `Sacaste ${actualLen} ficha(s) del archivero, pero este ejercicio espera exactamente ${exercise.expectedArrayLength}. ${exercise.feedbackWrong}`,
+      };
+    }
+  }
+
+  if (exercise.expectedResultIncludes && exercise.expectedResultIncludes.length > 0) {
+    const rawLower = (result.rawJson || '').toLowerCase();
+    const missing = exercise.expectedResultIncludes.find(
+      (needle) => !rawLower.includes(needle.toLowerCase())
+    );
+    if (missing) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.wrongResult ??
+          `El resultado no contiene "${missing}". Revisa tu filtro o proyección en el archivero. ${exercise.feedbackWrong}`,
+      };
+    }
+  }
+
+  if (exercise.expectedCollectionName) {
+    const colDocs = result.collectionsSnapshot?.[exercise.expectedCollectionName] ?? [];
+    if (
+      exercise.expectedCollectionCount !== undefined &&
+      colDocs.length !== exercise.expectedCollectionCount
+    ) {
+      return {
+        isCorrect: false,
+        message:
+          fb?.wrongCollectionState ??
+          `La carpeta "${exercise.expectedCollectionName}" quedó con ${colDocs.length} ficha(s), pero se esperaban ${exercise.expectedCollectionCount}. ${exercise.feedbackWrong}`,
+      };
+    }
+    if (exercise.expectedCollectionIncludes && exercise.expectedCollectionIncludes.length > 0) {
+      const colJson = JSON.stringify(colDocs).toLowerCase();
+      const missing = exercise.expectedCollectionIncludes.find(
+        (needle) => !colJson.includes(needle.toLowerCase())
+      );
+      if (missing) {
+        return {
+          isCorrect: false,
+          message:
+            fb?.wrongCollectionState ??
+            `En la carpeta "${exercise.expectedCollectionName}" falta el dato esperado "${missing}". ${exercise.feedbackWrong}`,
+        };
+      }
+    }
+  }
+
+  return {
+    isCorrect: true,
+    message: exercise.feedbackCorrect,
+  };
+}
+
 export function validateExercise(
   exercise: Exercise,
   submission: ExerciseSubmission
@@ -500,6 +608,10 @@ export function validateExercise(
     case 'http_request':
       return submission.type === 'http_request'
         ? validateHttpRequest(exercise, submission.request, submission.response)
+        : { isCorrect: false, message: exercise.feedbackWrong };
+    case 'nosql_query':
+      return submission.type === 'nosql_query'
+        ? validateNoSqlQuery(exercise, submission.query, submission.result)
         : { isCorrect: false, message: exercise.feedbackWrong };
   }
 }

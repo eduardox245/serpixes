@@ -8,6 +8,7 @@ export const SupportedLanguageSchema = z.enum([
   'html',
   'css',
   'sql',
+  'nosql',
   'http',
   'java',
   'csharp',
@@ -184,6 +185,28 @@ export const HttpRequestExerciseSchema = BaseExerciseSchema.extend({
   solutionRequest: HttpRequestSpecSchema,
 });
 
+export const NoSqlQueryFeedbackMapSchema = z.object({
+  queryError: z.string().min(5).optional(),
+  missingToken: z.string().min(5).optional(),
+  wrongResult: z.string().min(5).optional(),
+  wrongCollectionState: z.string().min(5).optional(),
+});
+
+export const NoSqlQueryExerciseSchema = BaseExerciseSchema.extend({
+  type: z.literal('nosql_query'),
+  language: z.literal('nosql').default('nosql'),
+  initialQuery: z.string().default('db.productos.find({})'),
+  requiredTokens: z.array(z.string().min(1)).optional(),
+  expectedResultIncludes: z.array(z.string().min(1)).optional(),
+  expectedArrayLength: z.number().int().min(0).optional(),
+  expectedExactNumber: z.number().optional(),
+  expectedCollectionName: z.string().min(1).optional(),
+  expectedCollectionCount: z.number().int().min(0).optional(),
+  expectedCollectionIncludes: z.array(z.string().min(1)).optional(),
+  feedbackByFailure: NoSqlQueryFeedbackMapSchema.optional(),
+  solutionQuery: z.string().min(5),
+});
+
 export const ExerciseSchema = z.discriminatedUnion('type', [
   TapFillExerciseSchema,
   MultipleChoiceExerciseSchema,
@@ -194,6 +217,7 @@ export const ExerciseSchema = z.discriminatedUnion('type', [
   MatchPairsExerciseSchema,
   MiniProjectExerciseSchema,
   HttpRequestExerciseSchema,
+  NoSqlQueryExerciseSchema,
 ]);
 
 export type Exercise = z.infer<typeof ExerciseSchema>;
@@ -206,6 +230,7 @@ export type TypeCodeExercise = z.infer<typeof TypeCodeExerciseSchema>;
 export type MatchPairsExercise = z.infer<typeof MatchPairsExerciseSchema>;
 export type MiniProjectExercise = z.infer<typeof MiniProjectExerciseSchema>;
 export type HttpRequestExercise = z.infer<typeof HttpRequestExerciseSchema>;
+export type NoSqlQueryExercise = z.infer<typeof NoSqlQueryExerciseSchema>;
 
 export const SlowMoStepSchema = z.object({
   lineIndex: z.number().int().min(0),
