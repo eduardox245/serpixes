@@ -333,7 +333,7 @@ export function AchievementUnlockModal({
 
               {/* Byte celebrating inside the exclusive card (untouched Mascot component) */}
               <div className="relative z-10 flex items-center justify-center">
-                <Mascot mood="celebrate" size={136} />
+                <Mascot mood="celebrating" size={136} />
               </div>
 
               {/* Skewed Nameplate */}

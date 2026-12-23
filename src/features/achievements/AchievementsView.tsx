@@ -133,7 +133,7 @@ export function AchievementsView() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-dashed border-[#C7B9A5] dark:border-[#3A344B]">
             <div>
               <h1 className="text-2xl font-black text-[#1D1A26] dark:text-[#FFFDF6] tracking-tight">
-                Logros y Tarjetas de Byte
+                Logros
               </h1>
               <p className="text-xs font-semibold text-[#5A5268] dark:text-[#B9B2CA] mt-0.5">
                 Cada logro desbloquea su emblema, su anuncio de voz y una tarjeta exclusiva para tu Perfil.

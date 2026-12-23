@@ -389,7 +389,7 @@ export function LearningPathView({
                       disabled={isLocked}
                       onClick={() => {
                         setGuideUnit(null);
-                        onStartLesson(l, isDone);
+                        onStartLesson?.(l, isDone);
                       }}
                       className={`w-full text-left rounded-xl px-3.5 py-2.5 border-2 flex items-center gap-3 transition-transform ${
                         isCurrent
@@ -460,7 +460,7 @@ export function LearningPathView({
                   type="button"
                   onClick={() => {
                     setGuideUnit(null);
-                    onStartLesson(nextLesson, allDone);
+                    onStartLesson?.(nextLesson, allDone);
                   }}
                   className="w-full min-h-[48px] rounded-xl bg-[#E85A47] hover:bg-[#d94d3b] text-[#FFFDF6] border-2 border-[#1D1A26] shadow-[4px_4px_0_#1D1A26] active:translate-y-0.5 font-black text-sm uppercase tracking-wider cursor-pointer"
                 >
