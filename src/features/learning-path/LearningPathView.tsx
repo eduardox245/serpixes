@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Clock, Play, Sparkles, X } from 'lucide-react';
+import { Check, ChevronDown, Clock, Lock, Play, Sparkles, Star, X } from 'lucide-react';
 import {
   getCourseById,
   getCourseConfigById,
@@ -341,34 +341,135 @@ export function LearningPathView({
         )}
       </Modal>
 
-      {/* UNIT GUIDE MODAL ("Guía") */}
+      {/* UNIT GUIDE MODAL ("Guía" — Dirección K) */}
       <Modal
         open={Boolean(guideUnit)}
         onClose={() => setGuideUnit(null)}
         title={guideUnit ? `Guía · ${guideUnit.title}` : ''}
       >
-        {guideUnit && (
-          <div className="space-y-4">
-            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              {guideUnit.description}
-            </p>
-            <div className="space-y-2.5">
-              {guideUnit.lessons.map((l, i) => (
-                <div
-                  key={l.id}
-                  className="rounded-[14px] bg-[var(--bg-surface-muted)] px-4 py-3 space-y-0.5"
-                >
-                  <p className="font-display text-sm font-extrabold text-[var(--text-primary)]">
-                    {i + 1}. {l.title}
-                  </p>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    {l.subtitle}
+        {guideUnit && (() => {
+          const totalMin = guideUnit.lessons.reduce((acc, l) => acc + (l.estimatedMinutes ?? 4), 0);
+          const nextLesson =
+            guideUnit.lessons.find((l) => !completedLessons[l.id]) ?? guideUnit.lessons[0];
+          const allDone = guideUnit.lessons.every((l) => Boolean(completedLessons[l.id]));
+          const summaryPoints = guideUnit.lessons.slice(0, 3).map((l) => l.title);
+
+          return (
+            <div className="space-y-4">
+              <div className="rounded-xl bg-[#E6F7EE] dark:bg-[#192B24] border-2 border-[#1D1A26] dark:border-[#38D996]/40 p-3.5 flex items-center gap-3.5">
+                <div className="rounded-xl bg-[#FFFDF6] dark:bg-[#232030] border-2 border-[#1D1A26] dark:border-[#FAF6EE]/25 p-1 shadow-[2px_2px_0_#1D1A26] shrink-0">
+                  <Mascot mood="greeting" size={62} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#11744F] dark:text-[#6EE7B7]">
+                      Nota de campo
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#1D1A26] text-[#FFFDF6] text-[10px] font-black">
+                      {guideUnit.lessons.length} lecciones · {totalMin} min
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm font-semibold text-[#2A2438] dark:text-[#E5DFF2] mt-1 leading-snug">
+                    {guideUnit.description}
                   </p>
                 </div>
-              ))}
+              </div>
+
+              <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+                {guideUnit.lessons.map((l, i) => {
+                  const rec = completedLessons[l.id];
+                  const isDone = Boolean(rec);
+                  const isCurrent = nextLesson?.id === l.id && !allDone;
+                  const isLocked = !isDone && !isCurrent;
+
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      disabled={isLocked}
+                      onClick={() => {
+                        setGuideUnit(null);
+                        onStartLesson(l, isDone);
+                      }}
+                      className={`w-full text-left rounded-xl px-3.5 py-2.5 border-2 flex items-center gap-3 transition-transform ${
+                        isCurrent
+                          ? 'bg-[#FFEAE5] dark:bg-[#352124] border-[#1D1A26] dark:border-[#FF6B57] shadow-[3px_3px_0_#1D1A26] cursor-pointer'
+                          : isDone
+                          ? 'bg-[#FFFDF6] dark:bg-[#221E2E] border-[#1D1A26]/70 dark:border-[#38D996]/40 cursor-pointer'
+                          : 'bg-[#F4EFE4] dark:bg-[#1B1824] border-dashed border-[#1D1A26]/35 dark:border-[#49425E] opacity-65 cursor-not-allowed'
+                      }`}
+                    >
+                      <div
+                        className={`w-8 h-8 rounded-lg border-2 border-[#1D1A26] flex items-center justify-center shrink-0 ${
+                          isDone
+                            ? 'bg-[#1AA36B] text-white'
+                            : isCurrent
+                            ? 'bg-[#E85A47] text-white'
+                            : 'bg-[#E4DAC7] dark:bg-[#2C273B] text-[#1D1A26] dark:text-[#9D95B0]'
+                        }`}
+                      >
+                        {isDone ? (
+                          <Check className="w-4 h-4 stroke-[3]" />
+                        ) : isCurrent ? (
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        ) : (
+                          <Lock className="w-3.5 h-3.5" />
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-black text-[#1D1A26] dark:text-[#FFFDF6] truncate">
+                          {i + 1}. {l.title}
+                        </p>
+                        <p className="text-[11px] font-semibold text-[#554E63] dark:text-[#B4ACC9] truncate">
+                          {l.estimatedMinutes ?? 4} min · {l.subtitle}
+                        </p>
+                      </div>
+
+                      {isDone ? (
+                        <div className="flex items-center gap-0.5 shrink-0" aria-label="Completada">
+                          <Star className="w-3.5 h-3.5 text-[#E49B24] fill-[#E49B24]" />
+                          <Star className="w-3.5 h-3.5 text-[#E49B24] fill-[#E49B24]" />
+                          {rec?.masteryLevel === 2 && (
+                            <Star className="w-3.5 h-3.5 text-[#E49B24] fill-[#E49B24]" />
+                          )}
+                        </div>
+                      ) : isCurrent ? (
+                        <span className="px-2 py-0.5 rounded bg-[#1D1A26] text-[#F6CE6B] text-[10px] font-black uppercase shrink-0">
+                          Activa
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl bg-[#FAF4E6] dark:bg-[#221E2E] border-2 border-dashed border-[#1D1A26]/40 dark:border-[#49425E] px-3.5 py-2.5">
+                <p className="text-[10px] font-black uppercase tracking-wider text-[#554E63] dark:text-[#B4ACC9] mb-1">
+                  Lo que dominarás
+                </p>
+                <ul className="text-xs font-bold text-[#1D1A26] dark:text-[#EAE4F5] space-y-0.5">
+                  {summaryPoints.map((pt, idx) => (
+                    <li key={idx}>• {pt}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {nextLesson && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGuideUnit(null);
+                    onStartLesson(nextLesson, allDone);
+                  }}
+                  className="w-full min-h-[48px] rounded-xl bg-[#E85A47] hover:bg-[#d94d3b] text-[#FFFDF6] border-2 border-[#1D1A26] shadow-[4px_4px_0_#1D1A26] active:translate-y-0.5 font-black text-sm uppercase tracking-wider cursor-pointer"
+                >
+                  {allDone ? 'Repasar unidad' : `Continuar · ${nextLesson.title}`}
+                </button>
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
 
       {/* CHEST / MILESTONE REWARD MODAL */}
