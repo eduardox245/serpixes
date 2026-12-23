@@ -178,6 +178,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Abramos la recepción de tu servidor Express!',
     worldTone: '#15803D',
   },
+  'auth-seguridad': {
+    coverBg: '#C83333',
+    coverDepth: '#8F1F1F',
+    spineBg: '#A92828',
+    accentLight: '#FECACA',
+    badgeText: '#FFFFFF',
+    level: 'Intermedio',
+    badge: 'Nuevo',
+    byteGreeting: '¡Protejamos accesos, datos y claves en capas!',
+    worldTone: '#C83333',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -496,6 +507,41 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
           <path d="M64 77 V85 M50 85 H78" stroke="#FAF5EC" strokeWidth="2.4" strokeLinecap="round" />
           <circle cx="50" cy="85" r="3" fill={accent} />
           <circle cx="78" cy="85" r="3" fill={accent} />
+        </g>
+      );
+
+    case 'auth-seguridad':
+      // Original ceramic defensive shield + padlock keyhole (zero third-party logos)
+      return (
+        <g>
+          <path
+            d="M64 38 L86 47 V63 C86 76 76.5 85.5 64 90 C51.5 85.5 42 76 42 63 V47 L64 38 Z"
+            fill="#FAF5EC"
+            fillOpacity="0.18"
+            stroke="#FAF5EC"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M57 60 V55 C57 51.2 60.1 48 64 48 C67.9 48 71 51.2 71 55 V60"
+            stroke={accent}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <rect
+            x="53"
+            y="60"
+            width="22"
+            height="16"
+            rx="4"
+            fill="#FAF5EC"
+            fillOpacity="0.25"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+          />
+          <circle cx="64" cy="67" r="2.6" fill={accent} />
+          <line x1="64" y1="69.5" x2="64" y2="73" stroke={accent} strokeWidth="2.2" strokeLinecap="round" />
         </g>
       );
 

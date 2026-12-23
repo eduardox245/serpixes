@@ -95,6 +95,8 @@ const UNIT_LOADERS: Record<string, () => Promise<Unit[]>> = {
   typescript: async () => (await import('./typescript/units')).TYPESCRIPT_UNITS,
   'node-express': async () => (await import('./node-express/units')).NODE_EXPRESS_UNITS,
   'apis-rest': async () => (await import('./apis-rest/units')).APIS_REST_UNITS,
+  'auth-seguridad': async () =>
+    (await import('./auth-seguridad/units')).AUTH_SEGURIDAD_UNITS,
   sql: async () => (await import('./sql/units')).SQL_UNITS,
   nosql: async () => (await import('./nosql/units')).NOSQL_UNITS,
   'ia-principiantes': async () =>

@@ -11,11 +11,11 @@ export const COURSE_CONFIG: CourseConfig = {
   "icon": "lock",
   "regionId": "selva",
   "order": 11,
-  "status": "proximamente",
+  "status": "disponible",
   "prerequisites": [
     "apis-rest"
   ],
-  "isGuidedOnly": true,
+  "isGuidedOnly": false,
   "track": "backend",
   "language": "http",
   "lessonCountHint": 12,

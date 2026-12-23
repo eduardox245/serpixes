@@ -160,37 +160,37 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
         id: 'sec-u1-l1-ex4',
         type: 'http_request',
         language: 'http',
-        prompt: 'Envía un `GET /api/admin/resumen` sin cabecera de autorización para comprobar el `401` del servidor simulado.',
+        prompt: 'Envía un `GET /api/admin/caja` sin cabecera de autorización para comprobar el `401` del servidor simulado.',
         initialMethod: 'GET',
-        initialPath: '/api/admin/resumen',
+        initialPath: '/api/admin/caja',
         expectedMethod: 'GET',
-        expectedPath: '/api/admin/resumen',
+        expectedPath: '/api/admin/caja',
         expectedStatus: 401,
-        solutionRequest: { method: 'GET', path: '/api/admin/resumen' },
+        solutionRequest: { method: 'GET', path: '/api/admin/caja' },
         hints: [
-          'Deja el método en `GET` y la ruta en `/api/admin/resumen`.',
+          'Deja el método en `GET` y la ruta en `/api/admin/caja`.',
           'No agregues ninguna cabecera y pulsa "Enviar".',
           'Verifica el código `401` y pulsa "Comprobar".',
         ],
         feedbackCorrect: '¡Exacto! Sin credencial, la puerta responde `401` antes de revisar permisos.',
-        feedbackWrong: 'Envía `GET /api/admin/resumen` sin cabecera para observar el `401`.',
+        feedbackWrong: 'Envía `GET /api/admin/caja` sin cabecera para observar el `401`.',
         xp: 15,
       },
       {
         id: 'sec-u1-l1-ex5',
         type: 'http_request',
         language: 'http',
-        prompt: 'Ahora envía `GET /api/admin/resumen` con la cabecera `Authorization: Bearer serpixes-demo-token` (usuario normal) para comprobar el `403`.',
+        prompt: 'Ahora envía `GET /api/admin/caja` con la cabecera `Authorization: Bearer serpixes-demo-token` (usuario normal) para comprobar el `403`.',
         initialMethod: 'GET',
-        initialPath: '/api/admin/resumen',
+        initialPath: '/api/admin/caja',
         initialHeaders: { Authorization: 'Bearer serpixes-demo-token' },
         expectedMethod: 'GET',
-        expectedPath: '/api/admin/resumen',
+        expectedPath: '/api/admin/caja',
         requiredHeaders: { Authorization: 'Bearer serpixes-demo-token' },
         expectedStatus: 403,
         solutionRequest: {
           method: 'GET',
-          path: '/api/admin/resumen',
+          path: '/api/admin/caja',
           headers: { Authorization: 'Bearer serpixes-demo-token' },
         },
         hints: [
@@ -199,7 +199,7 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
           'Pulsa "Comprobar".',
         ],
         feedbackCorrect: '¡Perfecto! El servidor te reconoció, pero negó el acceso administrativo con `403`.',
-        feedbackWrong: 'Envía `GET /api/admin/resumen` con `Authorization: Bearer serpixes-demo-token`.',
+        feedbackWrong: 'Envía `GET /api/admin/caja` con `Authorization: Bearer serpixes-demo-token`.',
         xp: 15,
       },
       {
@@ -308,15 +308,15 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
     unitId: 'sec-u1',
     order: 2,
     title: 'Contraseñas: hash, sal y buenos hábitos',
-    subtitle: 'Por qué nunca guardar claves en texto plano y qué algoritmos usar hoy.',
+    subtitle: 'Por qué nunca guardar claves en texto plano y qué métodos usar hoy.',
     gancho:
-      'Si alguien roba la base de datos de tu tienda y las contraseñas están escritas tal cual, podrá entrar a todas las cuentas.',
+      'Si roban tu base de datos y las claves están tal cual, entrarán a todas las cuentas.',
     paraQue:
       'Sirve para guardar contraseñas de forma irreversible y aconsejar hábitos modernos a tus usuarios.',
     conceptAnalogy:
-      'El hash es una licuadora irreversible: convierte la fruta en jugo, pero del jugo no vuelves a sacar la fruta. La sal es una pizca distinta en cada vaso.',
+      'El hash es una licuadora irreversible: del jugo no vuelves a sacar la fruta. La sal es una pizca distinta en cada vaso.',
     dondeDejaDeParecerse:
-      'Ojo: para contraseñas usa algoritmos lentos diseñados para eso (`bcrypt`, `scrypt` o `Argon2`). Nunca uses `MD5` ni `SHA` simple; son demasiado rápidos.',
+      'Ojo: para contraseñas usa métodos lentos hechos para eso (`bcrypt`, `scrypt` o `Argon2`). Nunca uses `MD5` ni `SHA` simple.',
     analogiaAlternativa:
       'Sin sal, dos clientes con la misma clave tendrían el mismo jugo. Con sal única por usuario, dos claves iguales producen resultados distintos.',
     contextoLocal: 'Proteger las cuentas de clientes en una tienda de barrio',
@@ -351,6 +351,11 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
         term: 'Hash',
         simpleDefinition: 'Huella digital irreversible de un texto; del resultado no puedes reconstruir la entrada original.',
         example: 'Argon2 / bcrypt generan hashes seguros para contraseñas.',
+      },
+      {
+        term: 'algoritmo',
+        simpleDefinition: 'Serie fija de pasos matemáticos usados para transformar datos, como `Argon2` o `bcrypt`.',
+        example: 'Argon2 es un algoritmo seguro para contraseñas.',
       },
       {
         term: 'Sal (salt)',
@@ -435,7 +440,7 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'sec-u1-l2-ex3',
         type: 'multiple_choice',
-        prompt: 'Según las prácticas modernas de seguridad, ¿qué hábito conviene recomendar a los usuarios?',
+        prompt: '¿Qué combinación de hábitos recomiendan las guías actuales para contraseñas de usuarios?',
         options: [
           {
             id: 'a',
@@ -603,7 +608,7 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
     dondeDejaDeParecerse:
       'Ojo: una cookie sin candados puede ser leída por scripts o viajar sin cifrar. Por eso se activan `HttpOnly`, `Secure` y `SameSite` sobre HTTPS.',
     analogiaAlternativa:
-      '`HttpOnly` guarda el ticket en un sobre cerrado que JavaScript no puede abrir; `Secure` exige viajar solo por túnel cifrado (HTTPS).',
+      '`HttpOnly` guarda el ticket en un sobre que JavaScript no abre. `Secure` exige viajar solo por HTTPS.',
     contextoLocal: 'Mantener la sesión de un cliente comprando en la bodega online',
     ejemploComentado: {
       title: 'Cabecera Set-Cookie con los tres candados',
@@ -877,13 +882,13 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
     gancho:
       'Una pulsera de concierto lleva impreso tu nombre y un sello oficial. Cualquiera puede leer tu nombre, pero si la tachas se nota el fraude.',
     paraQue:
-      'Sirve para entender qué protege la firma de un token y por qué nunca debes meter secretos dentro de su cuerpo.',
+      'Sirve para entender qué protege la firma de un token. Así evitas meter secretos en su cuerpo.',
     conceptAnalogy:
-      'Una sesión es un ticket numerado en guardarropa. Un token firmado (JWT) es una pulsera sellada con tres partes: cabecera, datos legibles y firma.',
+      'Una sesión es un ticket en guardarropa. Un token firmado (JWT) es una pulsera sellada con cabecera, datos legibles y firma.',
     dondeDejaDeParecerse:
-      'Ojo: el cuerpo de un JWT está codificado en Base64url, NO cifrado. Cualquiera puede leerlo, pero si cambia `"cliente"` por `"admin"`, la firma deja de coincidir.',
+      'Ojo: el cuerpo de un JWT está codificado en Base64url, NO cifrado. Cualquiera lo lee, pero cambiarlo rompe la firma.',
     analogiaAlternativa:
-      'Dónde guardar el token tiene pros y riesgos: cookie `HttpOnly` reduce robo por scripts pero exige cuidar `SameSite`; `localStorage` es simple pero un script podría leerlo; memoria dura solo mientras la pestaña está abierta.',
+      'Guardar el token tiene pros y riesgos. Cookie `HttpOnly` evita lectura JS; `localStorage` es simple pero legible; memoria se borra al recargar.',
     contextoLocal: 'Validar una pulsera digital de acceso en la app de la bodega',
     ejemploComentado: {
       title: 'Las 3 partes de un token firmado (separadas por punto)',
@@ -1150,13 +1155,13 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
     title: 'Límite de intentos (429)',
     subtitle: 'Frena pruebas automáticas de contraseñas con `429 Too Many Requests` y `Retry-After`.',
     gancho:
-      'Si alguien intenta 500 contraseñas por minuto en la puerta de tu app, necesitas poner una pausa automática antes de que siga probando.',
+      'Si alguien prueba 500 contraseñas por minuto en tu puerta, necesitas poner una pausa automática.',
     paraQue:
-      'Sirve para frenar ataques de fuerza bruta y evitar que un cliente sature tu servidor.',
+      'Sirve para frenar ataques de fuerza bruta y evitar saturar tu servidor.',
     conceptAnalogy:
-      'El límite de intentos (rate limit) es un torniquete en la entrada: deja pasar 5 visitas por minuto y, si insistes, te muestra un cartel de "espera 5 segundos" (`429`).',
+      'El límite de intentos es un torniquete en la entrada. Si insistes demasiado, muestra un cartel de pausa (`429`).',
     dondeDejaDeParecerse:
-      'Ojo: el límite de intentos reduce mucho la fuerza bruta, pero siempre se combina con contraseñas fuertes y 2FA (defensa en capas).',
+      'Ojo: el límite de intentos frena la fuerza bruta. Combínalo siempre con contraseñas largas y 2FA.',
     analogiaAlternativa:
       'Es igual que un cajero automático que bloquea temporalmente tras varios PIN incorrectos.',
     contextoLocal: 'Limitar intentos de inicio de sesión en la app de la bodega',
@@ -1370,7 +1375,7 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
       {
         id: 'sec-u1-l5-ex7',
         type: 'multiple_choice',
-        prompt: '¿Qué ruta de una app necesita límite de intentos con mayor prioridad?',
+        prompt: '¿Cuál de estas rutas recibe intentos de contraseñas y debe protegerse con límite de intentos (`429`)?',
         options: [
           {
             id: 'a',
@@ -1498,17 +1503,17 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
         id: 'sec-u1-l6-ex1',
         type: 'http_request',
         language: 'http',
-        prompt: 'Paso 1: verifica en el simulador que `GET /api/admin/resumen` con `Authorization: Bearer serpixes-demo-token` responde `403`.',
+        prompt: 'Paso 1: verifica en el simulador que `GET /api/admin/caja` con `Authorization: Bearer serpixes-demo-token` responde `403`.',
         initialMethod: 'GET',
-        initialPath: '/api/admin/resumen',
+        initialPath: '/api/admin/caja',
         initialHeaders: { Authorization: 'Bearer serpixes-demo-token' },
         expectedMethod: 'GET',
-        expectedPath: '/api/admin/resumen',
+        expectedPath: '/api/admin/caja',
         requiredHeaders: { Authorization: 'Bearer serpixes-demo-token' },
         expectedStatus: 403,
         solutionRequest: {
           method: 'GET',
-          path: '/api/admin/resumen',
+          path: '/api/admin/caja',
           headers: { Authorization: 'Bearer serpixes-demo-token' },
         },
         hints: [
@@ -1517,7 +1522,7 @@ export const AUTH_SEGURIDAD_UNIT1_LESSONS: Lesson[] = [
           'Pulsa "Comprobar".',
         ],
         feedbackCorrect: '¡Paso 1 verificado! El panel admin rechaza roles sin permiso con `403`.',
-        feedbackWrong: 'Envía `GET /api/admin/resumen` con la cabecera de demostración.',
+        feedbackWrong: 'Envía `GET /api/admin/caja` con la cabecera de demostración.',
         xp: 15,
       },
       {
