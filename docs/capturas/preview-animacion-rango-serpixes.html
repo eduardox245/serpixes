@@ -261,22 +261,90 @@ const TIERS = {
   bronze: {
     c1:'#F97316', c2:'#5A1D06', cLight:'#FED7AA', cGlow:'rgba(249,115,22,0.6)',
     title:'BRONCE · RACHA 7 DÍAS', voice:'¡Bronce! ¡Racha de siete días!', cardTitle:'¡Nueva Tarjeta de Perfil BRONCE!', tag:'RACHA 7 DÍAS', xp:150, sym:'🔥',
-    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><path d="M100 14L174 48v50c0 44-32 76-74 90C58 174 26 142 26 98V48L100 14z" fill="#EA580C" stroke="#120E1C" stroke-width="8"/><path d="M100 28L160 56v42c0 35-25 61-60 73-35-12-60-38-60-73V56L100 28z" fill="#FDBA74" stroke="#120E1C" stroke-width="4"/><path d="M102 52s26 22 26 44c0 16-12 28-28 28s-28-12-28-28c0-10 6-19 12-24 0 8 5 12 10 13-1-12 2-23 8-33z" fill="#EA580C" stroke="#120E1C" stroke-width="5"/></svg>`
+    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 260 240" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.65));">
+    <defs>
+      <linearGradient id="brWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFDE7D"/><stop offset="50%" stop-color="#FF7A24"/><stop offset="100%" stop-color="#B82D08"/></linearGradient>
+      <linearGradient id="brCore" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFB347"/><stop offset="60%" stop-color="#EA580C"/><stop offset="100%" stop-color="#9A2506"/></linearGradient>
+    </defs>
+    <!-- Back Flame Wings -->
+    <path d="M130 34 C95 16 56 26 24 62 C44 68 48 86 20 112 C48 118 62 138 42 168 C78 176 106 168 130 198 C154 168 182 176 218 168 C198 138 212 118 240 112 C212 86 216 68 236 62 C204 26 165 16 130 34 Z" fill="url(#brWing)" stroke="#120E1C" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M130 50 C102 36 70 46 48 72 C62 80 62 98 44 114 C68 122 76 138 64 154 C92 158 112 154 130 178 C148 154 168 158 196 154 C184 138 192 122 216 114 C198 98 198 80 212 72 C190 46 158 36 130 50 Z" fill="#FF9E3D" opacity="0.55"/>
+    <!-- Chiseled Shield Core -->
+    <path d="M130 36 L194 64 L184 152 L130 198 L76 152 L66 64 Z" fill="url(#brCore)" stroke="#120E1C" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Bold Cel Highlight -->
+    <path d="M130 48 L182 71 L176 108 C150 96 110 96 84 108 L78 71 Z" fill="#FFE6A3" opacity="0.45"/>
+    <!-- Inner Sculpted Flame -->
+    <path d="M134 62 C134 62 170 92 170 128 C170 152 152 170 130 170 C108 170 90 152 90 128 C90 109 100 94 112 85 C110 101 119 108 126 110 C122 92 126 75 134 62 Z" fill="#FFF7D6" stroke="#120E1C" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M131 108 C131 108 150 123 150 140 C150 152 141 160 130 160 C119 160 110 152 110 140 C110 129 118 118 131 108 Z" fill="#FF6B2B"/>
+  </svg>`
   },
   silver: {
     c1:'#2563EB', c2:'#0B1E4A', cLight:'#BAE6FD', cGlow:'rgba(59,130,246,0.65)',
     title:'PLATA · REST API', voice:'¡Plata! ¡Arquitecto REST!', cardTitle:'¡Nueva Tarjeta de Perfil PLATA!', tag:'ARQUITECTO REST', xp:250, sym:'{}',
-    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><rect x="22" y="22" width="156" height="156" rx="34" fill="#60A5FA" stroke="#120E1C" stroke-width="8"/><rect x="36" y="36" width="128" height="128" rx="22" fill="#0F1B33" stroke="#E0F2FE" stroke-width="4"/><text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-family="Consolas,monospace" font-size="58" font-weight="900">{ }</text><text x="100" y="142" text-anchor="middle" fill="#38BDF8" font-family="Consolas,monospace" font-size="20" font-weight="900">200 OK</text></svg>`
+    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 260 240" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.65));">
+    <defs>
+      <linearGradient id="svWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="55%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+      <linearGradient id="svCore" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="40%" stop-color="#93C5FD"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    </defs>
+    <!-- Dramatic Symmetrical Lightning Wings -->
+    <path d="M130 30 L82 14 L52 46 L16 38 L38 88 L12 114 L54 140 L40 178 L98 168 L130 206 L162 168 L220 178 L206 140 L248 114 L222 88 L244 38 L208 46 L178 14 Z" fill="url(#svWing)" stroke="#120E1C" stroke-width="9" stroke-linejoin="round"/>
+    <!-- Inner Electric Trim -->
+    <path d="M130 48 L88 36 L66 64 L40 62 L58 96 L38 116 L70 134 L62 158 L104 152 L130 184 L156 152 L198 158 L190 134 L222 116 L202 96 L220 62 L194 64 L172 36 Z" fill="#E0F2FE" opacity="0.5"/>
+    <!-- Heavy Armored Emblem Body -->
+    <path d="M130 34 L196 68 L186 158 L130 202 L74 158 L64 68 Z" fill="url(#svCore)" stroke="#120E1C" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M130 50 L180 76 L172 148 L130 182 L88 148 L80 76 Z" fill="#0F1B38" stroke="#E0F2FE" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Bold Gloss Slash -->
+    <path d="M84 78 L130 54 L176 78 L172 104 L88 104 Z" fill="#38BDF8" opacity="0.22"/>
+    <!-- Chunky Glowing Code Brackets & Bolt -->
+    <path d="M112 92 L92 116 L112 140" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M148 92 L168 116 L148 140" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="135,84 118,120 131,120 125,150 144,112 131,112" fill="#38BDF8" stroke="#120E1C" stroke-width="3.5" stroke-linejoin="round"/>
+  </svg>`
   },
   gold: {
     c1:'#F59E0B', c2:'#5E3004', cLight:'#FEF08A', cGlow:'rgba(255,214,68,0.68)',
     title:'ORO · PYTHON', voice:'¡Oro! ¡Maestro Python!', cardTitle:'¡Nueva Tarjeta de Perfil ORO!', tag:'MAESTRO PYTHON', xp:400, sym:'>_',
-    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><polygon points="100,12 180,56 180,144 100,188 20,144 20,56" fill="#FFD23F" stroke="#120E1C" stroke-width="8"/><polygon points="100,28 164,63 164,137 100,172 36,137 36,63" fill="#1C1729" stroke="#FEF08A" stroke-width="4"/><path d="M66 80l28 20-28 20" fill="none" stroke="#FFD644" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><line x1="102" y1="120" x2="136" y2="120" stroke="#38E8A5" stroke-width="11" stroke-linecap="round"/></svg>`
+    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 260 240" style="filter:drop-shadow(0 12px 26px rgba(0,0,0,0.68));">
+    <defs>
+      <linearGradient id="gdAura" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="40%" stop-color="#FFD23F"/><stop offset="100%" stop-color="#C2590A"/></linearGradient>
+      <linearGradient id="gdMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF7C2"/><stop offset="45%" stop-color="#F5B724"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    </defs>
+    <!-- Golden Flame & Wing Crest -->
+    <path d="M130 8 L156 44 L212 24 L204 72 L248 94 L212 132 L232 174 L178 176 L130 222 L82 176 L28 174 L48 132 L12 94 L56 72 L48 24 L104 44 Z" fill="url(#gdAura)" stroke="#120E1C" stroke-width="9" stroke-linejoin="round"/>
+    <!-- 3 Crown Spikes on Top -->
+    <polygon points="130,12 148,54 112,54" fill="#FFF7C2" stroke="#120E1C" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="80,26 106,58 76,68" fill="#FFD23F" stroke="#120E1C" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="180,26 184,68 154,58" fill="#FFD23F" stroke="#120E1C" stroke-width="7" stroke-linejoin="round"/>
+    <!-- Heavy Faceted Hex Crest -->
+    <polygon points="130,44 198,80 198,158 130,198 62,158 62,80" fill="url(#gdMetal)" stroke="#120E1C" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="130,60 182,88 182,150 130,180 78,150 78,88" fill="#1B1528" stroke="#FFF7C2" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Glossy Cel Reflection -->
+    <polygon points="130,60 182,88 182,112 78,112 78,88" fill="#FFD23F" opacity="0.22"/>
+    <!-- Chunky Glowing Terminal Prompt -->
+    <path d="M96 100 L126 120 L96 140" fill="none" stroke="#FFD644" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="134" y1="140" x2="164" y2="140" stroke="#38E8A5" stroke-width="13" stroke-linecap="round"/>
+  </svg>`
   },
   diamond: {
     c1:'#10B981', c2:'#063628', cLight:'#A7F3D0', cGlow:'rgba(56,232,165,0.68)',
     title:'DIAMANTE · NOSQL', voice:'¡Diamante! ¡Maestro NoSQL!', cardTitle:'¡Nueva Tarjeta de Perfil DIAMANTE!', tag:'MAESTRO NOSQL', xp:500, sym:'DB',
-    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><polygon points="100,10 176,58 158,158 100,190 42,158 24,58" fill="#34D399" stroke="#120E1C" stroke-width="8"/><polygon points="100,28 158,66 144,146 100,170 56,146 42,66" fill="#0B221B" stroke="#D1FAE5" stroke-width="4"/><ellipse cx="100" cy="76" rx="34" ry="12" fill="rgba(52,211,153,0.25)" stroke="#A7F3D0" stroke-width="5.5"/><path d="M66 76v24c0 6.6 15.2 12 34 12s34-5.4 34-12V76M66 100v24c0 6.6 15.2 12 34 12s34-5.4 34-12v-24" fill="none" stroke="#34D399" stroke-width="5.5"/></svg>`
+    svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 260 240" style="filter:drop-shadow(0 12px 26px rgba(0,0,0,0.68));">
+    <defs>
+      <linearGradient id="dmWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ECFEFF"/><stop offset="45%" stop-color="#34D399"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+      <linearGradient id="dmFacet" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E0FFF4"/><stop offset="45%" stop-color="#10B981"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
+    </defs>
+    <!-- Sharp Crystal Wings / Horns -->
+    <path d="M130 22 L92 10 L76 48 L24 22 L42 78 L10 98 L54 134 L34 176 L92 174 L130 222 L168 174 L226 176 L206 134 L250 98 L218 78 L236 22 L184 48 L168 10 Z" fill="url(#dmWing)" stroke="#120E1C" stroke-width="9" stroke-linejoin="round"/>
+    <!-- Faceted Diamond Prism Body -->
+    <polygon points="130,28 202,74 184,166 130,206 76,166 58,74" fill="url(#dmFacet)" stroke="#120E1C" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Crystal Facet Planes -->
+    <polygon points="130,28 202,74 130,96 58,74" fill="#D1FAE5" opacity="0.55"/>
+    <polygon points="130,48 184,82 170,156 130,186 90,156 76,82" fill="#07221A" stroke="#A7F3D0" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Bold Glowing Stacked Data Cylinder -->
+    <ellipse cx="130" cy="96" rx="34" ry="12" fill="#34D399" stroke="#E0FFF4" stroke-width="4.5"/>
+    <path d="M96 96 v24 c0 6.6 15.2 12 34 12 s34-5.4 34-12 v-24" fill="rgba(52,211,153,0.28)" stroke="#A7F3D0" stroke-width="5.5"/>
+    <path d="M96 120 v24 c0 6.6 15.2 12 34 12 s34-5.4 34-12 v-24" fill="rgba(16,185,129,0.22)" stroke="#34D399" stroke-width="5.5"/>
+  </svg>`
   }
 };
 
