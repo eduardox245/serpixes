@@ -194,7 +194,7 @@ body{
     <p style="font-size:12.5px;color:#A59DC0;margin-top:4px;">Haz clic en un rango para ver el ciclo completo: pantalla negra → remolino → impacto + sonido → fichas XP volando al contador → Tarjeta exclusiva de perfil.</p>
   </div>
   <div class="bar">
-    <button class="btn-tier bronze" onclick="runSequence('bronze')">▶ Bronce · Racha</button>
+    <button class="btn-tier bronze" onclick="runSequence('bronze')">▶ Bronce · Racha 7 días (+1 día)</button>
     <button class="btn-tier silver" onclick="runSequence('silver')">▶ Plata · APIs REST</button>
     <button class="btn-tier gold" onclick="runSequence('gold')">▶ Oro · Maestro Python</button>
     <button class="btn-tier diamond" onclick="runSequence('diamond')">▶ Diamante · Maestro NoSQL</button>
@@ -260,87 +260,164 @@ body{
 const TIERS = {
   bronze: {
     c1:'#F97316', c2:'#5A1D06', cLight:'#FED7AA', cGlow:'rgba(249,115,22,0.6)',
-    title:'BRONCE · RACHA', cardTitle:'¡Nueva Tarjeta de Perfil BRONCE!', tag:'RACHA 7 DÍAS', xp:150, sym:'🔥',
+    title:'BRONCE · RACHA 7 DÍAS', voice:'¡Bronce! ¡Racha de siete días!', cardTitle:'¡Nueva Tarjeta de Perfil BRONCE!', tag:'RACHA 7 DÍAS', xp:150, sym:'🔥',
     svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><path d="M100 14L174 48v50c0 44-32 76-74 90C58 174 26 142 26 98V48L100 14z" fill="#EA580C" stroke="#120E1C" stroke-width="8"/><path d="M100 28L160 56v42c0 35-25 61-60 73-35-12-60-38-60-73V56L100 28z" fill="#FDBA74" stroke="#120E1C" stroke-width="4"/><path d="M102 52s26 22 26 44c0 16-12 28-28 28s-28-12-28-28c0-10 6-19 12-24 0 8 5 12 10 13-1-12 2-23 8-33z" fill="#EA580C" stroke="#120E1C" stroke-width="5"/></svg>`
   },
   silver: {
     c1:'#2563EB', c2:'#0B1E4A', cLight:'#BAE6FD', cGlow:'rgba(59,130,246,0.65)',
-    title:'PLATA · REST API', cardTitle:'¡Nueva Tarjeta de Perfil PLATA!', tag:'ARQUITECTO REST', xp:250, sym:'{}',
+    title:'PLATA · REST API', voice:'¡Plata! ¡Arquitecto REST!', cardTitle:'¡Nueva Tarjeta de Perfil PLATA!', tag:'ARQUITECTO REST', xp:250, sym:'{}',
     svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><rect x="22" y="22" width="156" height="156" rx="34" fill="#60A5FA" stroke="#120E1C" stroke-width="8"/><rect x="36" y="36" width="128" height="128" rx="22" fill="#0F1B33" stroke="#E0F2FE" stroke-width="4"/><text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-family="Consolas,monospace" font-size="58" font-weight="900">{ }</text><text x="100" y="142" text-anchor="middle" fill="#38BDF8" font-family="Consolas,monospace" font-size="20" font-weight="900">200 OK</text></svg>`
   },
   gold: {
     c1:'#F59E0B', c2:'#5E3004', cLight:'#FEF08A', cGlow:'rgba(255,214,68,0.68)',
-    title:'ORO · PYTHON', cardTitle:'¡Nueva Tarjeta de Perfil ORO!', tag:'MAESTRO PYTHON', xp:400, sym:'>_',
+    title:'ORO · PYTHON', voice:'¡Oro! ¡Maestro Python!', cardTitle:'¡Nueva Tarjeta de Perfil ORO!', tag:'MAESTRO PYTHON', xp:400, sym:'>_',
     svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><polygon points="100,12 180,56 180,144 100,188 20,144 20,56" fill="#FFD23F" stroke="#120E1C" stroke-width="8"/><polygon points="100,28 164,63 164,137 100,172 36,137 36,63" fill="#1C1729" stroke="#FEF08A" stroke-width="4"/><path d="M66 80l28 20-28 20" fill="none" stroke="#FFD644" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><line x1="102" y1="120" x2="136" y2="120" stroke="#38E8A5" stroke-width="11" stroke-linecap="round"/></svg>`
   },
   diamond: {
     c1:'#10B981', c2:'#063628', cLight:'#A7F3D0', cGlow:'rgba(56,232,165,0.68)',
-    title:'DIAMANTE · NOSQL', cardTitle:'¡Nueva Tarjeta de Perfil DIAMANTE!', tag:'MAESTRO NOSQL', xp:500, sym:'DB',
+    title:'DIAMANTE · NOSQL', voice:'¡Diamante! ¡Maestro NoSQL!', cardTitle:'¡Nueva Tarjeta de Perfil DIAMANTE!', tag:'MAESTRO NOSQL', xp:500, sym:'DB',
     svg: (sz=210)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 200 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));"><polygon points="100,10 176,58 158,158 100,190 42,158 24,58" fill="#34D399" stroke="#120E1C" stroke-width="8"/><polygon points="100,28 158,66 144,146 100,170 56,146 42,66" fill="#0B221B" stroke="#D1FAE5" stroke-width="4"/><ellipse cx="100" cy="76" rx="34" ry="12" fill="rgba(52,211,153,0.25)" stroke="#A7F3D0" stroke-width="5.5"/><path d="M66 76v24c0 6.6 15.2 12 34 12s34-5.4 34-12V76M66 100v24c0 6.6 15.2 12 34 12s34-5.4 34-12v-24" fill="none" stroke="#34D399" stroke-width="5.5"/></svg>`
   }
 };
 
-// WEB AUDIO SYNTHESIZER (0 KB external files!)
+// STUDIO-GRADE WEB AUDIO ENGINE (filtered noise swoosh + sub-bass impact + warm chime chord + announcer voice!)
 let actx = null;
+let reverbNode = null;
 function getAudio() {
-  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    // Create lush synthetic concert-hall impulse response for reverb
+    const len = actx.sampleRate * 1.4;
+    const buf = actx.createBuffer(2, len, actx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+      }
+    }
+    reverbNode = actx.createConvolver();
+    reverbNode.buffer = buf;
+    const revGain = actx.createGain();
+    revGain.gain.value = 0.28;
+    reverbNode.connect(revGain);
+    revGain.connect(actx.destination);
+  }
   if (actx.state === 'suspended') actx.resume();
   return actx;
 }
 function playWhoosh() {
   try {
     const c = getAudio(), now = c.currentTime;
-    const osc = c.createOscillator(), g = c.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(140, now);
-    osc.frequency.exponentialRampToValueAtTime(760, now + 0.55);
-    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(400, now); f.frequency.exponentialRampToValueAtTime(2400, now + 0.55);
-    g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.14, now + 0.35); g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
-    osc.connect(f); f.connect(g); g.connect(c.destination);
-    osc.start(now); osc.stop(now + 0.65);
+    // Cinematic filtered white-noise air swoosh (no buzzy sawtooth!)
+    const len = Math.floor(c.sampleRate * 0.65);
+    const nbuf = c.createBuffer(1, len, c.sampleRate);
+    const nd = nbuf.getChannelData(0);
+    for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
+    const noise = c.createBufferSource(); noise.buffer = nbuf;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
+    bp.frequency.setValueAtTime(220, now);
+    bp.frequency.exponentialRampToValueAtTime(2800, now + 0.52);
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.24, now + 0.42);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+    noise.connect(bp); bp.connect(ng); ng.connect(c.destination); ng.connect(reverbNode);
+    noise.start(now); noise.stop(now + 0.65);
+
+    // Subtle rising warm sub-swell
+    const sub = c.createOscillator(), sg = c.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(55, now);
+    sub.frequency.exponentialRampToValueAtTime(160, now + 0.55);
+    sg.gain.setValueAtTime(0.001, now); sg.gain.linearRampToValueAtTime(0.18, now + 0.45); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    sub.connect(sg); sg.connect(c.destination);
+    sub.start(now); sub.stop(now + 0.62);
   } catch {}
 }
 function playFanfare(tier) {
   try {
     const c = getAudio(), now = c.currentTime;
-    const notes = tier === 'diamond' ? [523.25, 659.25, 783.99, 1046.5] : tier === 'gold' ? [440, 554.37, 659.25, 880] : [392, 493.88, 587.33, 783.99];
-    notes.forEach((freq, idx) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'triangle';
-      const t = now + idx * 0.055;
-      o.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.16, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
-      o.connect(g); g.connect(c.destination);
-      o.start(t); o.stop(t + 0.75);
+    // 1. Punchy cinematic sub-bass impact thump
+    const kick = c.createOscillator(), kg = c.createGain();
+    kick.type = 'sine';
+    kick.frequency.setValueAtTime(140, now);
+    kick.frequency.exponentialRampToValueAtTime(38, now + 0.24);
+    kg.gain.setValueAtTime(0.45, now);
+    kg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    kick.connect(kg); kg.connect(c.destination);
+    kick.start(now); kick.stop(now + 0.38);
+
+    // 2. Warm rich major-9th bell-brass chord with harmonic shimmer
+    const chords = {
+      bronze:  [261.63, 329.63, 392.00, 523.25],
+      silver:  [293.66, 369.99, 440.00, 587.33],
+      gold:    [329.63, 415.30, 493.88, 659.25, 739.99],
+      diamond: [349.23, 440.00, 523.25, 659.25, 783.99],
+    };
+    const freqs = chords[tier] || chords.gold;
+    freqs.forEach((freq, idx) => {
+      const t = now + idx * 0.045;
+      // Fundamental warm sine + soft octave bell harmonic
+      [1, 2].forEach((mult, mIdx) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = mIdx === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(freq * mult, t);
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+        const amp = mIdx === 0 ? 0.14 : 0.06;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
+        o.connect(lp); lp.connect(g); g.connect(c.destination); g.connect(reverbNode);
+        o.start(t); o.stop(t + 1.2);
+      });
     });
   } catch {}
 }
+function speakAnnouncer(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-MX';
+    u.pitch = 0.82; // Deep epic announcer tone
+    u.rate = 0.96;
+    u.volume = 1.0;
+    const voices = window.speechSynthesis.getVoices();
+    const esVoice =
+      voices.find(v => /es-(MX|419|US|ES)/i.test(v.lang) && /(male|jorge|diego|pablo|raul|carlos|antonio|natural)/i.test(v.name)) ||
+      voices.find(v => /^es/i.test(v.lang));
+    if (esVoice) u.voice = esVoice;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00];
 function playCoinTick(i) {
   try {
     const c = getAudio(), now = c.currentTime;
+    const f = PENTA[Math.min(PENTA.length - 1, Math.floor(i / 2))];
     const o = c.createOscillator(), g = c.createGain();
     o.type = 'sine';
-    o.frequency.setValueAtTime(880 + i * 32, now);
-    g.gain.setValueAtTime(0.07, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    o.connect(g); g.connect(c.destination);
-    o.start(now); o.stop(now + 0.09);
+    o.frequency.setValueAtTime(f, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.085, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    o.connect(g); g.connect(c.destination); g.connect(reverbNode);
+    o.start(now); o.stop(now + 0.18);
   } catch {}
 }
 function playCardShimmer() {
   try {
     const c = getAudio(), now = c.currentTime;
-    [587.33, 880, 1174.66, 1567.98].forEach((freq, i) => {
+    [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((freq, i) => {
       const o = c.createOscillator(), g = c.createGain();
       o.type = 'sine';
-      const t = now + i * 0.07;
+      const t = now + i * 0.055;
       o.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.09, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-      o.connect(g); g.connect(c.destination);
-      o.start(t); o.stop(t + 0.48);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.09, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+      o.connect(g); g.connect(c.destination); g.connect(reverbNode);
+      o.start(t); o.stop(t + 0.68);
     });
   } catch {}
 }
@@ -406,6 +483,7 @@ function runSequence(key) {
     tt.classList.add('pop');
     xpCorner.classList.add('show');
     playFanfare(key);
+    setTimeout(() => speakAnnouncer(t.voice), 180);
   }, 760));
 
   // Step 3 (1250ms): +XP Burst -> 22 Tokens explode out & swoop into bottom-right corner
