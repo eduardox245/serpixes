@@ -82,7 +82,8 @@ Serpixes es una app para aprender programación desde cero, estilo Duolingo y Co
   - Errores en español que no culpan y sugieren alternativa ante `app.listen()`, `require('fs')`, paquetes externos y `process`.
   - Nuevo tipo de ejercicio **`express_handler`** (`ExpressHandlerExerciseSchema`, `validateExpressHandler`, `ExpressHandlerExerciseView` lazy, integración en `LessonPlayer` y verificación en `content/verify-solutions.test.ts`).
   - Documentación `docs/mock-express.md`, demo visual lazy `ExpressPlayground.tsx` en **Práctica → Sandbox → Express (Mock)** y pruebas unitarias/componentes (`116/116` en verde).
-  - **Pendiente de Lote 4 (esperando OK del usuario):** Etapa 4b (`node-express`), Etapa 4c (`auth-seguridad`) y Etapa 4d (solo diseño de `consumir-apis-ia`).
+  - **Etapa 4b en curso (`node-express`):** Unidad 1 (6 lecciones · 48 ejercicios) redactada en `content/node-express/unidad-1/lecciones.ts`; pendiente Unidad 2, cableado de portada/insignia/catálogo, verificación completa y recompilación.
+  - **Pendiente de Lote 4 (esperando OK del usuario tras 4b):** Etapa 4c (`auth-seguridad`) y Etapa 4d (solo diseño de `consumir-apis-ia`).
 
 ## 4. Pedagogía (reglas fijas)
 - Público: persona adulta que nunca ha programado. Cero jerga sin explicar
