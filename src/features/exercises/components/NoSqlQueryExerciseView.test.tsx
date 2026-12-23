@@ -99,6 +99,9 @@ describe('nosql_query exercise type', () => {
     // Retry with correct solution
     const retryBtn = await screen.findByRole('button', { name: /Intentar de nuevo/i });
     fireEvent.click(retryBtn);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Ejecutar consulta/i })).not.toBeDisabled();
+    });
 
     fireEvent.change(textarea, {
       target: { value: SAMPLE_NOSQL_EXERCISE.solutionQuery },

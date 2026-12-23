@@ -814,7 +814,7 @@ export function LessonPlayer({
           <div className="w-full">
             <AnimatePresence mode="wait">
               <motion.div
-                key={`${exercise.id}-${shakeKey}`}
+                key={exercise.id}
                 initial={{ opacity: 0, x: 18 }}
                 animate={
                   shakeKey > 0 && status === 'wrong'

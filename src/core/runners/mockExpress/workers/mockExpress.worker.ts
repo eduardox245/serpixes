@@ -36,7 +36,7 @@ export function hardenExpressWorkerScope(scope: Record<string, unknown>): void {
   }
 }
 
-if (typeof self !== 'undefined') {
+if (typeof self !== 'undefined' && typeof window === 'undefined') {
   hardenExpressWorkerScope(self as unknown as Record<string, unknown>);
 
   self.onmessage = async (event: MessageEvent<ExpressWorkerIn>) => {

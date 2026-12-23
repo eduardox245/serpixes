@@ -11,13 +11,13 @@ export const COURSE_CONFIG: CourseConfig = {
   "icon": "server",
   "regionId": "selva",
   "order": 9,
-  "status": "proximamente",
+  "status": "disponible",
   "prerequisites": [
     "javascript"
   ],
-  "isGuidedOnly": true,
+  "isGuidedOnly": false,
   "track": "backend",
-  "language": "javascript",
+  "language": "express",
   "lessonCountHint": 12,
   "plan": "free"
 };

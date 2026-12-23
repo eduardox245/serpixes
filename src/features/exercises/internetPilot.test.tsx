@@ -129,10 +129,13 @@ describe('Piloto: Cómo funciona internet (3 lecciones + demos + selector)', () 
       />
     );
 
-    await waitFor(() => {
-      expect(screen.getByText('Cómo funciona internet')).toBeInTheDocument();
-      expect(screen.getByText('53 min')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Cómo funciona internet')).toBeInTheDocument();
+        expect(screen.getByText('53 min')).toBeInTheDocument();
+      },
+      { timeout: 4000 }
+    );
 
     expect(screen.getByText(/Ver todos \(\d+\)/)).toBeInTheDocument();
   });

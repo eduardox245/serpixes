@@ -93,6 +93,7 @@ const UNIT_LOADERS: Record<string, () => Promise<Unit[]>> = {
   'html-css': async () => (await import('./html-css/units')).HTML_CSS_UNITS,
   javascript: async () => (await import('./javascript/units')).JAVASCRIPT_UNITS,
   typescript: async () => (await import('./typescript/units')).TYPESCRIPT_UNITS,
+  'node-express': async () => (await import('./node-express/units')).NODE_EXPRESS_UNITS,
   'apis-rest': async () => (await import('./apis-rest/units')).APIS_REST_UNITS,
   sql: async () => (await import('./sql/units')).SQL_UNITS,
   nosql: async () => (await import('./nosql/units')).NOSQL_UNITS,

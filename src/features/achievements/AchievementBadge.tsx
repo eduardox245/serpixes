@@ -14,7 +14,8 @@ export type BadgeArtworkId =
   | 'ia_guardian'
   | 'ts_guardian'
   | 'api_architect'
-  | 'nosql_builder';
+  | 'nosql_builder'
+  | 'express_host';
 
 interface AchievementBadgeProps {
   artwork: BadgeArtworkId;
@@ -39,6 +40,7 @@ const PALETTE: Record<BadgeArtworkId, { outer: string; inner: string; accent: st
   ts_guardian: { outer: '#1E64B7', inner: '#E5F2FF', accent: '#134480' },
   api_architect: { outer: '#2C6BED', inner: '#E8F0FF', accent: '#1C49A8' },
   nosql_builder: { outer: '#0E8A5F', inner: '#E3FAF1', accent: '#085C3F' },
+  express_host: { outer: '#15803D', inner: '#E5F9EC', accent: '#0F592A' },
 };
 
 export function AchievementBadge({
@@ -196,6 +198,15 @@ export function AchievementBadge({
           <rect x="20" y="23" width="24" height="18" rx="3.5" stroke={colors.outer} strokeWidth="2.4" />
           <line x1="25" y1="29" x2="39" y2="29" stroke={colors.accent} strokeWidth="2.2" strokeLinecap="round" />
           <line x1="25" y1="35" x2="35" y2="35" stroke={colors.outer} strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      )}
+
+      {artwork === 'express_host' && (
+        <>
+          <rect x="20" y="21" width="24" height="9" rx="2.5" stroke={colors.outer} strokeWidth="2.2" />
+          <rect x="20" y="34" width="24" height="9" rx="2.5" stroke={colors.accent} strokeWidth="2.2" />
+          <circle cx="25" cy="25.5" r="1.8" fill={colors.accent} />
+          <circle cx="25" cy="38.5" r="1.8" fill={colors.outer} />
         </>
       )}
     </svg>

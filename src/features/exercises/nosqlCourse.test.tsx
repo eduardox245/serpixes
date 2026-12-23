@@ -56,6 +56,9 @@ describe('Curso NoSQL y MongoDB — verificación de 3 lecciones (acierto y fall
 
     // Retry with valid $gt query
     fireEvent.click(screen.getByRole('button', { name: /Intentar de nuevo/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Ejecutar consulta/i })).not.toBeDisabled();
+    });
     fireEvent.change(textarea, {
       target: { value: 'db.productos.find({ precio: { $gt: 6 } })' },
     });

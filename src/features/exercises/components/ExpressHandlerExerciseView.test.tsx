@@ -105,6 +105,9 @@ describe('ExpressPlayground & express_handler exercise type', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Intentar de nuevo/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Probar rutas/i })).not.toBeDisabled();
+    });
     fireEvent.change(editor, { target: { value: SAMPLE_EXPRESS_EXERCISE.solutionCode } });
     fireEvent.click(screen.getByRole('button', { name: /Probar rutas/i }));
 

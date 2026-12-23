@@ -600,7 +600,7 @@ export const NODE_EXPRESS_UNIT1_LESSONS: Lesson[] = [
     unitId: 'exp-u1',
     order: 3,
     title: 'Parámetros: req.params y req.query',
-    subtitle: 'Lee valores variables de la dirección (`:id`) y filtros opcionales (`?categoria=`).',
+    subtitle: 'Lee valores dinámicos de la dirección (`:id`) y filtros opcionales (`?categoria=`).',
     gancho:
       'Si tu bodega tiene 500 productos, no vas a escribir 500 rutas distintas. Creas una sola puerta con un hueco `:id`.',
     paraQue:
@@ -653,7 +653,7 @@ export const NODE_EXPRESS_UNIT1_LESSONS: Lesson[] = [
     terminosGlosario: [
       {
         term: 'parámetro',
-        simpleDefinition: 'Dato variable que entra a una ruta o función, como `:id` en `/api/productos/:id`.',
+        simpleDefinition: 'Dato que cambia en una ruta o función, como `:id` en `/api/productos/:id`.',
         example: 'req.params.id',
       },
       {
@@ -906,15 +906,15 @@ export const NODE_EXPRESS_UNIT1_LESSONS: Lesson[] = [
     title: 'Códigos de estado, cabeceras y CORS',
     subtitle: 'Envía el código HTTP correcto con `res.status()` y agrega cabeceras con `res.set()`.',
     gancho:
-      'Si alguien pide un producto que no existe y la recepción responde `200 OK` con un texto de error, la app del cliente se confunde.',
+      'Si alguien pide un producto inexistente y respondes `200 OK`, la app del cliente se confunde. El número debe decir la verdad.',
     paraQue:
-      'Sirve para que el cliente sepa al instante si el pedido salió bien (`200`/`201`) o falló (`400`/`404`).',
+      'Sirve para avisar al cliente si todo salió bien (`200`/`201`) o si algo falló (`400`/`404`).',
     conceptAnalogy:
-      '`res.status(404)` es el sello de color en el sobre; `res.set(...)` son etiquetas extra en la esquina superior del sobre.',
+      '`res.status(404)` es el sello de color en el sobre. `res.set(...)` son etiquetas en la esquina superior.',
     dondeDejaDeParecerse:
-      'Ojo (CORS): en navegadores reales, si tu web (`miapp.com`) llama a tu API en otro dominio, el navegador puede bloquearla salvo que el servidor envíe cabeceras CORS permitiendo ese origen.',
+      'Ojo (CORS): si una web llama a tu API en otro dominio, el navegador puede bloquearla. El servidor debe enviar cabeceras CORS.',
     analogiaAlternativa:
-      'CORS es el portero del navegador: solo deja que una página lea respuestas de otro edificio si ese edificio puso permiso explícito en sus cabeceras.',
+      'CORS es el portero del navegador. Solo deja leer respuestas de otro edificio si ese edificio envió permiso en sus cabeceras.',
     contextoLocal: 'Responder 404 real y cabeceras personalizadas desde la bodega',
     ejemploComentado: {
       title: 'Encadenar res.status(), res.set() y res.json()',
@@ -1200,7 +1200,7 @@ export const NODE_EXPRESS_UNIT1_LESSONS: Lesson[] = [
     conceptAnalogy:
       '`app.use(express.json())` es el abrecartas de la recepción: abre los sobres JSON que llegan y deja su contenido listo en `req.body`.',
     dondeDejaDeParecerse:
-      'Ojo (Express 4 frente a 5): en Express 5, si olvidas `app.use(express.json())`, `req.body` vale `undefined` (en Express 4 podía ser `{}`). Actívalo siempre arriba.',
+      'Ojo (Express 4 y 5): en Express 5, sin `express.json()`, `req.body` vale `undefined`. Actívalo siempre arriba.',
     analogiaAlternativa:
       'Sin el abrecartas `express.json()`, la recepción recibe el sobre cerrado y no puede leer qué hay adentro.',
     contextoLocal: 'Registrar un producto nuevo en la bodega con POST',
@@ -1503,7 +1503,7 @@ export const NODE_EXPRESS_UNIT1_LESSONS: Lesson[] = [
     title: 'Mini proyecto: recepción de la bodega',
     subtitle: 'Integra GET, req.params, req.query, códigos de estado y POST en una sola app.',
     gancho:
-      'La bodega de Doña Carmen ya quiere su primera API real en memoria: listar productos, consultar uno por `:id` y crear nuevos.',
+      'La bodega de Doña Carmen quiere su primera API en memoria. Vas a listar, buscar por `:id` y crear productos.',
     paraQue:
       'Sirve para unir todas las piezas de la Unidad 1 en una recepción completa y funcional.',
     conceptAnalogy:

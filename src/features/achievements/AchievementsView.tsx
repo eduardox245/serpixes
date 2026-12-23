@@ -11,7 +11,7 @@ interface AchievementDef {
   title: string;
   description: string;
   target: number;
-  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti' | 'course_ts' | 'course_api' | 'course_nosql';
+  metric: 'lessons' | 'crowns' | 'streak' | 'xp' | 'reviews' | 'courses' | 'flag' | 'course_net' | 'course_ia' | 'course_mod' | 'course_prm' | 'course_eti' | 'course_ts' | 'course_api' | 'course_nosql' | 'course_exp';
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -127,6 +127,13 @@ const ACHIEVEMENTS: AchievementDef[] = [
     target: 12,
     metric: 'course_nosql',
   },
+  {
+    id: 'express_host',
+    title: 'Recepcionista Backend',
+    description: 'Completa las 12 lecciones de Node.js y Express.',
+    target: 12,
+    metric: 'course_exp',
+  },
 ];
 
 export function AchievementsView() {
@@ -148,6 +155,7 @@ export function AchievementsView() {
   const tsLessonsCount = completedList.filter(([id]) => id.startsWith('ts-')).length;
   const apiLessonsCount = completedList.filter(([id]) => id.startsWith('api-')).length;
   const nosqlLessonsCount = completedList.filter(([id]) => id.startsWith('nosql-')).length;
+  const expLessonsCount = completedList.filter(([id]) => id.startsWith('exp-')).length;
 
   const unlockedTotal = ACHIEVEMENTS.filter((item) => unlockedIds.includes(item.id)).length;
 
@@ -205,6 +213,8 @@ export function AchievementsView() {
               ? apiLessonsCount
               : item.metric === 'course_nosql'
               ? nosqlLessonsCount
+              : item.metric === 'course_exp'
+              ? expLessonsCount
               : unlockedIds.includes(item.id)
               ? 1
               : 0;

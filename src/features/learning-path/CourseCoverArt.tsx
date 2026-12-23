@@ -167,6 +167,17 @@ export const COURSE_VISUALS: Record<string, CourseVisualIdentity> = {
     byteGreeting: '¡Organicemos fichas flexibles en el archivero NoSQL!',
     worldTone: '#0E8A5F',
   },
+  'node-express': {
+    coverBg: '#15803D',
+    coverDepth: '#0F592A',
+    spineBg: '#126D34',
+    accentLight: '#BBF7D0',
+    badgeText: '#FFFFFF',
+    level: 'Intermedio',
+    badge: 'Nuevo',
+    byteGreeting: '¡Abramos la recepción de tu servidor Express!',
+    worldTone: '#15803D',
+  },
 };
 
 export function getCourseVisual(courseId: string): CourseVisualIdentity {
@@ -449,6 +460,42 @@ function CourseEmblemSvg({ courseId, accent }: { courseId: string; accent: strin
             fill="none"
           />
           <circle cx="64" cy="67" r="3" fill="#FAF5EC" />
+        </g>
+      );
+
+    case 'node-express':
+      // Original ceramic server rack + 3 branching reception route lanes (zero Node/Express logos)
+      return (
+        <g>
+          <rect
+            x="40"
+            y="41"
+            width="48"
+            height="15"
+            rx="5"
+            fill="#FAF5EC"
+            fillOpacity="0.2"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+          />
+          <circle cx="49" cy="48.5" r="2.8" fill={accent} />
+          <line x1="57" y1="48.5" x2="79" y2="48.5" stroke="#FAF5EC" strokeWidth="2.2" strokeLinecap="round" />
+          <rect
+            x="40"
+            y="62"
+            width="48"
+            height="15"
+            rx="5"
+            fill="#FAF5EC"
+            fillOpacity="0.14"
+            stroke="#FAF5EC"
+            strokeWidth="2.2"
+          />
+          <circle cx="49" cy="69.5" r="2.8" fill={accent} />
+          <line x1="57" y1="69.5" x2="75" y2="69.5" stroke={accent} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M64 77 V85 M50 85 H78" stroke="#FAF5EC" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="50" cy="85" r="3" fill={accent} />
+          <circle cx="78" cy="85" r="3" fill={accent} />
         </g>
       );
 
