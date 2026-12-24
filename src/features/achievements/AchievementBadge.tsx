@@ -320,6 +320,7 @@ function renderRarityFrame(
   wGrad: string,
   mGrad: string,
   c1: string,
+  c2: string,
   cHi: string,
   coreBg: string
 ) {
@@ -327,26 +328,33 @@ function renderRarityFrame(
     return (
       <>
         <path
-          d="M130 34 C95 16 56 26 24 62 C44 68 48 86 20 112 C48 118 62 138 42 168 C78 176 106 168 130 198 C154 168 182 176 218 168 C198 138 212 118 240 112 C212 86 216 68 236 62 C204 26 165 16 130 34 Z"
+          d="M130 22 C96 8 54 18 22 52 C42 64 36 84 8 108 C36 122 40 146 20 176 C58 188 92 182 130 222 C168 182 202 188 240 176 C220 146 224 122 252 108 C224 84 218 64 238 52 C206 18 164 8 130 22 Z"
           fill={`url(#${wGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
         <path
-          d="M130 38 L192 66 L182 152 L130 196 L78 152 L68 66 Z"
+          d="M130 40 C104 30 72 38 48 64 C62 76 58 92 38 110 C60 120 64 138 50 160 C78 168 104 164 130 196 C156 164 182 168 210 160 C196 138 200 120 222 110 C202 92 198 76 212 64 C188 38 156 30 130 40 Z"
+          fill={cHi}
+          opacity="0.52"
+        />
+        <path
+          d="M130 34 L198 66 L188 158 L130 206 L72 158 L62 66 Z"
           fill={`url(#${mGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
+        <path d="M130 34 L198 66 L188 158 L130 206 Z" fill={c2} opacity="0.32" />
         <path
-          d="M130 52 L178 75 L170 144 L130 180 L90 144 L82 75 Z"
+          d="M130 50 L182 76 L174 148 L130 186 L86 148 L78 76 Z"
           fill={coreBg}
           stroke={cHi}
-          strokeWidth="4"
+          strokeWidth="4.5"
           strokeLinejoin="round"
         />
+        <path d="M82 78 Q130 52 178 78 L174 104 Q130 88 86 104 Z" fill="#FFFFFF" opacity="0.18" />
       </>
     );
   }
@@ -354,26 +362,33 @@ function renderRarityFrame(
     return (
       <>
         <path
-          d="M130 30 L82 14 L52 46 L16 38 L38 88 L12 114 L54 140 L40 178 L98 168 L130 206 L162 168 L220 178 L206 140 L248 114 L222 88 L244 38 L208 46 L178 14 Z"
+          d="M130 26 L80 6 L48 42 L8 30 L34 86 L4 114 L52 142 L34 186 L96 172 L130 218 L164 172 L226 186 L208 142 L256 114 L226 86 L252 30 L212 42 L180 6 Z"
           fill={`url(#${wGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
         <path
-          d="M130 36 L194 68 L184 156 L130 200 L76 156 L66 68 Z"
+          d="M130 44 L88 28 L64 56 L34 52 L54 92 L32 114 L68 134 L58 162 L102 154 L130 192 L158 154 L202 162 L192 134 L228 114 L206 92 L226 52 L196 56 L172 28 Z"
+          fill={cHi}
+          opacity="0.52"
+        />
+        <path
+          d="M130 32 L198 68 L188 160 L130 208 L72 160 L62 68 Z"
           fill={`url(#${mGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
+        <path d="M130 32 L198 68 L188 160 L130 208 Z" fill={c2} opacity="0.28" />
         <path
-          d="M130 52 L178 76 L170 146 L130 180 L90 146 L82 76 Z"
+          d="M130 48 L182 76 L174 150 L130 186 L86 150 L78 76 Z"
           fill={coreBg}
           stroke={cHi}
-          strokeWidth="4"
+          strokeWidth="4.5"
           strokeLinejoin="round"
         />
+        <path d="M82 78 L130 52 L178 78 L174 106 L86 106 Z" fill={cHi} opacity="0.2" />
       </>
     );
   }
@@ -381,29 +396,31 @@ function renderRarityFrame(
     return (
       <>
         <path
-          d="M130 10 L156 44 L212 24 L204 72 L248 94 L212 132 L232 174 L178 176 L130 220 L82 176 L28 174 L48 132 L12 94 L56 72 L48 24 L104 44 Z"
+          d="M130 6 L158 44 L218 18 L206 72 L254 96 L214 136 L236 180 L178 180 L130 230 L82 180 L24 180 L46 136 L6 96 L54 72 L42 18 L102 44 Z"
           fill={`url(#${wGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
-        <polygon points="130,12 148,52 112,52" fill={cHi} stroke="#120E1C" strokeWidth="7" strokeLinejoin="round" />
-        <polygon points="80,26 106,56 76,66" fill={c1} stroke="#120E1C" strokeWidth="7" strokeLinejoin="round" />
-        <polygon points="180,26 184,66 154,56" fill={c1} stroke="#120E1C" strokeWidth="7" strokeLinejoin="round" />
+        <polygon points="130,8 150,54 110,54" fill={cHi} stroke="#120E1C" strokeWidth="8" strokeLinejoin="round" />
+        <polygon points="76,22 104,58 70,70" fill={c1} stroke="#120E1C" strokeWidth="8" strokeLinejoin="round" />
+        <polygon points="184,22 190,70 156,58" fill={c1} stroke="#120E1C" strokeWidth="8" strokeLinejoin="round" />
         <polygon
-          points="130,44 196,80 196,156 130,196 64,156 64,80"
+          points="130,42 L200,80 L200,160 L130,202 L60,160 L60,80"
           fill={`url(#${mGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
+        <polygon points="130,42 200,80 200,160 130,202" fill={c2} opacity="0.28" />
         <polygon
-          points="130,60 180,88 180,148 130,178 80,148 80,88"
+          points="130,58 184,88 184,150 130,182 76,150 76,88"
           fill={coreBg}
           stroke={cHi}
-          strokeWidth="4"
+          strokeWidth="4.5"
           strokeLinejoin="round"
         />
+        <polygon points="130,58 184,88 184,112 76,112 76,88" fill={c1} opacity="0.22" />
       </>
     );
   }
@@ -411,24 +428,26 @@ function renderRarityFrame(
     return (
       <>
         <path
-          d="M130 22 L92 10 L76 48 L24 22 L42 78 L10 98 L54 134 L34 176 L92 174 L130 222 L168 174 L226 176 L206 134 L250 98 L218 78 L236 22 L184 48 L168 10 Z"
+          d="M130 18 L88 6 L72 48 L16 18 L38 78 L4 100 L52 138 L30 184 L92 178 L130 228 L168 178 L230 184 L208 138 L256 100 L222 78 L244 18 L188 48 L172 6 Z"
           fill={`url(#${wGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
         <polygon
-          points="130,28 200,74 182,166 130,204 78,166 60,74"
+          points="130,24 204,74 186,170 130,210 74,170 56,74"
           fill={`url(#${mGrad})`}
           stroke="#120E1C"
-          strokeWidth="9"
+          strokeWidth="11"
           strokeLinejoin="round"
         />
+        <polygon points="130,24 204,74 130,98 56,74" fill={cHi} opacity="0.55" />
+        <polygon points="130,98 204,74 186,170 130,210" fill={c2} opacity="0.34" />
         <polygon
-          points="130,48 182,82 168,154 130,184 92,154 78,82"
+          points="130,46 184,82 170,156 130,186 90,156 76,82"
           fill={coreBg}
           stroke={cHi}
-          strokeWidth="4"
+          strokeWidth="4.5"
           strokeLinejoin="round"
         />
       </>
@@ -437,27 +456,29 @@ function renderRarityFrame(
   return (
     <>
       <path
-        d="M130 4 L152 38 L206 10 L196 58 L252 64 L216 112 L248 156 L192 164 L182 208 L130 190 L78 208 L68 164 L12 156 L44 112 L8 64 L64 58 L54 10 L108 38 Z"
+        d="M130 4 L154 38 L210 8 L198 58 L256 64 L218 112 L252 158 L194 166 L184 212 L130 192 L76 212 L66 166 L8 158 L42 112 L4 64 L62 58 L50 8 L106 38 Z"
         fill={`url(#${wGrad})`}
         stroke="#120E1C"
-        strokeWidth="9"
+        strokeWidth="11"
         strokeLinejoin="round"
       />
-      <polygon points="130,8 148,46 112,46" fill="#FFF7C2" stroke="#120E1C" strokeWidth="7" strokeLinejoin="round" />
+      <polygon points="130,6 150,48 110,48" fill="#FFF7C2" stroke="#120E1C" strokeWidth="8" strokeLinejoin="round" />
       <polygon
-        points="130,34 202,82 178,176 130,214 82,176 58,82"
+        points="130,32 204,80 180,178 130,216 80,178 56,80"
         fill={`url(#${mGrad})`}
         stroke="#120E1C"
-        strokeWidth="9"
+        strokeWidth="11"
         strokeLinejoin="round"
       />
+      <polygon points="130,32 204,80 180,178 130,216" fill={c2} opacity="0.32" />
       <polygon
-        points="130,52 184,88 166,162 130,192 94,162 76,88"
+        points="130,50 186,88 168,162 130,192 92,162 74,88"
         fill={coreBg}
         stroke={cHi}
-        strokeWidth="4.5"
+        strokeWidth="5"
         strokeLinejoin="round"
       />
+      <polygon points="130,50 186,88 180,114 80,114 74,88" fill="#FFFFFF" opacity="0.18" />
     </>
   );
 }
@@ -499,7 +520,7 @@ export function AchievementBadge({
           <stop offset="100%" stopColor={c2} />
         </linearGradient>
       </defs>
-      {renderRarityFrame(rarity, wGrad, mGrad, c1, cHi, coreBg)}
+      {renderRarityFrame(rarity, wGrad, mGrad, c1, c2, cHi, coreBg)}
       {unlocked ? (
         renderCoreIcon(artwork)
       ) : (

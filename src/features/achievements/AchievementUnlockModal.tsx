@@ -12,6 +12,8 @@ import {
   playAchievementWhoosh,
   playCardShimmer,
   playXpCoinTick,
+  preloadAchievementVoice,
+  unlockAchievementAudio,
 } from './achievementAudio';
 import {
   getAchievementById,
@@ -90,16 +92,18 @@ export function AchievementUnlockModal({
     setXpCount(0);
     setFlashOn(false);
     setShakeOn(false);
+    unlockAchievementAudio();
+    void preloadAchievementVoice(def.id);
 
-    // Beat 1: Vortex swirl + rising air whoosh
+    // Beat 1: Fast Vortex swirl + rising air whoosh
     timersRef.current.push(
       window.setTimeout(() => {
         setPhase('vortex');
         playAchievementWhoosh();
-      }, 140)
+      }, 120)
     );
 
-    // Beat 2: White flash + impact slam + fanfare + studio announcer voice
+    // Beat 2: White flash + hard impact slam + brass fanfare + booming arena announcer voice
     timersRef.current.push(
       window.setTimeout(() => {
         setFlashOn(true);
@@ -109,9 +113,9 @@ export function AchievementUnlockModal({
         timersRef.current.push(
           window.setTimeout(() => void playAchievementVoice(def.id), 140)
         );
-        timersRef.current.push(window.setTimeout(() => setFlashOn(false), 320));
-        timersRef.current.push(window.setTimeout(() => setShakeOn(false), 360));
-      }, 680)
+        timersRef.current.push(window.setTimeout(() => setFlashOn(false), 340));
+        timersRef.current.push(window.setTimeout(() => setShakeOn(false), 420));
+      }, 620)
     );
 
     // Beat 3: XP counter ticks up with pentatonic chimes
@@ -235,7 +239,7 @@ export function AchievementUnlockModal({
               transition={{ type: 'spring', stiffness: 280, damping: 16 }}
               className="relative"
             >
-              <AchievementBadge artwork={def.id} unlocked size={200} />
+              <AchievementBadge artwork={def.id} unlocked size={220} />
 
               {/* Flying XP tokens */}
               {!reducedMotion &&

@@ -3,6 +3,7 @@ import { Check, Play, Sparkles, Lock } from 'lucide-react';
 import { useProgressStore } from '@/core/store/useProgressStore';
 import { AchievementBadge } from './AchievementBadge';
 import { AchievementUnlockModal } from './AchievementUnlockModal';
+import { preloadAchievementVoice, unlockAchievementAudio } from './achievementAudio';
 import {
   ACHIEVEMENTS_CATALOG,
   CATEGORY_LABELS,
@@ -277,7 +278,11 @@ export function AchievementsView() {
                     <div className="w-full flex items-center gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() => setReplayId(item.id)}
+                        onClick={() => {
+                          unlockAchievementAudio();
+                          void preloadAchievementVoice(item.id);
+                          setReplayId(item.id);
+                        }}
                         className="flex-1 min-h-[42px] px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-black uppercase tracking-wide inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         title="Ver animación y escuchar anuncio"
                       >

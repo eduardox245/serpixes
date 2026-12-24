@@ -7,6 +7,7 @@ import {
 
 let actx: AudioContext | null = null;
 let reverbNode: ConvolverNode | null = null;
+let unlockedForIos = false;
 const decodedVoiceCache = new Map<string, AudioBuffer>();
 
 function isSoundAllowed(): boolean {
@@ -25,18 +26,18 @@ function getAudioContext(): AudioContext | null {
   if (!Ctx) return null;
   if (!actx) {
     actx = new Ctx();
-    const len = Math.floor(actx.sampleRate * 1.35);
+    const len = Math.floor(actx.sampleRate * 1.55);
     const buf = actx.createBuffer(2, len, actx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const data = buf.getChannelData(ch);
       for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
       }
     }
     reverbNode = actx.createConvolver();
     reverbNode.buffer = buf;
     const revGain = actx.createGain();
-    revGain.gain.value = 0.26;
+    revGain.gain.value = 0.32;
     reverbNode.connect(revGain);
     revGain.connect(actx.destination);
   }
@@ -46,13 +47,54 @@ function getAudioContext(): AudioContext | null {
   return actx;
 }
 
+/**
+ * Unlocks Web Audio on iOS Safari / WKWebView inside a direct user gesture.
+ * Plays a 1-sample silent buffer so subsequent setTimeout-triggered SFX & voices always play on iPhone.
+ */
+export function unlockAchievementAudio(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const c = getAudioContext();
+    if (!c) return;
+    if (c.state === 'suspended') {
+      void c.resume();
+    }
+    if (!unlockedForIos) {
+      const silent = c.createBuffer(1, 1, 22050);
+      const src = c.createBufferSource();
+      src.buffer = silent;
+      src.connect(c.destination);
+      src.start(0);
+      unlockedForIos = true;
+    }
+  } catch {
+    // Ignore in headless/test environments
+  }
+}
+
+/** Pre-fetches and decodes a voice clip while inside a user gesture so playback has 0ms lag on iOS. */
+export async function preloadAchievementVoice(id: BadgeArtworkId): Promise<void> {
+  if (!isSoundAllowed()) return;
+  try {
+    const c = getAudioContext();
+    if (!c || decodedVoiceCache.has(id)) return;
+    const res = await fetch(getAchievementVoiceUrl(id));
+    if (!res.ok) return;
+    const arr = await res.arrayBuffer();
+    const decoded = await c.decodeAudioData(arr.slice(0));
+    decodedVoiceCache.set(id, decoded);
+  } catch {
+    // Fallback will handle playback
+  }
+}
+
 export function playAchievementWhoosh(): void {
   if (!isSoundAllowed()) return;
   try {
     const c = getAudioContext();
     if (!c) return;
     const now = c.currentTime;
-    const len = Math.floor(c.sampleRate * 0.62);
+    const len = Math.floor(c.sampleRate * 0.56);
     const nbuf = c.createBuffer(1, len, c.sampleRate);
     const nd = nbuf.getChannelData(0);
     for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
@@ -60,37 +102,25 @@ export function playAchievementWhoosh(): void {
     noise.buffer = nbuf;
     const bp = c.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.Q.value = 2.2;
-    bp.frequency.setValueAtTime(220, now);
-    bp.frequency.exponentialRampToValueAtTime(2800, now + 0.5);
+    bp.Q.value = 2.6;
+    bp.frequency.setValueAtTime(180, now);
+    bp.frequency.exponentialRampToValueAtTime(3400, now + 0.48);
     const ng = c.createGain();
     ng.gain.setValueAtTime(0.001, now);
-    ng.gain.linearRampToValueAtTime(0.22, now + 0.4);
-    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    ng.gain.linearRampToValueAtTime(0.3, now + 0.38);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
     noise.connect(bp);
     bp.connect(ng);
     ng.connect(c.destination);
     if (reverbNode) ng.connect(reverbNode);
     noise.start(now);
-    noise.stop(now + 0.62);
-
-    const sub = c.createOscillator();
-    const sg = c.createGain();
-    sub.type = 'sine';
-    sub.frequency.setValueAtTime(55, now);
-    sub.frequency.exponentialRampToValueAtTime(160, now + 0.52);
-    sg.gain.setValueAtTime(0.001, now);
-    sg.gain.linearRampToValueAtTime(0.16, now + 0.42);
-    sg.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-    sub.connect(sg);
-    sg.connect(c.destination);
-    sub.start(now);
-    sub.stop(now + 0.6);
+    noise.stop(now + 0.56);
   } catch {
-    // Ignore audio errors in restricted environments
+    // Ignore
   }
 }
 
+/** V2 Punchy Arcade Brass Ensemble + Sub-Bass Drop + Cymbal Crash */
 export function playAchievementFanfare(rarity: AchievementRarity): void {
   if (!isSoundAllowed()) return;
   try {
@@ -98,54 +128,78 @@ export function playAchievementFanfare(rarity: AchievementRarity): void {
     if (!c) return;
     const now = c.currentTime;
 
+    // 1. Massive Sub-Bass Impact Drop
     const kick = c.createOscillator();
     const kg = c.createGain();
     kick.type = 'sine';
-    kick.frequency.setValueAtTime(140, now);
-    kick.frequency.exponentialRampToValueAtTime(38, now + 0.24);
-    kg.gain.setValueAtTime(0.42, now);
-    kg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    kick.frequency.setValueAtTime(165, now);
+    kick.frequency.exponentialRampToValueAtTime(34, now + 0.32);
+    kg.gain.setValueAtTime(0.62, now);
+    kg.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
     kick.connect(kg);
     kg.connect(c.destination);
     kick.start(now);
-    kick.stop(now + 0.36);
+    kick.stop(now + 0.48);
 
-    const chords: Record<AchievementRarity, number[]> = {
-      bronce: [261.63, 329.63, 392.0, 523.25],
-      plata: [293.66, 369.99, 440.0, 587.33],
-      oro: [329.63, 415.3, 493.88, 659.25, 739.99],
-      diamante: [349.23, 440.0, 523.25, 659.25, 783.99],
-      mitico: [392.0, 493.88, 587.33, 739.99, 987.77],
+    // 2. Crisp Cymbal Sparkle Burst
+    const clen = Math.floor(c.sampleRate * 0.42);
+    const cbuf = c.createBuffer(1, clen, c.sampleRate);
+    const cd = cbuf.getChannelData(0);
+    for (let i = 0; i < clen; i++) cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / clen, 2.2);
+    const crash = c.createBufferSource();
+    crash.buffer = cbuf;
+    const hp = c.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 4800;
+    const cg = c.createGain();
+    cg.gain.setValueAtTime(0.15, now);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    crash.connect(hp);
+    hp.connect(cg);
+    cg.connect(c.destination);
+    if (reverbNode) cg.connect(reverbNode);
+    crash.start(now);
+
+    // 3. Punchy Brass Fanfare Chord (detuned dual-saw through resonant lowpass envelope)
+    const roots: Record<AchievementRarity, number> = {
+      bronce: 220.0,
+      plata: 246.94,
+      oro: 261.63,
+      diamante: 293.66,
+      mitico: 329.63,
     };
-    const freqs = chords[rarity] ?? chords.oro;
-    freqs.forEach((freq, idx) => {
-      const t = now + idx * 0.045;
-      [1, 2].forEach((mult, mIdx) => {
+    const r = roots[rarity] ?? 261.63;
+    const chord = [r, r * 1.25, r * 1.5, r * 2];
+    chord.forEach((freq) => {
+      [-5, 5].forEach((detune) => {
         const o = c.createOscillator();
-        const g = c.createGain();
-        o.type = mIdx === 0 ? 'triangle' : 'sine';
-        o.frequency.setValueAtTime(freq * mult, t);
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(freq, now);
+        o.detune.value = detune;
         const lp = c.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.value = 2600;
-        const amp = mIdx === 0 ? 0.13 : 0.055;
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(amp, t + 0.025);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+        lp.Q.value = 1.6;
+        lp.frequency.setValueAtTime(500, now);
+        lp.frequency.exponentialRampToValueAtTime(2800, now + 0.08);
+        lp.frequency.exponentialRampToValueAtTime(1100, now + 0.9);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.065, now + 0.035);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
         o.connect(lp);
         lp.connect(g);
         g.connect(c.destination);
         if (reverbNode) g.connect(reverbNode);
-        o.start(t);
-        o.stop(t + 1.15);
+        o.start(now);
+        o.stop(now + 0.98);
       });
     });
   } catch {
-    // Ignore audio errors
+    // Ignore
   }
 }
 
-const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+const PENTATONIC = [659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
 
 export function playXpCoinTick(stepIndex: number): void {
   if (!isSoundAllowed()) return;
@@ -159,13 +213,13 @@ export function playXpCoinTick(stepIndex: number): void {
     o.type = 'sine';
     o.frequency.setValueAtTime(f, now);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.08, now + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    g.gain.linearRampToValueAtTime(0.088, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
     o.connect(g);
     g.connect(c.destination);
     if (reverbNode) g.connect(reverbNode);
     o.start(now);
-    o.stop(now + 0.17);
+    o.stop(now + 0.16);
   } catch {
     // Ignore
   }
@@ -177,75 +231,113 @@ export function playCardShimmer(): void {
     const c = getAudioContext();
     if (!c) return;
     const now = c.currentTime;
-    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+    [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((freq, i) => {
       const o = c.createOscillator();
       const g = c.createGain();
       o.type = 'sine';
-      const t = now + i * 0.055;
+      const t = now + i * 0.048;
       o.frequency.setValueAtTime(freq, t);
       g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.085, t + 0.015);
+      g.gain.linearRampToValueAtTime(0.088, t + 0.012);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
       o.connect(g);
       g.connect(c.destination);
       if (reverbNode) g.connect(reverbNode);
       o.start(t);
-      o.stop(t + 0.65);
+      o.stop(t + 0.64);
     });
   } catch {
     // Ignore
   }
 }
 
+/**
+ * V2 Booming Arena Announcer Voice:
+ * Main deep voice (0.92x) + Sub-Octave shadow layer (0.72x) + Bass boost + 75ms Stadium Slapback + Reverb.
+ * Includes HTMLAudioElement fallback if Web Audio decoding is blocked on iOS.
+ */
 export async function playAchievementVoice(id: BadgeArtworkId): Promise<void> {
   if (!isSoundAllowed()) return;
+  const url = getAchievementVoiceUrl(id);
   try {
     const c = getAudioContext();
-    if (!c) return;
+    if (!c) throw new Error('No AudioContext');
+    if (c.state === 'suspended') {
+      await c.resume();
+    }
     let buffer = decodedVoiceCache.get(id);
     if (!buffer) {
-      const res = await fetch(getAchievementVoiceUrl(id));
-      if (!res.ok) return;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Fetch failed');
       const arr = await res.arrayBuffer();
       buffer = await c.decodeAudioData(arr.slice(0));
       decodedVoiceCache.set(id, buffer);
     }
-    const src = c.createBufferSource();
-    src.buffer = buffer;
-    src.playbackRate.value = 0.94;
+
+    const now = c.currentTime;
+    const master = c.createDynamicsCompressor();
+    master.threshold.value = -20;
+    master.knee.value = 10;
+    master.ratio.value = 6;
 
     const low = c.createBiquadFilter();
     low.type = 'lowshelf';
-    low.frequency.value = 180;
-    low.gain.value = 6.5;
+    low.frequency.value = 160;
+    low.gain.value = 8.5;
 
     const pres = c.createBiquadFilter();
     pres.type = 'peaking';
-    pres.frequency.value = 3000;
+    pres.frequency.value = 3200;
     pres.Q.value = 1.2;
-    pres.gain.value = 4.5;
+    pres.gain.value = 5.5;
 
-    const comp = c.createDynamicsCompressor();
-    comp.threshold.value = -18;
-    comp.knee.value = 12;
-    comp.ratio.value = 5;
+    const slap = c.createDelay();
+    slap.delayTime.value = 0.075;
+    const slapGain = c.createGain();
+    slapGain.gain.value = 0.24;
 
-    const dry = c.createGain();
-    dry.gain.value = 1.25;
-    const wet = c.createGain();
-    wet.gain.value = 0.4;
-
-    src.connect(low);
     low.connect(pres);
-    pres.connect(comp);
-    comp.connect(dry);
-    dry.connect(c.destination);
+    pres.connect(master);
+    master.connect(c.destination);
     if (reverbNode) {
-      comp.connect(wet);
-      wet.connect(reverbNode);
+      master.connect(reverbNode);
+      master.connect(slap);
+      slap.connect(slapGain);
+      slapGain.connect(reverbNode);
     }
-    src.start(c.currentTime);
+
+    // Layer 1: Heroic deep main voice
+    const mainSrc = c.createBufferSource();
+    mainSrc.buffer = buffer;
+    mainSrc.playbackRate.value = 0.92;
+    const mainGain = c.createGain();
+    mainGain.gain.value = 1.35;
+    mainSrc.connect(mainGain);
+    mainGain.connect(low);
+
+    // Layer 2: Booming sub-octave shadow voice
+    const subSrc = c.createBufferSource();
+    subSrc.buffer = buffer;
+    subSrc.playbackRate.value = 0.72;
+    const subLp = c.createBiquadFilter();
+    subLp.type = 'lowpass';
+    subLp.frequency.value = 420;
+    const subGain = c.createGain();
+    subGain.gain.value = 0.42;
+    subSrc.connect(subLp);
+    subLp.connect(subGain);
+    subGain.connect(low);
+
+    mainSrc.start(now);
+    subSrc.start(now + 0.012);
   } catch {
-    // Fallback silently if audio decode/fetch fails in test/offline edge
+    // Fallback for restricted WebViews / iOS Safari if AudioContext decode/resume fails
+    try {
+      const audio = new Audio(url);
+      audio.volume = 1.0;
+      await audio.play();
+    } catch {
+      // Ignore in test/headless
+    }
   }
 }

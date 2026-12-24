@@ -14,6 +14,7 @@ import { AppShell, type NavTab } from '@/features/navigation/AppShell';
 import { LocalAuthView } from '@/features/onboarding/LocalAuthView';
 import { OnboardingFlow } from '@/features/onboarding/OnboardingFlow';
 import { ambientMusic } from '@/shared/audio/ambientMusic';
+import { unlockAchievementAudio } from '@/features/achievements/achievementAudio';
 
 const AchievementsView = lazy(() =>
   import('@/features/achievements/AchievementsView').then((m) => ({
@@ -114,7 +115,16 @@ export function App({ skipSplash = import.meta.env.MODE === 'test' }: AppProps =
     const unsubKeyboard = registerNativeKeyboardListeners();
     const unsubAuth = useAuthStore.getState().initAuthListener();
     const unsubSync = useSyncStore.getState().startSyncEngine();
+    const onFirstGesture = () => {
+      unlockAchievementAudio();
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('touchstart', onFirstGesture);
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { passive: true });
+    window.addEventListener('touchstart', onFirstGesture, { passive: true });
     return () => {
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('touchstart', onFirstGesture);
       unsubKeyboard();
       unsubAuth();
       unsubSync();

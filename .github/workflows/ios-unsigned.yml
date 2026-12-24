@@ -9,7 +9,7 @@ on:
 jobs:
   build-ios-unsigned:
     name: Compilar Serpixes IPA sin firmar
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 25
 
     steps:
