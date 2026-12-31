@@ -35,28 +35,35 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Instalar dependencias en serpixes_mobile
-        working-directory: serpixes_mobile
-        run: npm ci
-
-      - name: Preparar app.json offline para iOS sin GoogleService-Info.plist
+      - name: Preparar app.json y package.json offline para iOS sin Firebase nativo
         working-directory: serpixes_mobile
         run: |
           node -e "
             const fs = require('fs');
-            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
             const skip = new Set([
               '@react-native-firebase/app',
               '@react-native-firebase/auth',
+              '@react-native-firebase/firestore',
               '@react-native-google-signin/google-signin',
               './plugins/withLocalRunnerServer'
             ]);
+            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
             cfg.expo.plugins = (cfg.expo.plugins || []).filter((p) => {
               const name = Array.isArray(p) ? p[0] : p;
               return !skip.has(name);
             });
             fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
+
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            for (const dep of skip) {
+              delete pkg.dependencies[dep];
+            }
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
           "
+
+      - name: Instalar dependencias en serpixes_mobile
+        working-directory: serpixes_mobile
+        run: npm install --no-audit --no-fund
 
       - name: Generar proyecto nativo iOS (Expo Prebuild)
         working-directory: serpixes_mobile
