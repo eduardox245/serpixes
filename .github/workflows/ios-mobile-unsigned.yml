@@ -106,27 +106,26 @@ jobs:
 
       - name: Instalar dependencias en serpixes_mobile
         working-directory: serpixes_mobile
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --no-audit --no-fund
+          node -e "
+            const fs = require('fs');
+            const p = 'node_modules/expo-modules-jsi/apple/Package.swift';
+            if (fs.existsSync(p)) {
+              const src = fs.readFileSync(p, 'utf8');
+              const patched = src.replace('swiftLanguageModes: [.v6]', 'swiftLanguageModes: [.v5]');
+              fs.writeFileSync(p, patched);
+              console.log('ExpoModulesJSI Package.swift parcheado a swiftLanguageModes: [.v5]');
+            }
+          "
 
       - name: Generar proyecto nativo iOS (Expo Prebuild)
         working-directory: serpixes_mobile
         run: npx expo prebuild --platform ios --clean --no-install
 
-      - name: Instalar CocoaPods (con modo Swift 5.0 en ExpoModules para Xcode 26)
+      - name: Instalar CocoaPods
         working-directory: serpixes_mobile/ios
-        run: |
-          python3 -c '
-          p = open("Podfile").read()
-          patch = "\n    installer.pods_project.targets.each do |t|\n      if t.name.include?(\"ExpoModules\")\n        t.build_configurations.each do |bc|\n          bc.build_settings[\"SWIFT_VERSION\"] = \"5.0\"\n          bc.build_settings[\"SWIFT_STRICT_CONCURRENCY\"] = \"minimal\"\n        end\n      end\n    end\n"
-          k = "post_install do |installer|"
-          i = p.rfind(k)
-          if i != -1:
-              e = p.find("\n", i)
-              p = p[:e+1] + patch + p[e+1:]
-              open("Podfile", "w").write(p)
-              print("Podfile parcheado OK")
-          '
-          pod install
+        run: pod install
 
       - name: Compilar Release iphoneos sin firma (Edición Gratuita)
         working-directory: serpixes_mobile/ios
