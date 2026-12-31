@@ -1,0 +1,40 @@
+{
+  "name": "serpixes_mobile",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@react-native-firebase/app": "^27.2.0",
+    "@react-native-firebase/auth": "^27.2.0",
+    "@react-native-firebase/firestore": "^27.2.0",
+    "@react-native-google-signin/google-signin": "^17.0.0",
+    "expo": "~58.1.5",
+    "expo-audio": "~58.0.12",
+    "expo-build-properties": "~58.0.12",
+    "expo-dev-client": "~58.0.23",
+    "expo-haptics": "~58.0.8",
+    "expo-sqlite": "~58.0.20",
+    "expo-status-bar": "~58.0.6",
+    "lottie-react-native": "~7.5.0",
+    "lucide-react-native": "^1.96.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-webview": "14.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "build:runners": "node scripts/build-runner-bundle.mjs",
+    "sync:content": "node scripts/sync-content.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "private": true
+}

@@ -1,0 +1,128 @@
+name: Build Serpixes Mobile iOS Unsigned IPA (Gratuita)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cursos-y-animaciones
+      - ios-mobile-build
+    paths:
+      - 'serpixes_mobile/**'
+      - '.github/workflows/ios-mobile-unsigned.yml'
+
+jobs:
+  build-ios-mobile-unsigned:
+    name: Compilar Serpixes Mobile IPA sin firmar (Edición Gratuita)
+    runs-on: macos-15
+    timeout-minutes: 35
+
+    env:
+      EXPO_PUBLIC_STORE_CHANNEL: personal
+      LANG: en_US.UTF-8
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Seleccionar Xcode estable
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | head -n 1)
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: serpixes_mobile/package-lock.json
+
+      - name: Instalar dependencias en serpixes_mobile
+        working-directory: serpixes_mobile
+        run: npm ci
+
+      - name: Preparar app.json offline para iOS sin GoogleService-Info.plist
+        working-directory: serpixes_mobile
+        run: |
+          node -e "
+            const fs = require('fs');
+            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            const skip = new Set([
+              '@react-native-firebase/app',
+              '@react-native-firebase/auth',
+              '@react-native-google-signin/google-signin',
+              './plugins/withLocalRunnerServer'
+            ]);
+            cfg.expo.plugins = (cfg.expo.plugins || []).filter((p) => {
+              const name = Array.isArray(p) ? p[0] : p;
+              return !skip.has(name);
+            });
+            fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
+          "
+
+      - name: Generar proyecto nativo iOS (Expo Prebuild)
+        working-directory: serpixes_mobile
+        run: npx expo prebuild --platform ios --clean --no-install
+
+      - name: Instalar CocoaPods
+        working-directory: serpixes_mobile/ios
+        run: pod install
+
+      - name: Compilar Release iphoneos sin firma (Edición Gratuita)
+        working-directory: serpixes_mobile/ios
+        run: |
+          WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "Workspace: $WORKSPACE | Scheme: $SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empaquetar Serpixes IPA sin firmar
+        id: package
+        working-directory: serpixes_mobile
+        run: |
+          APP_PATH=$(ls -d "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/"*.app | head -n 1)
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: No se encontró el archivo .app compilado"
+            exit 1
+          fi
+          APP_BASE=$(basename "$APP_PATH")
+          IPA_NAME="Serpixes-Edicion-Personal-Gratuita-v1.5.0-unsigned.ipa"
+
+          rm -rf Payload "$IPA_NAME"
+          mkdir -p Payload
+          cp -R "$APP_PATH" "Payload/$APP_BASE"
+          zip -qr "$IPA_NAME" Payload
+
+          SIZE_HR=$(du -h "$IPA_NAME" | awk '{print $1}')
+          echo "IPA listo: $IPA_NAME ($SIZE_HR)"
+          echo "ipa_name=$IPA_NAME" >> "$GITHUB_OUTPUT"
+          echo "size_hr=$SIZE_HR" >> "$GITHUB_OUTPUT"
+
+      - name: Subir artefacto IPA gratuito (30 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.ipa_name }}
+          path: serpixes_mobile/${{ steps.package.outputs.ipa_name }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Resumen del build
+        run: |
+          {
+            echo "## Serpixes Mobile iOS — Edición Personal Gratuita (IPA sin firmar)"
+            echo "- **Archivo:** \`${{ steps.package.outputs.ipa_name }}\`"
+            echo "- **Tamaño:** ${{ steps.package.outputs.size_hr }}"
+            echo "- **Canal:** \`personal\` (24 cursos desbloqueados gratis, 100 % offline)"
+            echo "- **Instalación en iPhone:** Descarga el artefacto desde Actions y fírmalo con Sideloadly / AltStore / SideStore."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,14 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true
+  },
+  "exclude": [
+    "runner-bridge",
+    "runner-dist",
+    "plugins",
+    "scripts",
+    "android",
+    "ios"
+  ]
+}

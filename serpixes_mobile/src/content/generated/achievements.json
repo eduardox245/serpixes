@@ -1,0 +1,184 @@
+[
+  {
+    "id": "first_lesson",
+    "title": "Primer paso",
+    "description": "Completa tu primera lección guiada.",
+    "category": "aprendizaje",
+    "rewardGems": 15
+  },
+  {
+    "id": "first_review",
+    "title": "Sin miedo al error",
+    "description": "Completa tu primer ejercicio en modo repaso.",
+    "category": "exploracion",
+    "rewardGems": 15
+  },
+  {
+    "id": "streak_3",
+    "title": "Ritmo constante",
+    "description": "Mantén una racha de 3 días seguidos practicando.",
+    "category": "constancia",
+    "rewardGems": 15
+  },
+  {
+    "id": "xp_250",
+    "title": "Impulso inicial",
+    "description": "Acumula 250 XP practicando en cualquier ruta.",
+    "category": "aprendizaje",
+    "rewardGems": 15
+  },
+  {
+    "id": "first_crown",
+    "title": "Corona de maestría",
+    "description": "Consigue tu primera corona al dominar una lección.",
+    "category": "aprendizaje",
+    "rewardGems": 15
+  },
+  {
+    "id": "explorer",
+    "title": "Mente curiosa",
+    "description": "Completa lecciones en al menos 2 rutas distintas.",
+    "category": "exploracion",
+    "rewardGems": 15
+  },
+  {
+    "id": "streak_7",
+    "title": "Semana imparable",
+    "description": "Llega a 7 días consecutivos de aprendizaje.",
+    "category": "constancia",
+    "rewardGems": 15
+  },
+  {
+    "id": "perfect_score",
+    "title": "Precisión total",
+    "description": "Termina una lección sin cometer ningún error.",
+    "category": "aprendizaje",
+    "rewardGems": 15
+  },
+  {
+    "id": "streak_14",
+    "title": "Fuego constante",
+    "description": "Alcanza 14 días seguidos practicando programación.",
+    "category": "constancia",
+    "rewardGems": 15
+  },
+  {
+    "id": "streak_30",
+    "title": "Leyenda diaria",
+    "description": "Supera un mes entero de constancia imparable.",
+    "category": "constancia",
+    "rewardGems": 15
+  },
+  {
+    "id": "course_logica",
+    "title": "Mente lógica",
+    "description": "Completa las 12 lecciones de Fundamentos de lógica.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "course_python",
+    "title": "Maestro Python",
+    "description": "Completa las 12 lecciones de Python desde Cero.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "course_js",
+    "title": "Mago JavaScript",
+    "description": "Completa las 8 lecciones de JavaScript práctico.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "course_html",
+    "title": "Creador Web",
+    "description": "Completa las 8 lecciones de HTML y CSS desde cero.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "course_sql",
+    "title": "Maestro SQL",
+    "description": "Completa las 8 lecciones de Bases de datos SQL.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "course_git",
+    "title": "Viajero del tiempo",
+    "description": "Completa las 12 lecciones de Terminal y Git.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "internet_navigator",
+    "title": "Navegante de la red",
+    "description": "Completa las 12 lecciones de Cómo funciona internet.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "ia_thinker",
+    "title": "Criterio en IA",
+    "description": "Completa las 12 lecciones de IA para principiantes.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "data_architect",
+    "title": "Arquitecto de datos",
+    "description": "Completa las 12 lecciones de Modelado de bases de datos.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "prompt_crafter",
+    "title": "Maestro de prompts",
+    "description": "Completa las 12 lecciones de Prompts efectivos.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "ia_guardian",
+    "title": "Guardián ético de IA",
+    "description": "Completa las 12 lecciones de Ética y límites de la IA.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "ts_guardian",
+    "title": "Escudo de tipos",
+    "description": "Completa las 12 lecciones de TypeScript Práctico.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "api_architect",
+    "title": "Conector de APIs",
+    "description": "Completa las 17 lecciones de APIs REST y HTTP.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "nosql_builder",
+    "title": "Maestro documental",
+    "description": "Completa las 12 lecciones de NoSQL y MongoDB.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "express_host",
+    "title": "Recepcionista Backend",
+    "description": "Completa las 12 lecciones de Node.js y Express.",
+    "category": "cursos",
+    "rewardGems": 15
+  },
+  {
+    "id": "sec_guardian",
+    "title": "Guardián de accesos",
+    "description": "Completa las 12 lecciones de Autenticación y seguridad básica.",
+    "category": "cursos",
+    "rewardGems": 15
+  }
+]
