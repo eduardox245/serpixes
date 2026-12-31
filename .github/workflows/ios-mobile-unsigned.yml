@@ -65,14 +65,16 @@ jobs:
             const revId = process.env.REVERSED_CLIENT_ID || '';
             const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
 
-            // Siempre quitar plugin solo-Android LocalRunnerServer en iOS
-            const androidOnly = new Set(['./plugins/withLocalRunnerServer']);
+            // Siempre quitar plugin solo-Android y dev-client en Release iOS
+            const androidOnly = new Set(['./plugins/withLocalRunnerServer', 'expo-dev-client']);
             const fbPkgs = new Set([
               '@react-native-firebase/app',
               '@react-native-firebase/auth',
               '@react-native-firebase/firestore',
               '@react-native-google-signin/google-signin',
             ]);
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            delete pkg.dependencies['expo-dev-client'];
 
             if (hasFb) {
               cfg.expo.ios = cfg.expo.ios || {};
@@ -96,10 +98,9 @@ jobs:
                 const name = Array.isArray(p) ? p[0] : p;
                 return !androidOnly.has(name) && !fbPkgs.has(name);
               });
-              const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
               for (const dep of fbPkgs) delete pkg.dependencies[dep];
-              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
             }
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
             fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
           "
 
@@ -118,9 +119,11 @@ jobs:
       - name: Compilar Release iphoneos sin firma (Edición Gratuita)
         working-directory: serpixes_mobile/ios
         run: |
+          set -o pipefail
+          echo "export NODE_BINARY=$(which node)" > .xcode.env.local
           WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
           SCHEME=$(basename "$WORKSPACE" .xcworkspace)
-          echo "Workspace: $WORKSPACE | Scheme: $SCHEME"
+          echo "Workspace: $WORKSPACE | Scheme: $SCHEME | Node: $(which node)"
           xcodebuild \
             -workspace "$WORKSPACE" \
             -scheme "$SCHEME" \
@@ -130,7 +133,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -n 120 || {
+              echo "=== ERRORES DETECTADOS EN XCODEBUILD ==="
+              grep -E "error:|fatal error:|PhaseScriptExecution|non-zero exit" "$RUNNER_TEMP/xcodebuild.log" | tail -n 40 || true
+              exit 1
+            }
 
       - name: Empaquetar Serpixes IPA sin firmar
         id: package
