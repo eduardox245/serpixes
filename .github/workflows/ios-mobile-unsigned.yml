@@ -20,10 +20,12 @@ jobs:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Seleccionar Xcode estable
+      - name: Seleccionar Xcode >= 16.1 (más reciente disponible)
         run: |
-          XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | head -n 1)
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          XCODE_APP=$(ls -d /Applications/Xcode_16.[1-9]*.app /Applications/Xcode_2*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$XCODE_APP" ]; then
+            echo "Seleccionando: $XCODE_APP"
             sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           fi
           xcodebuild -version
