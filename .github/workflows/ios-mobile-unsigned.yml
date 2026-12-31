@@ -21,10 +21,13 @@ jobs:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Seleccionar Xcode >= 16.1 (más reciente disponible)
+      - name: Seleccionar Xcode 16.x (>= 16.1, estable para Expo/RN)
         run: |
           ls -d /Applications/Xcode*.app 2>/dev/null || true
-          XCODE_APP=$(ls -d /Applications/Xcode_16.[1-9]*.app /Applications/Xcode_2*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
+          XCODE_APP=$(ls -d /Applications/Xcode_16.[1-9]*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode.app 2>/dev/null | head -n 1)
+          fi
           if [ -n "$XCODE_APP" ]; then
             echo "Seleccionando: $XCODE_APP"
             sudo xcode-select -s "$XCODE_APP/Contents/Developer"
@@ -130,6 +133,7 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            SWIFT_STRICT_CONCURRENCY=minimal \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
