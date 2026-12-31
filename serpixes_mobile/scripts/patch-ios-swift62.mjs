@@ -3,8 +3,9 @@ import path from 'node:path';
 
 /**
  * Parche quirúrgico de compatibilidad Swift 6.2 (Xcode 26) para expo-modules-jsi 58.0.24.
- * Usa el propio wrapper `UncheckedSendable` de ExpoModulesJSI en los 3 cierres
- * `JavaScriptActor.assumeIsolated` que capturan punteros temporales.
+ * 1) Marca `UncheckedSendable` y `NonisolatedUnsafeVar` como `@usableFromInline`
+ *    para que puedan usarse dentro de funciones `@inlinable`.
+ * 2) Reemplaza los `nonisolated(unsafe)` capturados por `JavaScriptActor.assumeIsolated`.
  */
 const base = path.join(
   process.cwd(),
@@ -18,6 +19,46 @@ const base = path.join(
 const dryRun = process.argv.includes('--dry-run');
 
 const patches = [
+  {
+    file: path.join(base, 'Utilities', 'UncheckedSendable.swift'),
+    from: `internal struct UncheckedSendable<Value>: @unchecked Sendable {
+  let value: Value
+
+  init(_ value: Value) {
+    self.value = value
+  }
+}`,
+    to: `@usableFromInline
+internal struct UncheckedSendable<Value>: @unchecked Sendable {
+  @usableFromInline let value: Value
+
+  @usableFromInline init(_ value: Value) {
+    self.value = value
+  }
+}`,
+  },
+  {
+    file: path.join(base, 'Utilities', 'NonisolatedUnsafeVar.swift'),
+    from: `internal final class NonisolatedUnsafeVar<VarType>: Sendable {
+  nonisolated(unsafe) var value: VarType! = nil
+
+  init() {}
+
+  init(_ value: VarType) {
+    self.value = value
+  }
+}`,
+    to: `@usableFromInline
+internal final class NonisolatedUnsafeVar<VarType>: Sendable {
+  @usableFromInline nonisolated(unsafe) var value: VarType! = nil
+
+  @usableFromInline init() {}
+
+  @usableFromInline init(_ value: VarType) {
+    self.value = value
+  }
+}`,
+  },
   {
     file: path.join(base, 'Runtime', 'Values', 'JavaScriptObject.swift'),
     from: `    nonisolated(unsafe) let slot = buffer.baseAddress!
@@ -99,15 +140,15 @@ const patches = [
         }
       }`,
     to: `      let base = UncheckedSendable(buffer.baseAddress)
-      nonisolated(unsafe) var initialized = 0
+      let initialized = NonisolatedUnsafeVar(0)
       // Also when \`Element.decode\` throws, so the elements decoded so far are deinitialized.
       defer {
-        initializedCount = initialized
+        initializedCount = initialized.value
       }
       try JavaScriptActor.assumeIsolated {
         try array.forEachUnowned(count: count) { element in
-          (base.value.unsafelyUnwrapped + initialized).initialize(to: try Element.decode(element, in: runtime))
-          initialized += 1
+          (base.value.unsafelyUnwrapped + initialized.value).initialize(to: try Element.decode(element, in: runtime))
+          initialized.value += 1
         }
       }`,
   },
