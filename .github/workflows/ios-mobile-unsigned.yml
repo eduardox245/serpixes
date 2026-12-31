@@ -108,16 +108,7 @@ jobs:
         working-directory: serpixes_mobile
         run: |
           npm install --no-audit --no-fund
-          node -e "
-            const fs = require('fs');
-            const p = 'node_modules/expo-modules-jsi/apple/Package.swift';
-            if (fs.existsSync(p)) {
-              const src = fs.readFileSync(p, 'utf8');
-              const patched = src.replace('swiftLanguageModes: [.v6]', 'swiftLanguageModes: [.v5]');
-              fs.writeFileSync(p, patched);
-              console.log('ExpoModulesJSI Package.swift parcheado a swiftLanguageModes: [.v5]');
-            }
-          "
+          node scripts/patch-ios-swift62.mjs
 
       - name: Generar proyecto nativo iOS (Expo Prebuild)
         working-directory: serpixes_mobile
