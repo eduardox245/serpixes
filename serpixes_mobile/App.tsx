@@ -12,7 +12,14 @@ import { BottomTabBar, type MainTabId } from './src/shared/components/BottomTabB
 import { ScreenTransition } from './src/shared/components/MotionPrimitives';
 import { NotificationPermissionModal } from './src/shared/components/NotificationPermissionModal';
 import { SplashIntroOverlay } from './src/shared/components/VisualEffects';
-import { hasByteNotificationPermission } from './src/core/notifications/byteNotificationsBridge';
+import {
+  hasByteNotificationPermission,
+  requestByteNotificationPermission,
+} from './src/core/notifications/byteNotificationsBridge';
+import {
+  hasSeenNotificationPrompt,
+  markNotificationPromptSeen,
+} from './src/core/storage/database';
 import { LearningPathScreen } from './src/features/learning-path/LearningPathScreen';
 import { LessonPlayerScreen } from './src/features/lessons/LessonPlayerScreen';
 import { PracticeHubScreen } from './src/features/practice/PracticeHubScreen';
@@ -122,12 +129,15 @@ function SerpixesShell() {
     setSfxEnabled(progress.soundEnabled);
   }, [progress.soundEnabled]);
 
-  // Pedir permiso de notificaciones con tarjeta amigable de Byte al abrir la app
+  // Pedir permiso de notificaciones UNA SOLA VEZ con tarjeta amigable de Byte
   useEffect(() => {
     if (!splashDone || !progress.profile.onboardingDone || notifCheckedRef.current) return;
     notifCheckedRef.current = true;
+    if (hasSeenNotificationPrompt()) return;
     void hasByteNotificationPermission().then((granted) => {
-      if (!granted) {
+      if (granted) {
+        markNotificationPromptSeen();
+      } else {
         setNotifPromptOpen(true);
       }
     });
@@ -221,10 +231,18 @@ function SerpixesShell() {
           visible={notifPromptOpen}
           defaultHour={progress.reminderHour}
           onAllow={(hour) => {
-            setReminderConfig(true, hour);
+            markNotificationPromptSeen();
+            setNotifPromptOpen(false);
+            void requestByteNotificationPermission().then((granted) => {
+              if (granted) {
+                setReminderConfig(true, hour);
+              }
+            });
+          }}
+          onDismiss={() => {
+            markNotificationPromptSeen();
             setNotifPromptOpen(false);
           }}
-          onDismiss={() => setNotifPromptOpen(false)}
         />
       )}
 

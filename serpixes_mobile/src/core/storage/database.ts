@@ -1084,3 +1084,36 @@ export function deleteUserProjectLocal(
   db.runSync('DELETE FROM saved_projects WHERE id = ? AND profile_id = ?', [projectId, profileId]);
   return listSavedProjectsLocal(profileId);
 }
+
+function ensureAppFlagsTable(db: SQLite.SQLiteDatabase) {
+  db.execSync(
+    'CREATE TABLE IF NOT EXISTS app_flags (key TEXT PRIMARY KEY, val TEXT NOT NULL);'
+  );
+}
+
+export function hasSeenNotificationPrompt(): boolean {
+  try {
+    const db = getDb();
+    ensureAppFlagsTable(db);
+    const row = db.getFirstSync<{ val: string }>(
+      'SELECT val FROM app_flags WHERE key = ?',
+      ['notif_prompt_seen']
+    );
+    return row?.val === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markNotificationPromptSeen(): void {
+  try {
+    const db = getDb();
+    ensureAppFlagsTable(db);
+    db.runSync(
+      'INSERT INTO app_flags (key, val) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET val = excluded.val',
+      ['notif_prompt_seen', '1']
+    );
+  } catch {
+    // Ignorar errores transitorios
+  }
+}
