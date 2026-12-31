@@ -4,11 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - cursos-y-animaciones
       - ios-mobile-build
-    paths:
-      - 'serpixes_mobile/**'
-      - '.github/workflows/ios-mobile-unsigned.yml'
 
 jobs:
   build-ios-mobile-unsigned:
@@ -36,8 +32,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: serpixes_mobile/package-lock.json
 
       - name: Instalar dependencias en serpixes_mobile
         working-directory: serpixes_mobile
