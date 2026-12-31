@@ -21,13 +21,10 @@ jobs:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Seleccionar Xcode 16.x (>= 16.1, estable para Expo/RN)
+      - name: Seleccionar Xcode 26 (Swift 6.2 requerido por firebase-ios-sdk 13+)
         run: |
           ls -d /Applications/Xcode*.app 2>/dev/null || true
-          XCODE_APP=$(ls -d /Applications/Xcode_16.[1-9]*.app 2>/dev/null | sort -V | tail -n 1)
-          if [ -z "$XCODE_APP" ]; then
-            XCODE_APP=$(ls -d /Applications/Xcode.app 2>/dev/null | head -n 1)
-          fi
+          XCODE_APP=$(ls -d /Applications/Xcode_2*.app /Applications/Xcode_16.[1-9]*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$XCODE_APP" ]; then
             echo "Seleccionando: $XCODE_APP"
             sudo xcode-select -s "$XCODE_APP/Contents/Developer"
@@ -115,9 +112,31 @@ jobs:
         working-directory: serpixes_mobile
         run: npx expo prebuild --platform ios --clean --no-install
 
-      - name: Instalar CocoaPods
+      - name: Instalar CocoaPods (con modo Swift 5.0 en ExpoModules para Xcode 26)
         working-directory: serpixes_mobile/ios
-        run: pod install
+        run: |
+          node -e "
+            const fs = require('fs');
+            let podfile = fs.readFileSync('Podfile', 'utf8');
+            const patch = \`
+    installer.pods_project.targets.each do |t|
+      if t.name.include?('ExpoModules')
+        t.build_configurations.each do |bc|
+          bc.build_settings['SWIFT_VERSION'] = '5.0'
+          bc.build_settings['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
+        end
+      end
+    end
+\`;
+            const idx = podfile.lastIndexOf('post_install do |installer|');
+            if (idx !== -1) {
+              const lineEnd = podfile.indexOf('\n', idx);
+              podfile = podfile.slice(0, lineEnd + 1) + patch + podfile.slice(lineEnd + 1);
+              fs.writeFileSync('Podfile', podfile);
+              console.log('Podfile parcheado para ExpoModules (SWIFT_VERSION=5.0).');
+            }
+          "
+          pod install
 
       - name: Compilar Release iphoneos sin firma (Edición Gratuita)
         working-directory: serpixes_mobile/ios
