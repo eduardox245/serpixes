@@ -14,6 +14,7 @@ jobs:
 
     env:
       EXPO_PUBLIC_STORE_CHANNEL: personal
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
       LANG: en_US.UTF-8
 
     steps:
@@ -35,30 +36,71 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Preparar app.json y package.json offline para iOS sin Firebase nativo
+      - name: Restaurar GoogleService-Info.plist desde GitHub Secrets (si existe)
+        id: firebase_check
         working-directory: serpixes_mobile
+        env:
+          PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          if [ -n "$PLIST_B64" ]; then
+            echo "$PLIST_B64" | base64 --decode > GoogleService-Info.plist
+            REVERSED_ID=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" GoogleService-Info.plist 2>/dev/null || true)
+            echo "has_firebase=true" >> "$GITHUB_OUTPUT"
+            echo "reversed_client_id=$REVERSED_ID" >> "$GITHUB_OUTPUT"
+            echo "GoogleService-Info.plist restaurado correctamente."
+          else
+            echo "has_firebase=false" >> "$GITHUB_OUTPUT"
+            echo "Sin GOOGLE_SERVICE_INFO_PLIST_BASE64: compilando modo 100 % offline."
+          fi
+
+      - name: Configurar app.json y package.json para iOS
+        working-directory: serpixes_mobile
+        env:
+          HAS_FIREBASE: ${{ steps.firebase_check.outputs.has_firebase }}
+          REVERSED_CLIENT_ID: ${{ steps.firebase_check.outputs.reversed_client_id }}
         run: |
           node -e "
             const fs = require('fs');
-            const skip = new Set([
+            const hasFb = process.env.HAS_FIREBASE === 'true';
+            const revId = process.env.REVERSED_CLIENT_ID || '';
+            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+
+            // Siempre quitar plugin solo-Android LocalRunnerServer en iOS
+            const androidOnly = new Set(['./plugins/withLocalRunnerServer']);
+            const fbPkgs = new Set([
               '@react-native-firebase/app',
               '@react-native-firebase/auth',
               '@react-native-firebase/firestore',
               '@react-native-google-signin/google-signin',
-              './plugins/withLocalRunnerServer'
             ]);
-            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
-            cfg.expo.plugins = (cfg.expo.plugins || []).filter((p) => {
-              const name = Array.isArray(p) ? p[0] : p;
-              return !skip.has(name);
-            });
-            fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
 
-            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            for (const dep of skip) {
-              delete pkg.dependencies[dep];
+            if (hasFb) {
+              cfg.expo.ios = cfg.expo.ios || {};
+              cfg.expo.ios.googleServicesFile = './GoogleService-Info.plist';
+              cfg.expo.plugins = (cfg.expo.plugins || [])
+                .filter((p) => !androidOnly.has(Array.isArray(p) ? p[0] : p))
+                .map((p) => {
+                  const name = Array.isArray(p) ? p[0] : p;
+                  if (name === 'expo-build-properties') {
+                    const opts = Array.isArray(p) ? { ...p[1] } : {};
+                    opts.ios = { ...(opts.ios || {}), useFrameworks: 'dynamic' };
+                    return ['expo-build-properties', opts];
+                  }
+                  if (name === '@react-native-google-signin/google-signin' && revId) {
+                    return ['@react-native-google-signin/google-signin', { iosUrlScheme: revId }];
+                  }
+                  return p;
+                });
+            } else {
+              cfg.expo.plugins = (cfg.expo.plugins || []).filter((p) => {
+                const name = Array.isArray(p) ? p[0] : p;
+                return !androidOnly.has(name) && !fbPkgs.has(name);
+              });
+              const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+              for (const dep of fbPkgs) delete pkg.dependencies[dep];
+              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
             }
-            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+            fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
           "
 
       - name: Instalar dependencias en serpixes_mobile
@@ -126,6 +168,6 @@ jobs:
             echo "## Serpixes Mobile iOS — Edición Personal Gratuita (IPA sin firmar)"
             echo "- **Archivo:** \`${{ steps.package.outputs.ipa_name }}\`"
             echo "- **Tamaño:** ${{ steps.package.outputs.size_hr }}"
-            echo "- **Canal:** \`personal\` (24 cursos desbloqueados gratis, 100 % offline)"
-            echo "- **Instalación en iPhone:** Descarga el artefacto desde Actions y fírmalo con Sideloadly / AltStore / SideStore."
+            echo "- **Firebase + Google Sign-In:** ${{ steps.firebase_check.outputs.has_firebase }}"
+            echo "- **Canal:** \`personal\` (24 cursos desbloqueados gratis)"
           } >> "$GITHUB_STEP_SUMMARY"
