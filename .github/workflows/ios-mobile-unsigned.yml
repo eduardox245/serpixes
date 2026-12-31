@@ -115,27 +115,17 @@ jobs:
       - name: Instalar CocoaPods (con modo Swift 5.0 en ExpoModules para Xcode 26)
         working-directory: serpixes_mobile/ios
         run: |
-          node -e "
-            const fs = require('fs');
-            let podfile = fs.readFileSync('Podfile', 'utf8');
-            const patch = \`
-    installer.pods_project.targets.each do |t|
-      if t.name.include?('ExpoModules')
-        t.build_configurations.each do |bc|
-          bc.build_settings['SWIFT_VERSION'] = '5.0'
-          bc.build_settings['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
-        end
-      end
-    end
-\`;
-            const idx = podfile.lastIndexOf('post_install do |installer|');
-            if (idx !== -1) {
-              const lineEnd = podfile.indexOf('\n', idx);
-              podfile = podfile.slice(0, lineEnd + 1) + patch + podfile.slice(lineEnd + 1);
-              fs.writeFileSync('Podfile', podfile);
-              console.log('Podfile parcheado para ExpoModules (SWIFT_VERSION=5.0).');
-            }
-          "
+          python3 -c '
+          p = open("Podfile").read()
+          patch = "\n    installer.pods_project.targets.each do |t|\n      if t.name.include?(\"ExpoModules\")\n        t.build_configurations.each do |bc|\n          bc.build_settings[\"SWIFT_VERSION\"] = \"5.0\"\n          bc.build_settings[\"SWIFT_STRICT_CONCURRENCY\"] = \"minimal\"\n        end\n      end\n    end\n"
+          k = "post_install do |installer|"
+          i = p.rfind(k)
+          if i != -1:
+              e = p.find("\n", i)
+              p = p[:e+1] + patch + p[e+1:]
+              open("Podfile", "w").write(p)
+              print("Podfile parcheado OK")
+          '
           pod install
 
       - name: Compilar Release iphoneos sin firma (Edición Gratuita)
