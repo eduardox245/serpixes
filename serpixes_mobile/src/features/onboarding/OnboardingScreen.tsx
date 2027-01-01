@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { TOUCH_MIN } from '../../shared/theme/tokens';
+import { TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { TactileButton } from '../../shared/components/TactileButton';
 import { ScreenTransition, SpringPressable } from '../../shared/components/MotionPrimitives';
@@ -15,9 +15,9 @@ interface OnboardingScreenProps {
 }
 
 const GOALS = [
-  { xp: 30, label: 'Tranquilo', detail: '30 XP · 1 bloque (3 min)', accent: '#00E676' },
-  { xp: 50, label: 'Constante', detail: '50 XP · 2 bloques (5 min)', accent: '#00E5FF' },
-  { xp: 80, label: 'Intenso', detail: '80 XP · 3 bloques (9 min)', accent: '#FFE600' },
+  { xp: 30, label: 'Tranquilo', detail: '30 XP · 1 bloque (3 min)', accent: UI_COLORS.mintBright },
+  { xp: 50, label: 'Constante', detail: '50 XP · 2 bloques (5 min)', accent: UI_COLORS.cyan },
+  { xp: 80, label: 'Intenso', detail: '80 XP · 3 bloques (9 min)', accent: UI_COLORS.yellowBright },
 ];
 
 const PLACEMENT_QUESTIONS = [
@@ -83,7 +83,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
           <ByteWidget mood={step === 'welcome' ? 'feliz' : 'pensando'} size={132} />
           <Text style={[styles.title, { color: palette.text }]}>
             {step === 'welcome'
-              ? '¡Hola! Soy Byte'
+              ? 'Qué tal, soy Byte'
               : step === 'goal'
               ? 'Elige tu ritmo diario'
               : 'Prueba rápida opcional'}

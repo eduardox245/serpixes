@@ -15,6 +15,7 @@ import * as Haptics from 'expo-haptics';
 import { playGameSfx } from '../../core/audio/sfxService';
 import { useSelvaTheme } from '../theme/ThemeProvider';
 import { ByteWidget } from './ByteWidget';
+import { UI_COLORS } from '../theme/tokens';
 
 interface FloatingProOrbButtonProps {
   isProActive?: boolean;
@@ -245,7 +246,7 @@ export const FloatingProOrbButton = React.memo(function FloatingProOrbButton({
           <Svg width={15} height={15} viewBox="0 0 24 24">
             <Path
               d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"
-              fill="#FFE066"
+              fill={UI_COLORS.yellow}
             />
           </Svg>
         </Animated.View>
@@ -253,7 +254,7 @@ export const FloatingProOrbButton = React.memo(function FloatingProOrbButton({
           <Svg width={11} height={11} viewBox="0 0 24 24">
             <Path
               d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"
-              fill="#38BDF8"
+              fill={UI_COLORS.sky}
             />
           </Svg>
         </Animated.View>
@@ -266,10 +267,10 @@ export const FloatingProOrbButton = React.memo(function FloatingProOrbButton({
               <Svg width={68} height={68} viewBox="0 0 68 68">
                 <Defs>
                   <LinearGradient id="proOrbGrad" x1="0" y1="0" x2="1" y2="1">
-                    <Stop offset="0%" stopColor="#FFE066" />
-                    <Stop offset="33%" stopColor="#FF6B9D" />
-                    <Stop offset="66%" stopColor="#7C5CFF" />
-                    <Stop offset="100%" stopColor="#2EE086" />
+                    <Stop offset="0%" stopColor={UI_COLORS.yellow} />
+                    <Stop offset="33%" stopColor={UI_COLORS.dangerSoft} />
+                    <Stop offset="66%" stopColor={UI_COLORS.violet} />
+                    <Stop offset="100%" stopColor={UI_COLORS.mint} />
                   </LinearGradient>
                 </Defs>
                 <Circle
@@ -333,7 +334,7 @@ const styles = StyleSheet.create({
     height: 68,
     borderRadius: 34,
     borderWidth: 3,
-    borderColor: '#FFC800',
+    borderColor: UI_COLORS.googleYellow,
   },
   sparkTopRight: {
     position: 'absolute',
@@ -350,8 +351,8 @@ const styles = StyleSheet.create({
   orbShadow: {
     borderRadius: 36,
     paddingBottom: 4,
-    backgroundColor: '#B45309',
-    shadowColor: '#F59E0B',
+    backgroundColor: UI_COLORS.amberBrown,
+    shadowColor: UI_COLORS.amber,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.38,
     shadowRadius: 12,
@@ -363,13 +364,13 @@ const styles = StyleSheet.create({
     borderRadius: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1E1B4B',
+    backgroundColor: UI_COLORS.bgIndigoDeep,
   },
   orbInner: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#231F54',
+    backgroundColor: UI_COLORS.bgIndigoDeep,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -379,11 +380,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: '#FFC800',
+    backgroundColor: UI_COLORS.googleYellow,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: UI_COLORS.white,
     borderBottomWidth: 3,
-    borderBottomColor: '#D97706',
+    borderBottomColor: UI_COLORS.amberShadow,
     overflow: 'hidden',
     elevation: 9,
   },
@@ -395,7 +396,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.62)',
   },
   proPillText: {
-    color: '#1E1B4B',
+    color: UI_COLORS.bgIndigoDeep,
     fontSize: 10.5,
     fontWeight: '900',
     letterSpacing: 0.7,

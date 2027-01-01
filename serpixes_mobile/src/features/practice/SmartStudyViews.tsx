@@ -19,6 +19,7 @@ import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { TactileButton } from '../../shared/components/TactileButton';
 import { SpringPressable } from '../../shared/components/MotionPrimitives';
+import { UI_COLORS } from '../../shared/theme/tokens';
 
 function HeaderBar({ title, sub, onBack }: { title: string; sub: string; onBack: () => void }) {
   const { palette } = useSelvaTheme();
@@ -149,7 +150,7 @@ export function DailyChallengeView({ onBack }: { onBack: () => void }) {
       {alreadyDone && !finished ? (
         <View style={styles.centerBox}>
           <ByteWidget mood="fuego" size={144} />
-          <Text style={[styles.bigTitle, { color: palette.text }]}>¡Reto diario completado!</Text>
+          <Text style={[styles.bigTitle, { color: palette.text }]}>Reto diario completado</Text>
           <Text style={[styles.bigSub, { color: palette.textMuted }]}>
             Ya reclamaste tu premio de hoy. Vuelve mañana para un nuevo desafío.
           </Text>
@@ -164,7 +165,7 @@ export function DailyChallengeView({ onBack }: { onBack: () => void }) {
               +35 XP · +20 GEMAS
             </Text>
           </View>
-          <Text style={[styles.bigTitle, { color: palette.text }]}>¡Desafío superado!</Text>
+          <Text style={[styles.bigTitle, { color: palette.text }]}>Desafío completado</Text>
           <Text style={[styles.bigSub, { color: palette.textMuted }]}>
             Tu racha y tus gemas ya se actualizaron automáticamente.
           </Text>
@@ -320,11 +321,11 @@ export function MistakeReviewView({ onBack }: { onBack: () => void }) {
         <View style={styles.centerBox}>
           <ByteWidget mood="celebrando" size={146} />
           <Text style={[styles.bigTitle, { color: palette.text }]}>
-            {fixedCount > 0 ? `¡Corregiste ${fixedCount} fallo(s)!` : '¡Memoria impecable!'}
+            {fixedCount > 0 ? `Corregiste ${fixedCount} fallo(s)` : 'Sin fallos pendientes'}
           </Text>
           <Text style={[styles.bigSub, { color: palette.textMuted }]}>
             {fixedCount > 0
-              ? 'Ganaste XP extra y ya dominaste esos puntos difíciles.'
+              ? 'Ganaste XP extra y aclaraste esos puntos difíciles.'
               : 'Cuando te equivoques en algún ejercicio de tus lecciones, aparecerá aquí automáticamente para practicarlo.'}
           </Text>
           <TactileButton label="VOLVER A PRÁCTICA" variant="sky" onPress={onBack} />
@@ -394,7 +395,7 @@ export function MistakeReviewView({ onBack }: { onBack: () => void }) {
             <View style={styles.fbRow}>
               <CheckCircle2 size={18} color={palette.success} />
               <Text style={[styles.fbText, { color: palette.success }]}>
-                ¡Dominado! +12 XP · +3 gemas
+                Resuelto · +12 XP · +3 gemas
               </Text>
             </View>
           )}
@@ -409,7 +410,7 @@ export function MistakeReviewView({ onBack }: { onBack: () => void }) {
 
           <View style={styles.ctaWrap}>
             {checked === 'correct' ? (
-              <TactileButton label="MARCAR COMO DOMINADO" variant="sky" onPress={handleMarkFixed} />
+              <TactileButton label="MARCAR COMO RESUELTO" variant="sky" onPress={handleMarkFixed} />
             ) : (
               <TactileButton
                 label="COMPROBAR"
@@ -480,7 +481,7 @@ export function CheatSheetView({ onBack }: { onBack: () => void }) {
                 <Text
                   style={[
                     styles.courseTabText,
-                    { color: active ? '#FFFFFF' : palette.text },
+                    { color: active ? UI_COLORS.white : palette.text },
                   ]}
                 >
                   {c.shortTitle}
@@ -671,7 +672,7 @@ export function SmartReviewView({ onBack }: { onBack: () => void }) {
       {finished || !current ? (
         <View style={styles.centerBox}>
           <ByteWidget mood="fuego" size={126} />
-          <Text style={[styles.bigTitle, { color: palette.text }]}>¡Memoria blindada!</Text>
+          <Text style={[styles.bigTitle, { color: palette.text }]}>Repaso completado</Text>
           <Text style={[styles.bigSub, { color: palette.textMuted }]}>
             Reforzaste tus conceptos clave para no olvidarlos. Ganaste +30 XP y +15 gemas.
           </Text>
@@ -680,8 +681,8 @@ export function SmartReviewView({ onBack }: { onBack: () => void }) {
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           <View style={styles.badgeRow}>
-            <Sparkles size={14} color="#19E3A0" />
-            <Text style={[styles.kicker, { color: '#19E3A0' }]}>{current.sourceTag}</Text>
+            <Sparkles size={14} color={UI_COLORS.mint} />
+            <Text style={[styles.kicker, { color: UI_COLORS.mint }]}>{current.sourceTag}</Text>
           </View>
           <Text style={[styles.prompt, { color: palette.text }]}>{current.exercise.prompt}</Text>
           {current.exercise.codeSnippet && (

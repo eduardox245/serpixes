@@ -52,7 +52,7 @@ import {
   syncWithFirestore,
 } from '../../core/firebase/cloudSyncService';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS } from '../../shared/theme/tokens';
+import { RADIUS, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { InteractiveByte } from '../../shared/components/InteractiveByte';
 import { TactileButton } from '../../shared/components/TactileButton';
@@ -127,7 +127,7 @@ export function LocalProfileScreen() {
     refresh();
     setImportModalOpen(false);
     setImportText('');
-    setBackupMsg(`¡Respaldo importado! Se migraron ${res.importedLessons} lecciones completadas.`);
+    setBackupMsg(`Respaldo importado: ${res.importedLessons} lecciones recuperadas.`);
   };
 
   const handleGoogleSignIn = async () => {
@@ -184,9 +184,9 @@ export function LocalProfileScreen() {
         style={[
           styles.heroBanner,
           {
-            backgroundColor: mode === 'dark' ? '#353870' : palette.primary,
+            backgroundColor: mode === 'dark' ? UI_COLORS.surfaceVioletAlt : palette.primary,
             borderBottomWidth: 5,
-            borderBottomColor: mode === 'dark' ? '#232552' : palette.primaryShadow,
+            borderBottomColor: mode === 'dark' ? UI_COLORS.inkDark : palette.primaryShadow,
           },
         ]}
       >
@@ -208,9 +208,9 @@ export function LocalProfileScreen() {
             size={88}
             auraId={progress.equippedAura}
             phrases={[
-              `¡Hola, ${progress.profile.name}!`,
+              `Qué tal, ${progress.profile.name}.`,
               `${completedCount} lecciones listas`,
-              '¡Sigue así!',
+              'Vas muy bien.',
             ]}
           />
         </View>
@@ -401,7 +401,7 @@ export function LocalProfileScreen() {
             value={mode === 'dark'}
             onValueChange={toggleMode}
             trackColor={{ false: palette.trackBg, true: palette.sky }}
-            thumbColor="#FFFFFF"
+            thumbColor={UI_COLORS.white}
           />
         </View>
 
@@ -419,7 +419,7 @@ export function LocalProfileScreen() {
               if (v) setTimeout(() => playGameSfx('correct', 2), 60);
             }}
             trackColor={{ false: palette.trackBg, true: palette.sky }}
-            thumbColor="#FFFFFF"
+            thumbColor={UI_COLORS.white}
           />
         </View>
 
@@ -447,7 +447,7 @@ export function LocalProfileScreen() {
               setReminderConfig(v, progress.reminderHour);
             }}
             trackColor={{ false: palette.trackBg, true: palette.sky }}
-            thumbColor="#FFFFFF"
+            thumbColor={UI_COLORS.white}
           />
         </View>
 
@@ -470,7 +470,7 @@ export function LocalProfileScreen() {
                   >
                     <Text
                       style={{
-                        color: active ? '#FFFFFF' : palette.textMuted,
+                        color: active ? UI_COLORS.white : palette.textMuted,
                         fontSize: 11.5,
                         fontWeight: '800',
                       }}
@@ -506,7 +506,7 @@ export function LocalProfileScreen() {
             value={reducedMotion}
             onValueChange={(v) => setReducedMotionOverride(v)}
             trackColor={{ false: palette.trackBg, true: palette.sky }}
-            thumbColor="#FFFFFF"
+            thumbColor={UI_COLORS.white}
           />
         </View>
       </View>
@@ -534,7 +534,7 @@ export function LocalProfileScreen() {
           />
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ color: '#FBBF24', fontSize: 12, fontWeight: '900' }}>
+              <Text style={{ color: UI_COLORS.gold, fontSize: 12, fontWeight: '900' }}>
                 {progress.streakDays === 1
                   ? '1 día de racha'
                   : `${progress.streakDays} días de racha`}
@@ -542,7 +542,7 @@ export function LocalProfileScreen() {
               <View
                 style={{
                   backgroundColor:
-                    progress.dailyXp >= progress.profile.dailyGoalXp ? '#19E3A0' : '#7E4BDB',
+                    progress.dailyXp >= progress.profile.dailyGoalXp ? UI_COLORS.mint : UI_COLORS.violetRoyal,
                   paddingHorizontal: 9,
                   paddingVertical: 3,
                   borderRadius: 99,
@@ -551,7 +551,7 @@ export function LocalProfileScreen() {
                 <Text
                   style={{
                     color:
-                      progress.dailyXp >= progress.profile.dailyGoalXp ? '#0B2922' : '#FFFFFF',
+                      progress.dailyXp >= progress.profile.dailyGoalXp ? UI_COLORS.bgMintDeep : UI_COLORS.white,
                     fontSize: 9.5,
                     fontWeight: '900',
                   }}
@@ -560,14 +560,14 @@ export function LocalProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text style={{ color: '#F8FAFC', fontSize: 14, fontWeight: '800' }} numberOfLines={1}>
+            <Text style={{ color: UI_COLORS.bgIce, fontSize: 14, fontWeight: '800' }} numberOfLines={1}>
               {progress.dailyXp >= progress.profile.dailyGoalXp
-                ? '¡Meta diaria cumplida!'
+                ? 'Meta diaria cumplida'
                 : progress.dailyXp > 0
-                ? `¡Te faltan ${Math.max(0, progress.profile.dailyGoalXp - progress.dailyXp)} XP hoy!`
-                : '¡Byte te espera hoy!'}
+                ? `Te faltan ${Math.max(0, progress.profile.dailyGoalXp - progress.dailyXp)} XP hoy`
+                : 'Una lección corta hoy'}
             </Text>
-            <View style={{ height: 6, borderRadius: 99, backgroundColor: '#3D4073', overflow: 'hidden' }}>
+            <View style={{ height: 6, borderRadius: 99, backgroundColor: UI_COLORS.surfaceVioletAlt, overflow: 'hidden' }}>
               <View
                 style={{
                   height: '100%',
@@ -575,7 +575,7 @@ export function LocalProfileScreen() {
                     100,
                     Math.round((progress.dailyXp / Math.max(1, progress.profile.dailyGoalXp)) * 100)
                   )}%`,
-                  backgroundColor: '#19E3A0',
+                  backgroundColor: UI_COLORS.mint,
                 }}
               />
             </View>
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    shadowColor: '#1E3A8A',
+    shadowColor: UI_COLORS.indigoDeep,
     shadowOpacity: 0.18,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -835,7 +835,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 0.8,
   },
-  heroName: { color: '#FFFFFF', fontSize: 23, fontWeight: '900', letterSpacing: -0.4 },
+  heroName: { color: UI_COLORS.white, fontSize: 23, fontWeight: '900', letterSpacing: -0.4 },
   heroSub: { color: 'rgba(255,255,255,0.86)', fontSize: 12.5, fontWeight: '600' },
   heroBadge: {
     alignSelf: 'flex-start',
@@ -845,7 +845,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
   },
-  heroBadgeText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '800' },
+  heroBadgeText: { color: UI_COLORS.white, fontSize: 11.5, fontWeight: '800' },
   heroByteWrap: { marginRight: -4 },
   statsRow: { flexDirection: 'row', gap: 10 },
   statCard: {
@@ -866,7 +866,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   proGoldBanner: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: UI_COLORS.amber,
     paddingHorizontal: 16,
     paddingVertical: 14,
     flexDirection: 'row',
@@ -876,9 +876,9 @@ const styles = StyleSheet.create({
   },
   proGoldLeft: { flex: 1, gap: 2 },
   proGoldKickerRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  proGoldKicker: { color: '#0A0B10', fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
-  proGoldTitle: { color: '#0A0B10', fontSize: 16, fontWeight: '900' },
-  proGoldSub: { color: '#1E1F3A', fontSize: 11.5, fontWeight: '700' },
+  proGoldKicker: { color: UI_COLORS.bgObsidian, fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
+  proGoldTitle: { color: UI_COLORS.bgObsidian, fontSize: 16, fontWeight: '900' },
+  proGoldSub: { color: UI_COLORS.inkDark, fontSize: 11.5, fontWeight: '700' },
   groupCard: {
     borderRadius: 20,
     borderWidth: 1,
@@ -973,9 +973,9 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: 20,
-    backgroundColor: '#262552',
+    backgroundColor: UI_COLORS.inkDark,
     borderWidth: 1.5,
-    borderColor: '#534A94',
+    borderColor: UI_COLORS.borderViolet,
   },
   proHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   proTitle: { fontSize: 13.5, fontWeight: '800' },

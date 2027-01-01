@@ -8,7 +8,7 @@ import { playGameSfx } from '../../core/audio/sfxService';
 import { getTodayIso } from '../../core/storage/database';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS } from '../../shared/theme/tokens';
+import { RADIUS, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { SyntaxCodeBlock } from '../../shared/components/SyntaxCodeBlock';
 import { TactileButton } from '../../shared/components/TactileButton';
@@ -183,15 +183,15 @@ export function DailyChallengeModal({ visible, onClose }: DailyChallengeModalPro
               styles.timerPill,
               {
                 backgroundColor: secondsLeft <= 20 ? 'rgba(239,68,68,0.16)' : palette.surfaceAlt,
-                borderColor: secondsLeft <= 20 ? '#EF4444' : palette.border,
+                borderColor: secondsLeft <= 20 ? UI_COLORS.danger : palette.border,
               },
             ]}
           >
-            <Clock size={14} color={secondsLeft <= 20 ? '#EF4444' : '#38BDF8'} />
+            <Clock size={14} color={secondsLeft <= 20 ? UI_COLORS.danger : UI_COLORS.sky} />
             <Text
               style={[
                 styles.timerText,
-                { color: secondsLeft <= 20 ? '#EF4444' : palette.text },
+                { color: secondsLeft <= 20 ? UI_COLORS.danger : palette.text },
               ]}
             >
               {mins}:{secs}
@@ -207,7 +207,7 @@ export function DailyChallengeModal({ visible, onClose }: DailyChallengeModalPro
               size={130}
             />
             <Text style={[styles.finishTitle, { color: palette.text }]}>
-              {secondsLeft === 0 ? '¡Tiempo cumplido!' : '¡Reto del Día completado!'}
+              {secondsLeft === 0 ? 'Se acabó el tiempo' : 'Reto del Día completado'}
             </Text>
             <Text style={[styles.finishSub, { color: palette.textMuted }]}>
               Acertaste {correctCount} de {questions.length} preguntas relámpago.
@@ -220,7 +220,7 @@ export function DailyChallengeModal({ visible, onClose }: DailyChallengeModalPro
                   { backgroundColor: palette.surface, borderColor: palette.border },
                 ]}
               >
-                <Zap size={20} color="#F59E0B" />
+                <Zap size={20} color={UI_COLORS.amber} />
                 <Text style={[styles.rewardVal, { color: palette.text }]}>
                   {alreadyDoneToday ? 'Práctica' : '+35 XP'}
                 </Text>
@@ -231,9 +231,9 @@ export function DailyChallengeModal({ visible, onClose }: DailyChallengeModalPro
                   { backgroundColor: palette.surface, borderColor: palette.border },
                 ]}
               >
-                <Sparkles size={20} color="#38BDF8" />
+                <Sparkles size={20} color={UI_COLORS.sky} />
                 <Text style={[styles.rewardVal, { color: palette.text }]}>
-                  {alreadyDoneToday ? '¡Racha viva!' : '+20 gemas'}
+                  {alreadyDoneToday ? 'Racha al día' : '+20 gemas'}
                 </Text>
               </View>
             </View>
@@ -291,9 +291,9 @@ export function DailyChallengeModal({ visible, onClose }: DailyChallengeModalPro
                                 ? palette.skyBg
                                 : palette.surface,
                           borderColor: isRightOpt
-                            ? '#19E3A0'
+                            ? UI_COLORS.mint
                             : isWrongSel
-                              ? '#EF4444'
+                              ? UI_COLORS.danger
                               : isSel
                                 ? palette.primary
                                 : palette.border,
@@ -301,8 +301,8 @@ export function DailyChallengeModal({ visible, onClose }: DailyChallengeModalPro
                       ]}
                     >
                       <Text style={[styles.optionLabel, { color: palette.text }]}>{opt.label}</Text>
-                      {isRightOpt && <CheckCircle2 size={18} color="#19E3A0" />}
-                      {isWrongSel && <XCircle size={18} color="#EF4444" />}
+                      {isRightOpt && <CheckCircle2 size={18} color={UI_COLORS.mint} />}
+                      {isWrongSel && <XCircle size={18} color={UI_COLORS.danger} />}
                     </Pressable>
                   );
                 })}
@@ -316,7 +316,7 @@ export function DailyChallengeModal({ visible, onClose }: DailyChallengeModalPro
                       backgroundColor: isCorrect
                         ? 'rgba(25, 227, 160, 0.14)'
                         : 'rgba(245, 158, 11, 0.14)',
-                      borderColor: isCorrect ? '#19E3A0' : '#F59E0B',
+                      borderColor: isCorrect ? UI_COLORS.mint : UI_COLORS.amber,
                     },
                   ]}
                 >
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   },
   progressBarWrap: { flex: 1, gap: 4 },
   progressTrack: { height: 8, borderRadius: 99, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: '#19E3A0', borderRadius: 99 },
+  progressFill: { height: '100%', backgroundColor: UI_COLORS.mint, borderRadius: 99 },
   stepText: { fontSize: 11, fontWeight: '800' },
   timerPill: {
     flexDirection: 'row',

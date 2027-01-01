@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BellRing } from 'lucide-react-native';
 import { useSelvaTheme } from '../theme/ThemeProvider';
-import { RADIUS } from '../theme/tokens';
+import { RADIUS, UI_COLORS } from '../theme/tokens';
 import { ByteWidget } from './ByteWidget';
 import { TactileButton } from './TactileButton';
 import { SpringPressable } from './MotionPrimitives';
@@ -91,7 +91,7 @@ export function NotificationPermissionModal({
                   <Text
                     style={[
                       styles.hourText,
-                      { color: active ? '#FFFFFF' : palette.text },
+                      { color: active ? UI_COLORS.white : palette.text },
                     ]}
                   >
                     {String(h).padStart(2, '0')}:00

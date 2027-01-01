@@ -99,7 +99,7 @@ function appendUniqueDate(list: string[], iso: string, maxItems = 120): string[]
   return next.length > maxItems ? next.slice(next.length - maxItems) : next;
 }
 
-function computeNextStreakState(current: UserProgressSnapshot, today: string) {
+export function computeNextStreakState(current: UserProgressSnapshot, today: string) {
   const yesterday = getYesterdayIso();
   const twoDaysAgo = getDaysAgoIso(2);
   let nextStreak = current.streakDays;
@@ -124,6 +124,10 @@ function computeNextStreakState(current: UserProgressSnapshot, today: string) {
 }
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
+
+export function __resetDbForTests(): void {
+  dbInstance = null;
+}
 
 function safeAddColumn(db: SQLite.SQLiteDatabase, table: string, colDef: string) {
   try {

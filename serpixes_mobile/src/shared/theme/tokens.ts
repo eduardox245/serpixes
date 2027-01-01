@@ -386,3 +386,122 @@ export function getDarkPaletteForSkin(skin: ThemeSkinId): SelvaPalette {
       return DARK_PALETTE;
   }
 }
+
+/**
+ * Tokens semánticos compartidos por pantallas, componentes y sprites UI.
+ * Toda la app debe consumir colores desde aquí o desde `palette` (useSelvaTheme),
+ * salvo los archivos de arte puro (ByteWidget.tsx y AchievementBadge.tsx).
+ */
+export const UI_COLORS = {
+  // Fondos
+  bgObsidian: '#0A0B10',
+  bgSlateDeep: '#0F172A',
+  bgCardDark: '#13151F',
+  bgNavyDeep: '#16182E',
+  bgIndigoDeep: '#1E1B4B',
+  bgPlumDark: '#150F20',
+  bgWarmDark: '#332824',
+  bgMintDeep: '#0B2922',
+  bgIce: '#F8FAFC',
+  bgWarmPaper: '#FFFDF6',
+
+  // Superficies y bordes
+  white: '#FFFFFF',
+  black: '#000000',
+  surfaceLight: '#F1F5F9',
+  surfaceSlate: '#1E293B',
+  surfaceViolet: '#2B2E54',
+  surfaceVioletAlt: '#353870',
+  borderLight: '#E2E8F0',
+  borderSlate: '#334155',
+  borderViolet: '#4C4F7A',
+  borderVioletSoft: '#636896',
+
+  // Texto
+  inkDark: '#1E2440',
+  inkMuted: '#475569',
+  inkSubtle: '#64748B',
+  inkLightMuted: '#94A3B8',
+  inkOnDarkMuted: '#CBD5E1',
+  inkOnDark: '#F8FAFF',
+  inkLavenderMuted: '#9CA3C7',
+
+  // Acentos: Menta (Principal Byte)
+  mint: '#19E3A0',
+  mintBright: '#00E676',
+  mintSoft: '#4ADE80',
+  mintShadow: '#0E9F60',
+  mintDeep: '#064E3B',
+  mintBg: '#E3FBF0',
+  mintGlow: '#C9FFEA',
+
+  // Acentos: Violeta (Gorro Byte / Pro / Colección)
+  violet: '#7C5CFF',
+  violetRoyal: '#7E4BDB',
+  violetBright: '#8B5CF6',
+  violetShadow: '#5B3FD9',
+  violetDeep: '#4C1D95',
+  violetSoft: '#A78BFA',
+  violetLight: '#C4B5FD',
+  violetBg: '#EDE9FE',
+  fuchsia: '#E879F9',
+  fuchsiaDeep: '#A21CAF',
+
+  // Acentos: Índigo / Azul / Cielo / Teal / Rosa
+  indigo: '#4F46E5',
+  indigoShadow: '#3730A3',
+  indigoDeep: '#1E3A8A',
+  indigoSoft: '#A5B4FC',
+  indigoLight: '#C7D2FE',
+  indigoBg: '#EEF2FF',
+  blue: '#2563EB',
+  sky: '#38BDF8',
+  skyBright: '#0EA5E9',
+  cyan: '#00E5FF',
+  skyShadow: '#0284C7',
+  skyDeep: '#075985',
+  skyLight: '#BAE6FD',
+  skyBg: '#E0F2FE',
+  teal: '#0D9488',
+  tealDeep: '#115E59',
+  tealLight: '#99F6E4',
+  pink: '#EC4899',
+  pinkSoft: '#F472B6',
+  pinkBg: '#FCE7F3',
+
+  // Éxito
+  success: '#18C97E',
+  successDeep: '#15803D',
+  successBg: '#DCFCE7',
+
+  // Peligro, alerta, oro y racha
+  danger: '#EF4444',
+  dangerRose: '#F43F5E',
+  dangerBright: '#FF4D6D',
+  dangerSoft: '#FB7185',
+  dangerShadow: '#BE123C',
+  dangerDeep: '#881337',
+  dangerBg: '#FECDD3',
+  gold: '#FBBF24',
+  amber: '#F59E0B',
+  amberShadow: '#D97706',
+  amberBrown: '#9A3412',
+  amberDeep: '#451A03',
+  yellowBright: '#FFE600',
+  yellow: '#FDE047',
+  yellowSoft: '#FEF08A',
+  amberBg: '#FEF3C7',
+  orange: '#FF8A00',
+  orangeDeep: '#EA580C',
+  orangeBg: '#FFF4E0',
+
+  // Decorativo (ventana terminal y marca Google)
+  macRed: '#FF5F56',
+  macYellow: '#FFBD2E',
+  macGreen: '#27C93F',
+  googleBlue: '#4285F4',
+  googleGreen: '#34A853',
+  googleYellow: '#FBBC05',
+  googleRed: '#EA4335',
+} as const;
+

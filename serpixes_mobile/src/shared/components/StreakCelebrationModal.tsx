@@ -11,7 +11,7 @@ import Animated, {
 import { X } from 'lucide-react-native';
 import { ByteWidget } from './ByteWidget';
 import { TactileButton } from './TactileButton';
-import { RADIUS } from '../theme/tokens';
+import { RADIUS, UI_COLORS } from '../theme/tokens';
 
 interface StreakCelebrationModalProps {
   visible: boolean;
@@ -85,7 +85,7 @@ export function StreakCelebrationModal({
             accessibilityLabel="Cerrar ventana de racha"
             style={styles.closeBtn}
           >
-            <X size={22} color="#94A3B8" strokeWidth={2.6} />
+            <X size={22} color={UI_COLORS.inkLightMuted} strokeWidth={2.6} />
           </Pressable>
 
           {/* Byte animado según la situación real: súplica si llevas 0 XP, fuego con gafas si ya practicaste */}
@@ -109,7 +109,7 @@ export function StreakCelebrationModal({
           <Text style={styles.subMessage}>
             {isAtRisk
               ? 'Completa 1 bloque corto hoy (4 min) para encender tu racha.'
-              : '¡Racha activa hoy! Sigue así para mantener el fuego encendido.'}
+              : 'Racha activa hoy. Sigue de poco en poco para mantenerla.'}
           </Text>
 
           <View style={styles.weekRow}>
@@ -145,10 +145,10 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   sheet: {
-    backgroundColor: '#111827',
+    backgroundColor: UI_COLORS.bgSlateDeep,
     borderRadius: 28,
     borderWidth: 1.5,
-    borderColor: '#273449',
+    borderColor: UI_COLORS.surfaceViolet,
     paddingHorizontal: 22,
     paddingTop: 18,
     paddingBottom: 22,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: 999,
     borderWidth: 4,
-    borderColor: '#FDE047',
+    borderColor: UI_COLORS.yellow,
     backgroundColor: 'rgba(255, 150, 0, 0.16)',
   },
   numWrap: {
@@ -179,20 +179,20 @@ const styles = StyleSheet.create({
   bigNumber: {
     fontSize: 64,
     fontWeight: '900',
-    color: '#FDE047',
+    color: UI_COLORS.yellow,
     letterSpacing: -2,
     lineHeight: 68,
   },
   bigLabel: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#F8FAFC',
+    color: UI_COLORS.bgIce,
     marginTop: 2,
   },
   subMessage: {
     marginTop: 12,
     fontSize: 13.5,
-    color: '#CBD5E1',
+    color: UI_COLORS.inkOnDarkMuted,
     textAlign: 'center',
     lineHeight: 19,
     fontWeight: '600',
@@ -210,21 +210,21 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 999,
-    backgroundColor: '#1E293B',
+    backgroundColor: UI_COLORS.surfaceSlate,
     borderWidth: 2,
-    borderColor: '#334155',
+    borderColor: UI_COLORS.borderSlate,
   },
   dayDotLit: {
-    backgroundColor: '#FF9600',
-    borderColor: '#FDE047',
+    backgroundColor: UI_COLORS.amber,
+    borderColor: UI_COLORS.yellow,
   },
-  dayText: { fontSize: 11.5, fontWeight: '800', color: '#64748B' },
-  dayTextLit: { color: '#FDE047' },
+  dayText: { fontSize: 11.5, fontWeight: '800', color: UI_COLORS.inkSubtle },
+  dayTextLit: { color: UI_COLORS.yellow },
   xpFoot: {
     marginTop: 12,
     fontSize: 12,
     fontWeight: '700',
-    color: '#94A3B8',
+    color: UI_COLORS.inkLightMuted,
   },
   actions: {
     width: '100%',

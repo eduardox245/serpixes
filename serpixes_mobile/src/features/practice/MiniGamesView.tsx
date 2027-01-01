@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { GLOSSARY_CATALOG } from '../../content/catalogLoader';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { TactileButton } from '../../shared/components/TactileButton';
 
@@ -76,7 +76,7 @@ export function BugHuntScreen({ onBack }: { onBack: () => void }) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       const nextScore = score + 1;
       setScore(nextScore);
-      setFeedback(`¡Bug cazado! ${item.tip}`);
+      setFeedback(`Bug cazado. ${item.tip}`);
       if (idx + 1 >= BUG_CHALLENGES.length) {
         setFinished(true);
         addPracticeReward(nextScore * 10, nextScore * 3);
@@ -99,7 +99,7 @@ export function BugHuntScreen({ onBack }: { onBack: () => void }) {
         <View style={styles.centerBox}>
           <ByteWidget mood="celebrando" size={148} />
           <Text style={[styles.bigTitle, { color: palette.text }]}>
-            ¡Cazaste {score} bugs!
+            Cazaste {score} bugs
           </Text>
           <Text style={[styles.subText, { color: palette.textMuted }]}>
             Ganaste +{score * 10} XP y +{score * 3} gemas.
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     minHeight: TOUCH_MIN - 4,
     paddingHorizontal: 8,
   },
-  lineNum: { fontFamily: 'monospace', fontSize: 12, color: '#64748B', width: 18 },
+  lineNum: { fontFamily: 'monospace', fontSize: 12, color: UI_COLORS.inkSubtle, width: 18 },
   codeLineText: { fontFamily: 'monospace', fontSize: 14, fontWeight: '700', lineHeight: 22 },
   fbCard: { borderRadius: RADIUS.md, borderWidth: 1.5, padding: 12 },
   fbText: { fontSize: 13, fontWeight: '700' },

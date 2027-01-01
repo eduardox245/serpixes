@@ -13,8 +13,9 @@ import Animated, {
 import { useSelvaTheme } from '../theme/ThemeProvider';
 import { ByteWidget } from './ByteWidget';
 import { GemCrystalSprite } from './GameHudSprites';
+import { UI_COLORS } from '../theme/tokens';
 
-const CONFETTI_COLORS = ['#7E4BDB', '#19E3A0', '#38BDF8', '#FBBF24', '#F472B6', '#A78BFA'];
+const CONFETTI_COLORS = [UI_COLORS.violetRoyal, UI_COLORS.mint, UI_COLORS.sky, UI_COLORS.gold, UI_COLORS.pinkSoft, UI_COLORS.violetSoft];
 
 const CONFETTI_PIECES = Array.from({ length: 22 }, (_, i) => ({
   id: i,
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#252746',
+    backgroundColor: UI_COLORS.inkDark,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 100,
@@ -284,13 +285,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   splashBrand: {
-    color: '#F4F5FF',
+    color: UI_COLORS.surfaceLight,
     fontSize: 32,
     fontWeight: '900',
     letterSpacing: -0.8,
   },
   splashTag: {
-    color: '#A5A8C9',
+    color: UI_COLORS.inkLavenderMuted,
     fontSize: 14,
     fontWeight: '700',
   },

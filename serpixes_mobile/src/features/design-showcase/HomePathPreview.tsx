@@ -171,7 +171,7 @@ export function HomePathPreview({ onOpenLesson }: HomePathPreviewProps) {
                 ]}
               >
                 <Text style={[styles.speechText, { color: palette.text }]}>
-                  ¡Vamos por el bloque 2 de Cajas con etiqueta!
+                  Sigue con el bloque 2 de Cajas con etiqueta.
                 </Text>
               </View>
               <ByteWidget mood="feliz" size={96} />

@@ -21,7 +21,7 @@ import {
 import { GLOSSARY_CATALOG } from '../../content/catalogLoader';
 import type { UnitData } from '../../content/types';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS } from '../../shared/theme/tokens';
+import { RADIUS, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { CourseIcon, getCourseVisualTheme } from '../../shared/components/CourseEmblem';
 import { SyntaxCodeBlock } from '../../shared/components/SyntaxCodeBlock';
@@ -34,7 +34,7 @@ interface UnitGuideModalProps {
 }
 
 /**
- * Guía rápida por unidad (estilo Duolingo / Mimo):
+ * Guía rápida por unidad para repaso sin salir del mapa:
  * resume los conceptos clave de cada lección, muestra ejemplos de código con
  * color de sintaxis y ofrece un mini glosario con buscador 100 % sin internet.
  */
@@ -110,7 +110,7 @@ export function UnitGuideModal({
           { backgroundColor: palette.bg, paddingBottom: insets.bottom },
         ]}
       >
-        {/* Encabezado limpio estilo Mimo */}
+        {/* Encabezado fijo con botón de cierre y título de la unidad */}
         <View
           style={[
             styles.header,
@@ -123,7 +123,7 @@ export function UnitGuideModal({
         >
           <View style={styles.headerLeft}>
             <View style={[styles.headerBadge, { backgroundColor: visual.bg }]}>
-              <CourseIcon courseId={unit.courseId} size={20} color="#FFFFFF" />
+              <CourseIcon courseId={unit.courseId} size={20} color={UI_COLORS.white} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.kicker, { color: palette.primary }]}>
@@ -160,11 +160,11 @@ export function UnitGuideModal({
               tab === 'resumen' && { backgroundColor: palette.primary },
             ]}
           >
-            <BookOpen size={15} color={tab === 'resumen' ? '#FFFFFF' : palette.textMuted} />
+            <BookOpen size={15} color={tab === 'resumen' ? UI_COLORS.white : palette.textMuted} />
             <Text
               style={[
                 styles.segmentText,
-                { color: tab === 'resumen' ? '#FFFFFF' : palette.textMuted },
+                { color: tab === 'resumen' ? UI_COLORS.white : palette.textMuted },
               ]}
             >
               Apuntes ({unit.lessons.length})
@@ -177,11 +177,11 @@ export function UnitGuideModal({
               tab === 'glosario' && { backgroundColor: palette.primary },
             ]}
           >
-            <Sparkles size={15} color={tab === 'glosario' ? '#FFFFFF' : palette.textMuted} />
+            <Sparkles size={15} color={tab === 'glosario' ? UI_COLORS.white : palette.textMuted} />
             <Text
               style={[
                 styles.segmentText,
-                { color: tab === 'glosario' ? '#FFFFFF' : palette.textMuted },
+                { color: tab === 'glosario' ? UI_COLORS.white : palette.textMuted },
               ]}
             >
               Glosario ({glossaryList.length})
@@ -248,8 +248,8 @@ export function UnitGuideModal({
                       ]}
                     >
                       <View style={styles.ideaHead}>
-                        <Lightbulb size={14} color="#F59E0B" />
-                        <Text style={[styles.ideaLabel, { color: '#F59E0B' }]}>
+                        <Lightbulb size={14} color={UI_COLORS.amber} />
+                        <Text style={[styles.ideaLabel, { color: UI_COLORS.amber }]}>
                           EN PALABRAS SENCILLAS
                         </Text>
                       </View>
@@ -276,7 +276,7 @@ export function UnitGuideModal({
                       <View style={styles.pointsWrap}>
                         {keyPoints.slice(0, 3).map((pt, idx) => (
                           <View key={idx} style={styles.pointRow}>
-                            <CheckCircle2 size={14} color="#19E3A0" style={{ marginTop: 2 }} />
+                            <CheckCircle2 size={14} color={UI_COLORS.mint} style={{ marginTop: 2 }} />
                             <Text style={[styles.pointText, { color: palette.text }]}>{pt}</Text>
                           </View>
                         ))}
@@ -294,7 +294,7 @@ export function UnitGuideModal({
                           },
                         ]}
                       >
-                        <AlertTriangle size={14} color="#F59E0B" style={{ marginTop: 2 }} />
+                        <AlertTriangle size={14} color={UI_COLORS.amber} style={{ marginTop: 2 }} />
                         <Text style={[styles.pitfallText, { color: palette.text }]}>
                           Ojo: {lesson.erroresComunes[0]}
                         </Text>
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lessonNumText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
+  lessonNumText: { color: UI_COLORS.white, fontSize: 13, fontWeight: '900' },
   lessonTitle: { fontSize: 15.5, fontWeight: '900' },
   lessonSub: { fontSize: 12, fontWeight: '600', marginTop: 1 },
   ideaBox: {

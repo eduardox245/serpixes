@@ -9,7 +9,7 @@ import Animated, {
 import * as Haptics from 'expo-haptics';
 import { Award, Compass, Dumbbell, ShoppingBag, User } from 'lucide-react-native';
 import { useSelvaTheme } from '../theme/ThemeProvider';
-import { TOUCH_MIN } from '../theme/tokens';
+import { TOUCH_MIN, UI_COLORS } from '../theme/tokens';
 
 export type MainTabId = 'home' | 'practice' | 'shop' | 'achievements' | 'profile';
 
@@ -43,7 +43,7 @@ function AnimatedTabItem({
 }) {
   const { palette, reducedMotion } = useSelvaTheme();
   const scale = useSharedValue(1);
-  const activeColor = palette.mode === 'dark' ? '#4ADE80' : '#0E9F60';
+  const activeColor = palette.mode === 'dark' ? UI_COLORS.mintSoft : UI_COLORS.mintShadow;
   const color = active ? activeColor : palette.textMuted;
 
   useEffect(() => {
@@ -86,7 +86,7 @@ function AnimatedTabItem({
           iconStyle,
           active && {
             backgroundColor:
-              palette.mode === 'dark' ? 'rgba(46, 224, 134, 0.16)' : '#E3FBF0',
+              palette.mode === 'dark' ? 'rgba(46, 224, 134, 0.16)' : UI_COLORS.mintBg,
           },
         ]}
       >
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
     paddingVertical: 6,
     paddingHorizontal: 6,
-    shadowColor: '#1E2440',
+    shadowColor: UI_COLORS.inkDark,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
     shadowRadius: 14,

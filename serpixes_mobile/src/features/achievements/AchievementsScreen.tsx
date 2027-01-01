@@ -18,6 +18,7 @@ import {
   getAchievementMeta,
 } from './AchievementBadge';
 import { AchievementUnlockModal } from './AchievementUnlockModal';
+import { UI_COLORS } from '../../shared/theme/tokens';
 
 const TROPHY_SPRITE = require('../../../assets/path/trophy.png');
 
@@ -64,7 +65,7 @@ const AchievementTile = React.memo(function AchievementTile({
         <Text
           style={[
             styles.rankDotText,
-            { color: unlocked ? '#0A0B10' : tier.c1 },
+            { color: unlocked ? UI_COLORS.bgObsidian : tier.c1 },
           ]}
         >
           {tier.label.toUpperCase()}
@@ -80,11 +81,11 @@ const AchievementTile = React.memo(function AchievementTile({
       <View style={styles.tileFoot}>
         {unlocked ? (
           <View style={styles.doneRow}>
-            <Check size={11} color="#00E676" strokeWidth={3} />
+            <Check size={11} color={UI_COLORS.mintBright} strokeWidth={3} />
             <Text style={styles.doneText}>LISTO</Text>
           </View>
         ) : (
-          <Text style={[styles.rewardMini, { color: '#00E5FF' }]}>
+          <Text style={[styles.rewardMini, { color: UI_COLORS.cyan }]}>
             +{ach.rewardGems} gemas
           </Text>
         )}
@@ -153,7 +154,7 @@ export function AchievementsScreen() {
           >
             <Gift
               size={14}
-              color={subTab === 'quests' ? '#EC4899' : palette.textMuted}
+              color={subTab === 'quests' ? UI_COLORS.pink : palette.textMuted}
             />
             <Text
               style={[
@@ -179,7 +180,7 @@ export function AchievementsScreen() {
           >
             <Award
               size={14}
-              color={subTab === 'achievements' ? '#F59E0B' : palette.textMuted}
+              color={subTab === 'achievements' ? UI_COLORS.amber : palette.textMuted}
             />
             <Text
               style={[
@@ -205,7 +206,7 @@ export function AchievementsScreen() {
           >
             <Users
               size={14}
-              color={subTab === 'social' ? '#0EA5E9' : palette.textMuted}
+              color={subTab === 'social' ? UI_COLORS.skyBright : palette.textMuted}
             />
             <Text
               style={[
@@ -264,7 +265,7 @@ export function AchievementsScreen() {
                         {unlockedCount} de {total} medallas
                       </Text>
                       <Text style={[styles.sub, { color: palette.textMuted }]}>
-                        Desbloquea medallas para ver su animación y sonido. Toca cualquiera para ver cómo ganarla.
+                        Consigue medallas para ver su animación y sonido. Toca cualquiera para ver cómo ganarla.
                       </Text>
                     </View>
                   </View>
@@ -293,7 +294,7 @@ export function AchievementsScreen() {
                     <AchievementBadge artwork={nextAch.id} unlocked={false} size={52} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <View style={styles.nextKickerRow}>
-                        <Sparkles size={11} color="#00E5FF" />
+                        <Sparkles size={11} color={UI_COLORS.cyan} />
                         <Text style={styles.nextKicker}>PRÓXIMO DESBLOQUEO</Text>
                       </View>
                       <Text style={[styles.nextTitle, { color: palette.text }]}>
@@ -424,7 +425,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   nextKickerRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  nextKicker: { color: '#00E5FF', fontSize: 9.5, fontWeight: '900', letterSpacing: 0.7 },
+  nextKicker: { color: UI_COLORS.cyan, fontSize: 9.5, fontWeight: '900', letterSpacing: 0.7 },
   nextTitle: { fontSize: 14.5, fontWeight: '900' },
   nextDesc: { fontSize: 11.5, lineHeight: 16, fontWeight: '600' },
   gridRow: { gap: 9 },
@@ -454,7 +455,7 @@ const styles = StyleSheet.create({
   },
   tileFoot: { marginTop: 2 },
   doneRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  doneText: { color: '#00E676', fontSize: 10, fontWeight: '900' },
+  doneText: { color: UI_COLORS.mintBright, fontSize: 10, fontWeight: '900' },
   rewardMini: { fontSize: 10, fontWeight: '800' },
   lockedBackdrop: {
     flex: 1,

@@ -14,7 +14,7 @@ import {
 import { getTodayIso } from '../../core/storage/database';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../theme/ThemeProvider';
-import { RADIUS } from '../theme/tokens';
+import { RADIUS, UI_COLORS } from '../theme/tokens';
 import { ByteWidget } from './ByteWidget';
 import { TactileButton } from './TactileButton';
 
@@ -41,7 +41,7 @@ const MONTH_NAMES = [
 ];
 
 /**
- * Calendario visual mensual de racha (estilo Duolingo / Mimo):
+ * Calendario visual mensual de racha para visualizar constancia diaria:
  * muestra días activos con llama, días protegidos con hielo, récord personal
  * y progreso hacia el bono de 7 días del Reto Diario.
  */
@@ -130,7 +130,7 @@ export function StreakCalendarModal({
           ]}
         >
           <View style={styles.headerTitleRow}>
-            <Flame size={22} color="#F59E0B" fill="#F59E0B" />
+            <Flame size={22} color={UI_COLORS.amber} fill={UI_COLORS.amber} />
             <Text style={[styles.headerTitle, { color: palette.text }]}>Tu Racha y Calendario</Text>
           </View>
           <Pressable
@@ -158,7 +158,7 @@ export function StreakCalendarModal({
               size={84}
             />
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.heroCount, { color: '#F59E0B' }]}>
+              <Text style={[styles.heroCount, { color: UI_COLORS.amber }]}>
                 {progress.streakDays} {progress.streakDays === 1 ? 'día' : 'días'} en llamas
               </Text>
               <Text style={[styles.heroSub, { color: palette.textMuted }]}>
@@ -177,7 +177,7 @@ export function StreakCalendarModal({
                 { backgroundColor: palette.surface, borderColor: palette.border },
               ]}
             >
-              <Trophy size={18} color="#F59E0B" />
+              <Trophy size={18} color={UI_COLORS.amber} />
               <Text style={[styles.kpiVal, { color: palette.text }]}>{progress.longestStreak}</Text>
               <Text style={[styles.kpiLab, { color: palette.textMuted }]}>Mejor récord</Text>
             </View>
@@ -187,7 +187,7 @@ export function StreakCalendarModal({
                 { backgroundColor: palette.surface, borderColor: palette.border },
               ]}
             >
-              <Snowflake size={18} color="#38BDF8" />
+              <Snowflake size={18} color={UI_COLORS.sky} />
               <Text style={[styles.kpiVal, { color: palette.text }]}>
                 {progress.streakFreezes}/3
               </Text>
@@ -199,7 +199,7 @@ export function StreakCalendarModal({
                 { backgroundColor: palette.surface, borderColor: palette.border },
               ]}
             >
-              <Flame size={18} color="#19E3A0" />
+              <Flame size={18} color={UI_COLORS.mint} />
               <Text style={[styles.kpiVal, { color: palette.text }]}>{activeThisMonth}</Text>
               <Text style={[styles.kpiLab, { color: palette.textMuted }]}>Días este mes</Text>
             </View>
@@ -256,8 +256,8 @@ export function StreakCalendarModal({
                     <View
                       style={[
                         styles.dayCircle,
-                        isActive && { backgroundColor: '#F59E0B' },
-                        isFrozen && { backgroundColor: '#0284C7' },
+                        isActive && { backgroundColor: UI_COLORS.amber },
+                        isFrozen && { backgroundColor: UI_COLORS.skyShadow },
                         !isActive &&
                           !isFrozen && { backgroundColor: palette.surfaceAlt },
                         isToday && {
@@ -267,9 +267,9 @@ export function StreakCalendarModal({
                       ]}
                     >
                       {isActive ? (
-                        <Flame size={13} color="#FFFFFF" fill="#FFFFFF" />
+                        <Flame size={13} color={UI_COLORS.white} fill={UI_COLORS.white} />
                       ) : isFrozen ? (
-                        <Shield size={13} color="#FFFFFF" />
+                        <Shield size={13} color={UI_COLORS.white} />
                       ) : (
                         <Text
                           style={[
@@ -289,11 +289,11 @@ export function StreakCalendarModal({
             {/* Leyenda */}
             <View style={[styles.legendRow, { borderTopColor: palette.border }]}>
               <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: '#F59E0B' }]} />
+                <View style={[styles.legendDot, { backgroundColor: UI_COLORS.amber }]} />
                 <Text style={[styles.legendText, { color: palette.textMuted }]}>Día completado</Text>
               </View>
               <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: '#0284C7' }]} />
+                <View style={[styles.legendDot, { backgroundColor: UI_COLORS.skyShadow }]} />
                 <Text style={[styles.legendText, { color: palette.textMuted }]}>
                   Salvado con hielo
                 </Text>
@@ -310,7 +310,7 @@ export function StreakCalendarModal({
           >
             <View style={styles.challengeTop}>
               <View style={[styles.challengeIcon, { backgroundColor: palette.primary }]}>
-                <Zap size={20} color="#FFFFFF" fill="#FFFFFF" />
+                <Zap size={20} color={UI_COLORS.white} fill={UI_COLORS.white} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.challengeTitle, { color: palette.text }]}>
@@ -335,17 +335,17 @@ export function StreakCalendarModal({
                       {
                         backgroundColor: done
                           ? isBonus
-                            ? '#F59E0B'
-                            : '#19E3A0'
+                            ? UI_COLORS.amber
+                            : UI_COLORS.mint
                           : palette.surfaceAlt,
-                        borderColor: isBonus ? '#F59E0B' : palette.border,
+                        borderColor: isBonus ? UI_COLORS.amber : palette.border,
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.sevenText,
-                        { color: done ? '#0F172A' : palette.textMuted },
+                        { color: done ? UI_COLORS.bgSlateDeep : palette.textMuted },
                       ]}
                     >
                       {isBonus ? '+50' : dayNum}
@@ -362,7 +362,7 @@ export function StreakCalendarModal({
                   : 'JUGAR RETO DEL DÍA (2 MIN)'
               }
               variant={challengeDoneToday ? 'sky' : 'primary'}
-              icon={<Zap size={17} color="#FFFFFF" />}
+              icon={<Zap size={17} color={UI_COLORS.white} />}
               onPress={() => {
                 onClose();
                 onStartDailyChallenge();

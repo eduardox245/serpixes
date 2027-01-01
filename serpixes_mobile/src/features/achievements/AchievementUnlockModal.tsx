@@ -24,6 +24,7 @@ import {
   TIER_V3_PALETTE,
   getAchievementMeta,
 } from './AchievementBadge';
+import { UI_COLORS } from '../../shared/theme/tokens';
 
 interface AchievementUnlockModalProps {
   achievementId: string | null;
@@ -238,7 +239,7 @@ export function AchievementUnlockModal({ achievementId, onClose }: AchievementUn
       <View
         style={[
           styles.stage,
-          { backgroundColor: phase === 'card' ? '#190E3D' : tier.c3 },
+          { backgroundColor: phase === 'card' ? UI_COLORS.bgNavyDeep : tier.c3 },
         ]}
       >
         {/* Botón cerrar arriba */}
@@ -248,7 +249,7 @@ export function AchievementUnlockModal({ achievementId, onClose }: AchievementUn
           accessibilityLabel="Cerrar animación de logro"
           style={styles.closeBtn}
         >
-          <X size={22} color="#FFFFFF" strokeWidth={2.6} />
+          <X size={22} color={UI_COLORS.white} strokeWidth={2.6} />
         </Pressable>
 
         {/* Roseta giratoria de 8 pétalos del tier */}
@@ -274,7 +275,7 @@ export function AchievementUnlockModal({ achievementId, onClose }: AchievementUn
               <Svg width={580} height={580} viewBox="-260 -260 520 520">
                 {Array.from({ length: 12 }).map((_, i) => (
                   <G key={i} rotation={i * 30}>
-                    <Path d="M0,0 L-18,-250 L18,-250 Z" fill="#FFFFFF" opacity={0.14} />
+                    <Path d="M0,0 L-18,-250 L18,-250 Z" fill={UI_COLORS.white} opacity={0.14} />
                   </G>
                 ))}
               </Svg>
@@ -319,7 +320,7 @@ export function AchievementUnlockModal({ achievementId, onClose }: AchievementUn
             <Animated.View
               style={[
                 styles.battleCard,
-                { backgroundColor: tier.c1, borderColor: '#FFFFFF' },
+                { backgroundColor: tier.c1, borderColor: UI_COLORS.white },
                 cardStyle,
               ]}
             >
@@ -407,12 +408,12 @@ const styles = StyleSheet.create({
     fontSize: 42,
     fontWeight: '900',
     letterSpacing: 1.5,
-    textShadowColor: '#150F20',
+    textShadowColor: UI_COLORS.bgPlumDark,
     textShadowOffset: { width: 0, height: 5 },
     textShadowRadius: 1,
   },
   emblemSub: {
-    color: '#FFFDF6',
+    color: UI_COLORS.bgWarmPaper,
     fontSize: 15,
     fontWeight: '800',
     textAlign: 'center',
@@ -422,8 +423,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 20,
     fontWeight: '900',
-    color: '#FDE047',
-    textShadowColor: '#150F20',
+    color: UI_COLORS.yellow,
+    textShadowColor: UI_COLORS.bgPlumDark,
     textShadowOffset: { width: 0, height: 3 },
     textShadowRadius: 1,
   },
@@ -436,7 +437,7 @@ const styles = StyleSheet.create({
   cardHeading: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#FFFDF6',
+    color: UI_COLORS.bgWarmPaper,
     textAlign: 'center',
     letterSpacing: 0.4,
   },
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 14,
-    shadowColor: '#000000',
+    shadowColor: UI_COLORS.black,
     shadowOpacity: 0.55,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 12 },
@@ -464,7 +465,7 @@ const styles = StyleSheet.create({
   },
   nameplate: {
     width: '108%',
-    backgroundColor: '#120D1D',
+    backgroundColor: UI_COLORS.bgPlumDark,
     borderTopWidth: 3,
     paddingVertical: 11,
     alignItems: 'center',
@@ -478,7 +479,7 @@ const styles = StyleSheet.create({
   },
   nameplateUser: {
     fontSize: 11.5,
-    color: '#9E96B8',
+    color: UI_COLORS.inkLavenderMuted,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -491,7 +492,7 @@ const styles = StyleSheet.create({
     zIndex: 6,
   },
   cardDesc: {
-    color: '#CBD5E1',
+    color: UI_COLORS.inkOnDarkMuted,
     fontSize: 13.5,
     fontWeight: '600',
     textAlign: 'center',
@@ -508,7 +509,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: UI_COLORS.white,
     zIndex: 25,
   },
 });

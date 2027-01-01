@@ -1,0 +1,64 @@
+// Reglas sugeridas para añadir a firestore.rules cuando actives la Fase 6 (Funciones sociales)
+// Mantiene 100 % intactas las reglas actuales de `authorized_users` y `users/{uid}/**`.
+// Costo: $0/mes en Firebase Spark (sin Cloud Functions).
+
+// 1. Perfil público mínimo (sin correo electrónico, opt-in)
+match /public_profiles/{uid} {
+  allow read: if isAuthorizedUser();
+  allow create: if isOwner(uid) && isAuthorizedUser()
+    && request.resource.data.keys().hasOnly([
+      'nickname', 'division', 'weeklyXp', 'streakDays', 'friendCode', 'weekId', 'updatedAt'
+    ])
+    && request.resource.data.nickname is string && request.resource.data.nickname.size() <= 32
+    && request.resource.data.weeklyXp is int && request.resource.data.weeklyXp >= 0 && request.resource.data.weeklyXp <= 1500
+    && request.resource.data.updatedAt == request.time;
+
+  // Anti-trampas en actualización:
+  // - Solo puede sumar XP (o reiniciar al cambiar de weekId)
+  // - Tope máximo de +120 XP por escritura
+  // - Enfriamiento mínimo de 45 segundos validado por el reloj del servidor (request.time)
+  allow update: if isOwner(uid) && isAuthorizedUser()
+    && request.resource.data.updatedAt == request.time
+    && (
+      request.resource.data.weekId != resource.data.weekId
+      || (
+        request.resource.data.weeklyXp >= resource.data.weeklyXp
+        && request.resource.data.weeklyXp - resource.data.weeklyXp <= 120
+        && request.resource.data.weeklyXp <= 10500
+        && request.time >= resource.data.updatedAt + duration.value(45, 's')
+      )
+    );
+
+  allow delete: if isOwner(uid);
+}
+
+// 2. Ligas semanales por XP (grupos de hasta 30 personas por división)
+match /leagues/{weekId}/groups/{groupId}/members/{uid} {
+  allow read: if isAuthorizedUser();
+  allow create: if isOwner(uid) && isAuthorizedUser()
+    && request.resource.data.weeklyXp is int
+    && request.resource.data.weeklyXp >= 0 && request.resource.data.weeklyXp <= 1500
+    && request.resource.data.updatedAt == request.time;
+  allow update: if isOwner(uid) && isAuthorizedUser()
+    && request.resource.data.weeklyXp >= resource.data.weeklyXp
+    && request.resource.data.weeklyXp - resource.data.weeklyXp <= 120
+    && request.resource.data.weeklyXp <= 10500
+    && request.resource.data.updatedAt == request.time
+    && request.time >= resource.data.updatedAt + duration.value(45, 's');
+  allow delete: if isOwner(uid);
+}
+
+// 3. Amigos privados de cada usuario
+match /users/{uid}/friends/{friendUid} {
+  allow read, write: if isOwner(uid) && isAuthorizedUser();
+}
+
+// 4. Felicitaciones entre amigos
+match /cheers/{cheerId} {
+  allow create: if isAuthorizedUser()
+    && request.resource.data.fromUid == request.auth.uid
+    && request.resource.data.createdAt == request.time;
+  allow read: if isAuthorizedUser()
+    && (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid);
+  allow delete: if isAuthorizedUser() && resource.data.toUid == request.auth.uid;
+}

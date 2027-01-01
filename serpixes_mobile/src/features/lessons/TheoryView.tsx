@@ -13,7 +13,7 @@ import * as Haptics from 'expo-haptics';
 import type { LessonData } from '../../content/types';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { TOUCH_MIN } from '../../shared/theme/tokens';
+import { TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { SyntaxHighlightedLine } from '../../shared/components/SyntaxCodeBlock';
 import { TactileButton } from '../../shared/components/TactileButton';
@@ -47,7 +47,7 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
 
   const courseId = lesson.courseId || progress.activeCourseId;
   const courseVisual = getCourseVisualTheme(courseId);
-  const accentColor = isDark ? '#54EE9E' : courseVisual.bg;
+  const accentColor = isDark ? UI_COLORS.mintSoft : courseVisual.bg;
 
   const exampleLines = lesson.ejemploComentado?.lines ?? [];
   const activeLineObj = exampleLines[selectedLine] ?? exampleLines[0];
@@ -75,7 +75,7 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
     currentStep === 'code' && selectedLine + 1 < exampleLines.length
       ? `VER LÍNEA ${selectedLine + 2} DE ${exampleLines.length}`
       : isLastStep
-      ? '¡ENTENDIDO, A PRACTICAR!'
+      ? 'EMPEZAR EJERCICIOS'
       : 'SIGUIENTE PASO';
 
   return (
@@ -131,7 +131,7 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
                 <View
                   style={[
                     styles.stepChip,
-                    { backgroundColor: isDark ? '#183633' : '#E3FBF0' },
+                    { backgroundColor: isDark ? UI_COLORS.surfaceSlate : UI_COLORS.mintBg },
                   ]}
                 >
                   <BookOpen size={14} color={palette.primary} />
@@ -177,18 +177,18 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
                 style={[
                   styles.teachCard,
                   {
-                    backgroundColor: isDark ? '#21254A' : '#EEF5FF',
-                    borderColor: isDark ? '#383E75' : '#D0E2FF',
-                    borderBottomColor: isDark ? '#161938' : '#B7D3FF',
+                    backgroundColor: isDark ? UI_COLORS.inkDark : UI_COLORS.indigoBg,
+                    borderColor: isDark ? UI_COLORS.surfaceVioletAlt : UI_COLORS.borderLight,
+                    borderBottomColor: isDark ? UI_COLORS.bgNavyDeep : UI_COLORS.indigoLight,
                   },
                 ]}
               >
                 <View style={styles.cardKickerRow}>
-                  <Lightbulb size={15} color={isDark ? '#FCD34D' : '#D97706'} />
+                  <Lightbulb size={15} color={isDark ? UI_COLORS.yellow : UI_COLORS.amberShadow} />
                   <Text
                     style={[
                       styles.cardKicker,
-                      { color: isDark ? '#FCD34D' : '#B45309' },
+                      { color: isDark ? UI_COLORS.yellow : UI_COLORS.amberBrown },
                     ]}
                   >
                     ¿PARA QUÉ SIRVE EN LA VIDA REAL?
@@ -207,14 +207,14 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
                 <View
                   style={[
                     styles.stepChip,
-                    { backgroundColor: isDark ? '#1B314F' : '#E4F4FF' },
+                    { backgroundColor: isDark ? UI_COLORS.surfaceSlate : UI_COLORS.skyBg },
                   ]}
                 >
-                  <Code2 size={14} color={isDark ? '#56CCF2' : '#0284C7'} />
+                  <Code2 size={14} color={isDark ? UI_COLORS.sky : UI_COLORS.skyShadow} />
                   <Text
                     style={[
                       styles.stepChipText,
-                      { color: isDark ? '#56CCF2' : '#0284C7' },
+                      { color: isDark ? UI_COLORS.sky : UI_COLORS.skyShadow },
                     ]}
                   >
                     PASO 2 DE {steps.length} · CÓDIGO LÍNEA POR LÍNEA
@@ -231,16 +231,16 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
                 style={[
                   styles.exampleBox,
                   {
-                    backgroundColor: '#16182E',
-                    borderColor: '#363A6B',
+                    backgroundColor: UI_COLORS.bgNavyDeep,
+                    borderColor: UI_COLORS.surfaceVioletAlt,
                   },
                 ]}
               >
                 <View style={styles.ideTopRow}>
                   <View style={styles.ideDots}>
-                    <View style={[styles.ideDot, { backgroundColor: '#FF5F56' }]} />
-                    <View style={[styles.ideDot, { backgroundColor: '#FFBD2E' }]} />
-                    <View style={[styles.ideDot, { backgroundColor: '#27C93F' }]} />
+                    <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macRed }]} />
+                    <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macYellow }]} />
+                    <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macGreen }]} />
                   </View>
                   <Text style={styles.exampleLabel}>
                     {lesson.ejemploComentado.title}
@@ -264,7 +264,7 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
                       <Text
                         style={[
                           styles.stepDot,
-                          isFocused && { color: '#4ADE80' },
+                          isFocused && { color: UI_COLORS.mintSoft },
                         ]}
                       >
                         {idx + 1}
@@ -311,11 +311,11 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
                 <View
                   style={[
                     styles.stepChip,
-                    { backgroundColor: isDark ? '#382B22' : '#FFF4E0' },
+                    { backgroundColor: isDark ? UI_COLORS.bgWarmDark : UI_COLORS.orangeBg },
                   ]}
                 >
-                  <AlertTriangle size={14} color="#F59E0B" />
-                  <Text style={[styles.stepChipText, { color: '#D97706' }]}>
+                  <AlertTriangle size={14} color={UI_COLORS.amber} />
+                  <Text style={[styles.stepChipText, { color: UI_COLORS.amberShadow }]}>
                     PASO {steps.length} DE {steps.length} · ANTES DE EMPEZAR
                   </Text>
                 </View>
@@ -350,15 +350,15 @@ export function TheoryView({ lesson, totalBlocks, onStartBlock, onExit }: Theory
                   style={[
                     styles.teachCard,
                     {
-                      backgroundColor: isDark ? '#332824' : '#FFF8EB',
-                      borderColor: isDark ? '#5C4028' : '#FDE2B8',
-                      borderBottomColor: isDark ? '#241A16' : '#F6CC8C',
+                      backgroundColor: isDark ? UI_COLORS.bgWarmDark : UI_COLORS.orangeBg,
+                      borderColor: isDark ? UI_COLORS.borderSlate : UI_COLORS.amberBg,
+                      borderBottomColor: isDark ? UI_COLORS.bgCardDark : UI_COLORS.dangerBg,
                     },
                   ]}
                 >
                   <View style={styles.cardKickerRow}>
-                    <AlertTriangle size={15} color="#D97706" />
-                    <Text style={[styles.cardKicker, { color: '#D97706' }]}>
+                    <AlertTriangle size={15} color={UI_COLORS.amberShadow} />
+                    <Text style={[styles.cardKicker, { color: UI_COLORS.amberShadow }]}>
                       OJO CON ESTE DETALLE
                     </Text>
                   </View>
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#2B2E54',
+    borderBottomColor: UI_COLORS.surfaceViolet,
   },
   ideDots: {
     flexDirection: 'row',
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   exampleLabel: {
-    color: '#A5B4FC',
+    color: UI_COLORS.indigoSoft,
     fontSize: 10.5,
     fontWeight: '800',
     letterSpacing: 0.6,
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(74, 222, 128, 0.55)',
   },
   stepDot: {
-    color: '#636896',
+    color: UI_COLORS.borderVioletSoft,
     fontFamily: 'monospace',
     fontSize: 13,
     fontWeight: '800',

@@ -21,6 +21,7 @@ import Svg, {
 } from 'react-native-svg';
 import { Lock } from 'lucide-react-native';
 import { useSelvaTheme } from '../theme/ThemeProvider';
+import { UI_COLORS } from '../theme/tokens';
 
 export interface CourseVisualTheme {
   bg: string;
@@ -30,36 +31,36 @@ export interface CourseVisualTheme {
 }
 
 const COURSE_THEMES: Record<string, CourseVisualTheme> = {
-  fundamentos: { bg: '#1D4ED8', shadow: '#1E3A8A', accent: '#93C5FD', tag: 'Base · Lógica' },
-  'terminal-git': { bg: '#334155', shadow: '#0F172A', accent: '#38BDF8', tag: 'Consola · Git' },
-  'como-funciona-internet': { bg: '#0284C7', shadow: '#075985', accent: '#BAE6FD', tag: 'Redes · Web' },
-  'html-css': { bg: '#EA580C', shadow: '#9A3412', accent: '#FED7AA', tag: 'Frontend · Visual' },
-  javascript: { bg: '#CA8A04', shadow: '#854D0E', accent: '#FEF08A', tag: 'Frontend · JS' },
-  typescript: { bg: '#2563EB', shadow: '#1E40AF', accent: '#BFDBFE', tag: 'Tipado · TS' },
-  react: { bg: '#0EA5E9', shadow: '#0369A1', accent: '#BAE6FD', tag: 'Frontend · React' },
-  python: { bg: '#1E40AF', shadow: '#1E3A8A', accent: '#FDE047', tag: 'Backend · Python' },
-  'node-express': { bg: '#0F766E', shadow: '#115E59', accent: '#99F6E4', tag: 'Backend · Server' },
-  'apis-rest': { bg: '#0369A1', shadow: '#0C4A6E', accent: '#7DD3FC', tag: 'Backend · HTTP' },
-  'auth-seguridad': { bg: '#BE123C', shadow: '#881337', accent: '#FECDD3', tag: 'Seguridad · Auth' },
-  sql: { bg: '#0D9488', shadow: '#115E59', accent: '#99F6E4', tag: 'Datos · SQL' },
-  'modelado-bd': { bg: '#4F46E5', shadow: '#3730A3', accent: '#C7D2FE', tag: 'Datos · Tablas' },
-  nosql: { bg: '#15803D', shadow: '#14532D', accent: '#BBF7D0', tag: 'Datos · JSON' },
-  'ia-principiantes': { bg: '#6D28D9', shadow: '#4C1D95', accent: '#FDE68A', tag: 'IA · Desde cero' },
-  'prompts-efectivos': { bg: '#9333EA', shadow: '#6B21A8', accent: '#F5D0FE', tag: 'IA · Prompts' },
-  'consumir-apis-ia': { bg: '#C026D3', shadow: '#86198F', accent: '#F5D0FE', tag: 'IA · APIs' },
-  'etica-ia': { bg: '#B45309', shadow: '#78350F', accent: '#FDE68A', tag: 'IA · Criterio' },
-  java: { bg: '#DC2626', shadow: '#991B1B', accent: '#FECACA', tag: 'Lenguaje · Java' },
-  csharp: { bg: '#7C3AED', shadow: '#5B21B6', accent: '#DDD6FE', tag: 'Lenguaje · C#' },
-  cpp: { bg: '#1E3A8A', shadow: '#172554', accent: '#93C5FD', tag: 'Lenguaje · C++' },
-  php: { bg: '#4338CA', shadow: '#312E81', accent: '#C7D2FE', tag: 'Web · PHP' },
-  go: { bg: '#0891B2', shadow: '#155E75', accent: '#A5F3FC', tag: 'Lenguaje · Go' },
-  kotlin: { bg: '#A21CAF', shadow: '#701A75', accent: '#F0ABFC', tag: 'Android · Kotlin' },
+  fundamentos: { bg: UI_COLORS.blue, shadow: UI_COLORS.indigoDeep, accent: UI_COLORS.indigoSoft, tag: 'Base · Lógica' },
+  'terminal-git': { bg: UI_COLORS.borderSlate, shadow: UI_COLORS.bgSlateDeep, accent: UI_COLORS.sky, tag: 'Consola · Git' },
+  'como-funciona-internet': { bg: UI_COLORS.skyShadow, shadow: UI_COLORS.skyDeep, accent: UI_COLORS.skyLight, tag: 'Redes · Web' },
+  'html-css': { bg: UI_COLORS.orangeDeep, shadow: UI_COLORS.amberBrown, accent: UI_COLORS.dangerBg, tag: 'Frontend · Visual' },
+  javascript: { bg: UI_COLORS.amberShadow, shadow: UI_COLORS.amberBrown, accent: UI_COLORS.yellowSoft, tag: 'Frontend · JS' },
+  typescript: { bg: UI_COLORS.blue, shadow: UI_COLORS.indigoDeep, accent: UI_COLORS.indigoLight, tag: 'Tipado · TS' },
+  react: { bg: UI_COLORS.skyBright, shadow: UI_COLORS.skyDeep, accent: UI_COLORS.skyLight, tag: 'Frontend · React' },
+  python: { bg: UI_COLORS.indigoDeep, shadow: UI_COLORS.indigoDeep, accent: UI_COLORS.yellow, tag: 'Backend · Python' },
+  'node-express': { bg: UI_COLORS.successDeep, shadow: UI_COLORS.tealDeep, accent: UI_COLORS.tealLight, tag: 'Backend · Server' },
+  'apis-rest': { bg: UI_COLORS.skyDeep, shadow: UI_COLORS.skyDeep, accent: UI_COLORS.tealLight, tag: 'Backend · HTTP' },
+  'auth-seguridad': { bg: UI_COLORS.dangerShadow, shadow: UI_COLORS.dangerDeep, accent: UI_COLORS.dangerBg, tag: 'Seguridad · Auth' },
+  sql: { bg: UI_COLORS.teal, shadow: UI_COLORS.tealDeep, accent: UI_COLORS.tealLight, tag: 'Datos · SQL' },
+  'modelado-bd': { bg: UI_COLORS.indigo, shadow: UI_COLORS.indigoShadow, accent: UI_COLORS.indigoLight, tag: 'Datos · Tablas' },
+  nosql: { bg: UI_COLORS.successDeep, shadow: UI_COLORS.mintDeep, accent: UI_COLORS.mintGlow, tag: 'Datos · JSON' },
+  'ia-principiantes': { bg: UI_COLORS.violetShadow, shadow: UI_COLORS.violetDeep, accent: UI_COLORS.yellowSoft, tag: 'IA · Desde cero' },
+  'prompts-efectivos': { bg: UI_COLORS.violetRoyal, shadow: UI_COLORS.violetDeep, accent: UI_COLORS.dangerBg, tag: 'IA · Prompts' },
+  'consumir-apis-ia': { bg: UI_COLORS.fuchsiaDeep, shadow: UI_COLORS.fuchsiaDeep, accent: UI_COLORS.dangerBg, tag: 'IA · APIs' },
+  'etica-ia': { bg: UI_COLORS.amberBrown, shadow: UI_COLORS.amberBrown, accent: UI_COLORS.yellowSoft, tag: 'IA · Criterio' },
+  java: { bg: UI_COLORS.dangerShadow, shadow: UI_COLORS.dangerDeep, accent: UI_COLORS.dangerBg, tag: 'Lenguaje · Java' },
+  csharp: { bg: UI_COLORS.violetRoyal, shadow: UI_COLORS.violetDeep, accent: UI_COLORS.indigoLight, tag: 'Lenguaje · C#' },
+  cpp: { bg: UI_COLORS.indigoDeep, shadow: UI_COLORS.inkDark, accent: UI_COLORS.indigoSoft, tag: 'Lenguaje · C++' },
+  php: { bg: UI_COLORS.violetShadow, shadow: UI_COLORS.surfaceVioletAlt, accent: UI_COLORS.indigoLight, tag: 'Web · PHP' },
+  go: { bg: UI_COLORS.skyShadow, shadow: UI_COLORS.tealDeep, accent: UI_COLORS.tealLight, tag: 'Lenguaje · Go' },
+  kotlin: { bg: UI_COLORS.fuchsiaDeep, shadow: UI_COLORS.violetDeep, accent: UI_COLORS.violetLight, tag: 'Android · Kotlin' },
 };
 
 const FALLBACK_THEME: CourseVisualTheme = {
-  bg: '#1D4ED8',
-  shadow: '#1E3A8A',
-  accent: '#93C5FD',
+  bg: UI_COLORS.blue,
+  shadow: UI_COLORS.indigoDeep,
+  accent: UI_COLORS.indigoSoft,
   tag: 'Programación',
 };
 
@@ -73,7 +74,7 @@ export function getCourseVisualTheme(courseId: string): CourseVisualTheme {
 export function CourseIcon({
   courseId,
   size = 24,
-  color = '#FFFFFF',
+  color = UI_COLORS.white,
   locked = false,
 }: {
   courseId: string;
@@ -310,61 +311,61 @@ export const CourseAnimatedBackdrop = React.memo(function CourseAnimatedBackdrop
       <Svg width="100%" height="100%" viewBox="0 0 180 90" fill="none">
         {courseId === 'fundamentos' && (
           <G opacity={0.24}>
-            <Rect x="10" y="12" width="28" height="18" rx="5" stroke="#FFFFFF" strokeWidth="2" />
+            <Rect x="10" y="12" width="28" height="18" rx="5" stroke={UI_COLORS.white} strokeWidth="2" />
             <Path d="M38 21H72L86 58H135" stroke={accent} strokeWidth="2.5" strokeDasharray="5 4" />
-            <Polygon points="145,42 162,58 145,74 128,58" fill="#FFFFFF" opacity={0.45} />
+            <Polygon points="145,42 162,58 145,74 128,58" fill={UI_COLORS.white} opacity={0.45} />
           </G>
         )}
         {courseId === 'terminal-git' && (
           <G opacity={0.25}>
             <Line x1="12" y1="20" x2="54" y2="20" stroke={accent} strokeWidth="3" strokeLinecap="round" />
-            <Line x1="12" y1="34" x2="38" y2="34" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+            <Line x1="12" y1="34" x2="38" y2="34" stroke={UI_COLORS.white} strokeWidth="3" strokeLinecap="round" />
             <Path d="M136 12V74M136 32C152 32 158 44 158 58" stroke={accent} strokeWidth="2.5" />
-            <Circle cx="136" cy="22" r="5" fill="#FFFFFF" />
+            <Circle cx="136" cy="22" r="5" fill={UI_COLORS.white} />
             <Circle cx="158" cy="58" r="5" fill={accent} />
           </G>
         )}
         {courseId === 'como-funciona-internet' && (
           <G opacity={0.24}>
-            <Circle cx="150" cy="45" r="36" stroke="#FFFFFF" strokeWidth="1.8" strokeDasharray="6 4" />
+            <Circle cx="150" cy="45" r="36" stroke={UI_COLORS.white} strokeWidth="1.8" strokeDasharray="6 4" />
             <Circle cx="150" cy="45" r="22" stroke={accent} strokeWidth="2" />
             <Circle cx="24" cy="22" r="6" fill={accent} />
-            <Path d="M30 24Q88 12 132 36" stroke="#FFFFFF" strokeWidth="1.8" />
+            <Path d="M30 24Q88 12 132 36" stroke={UI_COLORS.white} strokeWidth="1.8" />
           </G>
         )}
         {courseId === 'html-css' && (
           <G opacity={0.24}>
-            <Path d="M-10 75L42 10H64L12 75Z" fill="#FFFFFF" />
+            <Path d="M-10 75L42 10H64L12 75Z" fill={UI_COLORS.white} />
             <Path d="M126 85L168 16H188L146 85Z" fill={accent} />
-            <Rect x="14" y="14" width="18" height="18" rx="4" stroke="#FFFFFF" strokeWidth="2" />
+            <Rect x="14" y="14" width="18" height="18" rx="4" stroke={UI_COLORS.white} strokeWidth="2" />
           </G>
         )}
         {courseId === 'javascript' && (
           <G opacity={0.26}>
             <Polygon points="28,8 14,44 28,44 22,76 48,36 32,36" fill={accent} />
-            <Circle cx="152" cy="64" r="24" fill="#FFFFFF" opacity={0.4} />
-            <Circle cx="132" cy="18" r="8" stroke="#FFFFFF" strokeWidth="2" />
+            <Circle cx="152" cy="64" r="24" fill={UI_COLORS.white} opacity={0.4} />
+            <Circle cx="132" cy="18" r="8" stroke={UI_COLORS.white} strokeWidth="2" />
           </G>
         )}
         {courseId === 'typescript' && (
           <G opacity={0.24}>
             <Rect x="8" y="8" width="22" height="22" rx="4" stroke={accent} strokeWidth="2" />
-            <Rect x="36" y="8" width="22" height="22" rx="4" stroke="#FFFFFF" strokeWidth="1.5" />
+            <Rect x="36" y="8" width="22" height="22" rx="4" stroke={UI_COLORS.white} strokeWidth="1.5" />
             <Rect x="132" y="48" width="34" height="34" rx="6" fill={accent} opacity={0.45} />
           </G>
         )}
         {courseId === 'react' && (
           <G opacity={0.26}>
             <Ellipse cx="145" cy="45" rx="34" ry="13" stroke={accent} strokeWidth="2" />
-            <Ellipse cx="145" cy="45" rx="34" ry="13" transform="rotate(60 145 45)" stroke="#FFFFFF" strokeWidth="1.8" />
+            <Ellipse cx="145" cy="45" rx="34" ry="13" transform="rotate(60 145 45)" stroke={UI_COLORS.white} strokeWidth="1.8" />
             <Ellipse cx="145" cy="45" rx="34" ry="13" transform="rotate(120 145 45)" stroke={accent} strokeWidth="1.8" />
-            <Circle cx="24" cy="64" r="14" stroke="#FFFFFF" strokeWidth="1.6" />
+            <Circle cx="24" cy="64" r="14" stroke={UI_COLORS.white} strokeWidth="1.6" />
           </G>
         )}
         {courseId === 'python' && (
           <G opacity={0.25}>
             <Path d="M-8 62Q32 22 72 52T152 44T196 58" stroke={accent} strokeWidth="4" strokeLinecap="round" />
-            <Path d="M-8 34Q38 6 84 26T186 20" stroke="#FFFFFF" strokeWidth="2.5" strokeDasharray="8 6" />
+            <Path d="M-8 34Q38 6 84 26T186 20" stroke={UI_COLORS.white} strokeWidth="2.5" strokeDasharray="8 6" />
           </G>
         )}
         {courseId === 'node-express' && (
@@ -376,28 +377,28 @@ export const CourseAnimatedBackdrop = React.memo(function CourseAnimatedBackdrop
         {courseId === 'apis-rest' && (
           <G opacity={0.26}>
             <Path d="M10 24H64M116 64H170" stroke={accent} strokeWidth="3" strokeDasharray="8 5" />
-            <Circle cx="64" cy="24" r="5" fill="#FFFFFF" />
+            <Circle cx="64" cy="24" r="5" fill={UI_COLORS.white} />
             <Circle cx="116" cy="64" r="5" fill={accent} />
-            <Rect x="136" y="14" width="28" height="14" rx="7" stroke="#FFFFFF" strokeWidth="2" />
+            <Rect x="136" y="14" width="28" height="14" rx="7" stroke={UI_COLORS.white} strokeWidth="2" />
           </G>
         )}
         {courseId === 'auth-seguridad' && (
           <G opacity={0.24}>
             <Path d="M150 10L174 20V44C174 62 162 72 150 78C138 72 126 62 126 44V20L150 10Z" fill={accent} opacity={0.45} />
-            <Circle cx="26" cy="54" r="20" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="5 5" />
+            <Circle cx="26" cy="54" r="20" stroke={UI_COLORS.white} strokeWidth="2" strokeDasharray="5 5" />
           </G>
         )}
         {courseId === 'sql' && (
           <G opacity={0.26}>
-            <Ellipse cx="148" cy="24" rx="24" ry="8" stroke="#FFFFFF" strokeWidth="2" />
+            <Ellipse cx="148" cy="24" rx="24" ry="8" stroke={UI_COLORS.white} strokeWidth="2" />
             <Ellipse cx="148" cy="44" rx="24" ry="8" stroke={accent} strokeWidth="2" />
-            <Ellipse cx="148" cy="64" rx="24" ry="8" stroke="#FFFFFF" strokeWidth="2" />
+            <Ellipse cx="148" cy="64" rx="24" ry="8" stroke={UI_COLORS.white} strokeWidth="2" />
             <Rect x="14" y="54" width="32" height="18" rx="4" fill={accent} opacity={0.4} />
           </G>
         )}
         {courseId === 'modelado-bd' && (
           <G opacity={0.25}>
-            <Rect x="10" y="12" width="36" height="24" rx="4" stroke="#FFFFFF" strokeWidth="2" />
+            <Rect x="10" y="12" width="36" height="24" rx="4" stroke={UI_COLORS.white} strokeWidth="2" />
             <Rect x="130" y="50" width="38" height="26" rx="4" stroke={accent} strokeWidth="2.2" />
             <Path d="M46 24H98V62H130" stroke={accent} strokeWidth="2" />
           </G>
@@ -405,42 +406,42 @@ export const CourseAnimatedBackdrop = React.memo(function CourseAnimatedBackdrop
         {courseId === 'nosql' && (
           <G opacity={0.26}>
             <SvgText x="22" y="42" fill={accent} fontSize="34" fontWeight="900">{'{'}</SvgText>
-            <SvgText x="144" y="72" fill="#FFFFFF" fontSize="34" fontWeight="900">{'}'}</SvgText>
+            <SvgText x="144" y="72" fill={UI_COLORS.white} fontSize="34" fontWeight="900">{'}'}</SvgText>
             <Circle cx="152" cy="22" r="10" fill={accent} opacity={0.5} />
           </G>
         )}
         {courseId === 'ia-principiantes' && (
           <G opacity={0.28}>
             <Polygon points="28,12 32,24 44,28 32,32 28,44 24,32 12,28 24,24" fill={accent} />
-            <Polygon points="152,44 156,54 166,58 156,62 152,72 148,62 138,58 148,54" fill="#FFFFFF" />
+            <Polygon points="152,44 156,54 166,58 156,62 152,72 148,62 138,58 148,54" fill={UI_COLORS.white} />
             <Circle cx="136" cy="20" r="4" fill={accent} />
           </G>
         )}
         {courseId === 'prompts-efectivos' && (
           <G opacity={0.25}>
             <Rect x="10" y="14" width="46" height="22" rx="11" fill={accent} opacity={0.45} />
-            <Rect x="122" y="50" width="48" height="24" rx="12" stroke="#FFFFFF" strokeWidth="2" />
-            <Circle cx="150" cy="20" r="5" fill="#FFFFFF" />
+            <Rect x="122" y="50" width="48" height="24" rx="12" stroke={UI_COLORS.white} strokeWidth="2" />
+            <Circle cx="150" cy="20" r="5" fill={UI_COLORS.white} />
           </G>
         )}
         {courseId === 'consumir-apis-ia' && (
           <G opacity={0.26}>
             <Circle cx="144" cy="36" r="18" fill={accent} opacity={0.45} />
-            <Circle cx="162" cy="44" r="14" fill="#FFFFFF" opacity={0.4} />
+            <Circle cx="162" cy="44" r="14" fill={UI_COLORS.white} opacity={0.4} />
             <Path d="M16 66L36 42L52 54L74 26" stroke={accent} strokeWidth="2.5" strokeLinecap="round" />
           </G>
         )}
         {courseId === 'etica-ia' && (
           <G opacity={0.25}>
-            <Path d="M12 68A38 38 0 0 1 88 68" stroke="#FFFFFF" strokeWidth="2" />
+            <Path d="M12 68A38 38 0 0 1 88 68" stroke={UI_COLORS.white} strokeWidth="2" />
             <Path d="M118 22A32 32 0 0 0 176 22" stroke={accent} strokeWidth="2.5" />
-            <Circle cx="148" cy="58" r="12" stroke="#FFFFFF" strokeWidth="2" />
+            <Circle cx="148" cy="58" r="12" stroke={UI_COLORS.white} strokeWidth="2" />
           </G>
         )}
         {courseId === 'java' && (
           <G opacity={0.26}>
             <Path d="M22 68Q14 48 26 32Q36 18 24 8" stroke={accent} strokeWidth="3.2" strokeLinecap="round" />
-            <Path d="M40 72Q32 52 44 36Q54 22 42 12" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+            <Path d="M40 72Q32 52 44 36Q54 22 42 12" stroke={UI_COLORS.white} strokeWidth="2.4" strokeLinecap="round" />
             <Circle cx="150" cy="58" r="24" fill={accent} opacity={0.45} />
           </G>
         )}
@@ -448,15 +449,15 @@ export const CourseAnimatedBackdrop = React.memo(function CourseAnimatedBackdrop
           <G opacity={0.25}>
             <Line x1="12" y1="24" x2="54" y2="24" stroke={accent} strokeWidth="3" />
             <Line x1="12" y1="42" x2="54" y2="42" stroke={accent} strokeWidth="3" />
-            <Line x1="24" y1="10" x2="20" y2="56" stroke="#FFFFFF" strokeWidth="3" />
-            <Line x1="42" y1="10" x2="38" y2="56" stroke="#FFFFFF" strokeWidth="3" />
+            <Line x1="24" y1="10" x2="20" y2="56" stroke={UI_COLORS.white} strokeWidth="3" />
+            <Line x1="42" y1="10" x2="38" y2="56" stroke={UI_COLORS.white} strokeWidth="3" />
             <Polygon points="154,18 172,48 154,78 136,48" fill={accent} opacity={0.4} />
           </G>
         )}
         {courseId === 'cpp' && (
           <G opacity={0.26}>
             <Path d="M12 20L28 38L12 56" stroke={accent} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-            <Path d="M28 20L44 38L28 56" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+            <Path d="M28 20L44 38L28 56" stroke={UI_COLORS.white} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
             <Path d="M138 30L154 48L138 66" stroke={accent} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           </G>
         )}
@@ -469,15 +470,15 @@ export const CourseAnimatedBackdrop = React.memo(function CourseAnimatedBackdrop
         {courseId === 'go' && (
           <G opacity={0.28}>
             <Line x1="6" y1="22" x2="62" y2="22" stroke={accent} strokeWidth="3.5" strokeLinecap="round" />
-            <Line x1="18" y1="36" x2="52" y2="36" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+            <Line x1="18" y1="36" x2="52" y2="36" stroke={UI_COLORS.white} strokeWidth="2.5" strokeLinecap="round" />
             <Line x1="118" y1="62" x2="174" y2="62" stroke={accent} strokeWidth="3.5" strokeLinecap="round" />
-            <Circle cx="154" cy="28" r="14" stroke="#FFFFFF" strokeWidth="2" />
+            <Circle cx="154" cy="28" r="14" stroke={UI_COLORS.white} strokeWidth="2" />
           </G>
         )}
         {courseId === 'kotlin' && (
           <G opacity={0.26}>
             <Polygon points="0,0 56,0 0,56" fill={accent} opacity={0.5} />
-            <Polygon points="180,90 124,90 180,34" fill="#FFFFFF" opacity={0.45} />
+            <Polygon points="180,90 124,90 180,34" fill={UI_COLORS.white} opacity={0.45} />
             <Polygon points="124,14 156,14 140,34" fill={accent} opacity={0.6} />
           </G>
         )}

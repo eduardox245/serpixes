@@ -19,7 +19,7 @@ import {
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { playGameSfx } from '../../core/audio/sfxService';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { TactileButton } from '../../shared/components/TactileButton';
 import { CodeSymbolBar } from '../../shared/components/CodeSymbolBar';
 import { TerminalConsoleBox } from '../../shared/components/SyntaxCodeBlock';
@@ -188,7 +188,7 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
         if (allMet) {
           addPracticeReward(25, 10);
           playGameSfx('chest');
-          setSavedNotice('¡Proyecto guiado verificado! +25 XP y +10 gemas.');
+          setSavedNotice('Proyecto verificado. +25 XP y +10 gemas.');
         }
       }
     } catch (err) {
@@ -242,7 +242,7 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
                 >
                   <Text
                     style={{
-                      color: active ? '#FFFFFF' : palette.textMuted,
+                      color: active ? UI_COLORS.white : palette.textMuted,
                       fontSize: 12,
                       fontWeight: '800',
                     }}
@@ -283,7 +283,7 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
               <View style={styles.checksList}>
                 {gp.goalChecks.map((g, i) => (
                   <View key={i} style={styles.checkRow}>
-                    <CheckCircle2 size={13} color="#19E3A0" />
+                    <CheckCircle2 size={13} color={UI_COLORS.mint} />
                     <Text style={{ color: palette.textMuted, fontSize: 12, fontWeight: '600' }}>
                       {g.label}
                     </Text>
@@ -356,10 +356,10 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
             <View
               style={[
                 styles.guidedBanner,
-                { backgroundColor: palette.surface, borderColor: '#19E3A0' },
+                { backgroundColor: palette.surface, borderColor: UI_COLORS.mint },
               ]}
             >
-              <Text style={{ color: '#19E3A0', fontSize: 10.5, fontWeight: '900' }}>
+              <Text style={{ color: UI_COLORS.mint, fontSize: 10.5, fontWeight: '900' }}>
                 PROYECTO GUIADO ACTIVO
               </Text>
               <Text style={{ color: palette.text, fontSize: 14, fontWeight: '800' }}>
@@ -369,10 +369,10 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
                 const ok = code.includes(g.token);
                 return (
                   <View key={i} style={styles.checkRow}>
-                    <CheckCircle2 size={14} color={ok ? '#19E3A0' : palette.textMuted} />
+                    <CheckCircle2 size={14} color={ok ? UI_COLORS.mint : palette.textMuted} />
                     <Text
                       style={{
-                        color: ok ? '#19E3A0' : palette.textMuted,
+                        color: ok ? UI_COLORS.mint : palette.textMuted,
                         fontSize: 12,
                         fontWeight: '700',
                       }}
@@ -428,13 +428,13 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
               onPress={handleSaveProject}
               style={[styles.saveBtn, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}
             >
-              <Save size={15} color="#19E3A0" />
+              <Save size={15} color={UI_COLORS.mint} />
               <Text style={{ color: palette.text, fontSize: 12, fontWeight: '800' }}>Guardar</Text>
             </SpringPressable>
           </View>
 
           {savedNotice && (
-            <Text style={{ color: '#19E3A0', fontSize: 12.5, fontWeight: '800' }}>
+            <Text style={{ color: UI_COLORS.mint, fontSize: 12.5, fontWeight: '800' }}>
               {savedNotice}
             </Text>
           )}
@@ -447,9 +447,9 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
           <View style={styles.ideEditorFrame}>
             <View style={styles.ideEditorHeader}>
               <View style={styles.ideDots}>
-                <View style={[styles.ideDot, { backgroundColor: '#FF5F56' }]} />
-                <View style={[styles.ideDot, { backgroundColor: '#FFBD2E' }]} />
-                <View style={[styles.ideDot, { backgroundColor: '#27C93F' }]} />
+                <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macRed }]} />
+                <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macYellow }]} />
+                <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macGreen }]} />
               </View>
               <Text style={styles.ideEditorLang}>{mode.toUpperCase()} · EDITOR OFFLINE</Text>
             </View>
@@ -460,7 +460,7 @@ export function SandboxScreen({ onBack }: { onBack: () => void }) {
               autoCapitalize="none"
               autoCorrect={false}
               textAlignVertical="top"
-              style={[styles.editor, { backgroundColor: '#191B34', color: '#E9EDFF' }]}
+              style={[styles.editor, { backgroundColor: UI_COLORS.bgNavyDeep, color: UI_COLORS.violetBg }]}
             />
           </View>
 
@@ -578,9 +578,9 @@ const styles = StyleSheet.create({
   ideEditorFrame: {
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
-    borderColor: '#3B3F6E',
+    borderColor: UI_COLORS.surfaceVioletAlt,
     overflow: 'hidden',
-    backgroundColor: '#191B34',
+    backgroundColor: UI_COLORS.bgNavyDeep,
   },
   ideEditorHeader: {
     flexDirection: 'row',
@@ -588,14 +588,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#13152A',
+    backgroundColor: UI_COLORS.bgSlateDeep,
     borderBottomWidth: 1,
-    borderBottomColor: '#2B2E54',
+    borderBottomColor: UI_COLORS.surfaceViolet,
   },
   ideDots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   ideDot: { width: 9, height: 9, borderRadius: 5 },
   ideEditorLang: {
-    color: '#9A9FC4',
+    color: UI_COLORS.inkLavenderMuted,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.8,

@@ -11,7 +11,7 @@ import { CheckCircle2, ChevronLeft, Send, Terminal as TerminalIcon, Trophy } fro
 import { playGameSfx } from '../../core/audio/sfxService';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS } from '../../shared/theme/tokens';
+import { RADIUS, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { ConfettiBurst } from '../../shared/components/VisualEffects';
 
@@ -288,10 +288,10 @@ export function InteractiveTerminalView({ onBack }: InteractiveTerminalViewProps
           <Text style={[styles.backText, { color: palette.text }]}>Práctica</Text>
         </Pressable>
         <View style={styles.titlePill}>
-          <TerminalIcon size={15} color="#00E676" />
+          <TerminalIcon size={15} color={UI_COLORS.mintBright} />
           <Text style={styles.titlePillText}>Terminal Linux + Git</Text>
         </View>
-        <Text style={[styles.progressTag, { color: '#FFE600' }]}>
+        <Text style={[styles.progressTag, { color: UI_COLORS.yellowBright }]}>
           {doneMissions.length}/{MISSIONS.length}
         </Text>
       </View>
@@ -302,7 +302,7 @@ export function InteractiveTerminalView({ onBack }: InteractiveTerminalViewProps
           styles.missionCard,
           {
             backgroundColor: palette.surface,
-            borderColor: rewardClaimed ? '#00E676' : 'rgba(0, 229, 255, 0.45)',
+            borderColor: rewardClaimed ? UI_COLORS.mintBright : 'rgba(0, 229, 255, 0.45)',
           },
         ]}
       >
@@ -311,18 +311,18 @@ export function InteractiveTerminalView({ onBack }: InteractiveTerminalViewProps
           {rewardClaimed ? (
             <>
               <View style={styles.doneBadgeRow}>
-                <Trophy size={13} color="#FFE600" />
-                <Text style={[styles.missionKicker, { color: '#FFE600' }]}>
-                  ¡TODAS LAS MISIONES COMPLETADAS! (+40 XP · +20 GEMAS)
+                <Trophy size={13} color={UI_COLORS.yellowBright} />
+                <Text style={[styles.missionKicker, { color: UI_COLORS.yellowBright }]}>
+                  ¡Misiones de terminal completas! (+40 XP · +20 gemas)
                 </Text>
               </View>
               <Text style={[styles.missionTitle, { color: palette.text }]}>
-                Ya dominas Linux básico y tu primer commit en Git.
+                Ya manejas Linux básico y tu primer commit en Git.
               </Text>
             </>
           ) : currentMission ? (
             <>
-              <Text style={[styles.missionKicker, { color: '#00E5FF' }]}>
+              <Text style={[styles.missionKicker, { color: UI_COLORS.cyan }]}>
                 MISIÓN {doneMissions.length + 1} DE {MISSIONS.length}
               </Text>
               <Text style={[styles.missionTitle, { color: palette.text }]}>
@@ -348,9 +348,9 @@ export function InteractiveTerminalView({ onBack }: InteractiveTerminalViewProps
       <View style={styles.terminalBox}>
         <View style={styles.termTopBar}>
           <View style={styles.dots}>
-            <View style={[styles.dot, { backgroundColor: '#FF5F56' }]} />
-            <View style={[styles.dot, { backgroundColor: '#FFBD2E' }]} />
-            <View style={[styles.dot, { backgroundColor: '#27C93F' }]} />
+            <View style={[styles.dot, { backgroundColor: UI_COLORS.macRed }]} />
+            <View style={[styles.dot, { backgroundColor: UI_COLORS.macYellow }]} />
+            <View style={[styles.dot, { backgroundColor: UI_COLORS.macGreen }]} />
           </View>
           <Text style={styles.termPath} numberOfLines={1}>
             {cwd} {gitInit ? `(${gitBranch})` : ''}
@@ -367,10 +367,10 @@ export function InteractiveTerminalView({ onBack }: InteractiveTerminalViewProps
               key={l.id}
               style={[
                 styles.termLine,
-                l.kind === 'cmd' && { color: '#00E5FF', fontWeight: '700' },
-                l.kind === 'ok' && { color: '#00E676' },
-                l.kind === 'err' && { color: '#FF4D6D' },
-                l.kind === 'sys' && { color: '#9CA3C7' },
+                l.kind === 'cmd' && { color: UI_COLORS.cyan, fontWeight: '700' },
+                l.kind === 'ok' && { color: UI_COLORS.mintBright },
+                l.kind === 'err' && { color: UI_COLORS.dangerBright },
+                l.kind === 'sys' && { color: UI_COLORS.inkLavenderMuted },
               ]}
             >
               {l.text}
@@ -404,13 +404,13 @@ export function InteractiveTerminalView({ onBack }: InteractiveTerminalViewProps
             onChangeText={setInput}
             onSubmitEditing={() => runCommand(input)}
             placeholder="Escribe un comando (ej. ls, git init)..."
-            placeholderTextColor="#64748B"
+            placeholderTextColor={UI_COLORS.inkSubtle}
             autoCapitalize="none"
             autoCorrect={false}
             style={styles.termInput}
           />
           <Pressable onPress={() => runCommand(input)} style={styles.sendBtn}>
-            <Send size={16} color="#0A0B10" strokeWidth={2.6} />
+            <Send size={16} color={UI_COLORS.bgObsidian} strokeWidth={2.6} />
           </Pressable>
         </View>
       </View>
@@ -426,12 +426,12 @@ export function InteractiveTerminalView({ onBack }: InteractiveTerminalViewProps
                 styles.checkDot,
                 {
                   backgroundColor: done ? 'rgba(0, 230, 118, 0.2)' : palette.surface,
-                  borderColor: done ? '#00E676' : palette.border,
+                  borderColor: done ? UI_COLORS.mintBright : palette.border,
                 },
               ]}
             >
               {done ? (
-                <CheckCircle2 size={13} color="#00E676" />
+                <CheckCircle2 size={13} color={UI_COLORS.mintBright} />
               ) : (
                 <Text style={{ color: palette.textMuted, fontSize: 10, fontWeight: '900' }}>
                   {idx + 1}
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 99,
   },
-  titlePillText: { color: '#00E676', fontSize: 12, fontWeight: '900' },
+  titlePillText: { color: UI_COLORS.mintBright, fontSize: 12, fontWeight: '900' },
   progressTag: { fontSize: 13, fontWeight: '900' },
   missionCard: {
     margin: 12,
@@ -484,19 +484,19 @@ const styles = StyleSheet.create({
   missionTitle: { fontSize: 13.5, fontWeight: '900' },
   missionHint: { fontSize: 11.5, fontWeight: '600' },
   tryChip: {
-    backgroundColor: '#00E5FF',
+    backgroundColor: UI_COLORS.cyan,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 10,
   },
-  tryChipText: { color: '#0A0B10', fontSize: 11.5, fontWeight: '900' },
+  tryChipText: { color: UI_COLORS.bgObsidian, fontSize: 11.5, fontWeight: '900' },
   terminalBox: {
     flex: 1,
     marginHorizontal: 12,
-    backgroundColor: '#07090F',
+    backgroundColor: UI_COLORS.bgObsidian,
     borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: '#22283B',
+    borderColor: UI_COLORS.surfaceSlate,
     overflow: 'hidden',
   },
   termTopBar: {
@@ -505,9 +505,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 9,
-    backgroundColor: '#101422',
+    backgroundColor: UI_COLORS.bgCardDark,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E2438',
+    borderBottomColor: UI_COLORS.inkDark,
     gap: 10,
   },
   dots: { flexDirection: 'row', gap: 6 },
@@ -515,14 +515,14 @@ const styles = StyleSheet.create({
   termPath: {
     flex: 1,
     textAlign: 'right',
-    color: '#9CA3C7',
+    color: UI_COLORS.inkLavenderMuted,
     fontFamily: 'monospace',
     fontSize: 11,
   },
   termScroll: { flex: 1 },
   termContent: { padding: 12, gap: 6 },
   termLine: {
-    color: '#E2E8F0',
+    color: UI_COLORS.borderLight,
     fontFamily: 'monospace',
     fontSize: 12.5,
     lineHeight: 18,
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     flexShrink: 0,
     borderTopWidth: 1,
-    borderTopColor: '#1A2033',
+    borderTopColor: UI_COLORS.inkDark,
   },
   quickRow: {
     paddingHorizontal: 10,
@@ -540,15 +540,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   quickChip: {
-    backgroundColor: '#161B2E',
+    backgroundColor: UI_COLORS.bgNavyDeep,
     borderWidth: 1,
-    borderColor: '#2A324D',
+    borderColor: UI_COLORS.surfaceViolet,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
   },
   quickChipText: {
-    color: '#00E676',
+    color: UI_COLORS.mintBright,
     fontFamily: 'monospace',
     fontSize: 11.5,
     fontWeight: '700',
@@ -559,14 +559,14 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#0D101B',
+    backgroundColor: UI_COLORS.bgPlumDark,
     borderTopWidth: 1,
-    borderTopColor: '#1E2438',
+    borderTopColor: UI_COLORS.inkDark,
   },
-  promptChar: { color: '#00E676', fontFamily: 'monospace', fontSize: 16, fontWeight: '900' },
+  promptChar: { color: UI_COLORS.mintBright, fontFamily: 'monospace', fontSize: 16, fontWeight: '900' },
   termInput: {
     flex: 1,
-    color: '#FFFFFF',
+    color: UI_COLORS.white,
     fontFamily: 'monospace',
     fontSize: 13.5,
     paddingVertical: 6,
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#00E676',
+    backgroundColor: UI_COLORS.mintBright,
     alignItems: 'center',
     justifyContent: 'center',
   },

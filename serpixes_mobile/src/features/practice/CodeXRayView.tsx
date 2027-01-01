@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ArrowLeft, ChevronLeft, ChevronRight, Cpu, RotateCcw } from 'lucide-react-native';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { SyntaxHighlightedLine } from '../../shared/components/SyntaxCodeBlock';
 import { SpringPressable } from '../../shared/components/MotionPrimitives';
@@ -232,7 +232,7 @@ export function CodeXRayView({ onBack }: { onBack: () => void }) {
                   },
                 ]}
               >
-                <Text style={{ color: active ? '#FFFFFF' : palette.text, fontSize: 12, fontWeight: '800' }}>
+                <Text style={{ color: active ? UI_COLORS.white : palette.text, fontSize: 12, fontWeight: '800' }}>
                   {item.title}
                 </Text>
               </SpringPressable>
@@ -244,9 +244,9 @@ export function CodeXRayView({ onBack }: { onBack: () => void }) {
         <View style={styles.ideFrame}>
           <View style={styles.ideHeader}>
             <View style={styles.dots}>
-              <View style={[styles.dot, { backgroundColor: '#FF5F56' }]} />
-              <View style={[styles.dot, { backgroundColor: '#FFBD2E' }]} />
-              <View style={[styles.dot, { backgroundColor: '#27C93F' }]} />
+              <View style={[styles.dot, { backgroundColor: UI_COLORS.macRed }]} />
+              <View style={[styles.dot, { backgroundColor: UI_COLORS.macYellow }]} />
+              <View style={[styles.dot, { backgroundColor: UI_COLORS.macGreen }]} />
             </View>
             <Text style={styles.ideLang}>
               {lesson.language.toUpperCase()} · PASO {stepIdx + 1} DE {lesson.steps.length}
@@ -282,7 +282,7 @@ export function CodeXRayView({ onBack }: { onBack: () => void }) {
           ]}
         >
           <View style={styles.memHeader}>
-            <Cpu size={16} color="#19E3A0" />
+            <Cpu size={16} color={UI_COLORS.mint} />
             <Text style={[styles.memTitle, { color: palette.textMuted }]}>
               MEMORIA EN ESTE INSTANTE
             </Text>
@@ -339,10 +339,10 @@ export function CodeXRayView({ onBack }: { onBack: () => void }) {
             <SpringPressable
               pressScale={0.94}
               onPress={() => setStepIdx(0)}
-              style={[styles.ctrlBtnPrimary, { backgroundColor: '#19E3A0' }]}
+              style={[styles.ctrlBtnPrimary, { backgroundColor: UI_COLORS.mint }]}
             >
-              <RotateCcw size={17} color="#0B2922" />
-              <Text style={[styles.ctrlText, { color: '#0B2922' }]}>Repetir</Text>
+              <RotateCcw size={17} color={UI_COLORS.bgMintDeep} />
+              <Text style={[styles.ctrlText, { color: UI_COLORS.bgMintDeep }]}>Repetir</Text>
             </SpringPressable>
           ) : (
             <SpringPressable
@@ -353,8 +353,8 @@ export function CodeXRayView({ onBack }: { onBack: () => void }) {
               }}
               style={[styles.ctrlBtnPrimary, { backgroundColor: palette.sky }]}
             >
-              <Text style={[styles.ctrlText, { color: '#FFFFFF' }]}>Siguiente paso</Text>
-              <ChevronRight size={18} color="#FFFFFF" />
+              <Text style={[styles.ctrlText, { color: UI_COLORS.white }]}>Siguiente paso</Text>
+              <ChevronRight size={18} color={UI_COLORS.white} />
             </SpringPressable>
           )}
         </View>
@@ -391,9 +391,9 @@ const styles = StyleSheet.create({
   },
   ideFrame: {
     borderRadius: 18,
-    backgroundColor: '#191B34',
+    backgroundColor: UI_COLORS.bgNavyDeep,
     borderWidth: 1.5,
-    borderColor: '#3B3F6E',
+    borderColor: UI_COLORS.surfaceVioletAlt,
     overflow: 'hidden',
   },
   ideHeader: {
@@ -402,13 +402,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 9,
-    backgroundColor: '#13152A',
+    backgroundColor: UI_COLORS.bgSlateDeep,
     borderBottomWidth: 1,
-    borderBottomColor: '#2B2E54',
+    borderBottomColor: UI_COLORS.surfaceViolet,
   },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 9, height: 9, borderRadius: 5 },
-  ideLang: { color: '#A5B4FC', fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7 },
+  ideLang: { color: UI_COLORS.indigoSoft, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7 },
   codeBody: { paddingVertical: 8, gap: 2 },
   codeRow: {
     flexDirection: 'row',
@@ -420,11 +420,11 @@ const styles = StyleSheet.create({
   },
   codeRowActive: {
     backgroundColor: 'rgba(126, 75, 219, 0.28)',
-    borderLeftColor: '#19E3A0',
+    borderLeftColor: UI_COLORS.mint,
   },
-  lineArrow: { color: '#19E3A0', fontSize: 10, width: 14 },
+  lineArrow: { color: UI_COLORS.mint, fontSize: 10, width: 14 },
   lineNum: {
-    color: '#636896',
+    color: UI_COLORS.borderVioletSoft,
     fontFamily: 'monospace',
     fontSize: 12,
     width: 18,
@@ -440,29 +440,29 @@ const styles = StyleSheet.create({
   memTitle: { fontSize: 11, fontWeight: '900', letterSpacing: 0.7 },
   memGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   varBox: {
-    backgroundColor: '#191B34',
-    borderColor: '#484C82',
+    backgroundColor: UI_COLORS.bgNavyDeep,
+    borderColor: UI_COLORS.borderViolet,
     borderWidth: 1.5,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
     minWidth: 92,
   },
-  varName: { color: '#A5B4FC', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
-  varVal: { color: '#19E3A0', fontFamily: 'monospace', fontSize: 15, fontWeight: '900', marginTop: 2 },
+  varName: { color: UI_COLORS.indigoSoft, fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
+  varVal: { color: UI_COLORS.mint, fontFamily: 'monospace', fontSize: 15, fontWeight: '900', marginTop: 2 },
   outStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#13152A',
+    backgroundColor: UI_COLORS.bgSlateDeep,
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: '#19E3A0',
+    borderColor: UI_COLORS.mint,
   },
-  outTag: { color: '#38BDF8', fontFamily: 'monospace', fontSize: 11, fontWeight: '900' },
-  outVal: { color: '#FFFFFF', fontFamily: 'monospace', fontSize: 13.5, fontWeight: '800' },
+  outTag: { color: UI_COLORS.sky, fontFamily: 'monospace', fontSize: 11, fontWeight: '900' },
+  outVal: { color: UI_COLORS.white, fontFamily: 'monospace', fontSize: 13.5, fontWeight: '800' },
   explainCard: {
     flexDirection: 'row',
     alignItems: 'center',

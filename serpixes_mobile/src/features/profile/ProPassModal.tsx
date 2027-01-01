@@ -29,6 +29,7 @@ import { playGameSfx } from '../../core/audio/sfxService';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { InteractiveByte } from '../../shared/components/InteractiveByte';
 import { FloatingBob, SpringPressable } from '../../shared/components/MotionPrimitives';
+import { UI_COLORS } from '../../shared/theme/tokens';
 
 interface ProPassModalProps {
   visible: boolean;
@@ -114,9 +115,9 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
           <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
             <Defs>
               <LinearGradient id="kawaiiProBg" x1="0" y1="0" x2="0.2" y2="1">
-                <Stop offset="0%" stopColor="#E0E7FF" />
-                <Stop offset="50%" stopColor="#FCE7F3" />
-                <Stop offset="100%" stopColor="#DCFCE7" />
+                <Stop offset="0%" stopColor={UI_COLORS.borderLight} />
+                <Stop offset="50%" stopColor={UI_COLORS.pinkBg} />
+                <Stop offset="100%" stopColor={UI_COLORS.successBg} />
               </LinearGradient>
             </Defs>
             <Rect x="0" y="0" width="100" height="100" fill="url(#kawaiiProBg)" />
@@ -126,7 +127,7 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
         {/* Barra superior con SafeArea */}
         <View style={[styles.topBar, { paddingTop: Math.max(14, insets.top + 8) }]}>
           <View style={styles.proPillTag}>
-            <Crown size={14} color="#FFFFFF" strokeWidth={2.6} />
+            <Crown size={14} color={UI_COLORS.white} strokeWidth={2.6} />
             <Text style={styles.proPillTagText}>SERPIXES PRO</Text>
           </View>
 
@@ -136,7 +137,7 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
             accessibilityLabel="Cerrar Pase Pro"
             style={styles.closeBtn}
           >
-            <X size={20} color="#4C4F7A" strokeWidth={2.6} />
+            <X size={20} color={UI_COLORS.borderViolet} strokeWidth={2.6} />
           </Pressable>
         </View>
 
@@ -157,14 +158,14 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
                   accessoryId="acc_crown"
                   auraId="aura_gold_crown"
                   phrases={[
-                    '¡24 cursos sin límites!',
-                    '¡Vidas infinitas ∞!',
-                    '¡Vamos a ser Pro!',
+                    'Los 24 cursos abiertos.',
+                    'Vidas infinitas.',
+                    'Todo Serpixes Pro.',
                   ]}
                 />
               </FloatingBob>
             </View>
-            <Text style={styles.heroTitle}>Programa sin límites</Text>
+            <Text style={styles.heroTitle}>Acceso a los 24 cursos</Text>
             <Text style={styles.heroSub}>
               Desbloquea los 24 cursos completos, vidas infinitas y diplomas oficiales sin internet.
             </Text>
@@ -173,9 +174,9 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
           {/* Estado activo o Selector de planes Mensual / Anual */}
           {isProActive ? (
             <View style={styles.activeProCard}>
-              <ShieldCheck size={24} color="#0E9F60" strokeWidth={2.5} />
+              <ShieldCheck size={24} color={UI_COLORS.mintShadow} strokeWidth={2.5} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.activeProTitle}>¡Tu Pase Serpixes Pro está activo!</Text>
+                <Text style={styles.activeProTitle}>Tu Pase Serpixes Pro está activo</Text>
                 <Text style={styles.activeProSub}>
                   Tienes los 24 cursos y vidas infinitas ∞ desbloqueados.
                 </Text>
@@ -217,7 +218,7 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
                 onPress={() => void handleSubscribe()}
                 style={[styles.ctaBtn, busy && { opacity: 0.7 }]}
               >
-                <Crown size={18} color="#FFFFFF" strokeWidth={2.5} />
+                <Crown size={18} color={UI_COLORS.white} strokeWidth={2.5} />
                 <Text style={styles.ctaBtnText}>
                   {busy
                     ? 'PROCESANDO...'
@@ -230,7 +231,7 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
                 onPress={() => void handleRestore()}
                 style={styles.restoreRow}
               >
-                <RotateCcw size={14} color="#5B3FD9" />
+                <RotateCcw size={14} color={UI_COLORS.violetShadow} />
                 <Text style={styles.restoreText}>Restaurar compra</Text>
               </Pressable>
             </View>
@@ -254,7 +255,7 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
                 ]}
               >
                 <View style={styles.checkBadge}>
-                  <Check size={14} color="#0E9F60" strokeWidth={3} />
+                  <Check size={14} color={UI_COLORS.mintShadow} strokeWidth={3} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.benefitTitle}>{b.title}</Text>
@@ -288,7 +289,7 @@ export function ProPassModal({ visible, onClose }: ProPassModalProps) {
 
           {/* Estado actual de vidas (solo informativo, sin botón gratis) */}
           <View style={styles.heartsPillCard}>
-            <InfinityIcon size={18} color="#7C5CFF" strokeWidth={2.5} />
+            <InfinityIcon size={18} color={UI_COLORS.violet} strokeWidth={2.5} />
             <Text style={styles.heartsPillText}>
               {progress.unlimitedHearts
                 ? 'Vidas infinitas activadas en tu cuenta.'
@@ -316,15 +317,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#7C5CFF',
+    backgroundColor: UI_COLORS.violet,
     paddingHorizontal: 13,
     paddingVertical: 6,
     borderRadius: 999,
     borderBottomWidth: 3,
-    borderBottomColor: '#5B3FD9',
+    borderBottomColor: UI_COLORS.violetShadow,
   },
   proPillTagText: {
-    color: '#FFFFFF',
+    color: UI_COLORS.white,
     fontSize: 11.5,
     fontWeight: '900',
     letterSpacing: 0.6,
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: UI_COLORS.indigoLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -354,24 +355,24 @@ const styles = StyleSheet.create({
     borderRadius: 68,
     backgroundColor: 'rgba(255, 255, 255, 0.78)',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: UI_COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#7C5CFF',
+    shadowColor: UI_COLORS.violet,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.18,
     shadowRadius: 16,
     elevation: 5,
   },
   heroTitle: {
-    color: '#1E1B4B',
+    color: UI_COLORS.bgIndigoDeep,
     fontSize: 27,
     fontWeight: '900',
     textAlign: 'center',
     letterSpacing: -0.6,
   },
   heroSub: {
-    color: '#4C4F7A',
+    color: UI_COLORS.borderViolet,
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
@@ -393,48 +394,48 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   planCardSelected: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: UI_COLORS.white,
     borderWidth: 2.5,
-    borderColor: '#7C5CFF',
+    borderColor: UI_COLORS.violet,
     borderBottomWidth: 5,
-    borderBottomColor: '#5B3FD9',
+    borderBottomColor: UI_COLORS.violetShadow,
   },
   planCardIdle: {
     backgroundColor: 'rgba(255, 255, 255, 0.78)',
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: UI_COLORS.indigoLight,
     borderBottomWidth: 4,
-    borderBottomColor: '#A5B4FC',
+    borderBottomColor: UI_COLORS.indigoSoft,
   },
   saveBadge: {
     position: 'absolute',
     top: -11,
     right: 10,
-    backgroundColor: '#EC4899',
+    backgroundColor: UI_COLORS.pink,
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 999,
   },
   saveBadgeText: {
-    color: '#FFFFFF',
+    color: UI_COLORS.white,
     fontSize: 9.5,
     fontWeight: '900',
     letterSpacing: 0.4,
   },
   planTitle: {
-    color: '#5B3FD9',
+    color: UI_COLORS.violetShadow,
     fontSize: 11,
     fontWeight: '900',
     letterSpacing: 0.6,
   },
   planPrice: {
-    color: '#1E1B4B',
+    color: UI_COLORS.bgIndigoDeep,
     fontSize: 20,
     fontWeight: '900',
     letterSpacing: -0.4,
   },
   planSub: {
-    color: '#4C4F7A',
+    color: UI_COLORS.borderViolet,
     fontSize: 11.5,
     fontWeight: '600',
   },
@@ -443,19 +444,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#7C5CFF',
+    backgroundColor: UI_COLORS.violet,
     borderRadius: 20,
     paddingVertical: 16,
     borderBottomWidth: 5,
-    borderBottomColor: '#4338CA',
-    shadowColor: '#6366F1',
+    borderBottomColor: UI_COLORS.violetShadow,
+    shadowColor: UI_COLORS.violet,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.28,
     shadowRadius: 14,
     elevation: 6,
   },
   ctaBtnText: {
-    color: '#FFFFFF',
+    color: UI_COLORS.white,
     fontSize: 15,
     fontWeight: '900',
     letterSpacing: 0.4,
@@ -468,7 +469,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   restoreText: {
-    color: '#5B3FD9',
+    color: UI_COLORS.violetShadow,
     fontSize: 13,
     fontWeight: '800',
   },
@@ -476,21 +477,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: UI_COLORS.white,
     borderRadius: 22,
     borderWidth: 2,
-    borderColor: '#18C97E',
+    borderColor: UI_COLORS.success,
     borderBottomWidth: 5,
-    borderBottomColor: '#0E9F60',
+    borderBottomColor: UI_COLORS.mintShadow,
     padding: 16,
   },
   activeProTitle: {
-    color: '#065F46',
+    color: UI_COLORS.tealDeep,
     fontSize: 15,
     fontWeight: '900',
   },
   activeProSub: {
-    color: '#4C4F7A',
+    color: UI_COLORS.borderViolet,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -498,11 +499,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: UI_COLORS.indigoLight,
     padding: 12,
   },
   noticeText: {
-    color: '#4338CA',
+    color: UI_COLORS.violetShadow,
     fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',
@@ -511,14 +512,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.88)',
     borderRadius: 24,
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: UI_COLORS.indigoLight,
     borderBottomWidth: 4,
-    borderBottomColor: '#A5B4FC',
+    borderBottomColor: UI_COLORS.indigoSoft,
     padding: 16,
     gap: 10,
   },
   cardHeading: {
-    color: '#5B3FD9',
+    color: UI_COLORS.violetShadow,
     fontSize: 11.5,
     fontWeight: '900',
     letterSpacing: 0.7,
@@ -532,24 +533,24 @@ const styles = StyleSheet.create({
   benefitDivider: {
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#E0E7FF',
+    borderTopColor: UI_COLORS.borderLight,
   },
   checkBadge: {
     width: 26,
     height: 26,
     borderRadius: 9,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: UI_COLORS.successBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   benefitTitle: {
-    color: '#1E1B4B',
+    color: UI_COLORS.bgIndigoDeep,
     fontSize: 14,
     fontWeight: '800',
   },
   benefitDesc: {
-    color: '#4C4F7A',
+    color: UI_COLORS.borderViolet,
     fontSize: 12.5,
     lineHeight: 17,
     fontWeight: '500',
@@ -559,16 +560,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 8,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#E0E7FF',
+    borderBottomColor: UI_COLORS.borderLight,
   },
   tableHeadText: {
-    color: '#64748B',
+    color: UI_COLORS.inkSubtle,
     fontSize: 10.5,
     fontWeight: '900',
     letterSpacing: 0.5,
   },
   tableHeadPro: {
-    color: '#7C5CFF',
+    color: UI_COLORS.violet,
     fontSize: 11,
     fontWeight: '900',
     letterSpacing: 0.5,
@@ -580,13 +581,13 @@ const styles = StyleSheet.create({
   },
   tableDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2FF',
+    borderBottomColor: UI_COLORS.indigoBg,
   },
   colFeat: { flex: 1.5 },
   colVal: { flex: 0.85, textAlign: 'center' },
-  tableFeat: { color: '#1E1B4B', fontSize: 13, fontWeight: '700' },
-  tableFree: { color: '#64748B', fontSize: 12, fontWeight: '600' },
-  tablePro: { color: '#0E9F60', fontSize: 12.5, fontWeight: '900' },
+  tableFeat: { color: UI_COLORS.bgIndigoDeep, fontSize: 13, fontWeight: '700' },
+  tableFree: { color: UI_COLORS.inkSubtle, fontSize: 12, fontWeight: '600' },
+  tablePro: { color: UI_COLORS.mintShadow, fontSize: 12.5, fontWeight: '900' },
   heartsPillCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -594,13 +595,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.82)',
     borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: UI_COLORS.indigoLight,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   heartsPillText: {
     flex: 1,
-    color: '#4C4F7A',
+    color: UI_COLORS.borderViolet,
     fontSize: 12.5,
     fontWeight: '700',
   },

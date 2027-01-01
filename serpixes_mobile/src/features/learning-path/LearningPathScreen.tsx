@@ -1,17 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import {
   BookOpen,
-  Check,
   ChevronDown,
   Moon,
   Sparkles,
@@ -23,8 +14,7 @@ import { playGameSfx } from '../../core/audio/sfxService';
 import { getTodayIso } from '../../core/storage/database';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
-import { ByteWidget } from '../../shared/components/ByteWidget';
+import { UI_COLORS } from '../../shared/theme/tokens';
 import { InteractiveByte } from '../../shared/components/InteractiveByte';
 import { TactileButton } from '../../shared/components/TactileButton';
 import {
@@ -47,6 +37,9 @@ import { DailyChallengeModal } from '../practice/DailyChallengeModal';
 import { ProPassModal } from '../profile/ProPassModal';
 import { FloatingProOrbButton } from '../../shared/components/FloatingProOrbButton';
 import { CourseSelectorModal } from './CourseSelectorModal';
+import { FloatingCodeAtmosphere } from './FloatingCodeAtmosphere';
+import { styles } from './learningPathStyles';
+import { StudioPathNode } from './StudioPathNode';
 import { UnitGuideModal } from './UnitGuideModal';
 
 const CHEST_SPRITE = require('../../../assets/path/chest.png');
@@ -57,113 +50,14 @@ interface LearningPathScreenProps {
   onOpenLesson: (lesson: LessonData, startBlockIndex: number) => void;
 }
 
-// Símbolos de código reales flotantes por curso (sutiles y alegres)
-const COURSE_CODE_TOKENS: Record<string, string[]> = {
-  python: ['def()', 'print()', 'for x in', '[1, 2]', 'import'],
-  javascript: ['const', '=> { }', 'async', '===', 'JSON'],
-  typescript: ['interface', ': string', 'type T', '<T>', 'readonly'],
-  html: ['<div>', '<h1>', '<button>', '</>', 'class=""'],
-  css: ['display:', 'flex', 'gap: 12', ':hover', 'grid'],
-  react: ['useState()', '<App />', 'props', 'JSX', 'useEffect'],
-  sql: ['SELECT *', 'FROM', 'WHERE', 'JOIN', 'COUNT()'],
-  nosql: ['{ _id }', 'find()', '$match', 'doc', 'index'],
-  git: ['git init', 'commit', 'branch', 'merge', 'push'],
-  terminal: ['$_', 'ls -la', 'cd ..', 'mkdir', 'grep'],
-  java: ['class', 'public', 'void', 'new ()', 'List<>'],
-  csharp: ['namespace', 'async', 'var x', 'LINQ', '=>'],
-  cpp: ['#include', 'std::', 'int*', 'vector', 'return 0'],
-  go: ['func()', 'go fn', 'chan', 'struct', ':= '],
-  rust: ['fn main()', 'let mut', 'Result', 'match', '&str'],
-  kotlin: ['fun ()', 'val x', 'data class', '?.', 'when'],
-  swift: ['func', 'let', 'struct', 'View', '@State'],
-  node: ['req, res', 'export', 'npm run', 'http', 'fs'],
-  api: ['GET /', '200 OK', 'JSON', 'POST', 'Bearer'],
-  security: ['HTTPS', 'hash()', 'JWT', 'OAuth', 'TLS'],
-  algorithms: ['O(n)', 'sort()', 'tree', 'BFS', 'stack'],
-  datastructures: ['Map<>', 'Queue', 'Node*', 'Graph', 'Set'],
-};
-
-function FloatingCodeAtmosphere({
-  courseId,
-  accent,
-  isDark,
-}: {
-  courseId: string;
-  accent: string;
-  isDark: boolean;
-}) {
-  const tokens = COURSE_CODE_TOKENS[courseId] ?? ['</>', '{ }', 'fn()', 'true', '01'];
-  const floatY = useSharedValue(0);
-
-  useEffect(() => {
-    floatY.value = withRepeat(
-      withSequence(
-        withTiming(-7, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0, { duration: 2400, easing: Easing.inOut(Easing.sin) })
-      ),
-      -1,
-      false
-    );
-  }, [floatY]);
-
-  const driftStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: floatY.value }],
-  }));
-
-  const spots = [
-    { top: 118, right: 16, rotate: '6deg' },
-    { top: 270, left: 14, rotate: '-6deg' },
-    { top: 430, right: 18, rotate: '-4deg' },
-    { top: 590, left: 18, rotate: '5deg' },
-    { top: 740, right: 20, rotate: '-5deg' },
-  ];
-
-  return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, driftStyle]}>
-      {tokens.slice(0, 5).map((tok, idx) => {
-        const s = spots[idx];
-        return (
-          <View
-            key={`${courseId}-${tok}`}
-            style={{
-              position: 'absolute',
-              top: s.top,
-              left: s.left,
-              right: s.right,
-              transform: [{ rotate: s.rotate }],
-              backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : `${accent}14`,
-              borderColor: isDark ? 'rgba(255,255,255,0.08)' : `${accent}26`,
-              borderWidth: 1,
-              borderRadius: 10,
-              paddingHorizontal: 9,
-              paddingVertical: 4,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: 'monospace',
-                fontSize: 11,
-                fontWeight: '700',
-                color: isDark ? 'rgba(248,250,255,0.22)' : `${accent}70`,
-              }}
-            >
-              {tok}
-            </Text>
-          </View>
-        );
-      })}
-    </Animated.View>
-  );
-}
-
 // Curva en S suave estilo estudio (desplazamiento horizontal en px desde el centro)
 const S_CURVE_X = [0, -48, -72, -32, 36, 72, 42, 0];
 
-const UNIT_PALETTE_MIMO = [
-  { bg: '#3C3F70', shadow: '#2B2E59', lightBg: '#6D3BD6', lightShadow: '#5225B3' },
-  { bg: '#483878', shadow: '#312357', lightBg: '#7E4BDB', lightShadow: '#5A2EC2' },
-  { bg: '#38467A', shadow: '#25315C', lightBg: '#4F46E5', lightShadow: '#3730A3' },
-  { bg: '#4E396D', shadow: '#35254D', lightBg: '#9333EA', lightShadow: '#6B21A8' },
+const UNIT_BANNER_PALETTE = [
+  { bg: UI_COLORS.surfaceVioletAlt, shadow: UI_COLORS.surfaceViolet, lightBg: UI_COLORS.violetShadow, lightShadow: UI_COLORS.violetDeep },
+  { bg: UI_COLORS.surfaceVioletAlt, shadow: UI_COLORS.surfaceViolet, lightBg: UI_COLORS.violetRoyal, lightShadow: UI_COLORS.violetShadow },
+  { bg: UI_COLORS.surfaceVioletAlt, shadow: UI_COLORS.surfaceViolet, lightBg: UI_COLORS.indigo, lightShadow: UI_COLORS.indigoShadow },
+  { bg: UI_COLORS.surfaceVioletAlt, shadow: UI_COLORS.surfaceViolet, lightBg: UI_COLORS.violetRoyal, lightShadow: UI_COLORS.violetDeep },
 ];
 
 export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
@@ -238,7 +132,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
       />
 
       <FlyingGemsOverlay triggerKey={gemBurstKey} />
-      {/* HUD superior estilo Duolingo: limpio, sin cajas grises ni bordes pesados */}
+      {/* HUD superior minimalista sin cajas ni bordes pesados para priorizar el mapa */}
       <View
         style={[
           styles.topBar,
@@ -255,7 +149,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
           <View style={[styles.courseFlagShadow, { backgroundColor: courseVisual.shadow }]}>
             <View style={[styles.courseFlag, { backgroundColor: courseVisual.bg }]}>
               <View style={styles.courseFlagSheen} pointerEvents="none" />
-              <CourseIcon courseId={activeCourse.config.id} size={17} color="#FFFFFF" />
+              <CourseIcon courseId={activeCourse.config.id} size={17} color={UI_COLORS.white} />
             </View>
           </View>
           <Text style={[styles.courseName, { color: palette.text }]} numberOfLines={1}>
@@ -277,7 +171,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
               <Text
                 style={[
                   styles.hudStatText,
-                  { color: progress.streakDays > 0 ? '#EA580C' : palette.textMuted },
+                  { color: progress.streakDays > 0 ? UI_COLORS.orangeDeep : palette.textMuted },
                 ]}
               >
                 {progress.streakDays}
@@ -288,7 +182,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
           <View style={styles.hudStat}>
             <GemCrystalSprite size={23} />
             <PopOnChange value={progress.gems}>
-              <Text style={[styles.hudStatText, { color: '#0284C7' }]}>{progress.gems}</Text>
+              <Text style={[styles.hudStatText, { color: UI_COLORS.skyShadow }]}>{progress.gems}</Text>
             </PopOnChange>
           </View>
 
@@ -300,7 +194,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
             style={styles.themeIconBtn}
           >
             {mode === 'dark' ? (
-              <Sun size={20} color="#FBBF24" strokeWidth={2.4} />
+              <Sun size={20} color={UI_COLORS.gold} strokeWidth={2.4} />
             ) : (
               <Moon size={19} color={palette.textMuted} strokeWidth={2.4} />
             )}
@@ -328,7 +222,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                   styles.glossFill,
                   {
                     width: `${Math.max(dailyRatio > 0 ? 8 : 0, Math.round(dailyRatio * 100))}%`,
-                    backgroundColor: dailyRatio >= 1 ? '#19E3A0' : '#F59E0B',
+                    backgroundColor: dailyRatio >= 1 ? UI_COLORS.mint : UI_COLORS.amber,
                     overflow: 'hidden',
                   },
                 ]}
@@ -371,11 +265,11 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
             Boolean(progress.lessons[l.id]?.completedAt)
           );
           const chestClaimed = progress.claimedChests.includes(unit.id);
-          const unitTheme = UNIT_PALETTE_MIMO[(unit.order - 1) % UNIT_PALETTE_MIMO.length];
+          const unitTheme = UNIT_BANNER_PALETTE[(unit.order - 1) % UNIT_BANNER_PALETTE.length];
           const unitAccent =
             mode === 'dark'
               ? {
-                  bg: '#13151F',
+                  bg: UI_COLORS.bgCardDark,
                   shadow: courseVisual.bg,
                   nodeBg: courseVisual.bg,
                   nodeShadow: courseVisual.shadow,
@@ -423,7 +317,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                         styles.unitProgFill,
                         {
                           width: `${Math.max(unitPct > 0 ? 10 : 0, unitPct)}%`,
-                          backgroundColor: '#00E676',
+                          backgroundColor: UI_COLORS.mintBright,
                         },
                       ]}
                     />
@@ -436,15 +330,15 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                   pressScale={0.92}
                   style={styles.unitGuideBtn}
                 >
-                  <BookOpen size={15} color="#FFFFFF" strokeWidth={2.4} />
+                  <BookOpen size={15} color={UI_COLORS.white} strokeWidth={2.4} />
                   <Text style={styles.unitGuideText}>GUÍA</Text>
                 </SpringPressable>
                 <View style={styles.unitEmblemBox}>
-                  <CourseIcon courseId={activeCourse.config.id} size={22} color="#FFFFFF" />
+                  <CourseIcon courseId={activeCourse.config.id} size={22} color={UI_COLORS.white} />
                 </View>
               </View>
 
-              {/* Camino abierto estilo Mimo con línea vertical luminosa */}
+              {/* Camino abierto con línea vertical que marca el progreso acumulado del módulo */}
               <View style={styles.openPathStage}>
                 <View
                   pointerEvents="none"
@@ -458,7 +352,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                       {
                         height: `${Math.min(100, unitPct)}%`,
                         bottom: undefined,
-                        backgroundColor: '#19E3A0',
+                        backgroundColor: UI_COLORS.mint,
                         opacity: 0.75,
                       },
                     ]}
@@ -498,10 +392,10 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                             size={96}
                             auraId={progress.equippedAura}
                             phrases={[
-                              `¡Vamos con ${activeCourse.config.shortTitle}!`,
+                              `Seguimos con ${activeCourse.config.shortTitle}.`,
                               `Llevas ${progress.dailyXp} XP hoy`,
                               'Un bloque dura 2 min',
-                              '¡Toca la lección activa!',
+                              'Toca la lección activa para empezar.',
                             ]}
                           />
                         </View>
@@ -519,10 +413,10 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                             size={96}
                             auraId={progress.equippedAura}
                             phrases={[
-                              `¡Vamos con ${activeCourse.config.shortTitle}!`,
+                              `Seguimos con ${activeCourse.config.shortTitle}.`,
                               `Llevas ${progress.dailyXp} XP hoy`,
                               'Un bloque dura 2 min',
-                              '¡Toca la lección activa!',
+                              'Toca la lección activa para empezar.',
                             ]}
                           />
                         </View>
@@ -562,7 +456,7 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                               <Text
                                 style={[
                                   styles.floatingTipKicker,
-                                  { color: mode === 'dark' ? '#C4B5FD' : '#6D3BD6' },
+                                  { color: mode === 'dark' ? UI_COLORS.violetLight : UI_COLORS.violetShadow },
                                 ]}
                                 numberOfLines={1}
                               >
@@ -661,14 +555,14 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
                       ]}
                     >
                       {unitLessonsDone && !chestClaimed && (
-                        <Sparkles size={11} color="#FFFFFF" />
+                        <Sparkles size={11} color={UI_COLORS.white} />
                       )}
                       <Text
                         style={[
                           styles.spriteBadgeText,
                           {
                             color:
-                              unitLessonsDone && !chestClaimed ? '#FFFFFF' : palette.textMuted,
+                              unitLessonsDone && !chestClaimed ? UI_COLORS.white : palette.textMuted,
                           },
                         ]}
                       >
@@ -776,495 +670,3 @@ export function LearningPathScreen({ onOpenLesson }: LearningPathScreenProps) {
   );
 }
 
-function StudioPathNode({
-  courseId,
-  accentBg,
-  accentShadow,
-  completed,
-  isActive,
-  unlocked,
-  lessonNumber,
-  blockProgress,
-}: {
-  courseId: string;
-  accentBg: string;
-  accentShadow: string;
-  completed: boolean;
-  isActive: boolean;
-  unlocked: boolean;
-  lessonNumber: number;
-  blockProgress: number;
-}) {
-  const { palette, mode, reducedMotion } = useSelvaTheme();
-  const size = isActive ? 74 : 64;
-  const pulse = useSharedValue(1);
-
-  useEffect(() => {
-    if (!isActive || reducedMotion) return;
-    pulse.value = withRepeat(
-      withSequence(
-        withTiming(1.06, { duration: 1100, easing: Easing.inOut(Easing.sin) }),
-        withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) })
-      ),
-      -1,
-      false
-    );
-  }, [isActive, reducedMotion, pulse]);
-
-  const pulseStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulse.value }],
-  }));
-
-  const faceColor = completed
-    ? '#19E3A0'
-    : isActive
-    ? accentBg
-    : mode === 'dark'
-    ? '#32355B'
-    : '#E4E1F4';
-
-  const shadowColor = completed
-    ? '#0C9B6B'
-    : isActive
-    ? accentShadow
-    : mode === 'dark'
-    ? '#222442'
-    : '#CBC6E8';
-
-  const disc = (
-    <View style={[styles.nodeShadow, { backgroundColor: shadowColor }]}>
-      <View
-        style={[
-          styles.nodeDisc,
-          {
-            width: size,
-            height: size,
-            backgroundColor: faceColor,
-          },
-        ]}
-      >
-        {(isActive || completed) && <View style={styles.nodeHighlight} pointerEvents="none" />}
-
-        {completed ? (
-          <Check size={28} color="#FFFFFF" strokeWidth={3.2} />
-        ) : (
-          <CourseIcon
-            courseId={courseId}
-            size={isActive ? 29 : 23}
-            color={unlocked ? '#FFFFFF' : palette.textMuted}
-            locked={!unlocked}
-          />
-        )}
-
-        {!isActive && !completed && (
-          <View
-            style={[
-              styles.numPill,
-              {
-                backgroundColor: palette.surface,
-                borderColor: palette.border,
-              },
-            ]}
-          >
-            <Text style={[styles.numPillText, { color: palette.textMuted }]}>
-              {lessonNumber}
-            </Text>
-          </View>
-        )}
-      </View>
-    </View>
-  );
-
-  if (isActive) {
-    const ringSize = 98;
-    const strokeW = 4.5;
-    const r = (ringSize - strokeW) / 2;
-    const circ = 2 * Math.PI * r;
-    const ratio = Math.max(0.14, Math.min(1, blockProgress));
-    const dashOffset = circ * (1 - ratio);
-
-    return (
-      <View style={{ width: ringSize, height: ringSize, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
-              position: 'absolute',
-              width: ringSize,
-              height: ringSize,
-              borderRadius: ringSize / 2,
-              backgroundColor:
-                mode === 'dark' ? 'rgba(126, 75, 219, 0.22)' : 'rgba(109, 59, 214, 0.12)',
-            },
-            pulseStyle,
-          ]}
-        />
-        <Svg
-          width={ringSize}
-          height={ringSize}
-          style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}
-          pointerEvents="none"
-        >
-          <Circle
-            cx={ringSize / 2}
-            cy={ringSize / 2}
-            r={r}
-            stroke={mode === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(109,59,214,0.18)'}
-            strokeWidth={strokeW}
-            fill="none"
-          />
-          <Circle
-            cx={ringSize / 2}
-            cy={ringSize / 2}
-            r={r}
-            stroke={blockProgress > 0 ? '#19E3A0' : '#A78BFA'}
-            strokeWidth={strokeW}
-            strokeDasharray={`${circ}`}
-            strokeDashoffset={dashOffset}
-            strokeLinecap="round"
-            fill="none"
-          />
-        </Svg>
-        {disc}
-      </View>
-    );
-  }
-  return disc;
-}
-
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderBottomWidth: 1,
-  },
-  courseTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    maxWidth: 185,
-  },
-  hudPressed: { opacity: 0.72 },
-  courseFlagShadow: {
-    borderRadius: 10,
-    paddingBottom: 2.5,
-  },
-  courseFlag: {
-    width: 36,
-    height: 28,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  courseFlagSheen: {
-    position: 'absolute',
-    top: 2,
-    left: 4,
-    right: 4,
-    height: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-  },
-  courseName: { fontSize: 15, fontWeight: '900', flexShrink: 1, letterSpacing: -0.2 },
-  topStats: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  hudStat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  hudStatText: { fontSize: 15, fontWeight: '900' },
-  themeIconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 14 },
-  dailyHudRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-  },
-  dailyBarCol: { flex: 1, gap: 5 },
-  dailyLabelRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  dailyLabel: { fontSize: 11, fontWeight: '900', letterSpacing: 0.6 },
-  dailyXpText: { fontSize: 12.5, fontWeight: '900' },
-  glossTrack: {
-    height: 13,
-    borderRadius: 999,
-    overflow: 'hidden',
-  },
-  glossFill: {
-    height: '100%',
-    borderRadius: 999,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  glossShine: {
-    position: 'absolute',
-    top: 2.5,
-    left: 6,
-    right: 6,
-    height: 3.5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.38)',
-  },
-  dailyChestSpriteBtn: {
-    width: 46,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  dailyChestDone: { opacity: 0.4 },
-  dailyChestImg: { width: 42, height: 42 },
-  dailyChestTag: {
-    position: 'absolute',
-    bottom: -2,
-    right: -3,
-    backgroundColor: '#7C3AED',
-    borderRadius: 999,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-  },
-  dailyChestTagText: { color: '#FFFFFF', fontSize: 9.5, fontWeight: '900' },
-  unitBlock: { gap: 10 },
-  unitBanner: {
-    borderRadius: RADIUS.lg,
-    borderBottomWidth: 3.5,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  unitBannerText: { flex: 1, gap: 2 },
-  unitKicker: {
-    color: 'rgba(255,255,255,0.85)',
-    fontSize: 10.5,
-    fontWeight: '900',
-    letterSpacing: 0.7,
-  },
-  unitTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '900', lineHeight: 21 },
-  unitProgTrack: {
-    height: 6,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    marginTop: 7,
-    overflow: 'hidden',
-  },
-  unitProgFill: {
-    height: '100%',
-    borderRadius: 999,
-    backgroundColor: '#19E3A0',
-  },
-  unitEmblemBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.34)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  unitGuideBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
-  },
-  unitGuideText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
-  openPathStage: {
-    paddingTop: 14,
-    paddingBottom: 6,
-    alignItems: 'center',
-    gap: 20,
-    position: 'relative',
-  },
-  verticalTrack: {
-    position: 'absolute',
-    top: 32,
-    bottom: 90,
-    width: 3,
-    borderRadius: 999,
-    opacity: 0.55,
-  },
-  stepSlot: {
-    width: '100%',
-    minHeight: 82,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  sideCompanion: {
-    position: 'absolute',
-    bottom: -4,
-    zIndex: 2,
-  },
-  sideLeft: { left: 10 },
-  sideRight: { right: 10 },
-  sideProp: {
-    position: 'absolute',
-    top: -4,
-    zIndex: 1,
-  },
-  sideLeftProp: { left: 14 },
-  sideRightProp: { right: 14 },
-  codePropImage: { width: 88, height: 88 },
-  nodeAnchor: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 3,
-  },
-  floatingTipWrap: {
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  floatingTip: {
-    borderRadius: RADIUS.md,
-    borderWidth: 1.5,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    alignItems: 'center',
-    maxWidth: 225,
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
-  floatingTipKicker: {
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
-  floatingTipTitle: {
-    fontSize: 12.5,
-    fontWeight: '800',
-    marginTop: 1,
-  },
-  floatingTipArrow: {
-    width: 10,
-    height: 10,
-    transform: [{ rotate: '45deg' }],
-    borderRightWidth: 1.5,
-    borderBottomWidth: 1.5,
-    marginTop: -6,
-  },
-  nodeTouchable: { alignItems: 'center', justifyContent: 'center' },
-  nodePressed: { transform: [{ translateY: 2 }] },
-  activeHalo: {
-    padding: 6,
-    borderRadius: 999,
-    borderWidth: 2.5,
-  },
-  nodeShadow: {
-    borderRadius: 999,
-    paddingBottom: 4,
-  },
-  nodeDisc: {
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  nodeHighlight: {
-    position: 'absolute',
-    top: 7,
-    width: '56%',
-    height: 10,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.24)',
-  },
-  numPill: {
-    position: 'absolute',
-    bottom: -3,
-    right: -3,
-    minWidth: 22,
-    height: 22,
-    borderRadius: 999,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  numPillText: { fontSize: 10, fontWeight: '900' },
-  completedCaption: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    marginTop: 5,
-    maxWidth: 160,
-    textAlign: 'center',
-  },
-  milestoneRow: {
-    width: '100%',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  chestSpriteWrap: {
-    alignItems: 'center',
-    gap: 4,
-  },
-  chestImage: { width: 76, height: 76 },
-  spriteBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1.2,
-  },
-  spriteBadgeText: { fontSize: 11, fontWeight: '800' },
-  spriteDimmed: { opacity: 0.52 },
-  trophyRow: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginTop: 4,
-    marginBottom: 4,
-  },
-  dividerLine: { flex: 1, height: 1.5, borderRadius: 999 },
-  trophyCenter: { alignItems: 'center', gap: 4 },
-  trophyImage: { width: 78, height: 78 },
-  trophyLabel: { fontSize: 10.5, fontWeight: '900', letterSpacing: 0.6 },
-  ctaDock: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-  },
-  floatingProWrap: {
-    position: 'absolute',
-    right: 16,
-    bottom: 84,
-    zIndex: 25,
-  },
-});

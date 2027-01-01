@@ -6,7 +6,7 @@ import type { MultipleChoiceExercise } from '../../content/types';
 import { playGameSfx } from '../../core/audio/sfxService';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS } from '../../shared/theme/tokens';
+import { RADIUS, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import { SyntaxCodeBlock } from '../../shared/components/SyntaxCodeBlock';
 import { TactileButton } from '../../shared/components/TactileButton';
@@ -17,9 +17,9 @@ interface CodeDuelViewProps {
 }
 
 const RIVALS = [
-  { name: 'Rival Bronce · Alex', accuracy: 0.55, accent: '#F59E0B' },
-  { name: 'Rival Plata · Sofía', accuracy: 0.72, accent: '#38BDF8' },
-  { name: 'Rival Oro · Mateo', accuracy: 0.84, accent: '#FFE600' },
+  { name: 'Rival Bronce · Alex', accuracy: 0.55, accent: UI_COLORS.amber },
+  { name: 'Rival Plata · Sofía', accuracy: 0.72, accent: UI_COLORS.sky },
+  { name: 'Rival Oro · Mateo', accuracy: 0.84, accent: UI_COLORS.yellowBright },
 ];
 
 const ROUND_TIME = 20;
@@ -139,7 +139,7 @@ export function CodeDuelView({ onBack }: CodeDuelViewProps) {
           <Text style={[styles.backText, { color: palette.text }]}>Práctica</Text>
         </Pressable>
         <View style={styles.arenaPill}>
-          <Swords size={15} color="#FFE600" />
+          <Swords size={15} color={UI_COLORS.yellowBright} />
           <Text style={styles.arenaPillText}>Arena · Duelo</Text>
         </View>
         <View style={{ width: 52 }} />
@@ -183,7 +183,7 @@ export function CodeDuelView({ onBack }: CodeDuelViewProps) {
             <TactileButton
               label="ENTRAR AL DUELO"
               variant="primary"
-              icon={<Swords size={18} color="#052113" />}
+              icon={<Swords size={18} color={UI_COLORS.bgMintDeep} />}
               onPress={() => setStarted(true)}
             />
           </View>
@@ -193,7 +193,7 @@ export function CodeDuelView({ onBack }: CodeDuelViewProps) {
           {myScore >= rivalScore && <ConfettiBurst />}
           <ByteWidget mood={myScore >= rivalScore ? 'celebrando' : 'pensando'} size={136} />
           <Text style={[styles.finishTitle, { color: palette.text }]}>
-            {myScore >= rivalScore ? '¡Victoria en la Arena!' : '¡Buen intento!'}
+            {myScore >= rivalScore ? 'Ganaste el duelo' : 'Buen intento'}
           </Text>
           <Text style={[styles.finishSub, { color: palette.textMuted }]}>
             {progress.profile.name}: {myScore} pts · {rival.name.split('·')[1]?.trim()}: {rivalScore} pts
@@ -206,8 +206,8 @@ export function CodeDuelView({ onBack }: CodeDuelViewProps) {
                 { backgroundColor: palette.surface, borderColor: 'rgba(0, 230, 118, 0.5)' },
               ]}
             >
-              <Zap size={18} color="#00E676" />
-              <Text style={[styles.rewardVal, { color: '#00E676' }]}>
+              <Zap size={18} color={UI_COLORS.mintBright} />
+              <Text style={[styles.rewardVal, { color: UI_COLORS.mintBright }]}>
                 +{myScore >= rivalScore ? 50 : 20} XP
               </Text>
             </View>
@@ -217,8 +217,8 @@ export function CodeDuelView({ onBack }: CodeDuelViewProps) {
                 { backgroundColor: palette.surface, borderColor: 'rgba(0, 229, 255, 0.5)' },
               ]}
             >
-              <Trophy size={18} color="#00E5FF" />
-              <Text style={[styles.rewardVal, { color: '#00E5FF' }]}>
+              <Trophy size={18} color={UI_COLORS.cyan} />
+              <Text style={[styles.rewardVal, { color: UI_COLORS.cyan }]}>
                 +{myScore >= rivalScore ? 25 : 8} gemas
               </Text>
             </View>
@@ -240,15 +240,15 @@ export function CodeDuelView({ onBack }: CodeDuelViewProps) {
           >
             <View style={{ alignItems: 'flex-start' }}>
               <Text style={styles.vsTag}>TÚ</Text>
-              <Text style={[styles.vsScore, { color: '#00E676' }]}>{myScore}</Text>
+              <Text style={[styles.vsScore, { color: UI_COLORS.mintBright }]}>{myScore}</Text>
             </View>
 
             <View style={styles.timerBadge}>
-              <Clock size={14} color={secondsLeft <= 6 ? '#FF4D6D' : '#FFE600'} />
+              <Clock size={14} color={secondsLeft <= 6 ? UI_COLORS.dangerBright : UI_COLORS.yellowBright} />
               <Text
                 style={[
                   styles.timerVal,
-                  { color: secondsLeft <= 6 ? '#FF4D6D' : '#FFFFFF' },
+                  { color: secondsLeft <= 6 ? UI_COLORS.dangerBright : UI_COLORS.white },
                 ]}
               >
                 {secondsLeft}s · R{round + 1}/5
@@ -289,16 +289,16 @@ export function CodeDuelView({ onBack }: CodeDuelViewProps) {
                           ? 'rgba(255, 77, 109, 0.16)'
                           : palette.surface,
                       borderColor: isRight
-                        ? '#00E676'
+                        ? UI_COLORS.mintBright
                         : isWrong
-                          ? '#FF4D6D'
+                          ? UI_COLORS.dangerBright
                           : palette.border,
                     },
                   ]}
                 >
                   <Text style={[styles.optText, { color: palette.text }]}>{opt.label}</Text>
-                  {isRight && <CheckCircle2 size={18} color="#00E676" />}
-                  {isWrong && <XCircle size={18} color="#FF4D6D" />}
+                  {isRight && <CheckCircle2 size={18} color={UI_COLORS.mintBright} />}
+                  {isWrong && <XCircle size={18} color={UI_COLORS.dangerBright} />}
                 </Pressable>
               );
             })}
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 99,
   },
-  arenaPillText: { color: '#FFE600', fontSize: 12, fontWeight: '900' },
+  arenaPillText: { color: UI_COLORS.yellowBright, fontSize: 12, fontWeight: '900' },
   lobby: { padding: 20, alignItems: 'center', gap: 12 },
   lobbyTitle: { fontSize: 22, fontWeight: '900', textAlign: 'center' },
   lobbySub: { fontSize: 13.5, textAlign: 'center', lineHeight: 19, fontWeight: '600' },
@@ -364,13 +364,13 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
   },
-  vsTag: { color: '#9CA3C7', fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
+  vsTag: { color: UI_COLORS.inkLavenderMuted, fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
   vsScore: { fontSize: 22, fontWeight: '900' },
   timerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#1B1E2D',
+    backgroundColor: UI_COLORS.bgNavyDeep,
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 99,

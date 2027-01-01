@@ -15,7 +15,7 @@ import type {
   NoSqlQueryExercise,
 } from '../../content/types';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { TactileButton } from '../../shared/components/TactileButton';
 
 const HTTP_METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
@@ -107,7 +107,7 @@ export function HttpRequestView({
             autoCorrect={false}
             textAlignVertical="top"
             placeholder='{"nombre": "Pan"}'
-            placeholderTextColor="#64748B"
+            placeholderTextColor={UI_COLORS.inkSubtle}
             style={[
               styles.codeInput,
               { backgroundColor: palette.codeBg, borderColor: palette.codeBorder, color: palette.codeText },

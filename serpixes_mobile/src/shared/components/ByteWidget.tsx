@@ -91,7 +91,7 @@ export function ByteWidget({
   const sweatY = useSharedValue(-4);
   const sweatOpacity = useSharedValue(0);
 
-  // Secuencia limpia de 3 fases en modo "fuego" (replica el video de Duolingo)
+  // Secuencia animada de 3 fases en modo "fuego" (lentes, calor y sudor) para celebrar rachas activas
   useEffect(() => {
     if (mood !== 'fuego') {
       setFireStage('cool');

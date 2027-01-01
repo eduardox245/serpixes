@@ -20,7 +20,7 @@ import {
   type LessonData,
 } from '../../content/types';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget, type ByteMood } from '../../shared/components/ByteWidget';
 import { SyntaxHighlightedLine } from '../../shared/components/SyntaxCodeBlock';
 import { SegmentedBlockProgress } from '../../shared/components/ElasticProgressBar';
@@ -33,6 +33,8 @@ import { MONETIZATION_ENABLED } from '../../core/entitlements/entitlements';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { TheoryView } from './TheoryView';
 import { ExerciseBody, type ExerciseDraft } from './ExerciseViews';
+import { checkSyncAnswer, isDraftReady } from './exerciseEvaluation';
+import { styles } from './lessonPlayerStyles';
 
 interface LessonPlayerScreenProps {
   lesson: LessonData;
@@ -45,69 +47,6 @@ interface LessonPlayerScreenProps {
     accuracy: number;
   }) => { lessonJustCompleted: boolean; earnedGems: number };
   onExit: () => void;
-}
-
-function isDraftReady(exercise: ExerciseData, draft: ExerciseDraft): boolean {
-  switch (exercise.type) {
-    case 'tap_fill': {
-      const blanks = Math.max(1, exercise.codeTemplate.split('___').length - 1);
-      return (draft.tapFillValues?.length ?? 0) >= blanks;
-    }
-    case 'multiple_choice':
-    case 'predict_output':
-      return Boolean(draft.selectedOptionId);
-    case 'reorder':
-      return (draft.reorderSelected?.length ?? 0) === exercise.items.length;
-    case 'find_bug':
-      return draft.bugLineIndex !== null && draft.bugLineIndex !== undefined;
-    case 'match_pairs':
-      return Object.keys(draft.matchedPairs ?? {}).length === exercise.pairs.length;
-    case 'type_code':
-    case 'mini_project':
-      return (draft.codeText ?? exercise.starterCode).trim().length > 0;
-    case 'http_request':
-      return (draft.httpPath ?? exercise.initialPath).trim().length > 0;
-    case 'nosql_query':
-      return (draft.nosqlQuery ?? exercise.initialQuery).trim().length > 0;
-    case 'express_handler':
-      return (draft.expressCode ?? exercise.starterCode).trim().length > 0;
-  }
-}
-
-function checkSyncAnswer(exercise: ExerciseData, draft: ExerciseDraft): boolean {
-  switch (exercise.type) {
-    case 'tap_fill': {
-      const expected = Array.isArray(exercise.answer) ? exercise.answer : [exercise.answer];
-      const given = draft.tapFillValues ?? [];
-      return (
-        expected.length === given.length &&
-        expected.every((val, i) => val.trim() === (given[i] ?? '').trim())
-      );
-    }
-    case 'multiple_choice':
-      return draft.selectedOptionId === exercise.correctOptionId;
-    case 'predict_output':
-      return draft.selectedOptionId === exercise.correctOutput;
-    case 'reorder': {
-      const given = draft.reorderSelected ?? [];
-      return (
-        given.length === exercise.correctOrder.length &&
-        exercise.correctOrder.every((val, i) => given[i] === val)
-      );
-    }
-    case 'find_bug':
-      return draft.bugLineIndex === exercise.bugLineIndex;
-    case 'match_pairs': {
-      const matched = draft.matchedPairs ?? {};
-      return exercise.pairs.every((p) => matched[p.id] === p.right);
-    }
-    case 'type_code':
-    case 'mini_project':
-    case 'http_request':
-    case 'nosql_query':
-    case 'express_handler':
-      return draft.lastRunPassed === true;
-  }
 }
 
 export function LessonPlayerScreen({
@@ -166,16 +105,16 @@ export function LessonPlayerScreen({
         <ConfettiBurst />
         <ScrollView contentContainerStyle={styles.celebCenter} showsVerticalScrollIndicator={false}>
           <ByteWidget mood="fuego" size={168} />
-          <View style={[styles.badgePill, { backgroundColor: '#FFE600' }]}>
-            <Sparkles size={15} color="#0A0B10" />
-            <Text style={[styles.badgePillText, { color: '#0A0B10' }]}>
+          <View style={[styles.badgePill, { backgroundColor: UI_COLORS.yellowBright }]}>
+            <Sparkles size={15} color={UI_COLORS.bgObsidian} />
+            <Text style={[styles.badgePillText, { color: UI_COLORS.bgObsidian }]}>
               {hasMoreBlocks
-                ? `¡BLOQUE ${blockIndex + 1} DE ${totalBlocks} COMPLETADO!`
-                : '¡LECCIÓN COMPLETADA!'}
+                ? `BLOQUE ${blockIndex + 1} DE ${totalBlocks} COMPLETADO`
+                : 'LECCIÓN COMPLETADA'}
             </Text>
           </View>
           <Text style={[styles.celebTitle, { color: palette.text }]}>
-            {hasMoreBlocks ? '¡Excelente ritmo!' : `¡Dominaste "${lesson.title}"!`}
+            {hasMoreBlocks ? 'Vas muy bien' : `Terminaste "${lesson.title}"`}
           </Text>
           <Text style={[styles.celebSub, { color: palette.textMuted }]}>
             {hasMoreBlocks
@@ -190,7 +129,7 @@ export function LessonPlayerScreen({
                 { backgroundColor: palette.surface, borderColor: 'rgba(0, 230, 118, 0.5)' },
               ]}
             >
-              <Text style={[styles.statVal, { color: '#00E676' }]}>+{blockXp} XP</Text>
+              <Text style={[styles.statVal, { color: UI_COLORS.mintBright }]}>+{blockXp} XP</Text>
               <Text style={[styles.statLbl, { color: palette.textMuted }]}>Ganados</Text>
             </View>
             <View
@@ -199,7 +138,7 @@ export function LessonPlayerScreen({
                 { backgroundColor: palette.surface, borderColor: 'rgba(0, 229, 255, 0.5)' },
               ]}
             >
-              <Text style={[styles.statVal, { color: '#00E5FF' }]}>
+              <Text style={[styles.statVal, { color: UI_COLORS.cyan }]}>
                 +{blockReward?.earnedGems ?? 5}
               </Text>
               <Text style={[styles.statLbl, { color: palette.textMuted }]}>Gemas</Text>
@@ -210,7 +149,7 @@ export function LessonPlayerScreen({
                 { backgroundColor: palette.surface, borderColor: 'rgba(255, 230, 0, 0.5)' },
               ]}
             >
-              <Text style={[styles.statVal, { color: '#FFE600' }]}>x{maxCombo}</Text>
+              <Text style={[styles.statVal, { color: UI_COLORS.yellowBright }]}>x{maxCombo}</Text>
               <Text style={[styles.statLbl, { color: palette.textMuted }]}>Mejor combo</Text>
             </View>
           </View>
@@ -540,13 +479,13 @@ export function LessonPlayerScreen({
         >
           {progress.unlimitedHearts ? (
             <>
-              <InfinityIcon size={15} color="#FBBF24" />
-              <Text style={[styles.heartsPillText, { color: '#FBBF24' }]}>Pro</Text>
+              <InfinityIcon size={15} color={UI_COLORS.gold} />
+              <Text style={[styles.heartsPillText, { color: UI_COLORS.gold }]}>Pro</Text>
             </>
           ) : (
             <>
-              <Heart size={14} color="#FF4B6E" fill="#FF4B6E" />
-              <Text style={[styles.heartsPillText, { color: '#FF4B6E' }]}>
+              <Heart size={14} color={UI_COLORS.dangerBright} fill={UI_COLORS.dangerBright} />
+              <Text style={[styles.heartsPillText, { color: UI_COLORS.dangerBright }]}>
                 {progress.hearts}
               </Text>
             </>
@@ -630,7 +569,7 @@ export function LessonPlayerScreen({
         </ScreenTransition>
       </ScrollView>
 
-      {/* Pie fijo: cajón de feedback con entrada fluida estilo Duolingo */}
+      {/* Pie fijo: cajón de feedback que entra desde abajo para no saltar el contenido */}
       <ScreenTransition
         key={`fb-${status}`}
         direction={status === 'idle' ? 'zoom' : 'up'}
@@ -654,7 +593,7 @@ export function LessonPlayerScreen({
           <View style={styles.fbRow}>
             <CheckCircle2 size={20} color={palette.success} />
             <Text style={[styles.fbText, { color: palette.success }]}>
-              ¡Correcto! +{exercise.xp} XP{combo >= 2 ? ` · Combo x${combo}` : ''}
+              Bien ahí · +{exercise.xp} XP{combo >= 2 ? ` · Combo x${combo}` : ''}
             </Text>
           </View>
         )}
@@ -700,7 +639,7 @@ export function LessonPlayerScreen({
           >
             <ByteWidget mood="suplica" size={110} />
             <Text style={[styles.noHeartsTitle, { color: palette.text }]}>
-              ¡Te quedaste sin vidas!
+              Pucha, te quedaste sin vidas
             </Text>
             <Text style={[styles.noHeartsSub, { color: palette.textMuted }]}>
               Tus corazones se recargan cada 20 minutos, o puedes recargar ahora y seguir aprendiendo.
@@ -801,7 +740,7 @@ export function LessonPlayerScreen({
 
                 {lesson.paraQue && (
                   <>
-                    <Text style={[styles.sheetKicker, { color: '#D97706' }]}>
+                    <Text style={[styles.sheetKicker, { color: UI_COLORS.amberShadow }]}>
                       ¿PARA QUÉ SIRVE?
                     </Text>
                     <Text style={[styles.sheetBody, { color: palette.text }]}>
@@ -834,7 +773,7 @@ export function LessonPlayerScreen({
                       },
                     ]}
                   >
-                    <Text style={[styles.sheetKicker, { color: '#D97706' }]}>
+                    <Text style={[styles.sheetKicker, { color: UI_COLORS.amberShadow }]}>
                       OJO CON ESTO
                     </Text>
                     <Text style={[styles.sheetBody, { color: palette.text }]}>
@@ -857,212 +796,3 @@ export function LessonPlayerScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 6,
-  },
-  closeBtn: {
-    width: TOUCH_MIN - 4,
-    height: TOUCH_MIN - 4,
-    borderRadius: RADIUS.md,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  comboPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: RADIUS.pill,
-  },
-  comboText: { fontSize: 12, fontWeight: '800' },
-  heartsPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1.5,
-  },
-  heartsPillText: { fontSize: 12.5, fontWeight: '900' },
-  noHeartsBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 17, 38, 0.8)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 22,
-  },
-  noHeartsCard: {
-    width: '100%',
-    borderRadius: 26,
-    borderWidth: 1.5,
-    padding: 20,
-    alignItems: 'center',
-    gap: 10,
-  },
-  noHeartsTitle: { fontSize: 20, fontWeight: '900', textAlign: 'center' },
-  noHeartsSub: { fontSize: 13.5, lineHeight: 20, textAlign: 'center', fontWeight: '500' },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-  },
-  metaText: { fontSize: 12, fontWeight: '700' },
-  hintBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 },
-  hintBtnText: { fontSize: 12, fontWeight: '800' },
-  scroll: { paddingHorizontal: 16, paddingBottom: 24, gap: 14 },
-  byteRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  promptBubble: {
-    flex: 1,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
-    padding: 12,
-  },
-  promptText: { fontSize: 14, fontWeight: '700', lineHeight: 20 },
-  hintCard: {
-    borderRadius: RADIUS.md,
-    borderWidth: 1.5,
-    padding: 10,
-  },
-  hintCardText: { fontSize: 13, fontWeight: '700', lineHeight: 18 },
-  footer: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1.5,
-    gap: 10,
-  },
-  fbRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  fbText: { fontSize: 14, fontWeight: '800', flex: 1 },
-  celebRoot: { padding: 18, justifyContent: 'space-between' },
-  celebCenter: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    paddingVertical: 16,
-  },
-  badgePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: RADIUS.pill,
-  },
-  badgePillText: { fontSize: 12, fontWeight: '800' },
-  celebTitle: { fontSize: 24, fontWeight: '900', textAlign: 'center' },
-  celebSub: { fontSize: 14, textAlign: 'center', lineHeight: 20, maxWidth: 320 },
-  statsRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
-  statBox: {
-    minWidth: 96,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-  },
-  statVal: { fontSize: 18, fontWeight: '900' },
-  statLbl: { fontSize: 11, fontWeight: '700', marginTop: 2 },
-  summaryCard: {
-    width: '100%',
-    borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
-    padding: 14,
-    gap: 6,
-    marginTop: 6,
-  },
-  summaryTitle: { fontSize: 14, fontWeight: '800' },
-  summaryItem: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
-  celebActions: { gap: 10, paddingTop: 8 },
-  sheetBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 17, 38, 0.72)',
-    justifyContent: 'flex-end',
-  },
-  sheetCard: {
-    maxHeight: '84%',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderWidth: 1.5,
-    padding: 18,
-    gap: 12,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  sheetTitleRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  sheetTitle: {
-    flex: 1,
-    fontSize: 17,
-    fontWeight: '900',
-  },
-  sheetScroll: {
-    flexGrow: 0,
-  },
-  sheetScrollContent: {
-    gap: 10,
-    paddingBottom: 10,
-  },
-  sheetKicker: {
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-    marginTop: 4,
-  },
-  sheetBody: {
-    fontSize: 14.5,
-    lineHeight: 22,
-    fontWeight: '500',
-  },
-  sheetCodeBox: {
-    backgroundColor: '#16182E',
-    borderRadius: 16,
-    padding: 13,
-    gap: 10,
-    marginTop: 4,
-  },
-  sheetCodeTitle: {
-    color: '#A5B4FC',
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  sheetCodeRow: {
-    gap: 3,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#282C54',
-  },
-  sheetCodeExplain: {
-    color: '#CBD5E1',
-    fontSize: 12.5,
-    lineHeight: 18,
-    fontWeight: '500',
-  },
-  sheetNoteBox: {
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 12,
-    gap: 4,
-  },
-});

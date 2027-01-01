@@ -11,6 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { playGameSfx } from '../../core/audio/sfxService';
 import { useSelvaTheme } from '../theme/ThemeProvider';
 import { ByteWidget, type ByteMood } from './ByteWidget';
+import { UI_COLORS } from '../theme/tokens';
 
 interface InteractiveByteProps {
   mood?: ByteMood;
@@ -22,11 +23,11 @@ interface InteractiveByteProps {
 }
 
 const DEFAULT_PHRASES = [
-  '¡A darle al código!',
+  'A darle al código.',
   'Un paso hoy vale oro',
-  '¡Sigue tu racha!',
+  'Vamos paso a paso.',
   'Tócame cuando quieras',
-  '¡Tú puedes con esto!',
+  'Vamos, tú puedes con esto.',
 ];
 
 /**
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     minWidth: 112,
     maxWidth: 165,
     zIndex: 20,
-    shadowColor: '#000',
+    shadowColor: UI_COLORS.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.14,
     shadowRadius: 6,

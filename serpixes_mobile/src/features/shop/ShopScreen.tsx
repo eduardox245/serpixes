@@ -11,158 +11,20 @@ import { MONETIZATION_ENABLED } from '../../core/entitlements/entitlements';
 import { playGameSfx } from '../../core/audio/sfxService';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, THEME_SKIN_CATALOG, type ThemeSkinDef } from '../../shared/theme/tokens';
+import { RADIUS, THEME_SKIN_CATALOG, type ThemeSkinDef, UI_COLORS } from '../../shared/theme/tokens';
 import { InteractiveByte } from '../../shared/components/InteractiveByte';
 import { GemCrystalSprite } from '../../shared/components/GameHudSprites';
 import { AccessorySprite, ShopItemSprite } from '../../shared/components/ShopSprites';
 import { PopOnChange, SpringPressable } from '../../shared/components/MotionPrimitives';
+import {
+  AURA_CARD_META,
+  AuraMiniEmblem,
+  BYTE_ACCESSORIES,
+  type AccessoryItem,
+} from './shopCatalogData';
+import { styles } from './shopStyles';
 
 type ShopTab = 'vestidor' | 'potenciadores' | 'extras';
-
-interface AccessoryItem {
-  id: string;
-  name: string;
-  shortDesc: string;
-  priceGems: number;
-  accentHex: string;
-  free?: boolean;
-  badgeText?: string;
-}
-
-const BYTE_ACCESSORIES: AccessoryItem[] = [
-  {
-    id: 'acc_none',
-    name: 'Clásico',
-    shortDesc: 'Su gorrito original',
-    priceGems: 0,
-    accentHex: '#8B5CF6',
-    free: true,
-    badgeText: 'BASE',
-  },
-  {
-    id: 'acc_shades',
-    name: 'Lentes Pro',
-    shortDesc: 'Estilo modo ninja',
-    priceGems: 45,
-    accentHex: '#00E5FF',
-    badgeText: 'RARO',
-  },
-  {
-    id: 'acc_scarf',
-    name: 'Bufanda Dev',
-    shortDesc: 'Rayas menta y violeta',
-    priceGems: 55,
-    accentHex: '#00E676',
-    badgeText: 'RARO',
-  },
-  {
-    id: 'acc_headphones',
-    name: 'Audífonos',
-    shortDesc: 'Concentración total',
-    priceGems: 65,
-    accentHex: '#C084FC',
-    badgeText: 'ÉPICO',
-  },
-  {
-    id: 'acc_monocle',
-    name: 'Monóculo',
-    shortDesc: 'Cazador de bugs',
-    priceGems: 80,
-    accentHex: '#FFE600',
-    badgeText: 'ÉPICO',
-  },
-  {
-    id: 'acc_crown',
-    name: 'Corona Real',
-    shortDesc: 'Maestría absoluta',
-    priceGems: 110,
-    accentHex: '#FFE600',
-    badgeText: 'LEGENDARIO',
-  },
-];
-
-const AURA_CARD_META: Record<
-  string,
-  { subtitle: string; bgGlow: string; core: string; ring: string }
-> = {
-  aura_streak_fire: {
-    subtitle: 'Llamas y chispas',
-    bgGlow: 'rgba(255, 138, 0, 0.22)',
-    core: '#FDE047',
-    ring: '#FF8A00',
-  },
-  aura_emerald_code: {
-    subtitle: 'Circuito neón',
-    bgGlow: 'rgba(25, 227, 160, 0.20)',
-    core: '#38BDF8',
-    ring: '#19E3A0',
-  },
-  aura_galaxy_neon: {
-    subtitle: 'Órbita cósmica',
-    bgGlow: 'rgba(232, 121, 249, 0.22)',
-    core: '#F5D0FE',
-    ring: '#E879F9',
-  },
-  aura_gold_crown: {
-    subtitle: 'Destellos reales',
-    bgGlow: 'rgba(251, 191, 36, 0.22)',
-    core: '#FFFFFF',
-    ring: '#FBBF24',
-  },
-};
-
-function AuraMiniEmblem({ auraId }: { auraId: string }) {
-  const meta = AURA_CARD_META[auraId] ?? AURA_CARD_META.aura_streak_fire;
-  return (
-    <Svg width={56} height={56} viewBox="0 0 64 64" fill="none">
-      <Defs>
-        <RadialGradient id={`mini_${auraId}`} cx="50%" cy="50%" rx="50%" ry="50%">
-          <Stop offset="0%" stopColor={meta.core} stopOpacity="0.85" />
-          <Stop offset="55%" stopColor={meta.ring} stopOpacity="0.45" />
-          <Stop offset="100%" stopColor={meta.ring} stopOpacity="0" />
-        </RadialGradient>
-      </Defs>
-      <Circle cx="32" cy="32" r="30" fill={`url(#mini_${auraId})`} />
-      {auraId === 'aura_streak_fire' && (
-        <G>
-          <Circle cx="32" cy="32" r="20" stroke="#FF8A00" strokeWidth="2.4" strokeDasharray="10 5" />
-          <Circle cx="32" cy="12" r="3" fill="#FDE047" />
-          <Circle cx="52" cy="32" r="2.5" fill="#FF8A00" />
-          <Circle cx="32" cy="32" r="9" fill="#FF8A00" opacity={0.9} />
-          <Circle cx="32" cy="30" r="4.5" fill="#FEF08A" />
-        </G>
-      )}
-      {auraId === 'aura_emerald_code' && (
-        <G>
-          <Polygon
-            points="32,10 51,21 51,43 32,54 13,43 13,21"
-            stroke="#19E3A0"
-            strokeWidth="2.4"
-            fill="rgba(25,227,160,0.16)"
-          />
-          <Circle cx="32" cy="32" r="10" stroke="#38BDF8" strokeWidth="2" strokeDasharray="5 4" />
-          <Circle cx="32" cy="10" r="2.8" fill="#C9FFEA" />
-          <Circle cx="51" cy="43" r="2.8" fill="#38BDF8" />
-          <Circle cx="13" cy="43" r="2.8" fill="#19E3A0" />
-        </G>
-      )}
-      {auraId === 'aura_galaxy_neon' && (
-        <G>
-          <Ellipse cx="32" cy="32" rx="23" ry="13" stroke="#E879F9" strokeWidth="2.2" />
-          <Ellipse cx="32" cy="32" rx="13" ry="23" stroke="#38BDF8" strokeWidth="2" strokeDasharray="6 4" />
-          <Polygon points="32,18 35,28 45,32 35,36 32,46 29,36 19,32 29,28" fill="#FFFFFF" />
-        </G>
-      )}
-      {auraId === 'aura_gold_crown' && (
-        <G>
-          <Circle cx="32" cy="32" r="20" stroke="#FBBF24" strokeWidth="2.4" />
-          <Polygon points="32,11 35,25 49,32 35,39 32,53 29,39 15,32 29,25" fill="#FEF08A" />
-          <Circle cx="32" cy="32" r="5" fill="#FFFFFF" />
-        </G>
-      )}
-    </Svg>
-  );
-}
 
 export function ShopScreen() {
   const { palette, mode, skinId, setSkinId } = useSelvaTheme();
@@ -230,7 +92,7 @@ export function ShopScreen() {
     if (res.ok) {
       playGameSfx('chest');
       setPreviewAccessory(acc.id);
-      setNotice(`¡${acc.name} desbloqueado y equipado en Byte!`);
+      setNotice(`${acc.name} conseguido y equipado en Byte.`);
     } else {
       playGameSfx('wrong');
       setNotice(res.message);
@@ -263,8 +125,8 @@ export function ShopScreen() {
     setNotice(res.message);
   };
 
-  const stageBg = mode === 'dark' ? '#181C2C' : '#EFEAFF';
-  const stageSpotColor = activePreviewAura?.accentHex ?? '#6366F1';
+  const stageBg = mode === 'dark' ? UI_COLORS.bgNavyDeep : UI_COLORS.violetBg;
+  const stageSpotColor = activePreviewAura?.accentHex ?? UI_COLORS.violet;
 
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
@@ -320,21 +182,21 @@ export function ShopScreen() {
                 </RadialGradient>
               </Defs>
               <Rect x="0" y="0" width="360" height="240" fill="url(#wardrobeSpot)" />
-              <Ellipse cx="180" cy="186" rx="74" ry="12" fill="#000000" opacity={mode === 'dark' ? 0.28 : 0.10} />
+              <Ellipse cx="180" cy="186" rx="74" ry="12" fill={UI_COLORS.black} opacity={mode === 'dark' ? 0.28 : 0.10} />
             </Svg>
           </View>
 
           <View style={styles.stageTopPills}>
             <View style={styles.stageChip}>
-              <Shield size={12} color="#38BDF8" />
+              <Shield size={12} color={UI_COLORS.sky} />
               <Text style={[styles.stageChipText, { color: palette.text }]}>
                 {progress.streakFreezes}/3
               </Text>
             </View>
             {doubleXpActive && (
               <View style={[styles.stageChip, { backgroundColor: 'rgba(245,158,11,0.2)' }]}>
-                <Zap size={12} color="#FBBF24" />
-                <Text style={[styles.stageChipText, { color: '#FBBF24' }]}>×2 XP</Text>
+                <Zap size={12} color={UI_COLORS.gold} />
+                <Text style={[styles.stageChipText, { color: UI_COLORS.gold }]}>×2 XP</Text>
               </View>
             )}
           </View>
@@ -345,10 +207,10 @@ export function ShopScreen() {
             auraId={previewAura}
             accessoryId={previewAccessory}
             phrases={[
-              '¡Me queda genial!',
+              'Me queda bien ahí.',
               '¿Probamos otro look?',
-              '¡Qué estilo pro!',
-              '¡A coleccionar gemas!',
+              'Buen estilo.',
+              'A juntar gemas.',
             ]}
           />
 
@@ -375,7 +237,7 @@ export function ShopScreen() {
                   styles.stageBuyBtn,
                   {
                     backgroundColor:
-                      progress.gems >= activePreviewAcc.priceGems ? '#7E4BDB' : palette.surfaceAlt,
+                      progress.gems >= activePreviewAcc.priceGems ? UI_COLORS.violetRoyal : palette.surfaceAlt,
                   },
                 ]}
               >
@@ -386,7 +248,7 @@ export function ShopScreen() {
                     {
                       color:
                         progress.gems >= activePreviewAcc.priceGems
-                          ? '#FFFFFF'
+                          ? UI_COLORS.white
                           : palette.textMuted,
                     },
                   ]}
@@ -402,7 +264,7 @@ export function ShopScreen() {
                   styles.stageBuyBtn,
                   {
                     backgroundColor:
-                      progress.gems >= activePreviewAura.priceGems ? '#7E4BDB' : palette.surfaceAlt,
+                      progress.gems >= activePreviewAura.priceGems ? UI_COLORS.violetRoyal : palette.surfaceAlt,
                   },
                 ]}
               >
@@ -413,7 +275,7 @@ export function ShopScreen() {
                     {
                       color:
                         progress.gems >= activePreviewAura.priceGems
-                          ? '#FFFFFF'
+                          ? UI_COLORS.white
                           : palette.textMuted,
                     },
                   ]}
@@ -423,7 +285,7 @@ export function ShopScreen() {
               </SpringPressable>
             ) : (
               <View style={styles.equippedStagePill}>
-                <Check size={14} color="#19E3A0" strokeWidth={3} />
+                <Check size={14} color={UI_COLORS.mint} strokeWidth={3} />
                 <Text style={styles.equippedStageText}>Puesto</Text>
               </View>
             )}
@@ -441,7 +303,7 @@ export function ShopScreen() {
           </View>
         )}
 
-        {/* Segmentador estilo iOS / Mimo */}
+        {/* Selector segmentado para alternar entre categorías de la tienda */}
         <View
           style={[
             styles.segmentWrap,
@@ -469,7 +331,7 @@ export function ShopScreen() {
                   <Text
                     style={[
                       styles.segmentText,
-                      { color: active ? '#FFFFFF' : palette.textMuted },
+                      { color: active ? UI_COLORS.white : palette.textMuted },
                     ]}
                   >
                     {seg.label}
@@ -502,9 +364,9 @@ export function ShopScreen() {
                       style={[
                         styles.wardrobeCard,
                         {
-                          backgroundColor: mode === 'dark' ? '#2B2E56' : palette.surface,
+                          backgroundColor: mode === 'dark' ? UI_COLORS.surfaceViolet : palette.surface,
                           borderColor: equipped
-                            ? '#19E3A0'
+                            ? UI_COLORS.mint
                             : previewing
                             ? acc.accentHex
                             : `${acc.accentHex}45`,
@@ -527,7 +389,7 @@ export function ShopScreen() {
                             { backgroundColor: `${acc.accentHex}34` },
                           ]}
                         >
-                          <Text style={[styles.cornerTagText, { color: '#FFFFFF' }]}>
+                          <Text style={[styles.cornerTagText, { color: UI_COLORS.white }]}>
                             {acc.badgeText}
                           </Text>
                         </View>
@@ -548,7 +410,7 @@ export function ShopScreen() {
                       <View style={styles.gridFoot}>
                         {equipped ? (
                           <View style={styles.miniEquipped}>
-                            <Check size={12} color="#19E3A0" strokeWidth={3} />
+                            <Check size={12} color={UI_COLORS.mint} strokeWidth={3} />
                             <Text style={styles.miniEquippedText}>Equipado</Text>
                           </View>
                         ) : owned ? (
@@ -599,9 +461,9 @@ export function ShopScreen() {
                       style={[
                         styles.wardrobeCard,
                         {
-                          backgroundColor: mode === 'dark' ? '#2B2E56' : palette.surface,
+                          backgroundColor: mode === 'dark' ? UI_COLORS.surfaceViolet : palette.surface,
                           borderColor: equipped
-                            ? '#19E3A0'
+                            ? UI_COLORS.mint
                             : previewing
                             ? item.accentHex
                             : `${item.accentHex}55`,
@@ -644,7 +506,7 @@ export function ShopScreen() {
                       <View style={styles.gridFoot}>
                         {equipped ? (
                           <View style={styles.miniEquipped}>
-                            <Check size={12} color="#19E3A0" strokeWidth={3} />
+                            <Check size={12} color={UI_COLORS.mint} strokeWidth={3} />
                             <Text style={styles.miniEquippedText}>Activa</Text>
                           </View>
                         ) : owned ? (
@@ -661,7 +523,7 @@ export function ShopScreen() {
                             ]}
                           >
                             <GemCrystalSprite size={14} />
-                            <Text style={[styles.miniPriceText, { color: '#FFFFFF' }]}>
+                            <Text style={[styles.miniPriceText, { color: UI_COLORS.white }]}>
                               {item.priceGems}
                             </Text>
                           </View>
@@ -712,7 +574,7 @@ export function ShopScreen() {
                     style={[
                       styles.compactBuyBtn,
                       {
-                        backgroundColor: canAfford ? '#7E4BDB' : palette.surfaceAlt,
+                        backgroundColor: canAfford ? UI_COLORS.violetRoyal : palette.surfaceAlt,
                         opacity: canAfford ? 1 : 0.6,
                       },
                     ]}
@@ -721,7 +583,7 @@ export function ShopScreen() {
                     <Text
                       style={[
                         styles.compactBuyText,
-                        { color: canAfford ? '#FFFFFF' : palette.textMuted },
+                        { color: canAfford ? UI_COLORS.white : palette.textMuted },
                       ]}
                     >
                       {item.priceGems}
@@ -803,7 +665,7 @@ export function ShopScreen() {
                         if (res.ok) {
                           setSkinId(skin.id);
                           playGameSfx('chest');
-                          setNotice(`¡Tema "${skin.name}" desbloqueado y aplicado!`);
+                          setNotice(`Tema "${skin.name}" activado.`);
                         } else {
                           playGameSfx('wrong');
                           setNotice(res.message);
@@ -833,7 +695,7 @@ export function ShopScreen() {
                         <Text
                           style={[
                             styles.compactBuyText,
-                            { color: canAfford ? '#0A0B10' : palette.textMuted },
+                            { color: canAfford ? UI_COLORS.bgObsidian : palette.textMuted },
                           ]}
                         >
                           {skin.priceGems}
@@ -859,7 +721,7 @@ export function ShopScreen() {
                     styles.rowCard,
                     {
                       backgroundColor: palette.surface,
-                      borderColor: equipped ? '#19E3A0' : palette.border,
+                      borderColor: equipped ? UI_COLORS.mint : palette.border,
                     },
                   ]}
                 >
@@ -889,13 +751,13 @@ export function ShopScreen() {
                           : owned
                           ? palette.surfaceAlt
                           : canAfford
-                          ? '#7E4BDB'
+                          ? UI_COLORS.violetRoyal
                           : palette.surfaceAlt,
                       },
                     ]}
                   >
                     {equipped ? (
-                      <Check size={15} color="#19E3A0" strokeWidth={3} />
+                      <Check size={15} color={UI_COLORS.mint} strokeWidth={3} />
                     ) : owned ? (
                       <Text style={[styles.compactBuyText, { color: palette.text }]}>Usar</Text>
                     ) : (
@@ -904,7 +766,7 @@ export function ShopScreen() {
                         <Text
                           style={[
                             styles.compactBuyText,
-                            { color: canAfford ? '#FFFFFF' : palette.textMuted },
+                            { color: canAfford ? UI_COLORS.white : palette.textMuted },
                           ]}
                         >
                           {item.priceGems}
@@ -922,204 +784,3 @@ export function ShopScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  content: { padding: 18, gap: 14, paddingBottom: 34 },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  kicker: { fontSize: 11, fontWeight: '900', letterSpacing: 0.9 },
-  title: { fontSize: 27, fontWeight: '900', letterSpacing: -0.6 },
-  gemsPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-  },
-  gemsText: { fontSize: 15, fontWeight: '900' },
-  stageCard: {
-    borderRadius: 24,
-    borderWidth: 1.5,
-    paddingTop: 14,
-    paddingBottom: 14,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    overflow: 'hidden',
-    gap: 6,
-  },
-  stageTopPills: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  stageChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  stageChipText: { fontSize: 11.5, fontWeight: '800' },
-  stageFooter: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginTop: 4,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-  },
-  stageLabel: { fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
-  stageLookName: { fontSize: 15, fontWeight: '800', marginTop: 1 },
-  stageBuyBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: RADIUS.pill,
-  },
-  stageBuyText: { fontSize: 13.5, fontWeight: '900' },
-  equippedStagePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(25, 227, 160, 0.16)',
-  },
-  equippedStageText: { color: '#19E3A0', fontSize: 12.5, fontWeight: '900' },
-  noticeBox: {
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-  },
-  noticeText: { fontSize: 12.5, fontWeight: '700' },
-  segmentWrap: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 4,
-  },
-  segmentSlot: { flex: 1 },
-  segmentBtn: {
-    width: '100%',
-    paddingVertical: 10,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  segmentText: { fontSize: 12.5, fontWeight: '800' },
-  sectionBlock: { gap: 10 },
-  sectionTitle: { fontSize: 11, fontWeight: '900', letterSpacing: 0.8 },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 11,
-  },
-  gridSlot: { width: '48%' },
-  wardrobeCard: {
-    borderRadius: 20,
-    borderWidth: 1.5,
-    padding: 14,
-    alignItems: 'center',
-    gap: 6,
-    position: 'relative',
-  },
-  auraCardWash: {
-    position: 'absolute',
-    top: -24,
-    left: -16,
-    right: -16,
-    height: 92,
-    borderRadius: 80,
-  },
-  cornerTag: {
-    position: 'absolute',
-    top: 9,
-    right: 9,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 99,
-  },
-  cornerTagText: { fontSize: 9, fontWeight: '900', letterSpacing: 0.4 },
-  iconHalo: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  gridName: { fontSize: 14.5, fontWeight: '800', marginTop: 2 },
-  gridDesc: { fontSize: 11.5, fontWeight: '600' },
-  gridFoot: { marginTop: 4 },
-  miniEquipped: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 99,
-    backgroundColor: 'rgba(25, 227, 160, 0.16)',
-  },
-  miniEquippedText: { color: '#19E3A0', fontSize: 11.5, fontWeight: '900' },
-  miniOwned: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 99,
-  },
-  miniOwnedText: { fontSize: 11.5, fontWeight: '800' },
-  miniPrice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 11,
-    paddingVertical: 4,
-    borderRadius: 99,
-  },
-  miniPriceText: { fontSize: 12, fontWeight: '900' },
-  rowCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 13,
-  },
-  rowIconBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowInfo: { flex: 1, gap: 2 },
-  rowName: { fontSize: 14.5, fontWeight: '800' },
-  rowDesc: { fontSize: 12, lineHeight: 16.5, fontWeight: '500' },
-  compactBuyBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    minWidth: 66,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: RADIUS.pill,
-  },
-  compactBuyText: { fontSize: 13, fontWeight: '900' },
-});

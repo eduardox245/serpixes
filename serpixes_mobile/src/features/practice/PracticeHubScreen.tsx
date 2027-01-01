@@ -29,6 +29,7 @@ import {
   SmartReviewView,
 } from './SmartStudyViews';
 import { ByteLabPreview } from '../design-showcase/ByteLabPreview';
+import { UI_COLORS } from '../../shared/theme/tokens';
 
 type PracticeMode =
   | 'hub'
@@ -173,11 +174,11 @@ export function PracticeHubScreen() {
           pressScale={0.94}
           style={[
             styles.dailyPill,
-            dailyDone && { backgroundColor: 'rgba(46, 224, 134, 0.14)', borderColor: '#2EE086' },
+            dailyDone && { backgroundColor: 'rgba(46, 224, 134, 0.14)', borderColor: UI_COLORS.mint },
           ]}
         >
-          <Flame size={14} color={dailyDone ? '#2EE086' : '#FDE047'} />
-          <Text style={[styles.dailyPillText, dailyDone && { color: '#2EE086' }]}>
+          <Flame size={14} color={dailyDone ? UI_COLORS.mint : UI_COLORS.yellow} />
+          <Text style={[styles.dailyPillText, dailyDone && { color: UI_COLORS.mint }]}>
             {dailyDone ? 'Reto listo ✓' : 'Reto +35 XP'}
           </Text>
         </SpringPressable>
@@ -191,9 +192,9 @@ export function PracticeHubScreen() {
       >
         <View style={styles.ideTopRow}>
           <View style={styles.ideDots}>
-            <View style={[styles.ideDot, { backgroundColor: '#FF5F56' }]} />
-            <View style={[styles.ideDot, { backgroundColor: '#FFBD2E' }]} />
-            <View style={[styles.ideDot, { backgroundColor: '#27C93F' }]} />
+            <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macRed }]} />
+            <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macYellow }]} />
+            <View style={[styles.ideDot, { backgroundColor: UI_COLORS.macGreen }]} />
           </View>
           <Text style={styles.ideLang}>bash · git</Text>
         </View>
@@ -248,15 +249,15 @@ export function PracticeHubScreen() {
           onPress={() => setMode('duel')}
           pressScale={0.96}
           containerStyle={styles.gridCol}
-          style={[styles.fileCard, { borderTopColor: '#F59E0B' }]}
+          style={[styles.fileCard, { borderTopColor: UI_COLORS.amber }]}
         >
-          <Text style={[styles.fileName, { color: '#FBBF24' }]}>duelo.ts</Text>
+          <Text style={[styles.fileName, { color: UI_COLORS.gold }]}>duelo.ts</Text>
           <View style={styles.fileTextWrap}>
             <Text style={styles.fileTitle}>Duelo Arena</Text>
             <Text style={styles.fileSub}>5 rondas vs rival</Text>
           </View>
           <View style={styles.snippetBox}>
-            <Text style={[styles.snippetText, { color: '#FBBF24' }]}>score++ // 1v1</Text>
+            <Text style={[styles.snippetText, { color: UI_COLORS.gold }]}>score++ // 1v1</Text>
           </View>
         </SpringPressable>
 
@@ -264,15 +265,15 @@ export function PracticeHubScreen() {
           onPress={() => setMode('bughunt')}
           pressScale={0.96}
           containerStyle={styles.gridCol}
-          style={[styles.fileCard, { borderTopColor: '#F43F5E' }]}
+          style={[styles.fileCard, { borderTopColor: UI_COLORS.dangerRose }]}
         >
-          <Text style={[styles.fileName, { color: '#FB7185' }]}>debug.py</Text>
+          <Text style={[styles.fileName, { color: UI_COLORS.dangerSoft }]}>debug.py</Text>
           <View style={styles.fileTextWrap}>
             <Text style={styles.fileTitle}>Caza Bugs</Text>
             <Text style={styles.fileSub}>Fallo en 60 seg</Text>
           </View>
           <View style={styles.snippetBox}>
-            <Text style={[styles.snippetText, { color: '#FB7185' }]}>Fix Line 2</Text>
+            <Text style={[styles.snippetText, { color: UI_COLORS.dangerSoft }]}>Fix Line 2</Text>
           </View>
         </SpringPressable>
       </View>
@@ -282,15 +283,15 @@ export function PracticeHubScreen() {
           onPress={() => setMode('xray')}
           pressScale={0.96}
           containerStyle={styles.gridCol}
-          style={[styles.fileCard, { borderTopColor: '#38BDF8' }]}
+          style={[styles.fileCard, { borderTopColor: UI_COLORS.sky }]}
         >
-          <Text style={[styles.fileName, { color: '#38BDF8' }]}>xray.js</Text>
+          <Text style={[styles.fileName, { color: UI_COLORS.sky }]}>xray.js</Text>
           <View style={styles.fileTextWrap}>
             <Text style={styles.fileTitle}>Rayos X</Text>
             <Text style={styles.fileSub}>Variables en vivo</Text>
           </View>
           <View style={styles.snippetBox}>
-            <Text style={[styles.snippetText, { color: '#38BDF8' }]}>x: 4 → 8</Text>
+            <Text style={[styles.snippetText, { color: UI_COLORS.sky }]}>x: 4 → 8</Text>
           </View>
         </SpringPressable>
 
@@ -298,15 +299,15 @@ export function PracticeHubScreen() {
           onPress={() => setMode('sandbox')}
           pressScale={0.96}
           containerStyle={styles.gridCol}
-          style={[styles.fileCard, { borderTopColor: '#2EE086' }]}
+          style={[styles.fileCard, { borderTopColor: UI_COLORS.mint }]}
         >
-          <Text style={[styles.fileName, { color: '#2EE086' }]}>lab.sql</Text>
+          <Text style={[styles.fileName, { color: UI_COLORS.mint }]}>lab.sql</Text>
           <View style={styles.fileTextWrap}>
             <Text style={styles.fileTitle}>Laboratorio</Text>
             <Text style={styles.fileSub}>8 motores offline</Text>
           </View>
           <View style={styles.snippetBox}>
-            <Text style={[styles.snippetText, { color: '#2EE086' }]}>run() // OK</Text>
+            <Text style={[styles.snippetText, { color: UI_COLORS.mint }]}>run() // OK</Text>
           </View>
         </SpringPressable>
       </View>
@@ -316,9 +317,9 @@ export function PracticeHubScreen() {
           onPress={() => setMode('mistakes')}
           pressScale={0.96}
           containerStyle={styles.gridCol}
-          style={[styles.fileCard, { borderTopColor: '#A78BFA' }]}
+          style={[styles.fileCard, { borderTopColor: UI_COLORS.violetSoft }]}
         >
-          <Text style={[styles.fileName, { color: '#C4B5FD' }]}>errores.log</Text>
+          <Text style={[styles.fileName, { color: UI_COLORS.violetLight }]}>errores.log</Text>
           <View style={styles.fileTextWrap}>
             <Text style={styles.fileTitle}>Tus errores</Text>
             <Text style={styles.fileSub}>
@@ -326,7 +327,7 @@ export function PracticeHubScreen() {
             </Text>
           </View>
           <View style={styles.snippetBox}>
-            <Text style={[styles.snippetText, { color: '#C4B5FD' }]}>
+            <Text style={[styles.snippetText, { color: UI_COLORS.violetLight }]}>
               {mistakesCount > 0 ? `warn(${mistakesCount})` : '0 errors'}
             </Text>
           </View>
@@ -336,15 +337,15 @@ export function PracticeHubScreen() {
           onPress={() => setMode('lightning')}
           pressScale={0.96}
           containerStyle={styles.gridCol}
-          style={[styles.fileCard, { borderTopColor: '#06B6D4' }]}
+          style={[styles.fileCard, { borderTopColor: UI_COLORS.skyBright }]}
         >
-          <Text style={[styles.fileName, { color: '#22D3EE' }]}>flash.js</Text>
+          <Text style={[styles.fileName, { color: UI_COLORS.sky }]}>flash.js</Text>
           <View style={styles.fileTextWrap}>
             <Text style={styles.fileTitle}>Relámpago</Text>
             <Text style={styles.fileSub}>Predice salidas</Text>
           </View>
           <View style={styles.snippetBox}>
-            <Text style={[styles.snippetText, { color: '#22D3EE' }]}>console.log</Text>
+            <Text style={[styles.snippetText, { color: UI_COLORS.sky }]}>console.log</Text>
           </View>
         </SpringPressable>
       </View>
@@ -358,13 +359,13 @@ export function PracticeHubScreen() {
           style={[styles.docRow, styles.docDivider]}
         >
           <View style={[styles.docIcon, { backgroundColor: 'rgba(56, 189, 248, 0.16)' }]}>
-            <Brain size={18} color="#38BDF8" strokeWidth={2.3} />
+            <Brain size={18} color={UI_COLORS.sky} strokeWidth={2.3} />
           </View>
           <View style={styles.docTextCol}>
             <Text style={styles.docTitle}>Repaso de 3 minutos</Text>
             <Text style={styles.docSub}>Refuerza conceptos con memoria espaciada</Text>
           </View>
-          <ChevronRight size={17} color="#64748B" />
+          <ChevronRight size={17} color={UI_COLORS.inkSubtle} />
         </SpringPressable>
 
         <SpringPressable
@@ -373,13 +374,13 @@ export function PracticeHubScreen() {
           style={[styles.docRow, styles.docDivider]}
         >
           <View style={[styles.docIcon, { backgroundColor: 'rgba(46, 224, 134, 0.16)' }]}>
-            <BookOpen size={18} color="#2EE086" strokeWidth={2.3} />
+            <BookOpen size={18} color={UI_COLORS.mint} strokeWidth={2.3} />
           </View>
           <View style={styles.docTextCol}>
             <Text style={styles.docTitle}>Guía Rápida</Text>
             <Text style={styles.docSub}>Comandos y ejemplos de los 24 cursos</Text>
           </View>
-          <ChevronRight size={17} color="#64748B" />
+          <ChevronRight size={17} color={UI_COLORS.inkSubtle} />
         </SpringPressable>
 
         <SpringPressable
@@ -388,13 +389,13 @@ export function PracticeHubScreen() {
           style={[styles.docRow, styles.docDivider]}
         >
           <View style={[styles.docIcon, { backgroundColor: 'rgba(167, 139, 250, 0.16)' }]}>
-            <BookMarked size={18} color="#A78BFA" strokeWidth={2.3} />
+            <BookMarked size={18} color={UI_COLORS.violetSoft} strokeWidth={2.3} />
           </View>
           <View style={styles.docTextCol}>
             <Text style={styles.docTitle}>Tarjetas del Glosario</Text>
             <Text style={styles.docSub}>261 términos explicados en español claro</Text>
           </View>
-          <ChevronRight size={17} color="#64748B" />
+          <ChevronRight size={17} color={UI_COLORS.inkSubtle} />
         </SpringPressable>
 
         <SpringPressable
@@ -403,13 +404,13 @@ export function PracticeHubScreen() {
           style={styles.docRow}
         >
           <View style={[styles.docIcon, { backgroundColor: 'rgba(251, 191, 36, 0.16)' }]}>
-            <Sparkles size={18} color="#FBBF24" strokeWidth={2.3} />
+            <Sparkles size={18} color={UI_COLORS.gold} strokeWidth={2.3} />
           </View>
           <View style={styles.docTextCol}>
             <Text style={styles.docTitle}>Estudio de Byte</Text>
             <Text style={styles.docSub}>Explora los estados y animaciones de tu mascota</Text>
           </View>
-          <ChevronRight size={17} color="#64748B" />
+          <ChevronRight size={17} color={UI_COLORS.inkSubtle} />
         </SpringPressable>
       </View>
     </ScrollView>
@@ -420,7 +421,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   suiteRoot: {
     flex: 1,
-    backgroundColor: '#111322',
+    backgroundColor: UI_COLORS.bgCardDark,
   },
   content: {
     padding: 16,
@@ -434,14 +435,14 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   headerKicker: {
-    color: '#64748B',
+    color: UI_COLORS.inkSubtle,
     fontFamily: 'monospace',
     fontSize: 10.5,
     fontWeight: '800',
     letterSpacing: 1,
   },
   pageTitle: {
-    color: '#F8FAFF',
+    color: UI_COLORS.inkOnDark,
     fontSize: 28,
     fontWeight: '900',
     letterSpacing: -0.6,
@@ -458,17 +459,17 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(251, 191, 36, 0.45)',
   },
   dailyPillText: {
-    color: '#FDE047',
+    color: UI_COLORS.yellow,
     fontSize: 12,
     fontWeight: '900',
   },
   terminalCard: {
-    backgroundColor: '#16182E',
+    backgroundColor: UI_COLORS.bgNavyDeep,
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: '#2E325C',
+    borderColor: UI_COLORS.surfaceViolet,
     borderBottomWidth: 5,
-    borderBottomColor: '#0A0B18',
+    borderBottomColor: UI_COLORS.bgObsidian,
     padding: 15,
     gap: 11,
   },
@@ -487,7 +488,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   ideLang: {
-    color: '#4ADE80',
+    color: UI_COLORS.mintSoft,
     fontFamily: 'monospace',
     fontSize: 11,
     fontWeight: '800',
@@ -498,12 +499,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   terminalTitle: {
-    color: '#FFFFFF',
+    color: UI_COLORS.white,
     fontSize: 16.5,
     fontWeight: '900',
   },
   terminalSub: {
-    color: '#94A3B8',
+    color: UI_COLORS.inkLightMuted,
     fontSize: 12.5,
     fontWeight: '500',
   },
@@ -516,7 +517,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   openPillText: {
-    color: '#4ADE80',
+    color: UI_COLORS.mintSoft,
     fontFamily: 'monospace',
     fontSize: 11,
     fontWeight: '900',
@@ -530,13 +531,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   codePrompt: {
-    color: '#64748B',
+    color: UI_COLORS.inkSubtle,
     fontFamily: 'monospace',
     fontSize: 12,
     fontWeight: '800',
   },
   codeCmd: {
-    color: '#4ADE80',
+    color: UI_COLORS.mintSoft,
     fontFamily: 'monospace',
     fontSize: 12,
     fontWeight: '700',
@@ -546,36 +547,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#1A1E38',
+    backgroundColor: UI_COLORS.inkDark,
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: '#313766',
+    borderColor: UI_COLORS.surfaceVioletAlt,
     borderLeftWidth: 5,
-    borderLeftColor: '#2EE086',
+    borderLeftColor: UI_COLORS.mint,
     borderBottomWidth: 4,
-    borderBottomColor: '#0B0D1D',
+    borderBottomColor: UI_COLORS.bgObsidian,
     padding: 14,
   },
   dailyKicker: {
-    color: '#4ADE80',
+    color: UI_COLORS.mintSoft,
     fontFamily: 'monospace',
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 0.4,
   },
   dailyTitle: {
-    color: '#FFFFFF',
+    color: UI_COLORS.white,
     fontSize: 17,
     fontWeight: '900',
   },
   dailySub: {
-    color: '#94A3B8',
+    color: UI_COLORS.inkLightMuted,
     fontSize: 12,
     lineHeight: 17,
     fontWeight: '500',
   },
   sectionTitle: {
-    color: '#64748B',
+    color: UI_COLORS.inkSubtle,
     fontFamily: 'monospace',
     fontSize: 11,
     fontWeight: '900',
@@ -591,13 +592,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fileCard: {
-    backgroundColor: '#1A1D33',
+    backgroundColor: UI_COLORS.bgNavyDeep,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: '#2E3359',
+    borderColor: UI_COLORS.surfaceViolet,
     borderTopWidth: 3.5,
     borderBottomWidth: 4,
-    borderBottomColor: '#0C0E1A',
+    borderBottomColor: UI_COLORS.bgObsidian,
     padding: 13,
     gap: 10,
     minHeight: 134,
@@ -612,12 +613,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   fileTitle: {
-    color: '#F8FAFF',
+    color: UI_COLORS.inkOnDark,
     fontSize: 15,
     fontWeight: '900',
   },
   fileSub: {
-    color: '#94A3B8',
+    color: UI_COLORS.inkLightMuted,
     fontSize: 11.5,
     fontWeight: '500',
   },
@@ -633,12 +634,12 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   docsCard: {
-    backgroundColor: '#1A1D33',
+    backgroundColor: UI_COLORS.bgNavyDeep,
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: '#2E3359',
+    borderColor: UI_COLORS.surfaceViolet,
     borderBottomWidth: 4,
-    borderBottomColor: '#0C0E1A',
+    borderBottomColor: UI_COLORS.bgObsidian,
     overflow: 'hidden',
   },
   docRow: {
@@ -650,7 +651,7 @@ const styles = StyleSheet.create({
   },
   docDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: '#262B4D',
+    borderBottomColor: UI_COLORS.surfaceViolet,
   },
   docIcon: {
     width: 38,
@@ -664,12 +665,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   docTitle: {
-    color: '#F8FAFF',
+    color: UI_COLORS.inkOnDark,
     fontSize: 14.5,
     fontWeight: '800',
   },
   docSub: {
-    color: '#94A3B8',
+    color: UI_COLORS.inkLightMuted,
     fontSize: 12,
     fontWeight: '500',
   },

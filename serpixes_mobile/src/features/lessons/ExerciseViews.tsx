@@ -28,7 +28,7 @@ import type {
   TypeCodeExercise,
 } from '../../content/types';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { AnswerChipGrid } from '../../shared/components/AnswerChipGrid';
 import { CodeSymbolBar } from '../../shared/components/CodeSymbolBar';
 import {
@@ -232,7 +232,7 @@ function TapFillView({
                   style={[
                     styles.inlineBlank,
                     {
-                      color: values[idx] ? '#FFFFFF' : '#94A3B8',
+                      color: values[idx] ? UI_COLORS.white : UI_COLORS.inkLightMuted,
                       backgroundColor: values[idx]
                         ? 'rgba(28, 176, 246, 0.35)'
                         : 'rgba(255,255,255,0.1)',
@@ -353,7 +353,7 @@ function MultipleChoiceView({
                       styles.letterText,
                       {
                         color:
-                          isCorrect || isWrong || isSelected ? '#FFFFFF' : palette.textMuted,
+                          isCorrect || isWrong || isSelected ? UI_COLORS.white : palette.textMuted,
                       },
                     ]}
                   >
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     borderWidth: 1.5,
   },
-  lineNum: { fontFamily: 'monospace', fontSize: 12, color: '#64748B', width: 18 },
+  lineNum: { fontFamily: 'monospace', fontSize: 12, color: UI_COLORS.inkSubtle, width: 18 },
   fixedBox: {
     borderRadius: RADIUS.md,
     borderWidth: 1.5,

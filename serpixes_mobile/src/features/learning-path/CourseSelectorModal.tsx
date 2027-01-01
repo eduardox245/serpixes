@@ -15,7 +15,7 @@ import { isCourseLockedForUser, isProCourse } from '../../core/entitlements/enti
 import { ProPassModal } from '../profile/ProPassModal';
 import { useAppProgress } from '../../core/storage/useAppProgress';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget } from '../../shared/components/ByteWidget';
 import {
   CourseAnimatedBackdrop,
@@ -99,21 +99,21 @@ const CAREER_PATHS: Array<{
     id: 'web',
     title: 'Ruta Desarrollo Web',
     subtitle: 'Crea páginas y apps web interactivas desde cero',
-    accent: '#F97316',
+    accent: UI_COLORS.amberShadow,
     courseIds: ['fundamentos', 'html-css', 'javascript', 'typescript'],
   },
   {
     id: 'python-data',
     title: 'Ruta Python y Datos',
-    subtitle: 'Domina lógica, automatización y bases de datos SQL',
-    accent: '#38BDF8',
+    subtitle: 'Aprende lógica, automatización y bases de datos SQL',
+    accent: UI_COLORS.sky,
     courseIds: ['fundamentos', 'python', 'sql', 'modelado-bd'],
   },
   {
     id: 'backend',
     title: 'Ruta Backend y APIs',
     subtitle: 'Construye servidores, APIs REST y seguridad',
-    accent: '#19E3A0',
+    accent: UI_COLORS.mint,
     courseIds: ['terminal-git', 'como-funciona-internet', 'apis-rest', 'node-express', 'nosql'],
   },
 ];
@@ -266,13 +266,13 @@ export function CourseSelectorModal({
               >
                 <View style={styles.heroDecor} pointerEvents="none">
                   <Svg width="100%" height="100%" viewBox="0 0 320 120">
-                    <Circle cx="285" cy="95" r="62" fill="#FFFFFF" opacity={0.14} />
-                    <Circle cx="215" cy="115" r="34" fill="#FFFFFF" opacity={0.1} />
+                    <Circle cx="285" cy="95" r="62" fill={UI_COLORS.white} opacity={0.14} />
+                    <Circle cx="215" cy="115" r="34" fill={UI_COLORS.white} opacity={0.1} />
                   </Svg>
                 </View>
                 <View style={styles.heroLeft}>
                   <View style={styles.heroBadgeRow}>
-                    <CourseIcon courseId={activeEntry.id} size={14} color="#FFFFFF" />
+                    <CourseIcon courseId={activeEntry.id} size={14} color={UI_COLORS.white} />
                     <Text style={styles.heroBadge}>CURSO ACTIVO</Text>
                   </View>
                   <Text style={styles.heroTitle}>{activeEntry.title}</Text>
@@ -286,7 +286,7 @@ export function CourseSelectorModal({
                 <ByteWidget mood="feliz" size={86} auraId={progress.equippedAura} />
               </Pressable>
 
-              {/* Rutas de Carrera guiadas estilo Mimo */}
+              {/* Rutas de carrera secuenciales para guiar al principiante curso por curso */}
               <View style={styles.catGroup}>
                 <Text style={[styles.catTitle, { color: palette.textMuted }]}>
                   RUTAS DE CARRERA · ORDEN RECOMENDADO
@@ -386,7 +386,7 @@ export function CourseSelectorModal({
                     >
                       <Text
                         style={{
-                          color: active ? '#FFFFFF' : palette.textMuted,
+                          color: active ? UI_COLORS.white : palette.textMuted,
                           fontSize: 12,
                           fontWeight: '800',
                         }}
@@ -427,76 +427,76 @@ export function CourseSelectorModal({
                 }}
                 pressScale={0.97}
                 style={[
-                  styles.mimoCourseRow,
+                  styles.courseRow,
                   {
                     backgroundColor: palette.surface,
-                    borderColor: isActive ? '#19E3A0' : palette.border,
+                    borderColor: isActive ? UI_COLORS.mint : palette.border,
                   },
                 ]}
               >
                 {/* Emblema cuadrado animado único de cada curso */}
-                <View style={[styles.mimoTile, { backgroundColor: visual.bg }]}>
+                <View style={[styles.courseTile, { backgroundColor: visual.bg }]}>
                   <CourseAnimatedBackdrop
                     courseId={c.id}
                     accent={visual.accent}
                     sharedPhase={sharedPhase}
                   />
-                  <CourseIcon courseId={c.id} size={30} color="#FFFFFF" />
+                  <CourseIcon courseId={c.id} size={30} color={UI_COLORS.white} />
                 </View>
 
-                {/* Información limpia estilo Mimo */}
-                <View style={styles.mimoBody}>
-                  <View style={styles.mimoTopLine}>
+                {/* Resumen compacto del curso: título, estado, descripción y barra de avance */}
+                <View style={styles.courseBody}>
+                  <View style={styles.courseTopLine}>
                     <Text
-                      style={[styles.mimoTitle, { color: palette.text }]}
+                      style={[styles.courseTitle, { color: palette.text }]}
                       numberOfLines={1}
                     >
                       {c.shortTitle}
                     </Text>
                     {isActive ? (
-                      <View style={styles.mimoActivePill}>
-                        <Check size={10} color="#064E3B" strokeWidth={3.2} />
-                        <Text style={styles.mimoActiveText}>ACTIVO</Text>
+                      <View style={styles.courseActivePill}>
+                        <Check size={10} color={UI_COLORS.mintDeep} strokeWidth={3.2} />
+                        <Text style={styles.courseActiveText}>ACTIVO</Text>
                       </View>
                     ) : isProCourse(c.id) ? (
-                      <View style={styles.mimoProPill}>
-                        <Crown size={10} color="#451A03" />
+                      <View style={styles.courseProPill}>
+                        <Crown size={10} color={UI_COLORS.amberDeep} />
                         <Text style={styles.proBadgeText}>PRO</Text>
                       </View>
                     ) : (
-                      <View style={styles.mimoFreePill}>
-                        <Text style={styles.mimoFreeText}>GRATIS</Text>
+                      <View style={styles.courseFreePill}>
+                        <Text style={styles.courseFreeText}>GRATIS</Text>
                       </View>
                     )}
                   </View>
 
                   <Text
-                    style={[styles.mimoDesc, { color: palette.textMuted }]}
+                    style={[styles.courseDesc, { color: palette.textMuted }]}
                     numberOfLines={1}
                   >
                     {c.description}
                   </Text>
 
-                  <View style={styles.mimoFoot}>
-                    <View style={[styles.mimoTrack, { backgroundColor: palette.trackBg }]}>
+                  <View style={styles.courseFoot}>
+                    <View style={[styles.courseTrack, { backgroundColor: palette.trackBg }]}>
                       <View
                         style={[
                           styles.miniFill,
                           {
                             width: `${Math.max(ratio > 0 ? 10 : 0, pct)}%`,
-                            backgroundColor: isActive ? '#19E3A0' : visual.bg,
+                            backgroundColor: isActive ? UI_COLORS.mint : visual.bg,
                           },
                         ]}
                       />
                     </View>
-                    <Text style={[styles.mimoMeta, { color: palette.textMuted }]}>
+                    <Text style={[styles.courseMeta, { color: palette.textMuted }]}>
                       {c.lessonCount} lec. · {pct}%
                     </Text>
                   </View>
                 </View>
 
                 {isLocked ? (
-                  <Lock size={17} color="#F59E0B" />
+                  <Lock size={17} color={UI_COLORS.amber} />
                 ) : (
                   <ChevronRight size={18} color={palette.textMuted} />
                 )}
@@ -554,8 +554,8 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     backgroundColor: 'rgba(255,255,255,0.2)',
   },
-  heroBadge: { color: '#FFFFFF', fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
-  heroTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
+  heroBadge: { color: UI_COLORS.white, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+  heroTitle: { color: UI_COLORS.white, fontSize: 18, fontWeight: '900' },
   heroSub: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '700' },
   heroTrack: {
     height: 7,
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 2,
   },
-  heroFill: { height: '100%', borderRadius: RADIUS.pill, backgroundColor: '#FDE047' },
+  heroFill: { height: '100%', borderRadius: RADIUS.pill, backgroundColor: UI_COLORS.yellow },
   catGroup: { gap: 10 },
   catTitle: { fontSize: 11, fontWeight: '900', letterSpacing: 0.8 },
   filterRow: { gap: 8, paddingVertical: 2 },
@@ -644,18 +644,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#FBBF24',
+    backgroundColor: UI_COLORS.gold,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 99,
   },
   proBadgeText: {
-    color: '#451A03',
+    color: UI_COLORS.amberDeep,
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 0.4,
   },
-  mimoCourseRow: {
+  courseRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 13,
@@ -663,7 +663,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     padding: 12,
   },
-  mimoTile: {
+  courseTile: {
     width: 62,
     height: 62,
     borderRadius: 17,
@@ -672,60 +672,60 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  mimoBody: { flex: 1, gap: 5 },
-  mimoTopLine: {
+  courseBody: { flex: 1, gap: 5 },
+  courseTopLine: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  mimoTitle: { fontSize: 15.5, fontWeight: '900', flex: 1, letterSpacing: -0.2 },
-  mimoDesc: { fontSize: 12, fontWeight: '500' },
-  mimoFoot: {
+  courseTitle: { fontSize: 15.5, fontWeight: '900', flex: 1, letterSpacing: -0.2 },
+  courseDesc: { fontSize: 12, fontWeight: '500' },
+  courseFoot: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginTop: 2,
   },
-  mimoTrack: {
+  courseTrack: {
     flex: 1,
     height: 6,
     borderRadius: 99,
     overflow: 'hidden',
   },
-  mimoMeta: { fontSize: 11, fontWeight: '800' },
-  mimoProPill: {
+  courseMeta: { fontSize: 11, fontWeight: '800' },
+  courseProPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#FBBF24',
+    backgroundColor: UI_COLORS.gold,
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 99,
   },
-  mimoActivePill: {
+  courseActivePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#19E3A0',
+    backgroundColor: UI_COLORS.mint,
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 99,
   },
-  mimoActiveText: {
-    color: '#064E3B',
+  courseActiveText: {
+    color: UI_COLORS.mintDeep,
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 0.4,
   },
-  mimoFreePill: {
+  courseFreePill: {
     backgroundColor: 'rgba(56, 189, 248, 0.18)',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 99,
   },
-  mimoFreeText: {
-    color: '#38BDF8',
+  courseFreeText: {
+    color: UI_COLORS.sky,
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 0.4,
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 8,
   },
-  lessonPillText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  lessonPillText: { color: UI_COLORS.white, fontSize: 10, fontWeight: '800' },
   activeDot: {
     position: 'absolute',
     top: 7,
@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 999,
-    backgroundColor: '#16B877',
+    backgroundColor: UI_COLORS.success,
     alignItems: 'center',
     justifyContent: 'center',
   },

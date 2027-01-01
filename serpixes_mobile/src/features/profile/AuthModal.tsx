@@ -14,6 +14,7 @@ import { ShieldCheck, Trophy, WifiOff, X } from 'lucide-react-native';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
 import { InteractiveByte } from '../../shared/components/InteractiveByte';
 import { SpringPressable } from '../../shared/components/MotionPrimitives';
+import { UI_COLORS } from '../../shared/theme/tokens';
 
 interface AuthModalProps {
   visible: boolean;
@@ -27,19 +28,19 @@ function GoogleLogoSvg({ size = 18 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path
-        fill="#4285F4"
+        fill={UI_COLORS.googleBlue}
         d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"
       />
       <Path
-        fill="#34A853"
+        fill={UI_COLORS.googleGreen}
         d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"
       />
       <Path
-        fill="#FBBC05"
+        fill={UI_COLORS.googleYellow}
         d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l4-3.1z"
       />
       <Path
-        fill="#EA4335"
+        fill={UI_COLORS.googleRed}
         d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.29 6.61l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"
       />
     </Svg>
@@ -78,7 +79,7 @@ export function AuthModal({
           <View
             style={[
               styles.badge,
-              { backgroundColor: isDark ? '#183633' : '#E3FBF0' },
+              { backgroundColor: isDark ? UI_COLORS.surfaceSlate : UI_COLORS.mintBg },
             ]}
           >
             <Text style={[styles.badgeText, { color: palette.primary }]}>
@@ -110,16 +111,16 @@ export function AuthModal({
             <View
               style={[
                 styles.byteHalo,
-                { backgroundColor: isDark ? 'rgba(46,224,134,0.14)' : '#E3FBF0' },
+                { backgroundColor: isDark ? 'rgba(46,224,134,0.14)' : UI_COLORS.mintBg },
               ]}
             >
               <InteractiveByte
                 mood="feliz"
                 size={108}
                 phrases={[
-                  '¡Guarda tu racha!',
-                  '¡Tu progreso a salvo!',
-                  '¡Vamos a programar!',
+                  'Guarda tu racha.',
+                  'Tu progreso a salvo.',
+                  'Empecemos a programar.',
                 ]}
               />
             </View>
@@ -147,7 +148,7 @@ export function AuthModal({
               <View
                 style={[
                   styles.benefitIcon,
-                  { backgroundColor: isDark ? '#183633' : '#E3FBF0' },
+                  { backgroundColor: isDark ? UI_COLORS.surfaceSlate : UI_COLORS.mintBg },
                 ]}
               >
                 <ShieldCheck size={18} color={palette.primary} strokeWidth={2.4} />
@@ -168,7 +169,7 @@ export function AuthModal({
               <View
                 style={[
                   styles.benefitIcon,
-                  { backgroundColor: isDark ? '#2D2B5E' : '#EEF0FF' },
+                  { backgroundColor: isDark ? UI_COLORS.surfaceViolet : UI_COLORS.indigoBg },
                 ]}
               >
                 <Trophy size={18} color={palette.sky} strokeWidth={2.4} />
@@ -189,10 +190,10 @@ export function AuthModal({
               <View
                 style={[
                   styles.benefitIcon,
-                  { backgroundColor: isDark ? '#382B22' : '#FFF4E0' },
+                  { backgroundColor: isDark ? UI_COLORS.bgWarmDark : UI_COLORS.orangeBg },
                 ]}
               >
-                <WifiOff size={18} color="#F59E0B" strokeWidth={2.4} />
+                <WifiOff size={18} color={UI_COLORS.amber} strokeWidth={2.4} />
               </View>
               <View style={styles.benefitTextCol}>
                 <Text style={[styles.benefitTitle, { color: palette.text }]}>
@@ -226,15 +227,15 @@ export function AuthModal({
             style={[
               styles.googleBtn,
               {
-                backgroundColor: '#FFFFFF',
-                borderColor: '#DCE6F4',
-                borderBottomColor: '#C5D4EB',
+                backgroundColor: UI_COLORS.white,
+                borderColor: UI_COLORS.borderLight,
+                borderBottomColor: UI_COLORS.inkOnDarkMuted,
                 opacity: busy ? 0.7 : 1,
               },
             ]}
           >
             {busy ? (
-              <ActivityIndicator size="small" color="#1E2440" />
+              <ActivityIndicator size="small" color={UI_COLORS.inkDark} />
             ) : (
               <GoogleLogoSvg size={20} />
             )}
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
   },
   googleBtnText: {
-    color: '#1E2440',
+    color: UI_COLORS.inkDark,
     fontSize: 15.5,
     fontWeight: '900',
   },

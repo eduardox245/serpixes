@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CheckCircle2, Pause, Sparkles, X, XCircle, Zap } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSelvaTheme } from '../../shared/theme/ThemeProvider';
-import { RADIUS, TOUCH_MIN } from '../../shared/theme/tokens';
+import { RADIUS, TOUCH_MIN, UI_COLORS } from '../../shared/theme/tokens';
 import { ByteWidget, type ByteMood } from '../../shared/components/ByteWidget';
 import { SegmentedBlockProgress } from '../../shared/components/ElasticProgressBar';
 import { AnswerChipGrid } from '../../shared/components/AnswerChipGrid';
@@ -67,11 +67,11 @@ export function LessonPreview({ onExit }: LessonPreviewProps) {
           <View style={[styles.comboBadgeBig, { backgroundColor: palette.comboBg }]}>
             <Sparkles size={18} color={palette.combo} />
             <Text style={[styles.comboBigText, { color: palette.combo }]}>
-              ¡BLOQUE 1 DE 2 COMPLETADO!
+              BLOQUE 1 DE 2 COMPLETADO
             </Text>
           </View>
           <Text style={[styles.celebTitle, { color: palette.text }]}>
-            ¡Excelente ritmo!
+            Vas muy bien
           </Text>
           <Text style={[styles.celebSub, { color: palette.textMuted }]}>
             Ganaste +20 XP y tu avance ya quedó guardado. Puedes hacer una pausa o seguir con el bloque 2.
@@ -152,7 +152,7 @@ export function LessonPreview({ onExit }: LessonPreviewProps) {
           >
             <Text style={[styles.promptText, { color: palette.text }]}>
               {result === 'correct'
-                ? '¡Exacto! Un solo signo = guarda S/ 50 dentro de la caja.'
+                ? 'Bien ahí. Un solo signo = guarda S/ 50 dentro de la caja.'
                 : result === 'wrong'
                 ? 'Casi: recuerda que un solo signo = guarda el dato; dos == comparan.'
                 : 'En tu bodega quieres guardar S/ 50 en la caja precio. ¿Qué símbolo falta?'}
@@ -179,12 +179,12 @@ export function LessonPreview({ onExit }: LessonPreviewProps) {
                       : result === 'wrong'
                       ? palette.danger
                       : palette.skyBright
-                    : '#64748B',
+                    : UI_COLORS.inkSubtle,
                   backgroundColor: selectedLabel ? 'rgba(28, 176, 246, 0.18)' : 'rgba(255,255,255,0.06)',
                 },
               ]}
             >
-              <Text style={[styles.blankText, { color: selectedLabel ? '#FFFFFF' : '#94A3B8' }]}>
+              <Text style={[styles.blankText, { color: selectedLabel ? UI_COLORS.white : UI_COLORS.inkLightMuted }]}>
                 {selectedLabel ?? '___'}
               </Text>
             </View>
@@ -232,7 +232,7 @@ export function LessonPreview({ onExit }: LessonPreviewProps) {
           <View style={styles.feedbackRow}>
             <CheckCircle2 size={20} color={palette.success} />
             <Text style={[styles.feedbackTitle, { color: palette.success }]}>
-              ¡Correcto! +15 XP · Combo x{combo}
+              Bien ahí · +15 XP · Combo x{combo}
             </Text>
           </View>
         )}

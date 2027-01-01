@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Terminal } from 'lucide-react-native';
+import { UI_COLORS } from '../theme/tokens';
 
 interface Token {
   text: string;
@@ -25,13 +26,13 @@ const BUILTINS = new Set([
 ]);
 
 const TOKEN_COLORS: Record<Token['type'], string> = {
-  plain: '#E9EDFF',
-  keyword: '#C084FC',
-  builtin: '#38BDF8',
-  string: '#34D399',
-  number: '#FBBF24',
-  comment: '#7880A8',
-  tag: '#F472B6',
+  plain: UI_COLORS.violetBg,
+  keyword: UI_COLORS.violetSoft,
+  builtin: UI_COLORS.sky,
+  string: UI_COLORS.mintSoft,
+  number: UI_COLORS.gold,
+  comment: UI_COLORS.inkSubtle,
+  tag: UI_COLORS.pinkSoft,
 };
 
 function tokenizeLine(line: string): Token[] {
@@ -104,9 +105,9 @@ export function SyntaxCodeBlock({
       {showHeader && (
         <View style={styles.ideHeader}>
           <View style={styles.dotsRow}>
-            <View style={[styles.dot, { backgroundColor: '#FF5F56' }]} />
-            <View style={[styles.dot, { backgroundColor: '#FFBD2E' }]} />
-            <View style={[styles.dot, { backgroundColor: '#27C93F' }]} />
+            <View style={[styles.dot, { backgroundColor: UI_COLORS.macRed }]} />
+            <View style={[styles.dot, { backgroundColor: UI_COLORS.macYellow }]} />
+            <View style={[styles.dot, { backgroundColor: UI_COLORS.macGreen }]} />
           </View>
           <Text style={styles.langLabel}>{(language || 'código').toUpperCase()}</Text>
         </View>
@@ -139,13 +140,13 @@ export function TerminalConsoleBox({
   title = 'salida >',
 }: TerminalConsoleBoxProps) {
   const borderColor =
-    passed === true ? '#19E3A0' : passed === false ? '#FF5E7E' : '#3E4270';
+    passed === true ? UI_COLORS.mint : passed === false ? UI_COLORS.macRed : UI_COLORS.surfaceVioletAlt;
 
   return (
     <View style={[styles.terminalFrame, { borderColor }]}>
       <View style={styles.terminalHeader}>
         <View style={styles.terminalTitleRow}>
-          <Terminal size={13} color="#38BDF8" />
+          <Terminal size={13} color={UI_COLORS.sky} />
           <Text style={styles.terminalTitle}>{title}</Text>
         </View>
         {passed !== null && (
@@ -162,7 +163,7 @@ export function TerminalConsoleBox({
             <Text
               style={[
                 styles.statusPillText,
-                { color: passed ? '#19E3A0' : '#FF5E7E' },
+                { color: passed ? UI_COLORS.mint : UI_COLORS.macRed },
               ]}
             >
               {passed ? 'CORRECTO' : 'REVISAR'}
@@ -180,9 +181,9 @@ export function TerminalConsoleBox({
 const styles = StyleSheet.create({
   ideFrame: {
     borderRadius: 16,
-    backgroundColor: '#191B34',
+    backgroundColor: UI_COLORS.bgNavyDeep,
     borderWidth: 1.5,
-    borderColor: '#3B3F6E',
+    borderColor: UI_COLORS.surfaceVioletAlt,
     overflow: 'hidden',
   },
   ideHeader: {
@@ -191,9 +192,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#13152A',
+    backgroundColor: UI_COLORS.bgSlateDeep,
     borderBottomWidth: 1,
-    borderBottomColor: '#2B2E54',
+    borderBottomColor: UI_COLORS.surfaceViolet,
   },
   dotsRow: {
     flexDirection: 'row',
@@ -206,7 +207,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   langLabel: {
-    color: '#9A9FC4',
+    color: UI_COLORS.inkLavenderMuted,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.9,
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     fontSize: 12.5,
     lineHeight: 20,
-    color: '#5B608A',
+    color: UI_COLORS.borderVioletSoft,
     textAlign: 'right',
     marginRight: 10,
   },
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   },
   terminalFrame: {
     borderRadius: 16,
-    backgroundColor: '#13152A',
+    backgroundColor: UI_COLORS.bgSlateDeep,
     borderWidth: 1.5,
     overflow: 'hidden',
   },
@@ -250,9 +251,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#1B1E3A',
+    backgroundColor: UI_COLORS.inkDark,
     borderBottomWidth: 1,
-    borderBottomColor: '#2B2E54',
+    borderBottomColor: UI_COLORS.surfaceViolet,
   },
   terminalTitleRow: {
     flexDirection: 'row',
@@ -263,7 +264,7 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     fontSize: 11.5,
     fontWeight: '800',
-    color: '#A5B4FC',
+    color: UI_COLORS.indigoSoft,
   },
   statusPill: {
     paddingHorizontal: 8,
@@ -282,6 +283,6 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     fontSize: 13,
     lineHeight: 19,
-    color: '#E9EDFF',
+    color: UI_COLORS.violetBg,
   },
 });

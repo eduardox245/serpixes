@@ -1,6 +1,6 @@
 {
   "name": "serpixes_mobile",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "main": "index.ts",
   "dependencies": {
     "@react-native-firebase/app": "^27.2.0",
@@ -26,7 +26,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "start": "expo start",
@@ -35,6 +36,8 @@
     "web": "expo start --web",
     "build:runners": "node scripts/build-runner-bundle.mjs",
     "sync:content": "node scripts/sync-content.mjs",
+    "check:colors": "node scripts/check-colors.mjs",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "private": true

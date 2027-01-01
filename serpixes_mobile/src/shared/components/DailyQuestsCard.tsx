@@ -10,6 +10,7 @@ import { ElasticProgressBar } from './ElasticProgressBar';
 import { InteractiveByte } from './InteractiveByte';
 import { SpringPressable } from './MotionPrimitives';
 import { FlyingGemsOverlay } from './VisualEffects';
+import { UI_COLORS } from '../theme/tokens';
 
 interface QuestDef {
   id: string;
@@ -49,8 +50,8 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
         current: Math.min(30, progress.dailyXp),
         target: 30,
         rewardGems: 15,
-        accent: '#18C97E',
-        iconBg: '#DCFCE7',
+        accent: UI_COLORS.success,
+        iconBg: UI_COLORS.successBg,
         icon: 'xp',
       },
       {
@@ -59,8 +60,8 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
         current: Math.min(1, lessonsToday),
         target: 1,
         rewardGems: 20,
-        accent: '#F59E0B',
-        iconBg: '#FEF3C7',
+        accent: UI_COLORS.amber,
+        iconBg: UI_COLORS.amberBg,
         icon: 'lesson',
       },
       {
@@ -69,8 +70,8 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
         current: practicedToday,
         target: 1,
         rewardGems: 25,
-        accent: '#7C5CFF',
-        iconBg: '#EDE9FE',
+        accent: UI_COLORS.violet,
+        iconBg: UI_COLORS.violetBg,
         icon: 'practice',
       },
     ];
@@ -101,9 +102,9 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
         <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
           <Defs>
             <LinearGradient id="kawaiiQuestsBg" x1="0" y1="0" x2="0.15" y2="1">
-              <Stop offset="0%" stopColor="#E0E7FF" />
-              <Stop offset="52%" stopColor="#FCE7F3" />
-              <Stop offset="100%" stopColor="#DCFCE7" />
+              <Stop offset="0%" stopColor={UI_COLORS.borderLight} />
+              <Stop offset="52%" stopColor={UI_COLORS.pinkBg} />
+              <Stop offset="100%" stopColor={UI_COLORS.successBg} />
             </LinearGradient>
           </Defs>
           <Rect x="0" y="0" width="100" height="100" fill="url(#kawaiiQuestsBg)" />
@@ -133,9 +134,9 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
             mood={completedCount === 3 ? 'fuego' : 'feliz'}
             size={76}
             phrases={[
-              '¡Vamos por esas gemas!',
+              'Vamos por esas gemas.',
               `${completedCount} de 3 listas`,
-              '¡Tú puedes hoy!',
+              'Vamos, tú puedes hoy.',
             ]}
           />
         </View>
@@ -156,9 +157,9 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
             >
               <View style={styles.questTop}>
                 <View style={[styles.iconBox, { backgroundColor: q.iconBg }]}>
-                  {q.icon === 'xp' && <Zap size={19} color="#0E9F60" strokeWidth={2.5} />}
-                  {q.icon === 'lesson' && <Flame size={19} color="#D97706" strokeWidth={2.5} />}
-                  {q.icon === 'practice' && <Swords size={19} color="#7C5CFF" strokeWidth={2.5} />}
+                  {q.icon === 'xp' && <Zap size={19} color={UI_COLORS.mintShadow} strokeWidth={2.5} />}
+                  {q.icon === 'lesson' && <Flame size={19} color={UI_COLORS.amberShadow} strokeWidth={2.5} />}
+                  {q.icon === 'practice' && <Swords size={19} color={UI_COLORS.violet} strokeWidth={2.5} />}
                 </View>
 
                 <View style={{ flex: 1, gap: 2 }}>
@@ -184,12 +185,12 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
                   ]}
                 >
                   {claimed ? (
-                    <Check size={16} color="#0E9F60" strokeWidth={3} />
+                    <Check size={16} color={UI_COLORS.mintShadow} strokeWidth={3} />
                   ) : (
                     <Text
                       style={[
                         styles.claimText,
-                        { color: ready ? '#FFFFFF' : '#5B3FD9' },
+                        { color: ready ? UI_COLORS.white : UI_COLORS.violetShadow },
                       ]}
                     >
                       {ready ? 'COBRAR' : `+${q.rewardGems} 💎`}
@@ -201,7 +202,7 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
               <ElasticProgressBar
                 progress={ratio}
                 height={10}
-                color={claimed ? '#18C97E' : q.accent}
+                color={claimed ? UI_COLORS.success : q.accent}
               />
             </View>
           );
@@ -218,14 +219,14 @@ export const DailyQuestsCard = React.memo(function DailyQuestsCard({
           ]}
         >
           <View style={styles.bonusIconWrap}>
-            <Gift size={24} color="#FFFFFF" strokeWidth={2.5} />
+            <Gift size={24} color={UI_COLORS.white} strokeWidth={2.5} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.bonusKicker}>
               {bonusClaimed
                 ? 'COFRE BONUS COBRADO ✓'
                 : bonusReady
-                ? '¡LISTO PARA ABRIR!'
+                ? 'ABRIR COFRE'
                 : 'COFRE BONUS DEL DÍA'}
             </Text>
             <Text style={styles.bonusTitle}>+50 gemas extra</Text>
@@ -257,34 +258,34 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 24,
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: UI_COLORS.indigoLight,
     borderBottomWidth: 4,
-    borderBottomColor: '#A5B4FC',
+    borderBottomColor: UI_COLORS.indigoSoft,
     padding: 16,
   },
   heroTopRow: {
     flexDirection: 'row',
   },
   counterPill: {
-    backgroundColor: '#EDE9FE',
+    backgroundColor: UI_COLORS.violetBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
   },
   counterText: {
-    color: '#5B3FD9',
+    color: UI_COLORS.violetShadow,
     fontSize: 10.5,
     fontWeight: '900',
     letterSpacing: 0.5,
   },
   heroTitle: {
-    color: '#1E1B4B',
+    color: UI_COLORS.bgIndigoDeep,
     fontSize: 22,
     fontWeight: '900',
     letterSpacing: -0.4,
   },
   heroSub: {
-    color: '#4C4F7A',
+    color: UI_COLORS.borderViolet,
     fontSize: 12.5,
     lineHeight: 18,
     fontWeight: '600',
@@ -293,15 +294,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: UI_COLORS.indigoLight,
     borderBottomWidth: 4,
-    borderBottomColor: '#A5B4FC',
+    borderBottomColor: UI_COLORS.indigoSoft,
     padding: 14,
     gap: 11,
   },
   questCardReady: {
-    borderColor: '#18C97E',
-    borderBottomColor: '#0E9F60',
+    borderColor: UI_COLORS.success,
+    borderBottomColor: UI_COLORS.mintShadow,
   },
   questTop: {
     flexDirection: 'row',
@@ -316,12 +317,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   questTitle: {
-    color: '#1E1B4B',
+    color: UI_COLORS.bgIndigoDeep,
     fontSize: 15,
     fontWeight: '800',
   },
   questMeta: {
-    color: '#64748B',
+    color: UI_COLORS.inkSubtle,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -336,19 +337,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
   },
   claimBtnReady: {
-    backgroundColor: '#18C97E',
-    borderColor: '#18C97E',
-    borderBottomColor: '#0E9F60',
+    backgroundColor: UI_COLORS.success,
+    borderColor: UI_COLORS.success,
+    borderBottomColor: UI_COLORS.mintShadow,
   },
   claimBtnLocked: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#C7D2FE',
-    borderBottomColor: '#A5B4FC',
+    backgroundColor: UI_COLORS.indigoBg,
+    borderColor: UI_COLORS.indigoLight,
+    borderBottomColor: UI_COLORS.indigoSoft,
   },
   claimBtnDone: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#86EFAC',
-    borderBottomColor: '#86EFAC',
+    backgroundColor: UI_COLORS.successBg,
+    borderColor: UI_COLORS.tealLight,
+    borderBottomColor: UI_COLORS.tealLight,
   },
   claimText: {
     fontSize: 12,
@@ -358,16 +359,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 13,
-    backgroundColor: '#7C5CFF',
+    backgroundColor: UI_COLORS.violet,
     borderRadius: 24,
     borderBottomWidth: 5,
-    borderBottomColor: '#4338CA',
+    borderBottomColor: UI_COLORS.violetShadow,
     padding: 16,
     marginTop: 4,
   },
   bonusCardClaimed: {
-    backgroundColor: '#18C97E',
-    borderBottomColor: '#0E9F60',
+    backgroundColor: UI_COLORS.success,
+    borderBottomColor: UI_COLORS.mintShadow,
   },
   bonusIconWrap: {
     width: 48,
@@ -378,13 +379,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bonusKicker: {
-    color: '#FDE047',
+    color: UI_COLORS.yellow,
     fontSize: 10.5,
     fontWeight: '900',
     letterSpacing: 0.6,
   },
   bonusTitle: {
-    color: '#FFFFFF',
+    color: UI_COLORS.white,
     fontSize: 18,
     fontWeight: '900',
   },
